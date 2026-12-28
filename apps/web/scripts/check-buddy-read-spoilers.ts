@@ -17,6 +17,7 @@ import {
   type CommentRow,
   type SerializedComment,
 } from "../lib/buddyReads.ts";
+import { circlePercent } from "../lib/progress.ts";
 
 let failures = 0
 let passes = 0
@@ -337,6 +338,26 @@ check("minutes round to one decimal", progressPercent({ ...audio, currentMinute:
   // A co-host at 20% who moderates the circle: still nothing past 20%.
   const seenByCoHost = JSON.stringify(serializeComments(clubRows, { userId: "dee", progress: 20 }, authors))
   check("a co-host sees nothing past their own progress", !seenByCoHost.includes(clubRows[3].body) && seenByCoHost.includes(clubRows[2].body))
+}
+
+// ---- Whose page count (BOO-106) -------------------------------------------------------------
+// Joining without the book copies the host's page count. Page 135 is 33.2% of the host's 407 pages, but only
+// 26.5% of a 510-page copy, so a comment at 33% must wait until the reader says which theirs is.
+{
+  const at33 = [row("ana", 33)]
+  const sees = (book: Parameters<typeof circlePercent>[0], furthest = 0) =>
+    JSON.stringify(serializeComments(at33, { userId: "dee", progress: circleProgress(circlePercent(book), furthest) }, authors)).includes(at33[0].body)
+  const copy = { status: "STARTED", currentPage: 135, pages: 407, lengthConfirmedAt: null }
+  const said = new Date(0)
+  check("a page of the host's length opens nothing", !sees(copy))
+  check("135 of a confirmed 510 stays locked at 33%", !sees({ ...copy, pages: 510, lengthConfirmedAt: said }))
+  check("135 of a confirmed 407 opens 33%", sees({ ...copy, lengthConfirmedAt: said }))
+  check("a percent the reader typed opens 33% without a length", sees({ ...copy, currentPercent: 33 }))
+  check("a finished book opens everything", sees({ ...copy, status: "COMPLETED" }))
+  check("what was already open stays open", sees(copy, 40))
+  const audio = { status: "STARTED", currentPage: 0, pages: 0, progressUnit: "MINUTES" as const, currentMinute: 200, audioMinutes: 600, lengthConfirmedAt: null }
+  check("minutes of the host's running time open nothing", !sees(audio))
+  check("200 of a confirmed 600 minutes opens 33%", sees({ ...audio, lengthConfirmedAt: said }))
 }
 
 if (failures > 0) {

@@ -3,12 +3,14 @@ import { ActivityIndicator, Pressable, StyleSheet, Switch, TextInput, View } fro
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import useSWR from "swr";
 import { DEFAULT_COLOUR } from "@bookmark/shared/profile";
-import { NEARLY_FINISHED_PERCENT, PERCENT_QUICK_ADDS, QUICK_ADDS, entersPercent, formatMinutes, formatStoppedAt, percentToPosition, progressPercent, progressScale } from "@bookmark/shared/progress";
+import { LENGTH_MAX, NEARLY_FINISHED_PERCENT, PERCENT_QUICK_ADDS, QUICK_ADDS, entersPercent, formatMinutes, formatStoppedAt, parseLength, percentToPosition, progressPercent, progressScale } from "@bookmark/shared/progress";
+import { draftOf, hasReviewChanges, keepEdits, reviewChanges } from "@bookmark/shared/reviewDraft";
 import { spiceAskable, type SpiceLevel, type TagAggregate } from "@bookmark/shared/workTags";
 import { seriesPlaceLabel } from "@bookmark/shared/series";
 import { AuthorNames } from "@/components/authors/AuthorNames";
 import { BookCover } from "@/components/books/BookCover";
 import { CatchMeUp } from "@/components/books/CatchMeUp";
+import { CopyLength, LENGTH_QUESTION } from "@/components/books/CopyLength";
 import { ReadHistory } from "@/components/books/ReadHistory";
 import { ReadsLikeLine, ReadsLikePicker, type ReadsLikeValue } from "@/components/books/ReadsLike";
 import { SpiceLine, SpicePicker } from "@/components/books/Spice";
@@ -26,7 +28,7 @@ import { OfflineError } from "@/lib/connection";
 import { OfflineNote } from "@/components/library/OfflineNote";
 import { goBack } from "@/lib/navigation";
 import { bookSeriesKey, type BookSeries } from "@/lib/series";
-import { formatDay, saveBook, useBook, type Book, type BookAction, type BookRead } from "@/lib/books";
+import { formatDay, saveBook, useBook, useCopyLength, type Book, type BookAction, type BookRead } from "@/lib/books";
 import { useTheme } from "@/lib/theme";
 
 // The book page: what the web's BookUpdateModal does, as a screen. Start a book, log progress, finish,
@@ -51,7 +53,7 @@ const TITLES: Record<Book["status"], [string, string]> = {
 export default function BookPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   // This one book (with whether it's a re-read), not the whole shelf.
-  const { data: book, isLoading } = useBook(id);
+  const { data: book, isLoading, isValidating } = useBook(id);
   const { colors } = useTheme();
 
   // A book kept on the phone (BOO-105) shows straight away, and offline it's all there is.
@@ -65,36 +67,47 @@ export default function BookPage() {
       </Screen>
     );
   }
-  return <BookEditor key={book.id} book={book} />;
+  return <BookEditor key={book.id} book={book} checking={isValidating} />;
 }
 
-function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
+function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; checking: boolean }) {
   const { colors, radii, fonts } = useTheme();
   const { data: user } = useSWR<{ favColour: string | null }>("/api/user");
   const { data: reads, mutate: mutateReads } = useSWR<BookRead[]>(`/api/books/${book.id}/reads`);
   const { data: tags, mutate: tagsMutate } = useSWR<TagAggregate>(`/api/works/tags?bookId=${book.id}`);
   const accent = user?.favColour || DEFAULT_COLOUR;
 
-  const { unit, total: pages, current: startPage } = progressScale(book);
+  const { unit, total: listed, current: startPage } = progressScale(book);
   const onMinutes = unit === "MINUTES";
   const fmt = (n: number) => (onMinutes ? formatMinutes(n) : String(n));
-  const hasPageCount = pages > 0;
+  const hasPageCount = listed > 0;
   // Kindle readers type a percent instead of a page (Book.logsPercent remembers it, on web too); a book
   // with no length can only take one. pageInput then holds the percent (0-100).
   const [inPercent, setInPercent] = useState(entersPercent(book));
   const percentMode = inPercent || !hasPageCount;
-  const max = percentMode ? 100 : pages;
-  const startValue = percentMode ? Math.round(progressPercent(book)) : startPage;
+  // In a reading circle a page only counts against the reader's own copy, so an unchecked length is asked for, and
+  // until it's typed there's nothing to measure the page (or a starting percent) against.
+  const { data: copyLength, isLoading: lengthLoading } = useCopyLength(book.id);
+  const [ownLength, setOwnLength] = useState("");
+  const askLength = !!copyLength?.needed && !percentMode;
+  const typedLength = askLength ? parseLength(ownLength, unit) : null;
+  const noLength = askLength && !typedLength;
+  const pages = typedLength ?? listed;
+  const guessed = !!copyLength?.needed && book.currentPercent == null && startPage > 0;
+  const max = percentMode ? 100 : noLength ? LENGTH_MAX : pages;
+  const startValue = !percentMode ? startPage : guessed ? 0 : Math.round(progressPercent(book));
 
   const [pageInput, setPageInput] = useState(String(startValue));
   const [finished, setFinished] = useState(false);
   const [stopping, setStopping] = useState(false);
   const [pageBeforeFinish, setPageBeforeFinish] = useState<number | null>(null);
   const [showStartPage, setShowStartPage] = useState(false);
-  const [rating, setRating] = useState(book.rating ?? 0);
-  const [review, setReview] = useState(book.review ?? "");
-  const [reviewSpoiler, setReviewSpoiler] = useState(!!book.reviewSpoiler);
-  const [reviewPrivate, setReviewPrivate] = useState(!!book.reviewPrivate);
+  // The rating and review being edited, and the saved ones they're compared with. The page can open on a cached
+  // copy, so the fields wait for the first check with the server.
+  const [draft, setDraft] = useState(() => draftOf(book));
+  const [savedReview, setSavedReview] = useState(() => draftOf(book));
+  const [reviewReady, setReviewReady] = useState(!checking);
+  const { rating, review, reviewSpoiler, reviewPrivate } = draft;
   // Spice, pace, story focus and cliffhanger: reported here; moods and warnings are kept as they are,
   // since this screen doesn't edit them yet.
   const [spice, setSpice] = useState<SpiceLevel | null>(null);
@@ -113,21 +126,32 @@ function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
     setSpice(tags?.mine?.spice ?? null);
     setReadsLike({ pace: tags?.mine?.pace ?? null, focus: tags?.mine?.focus ?? null, cliffhanger: tags?.mine?.cliffhanger ?? null });
   }, [tags]);
-  // A read's rating fixed in the history below can change the book's own: start again from it.
-  useEffect(() => setRating(book.rating ?? 0), [book.rating]);
+  // The saved copy arrived, or a read's rating was fixed in the history below: what the reader hasn't touched follows it.
+  useEffect(() => {
+    const now = draftOf(book);
+    setDraft((d) => keepEdits(d, savedReview, now));
+    setSavedReview(now);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [book.rating, book.review, book.reviewSpoiler, book.reviewPrivate]);
+  useEffect(() => { if (!checking) setReviewReady(true); }, [checking]);
+
+  // Logs in percent, but the percent on screen came from a length nobody has checked: they say it themselves.
+  useEffect(() => {
+    if (guessed && inPercent) setPageInput("0");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guessed]);
 
   const status = book.status;
   const typed = parseInt(pageInput, 10);
-  const isOverTotal = !percentMode && !isNaN(typed) && typed > pages;
+  const isOverTotal = !percentMode && !noLength && !isNaN(typed) && typed > pages;
   // `value` is what's typed; `page` is always the place on the book's own scale.
   const value = isNaN(typed) ? startValue : clamp(typed, max);
   const page = percentMode ? percentToPosition(value, pages) : value;
   const delta = value - startValue;
-  const progress = percentMode ? value : Math.round(progressPercent({ ...book, currentPercent: null, ...at(page) }));
+  const progress = percentMode ? value : Math.round(progressPercent({ ...book, ...(onMinutes ? { audioMinutes: pages } : { pages }), currentPercent: null, ...at(page) }));
   const isActive = status === "STARTED" || status === "PAUSED";
   const isClosed = status === "COMPLETED" || status === "DNF";
-  const ratingChanged = rating !== (book.rating ?? 0);
-  const reviewChanged = review !== (book.review ?? "") || reviewSpoiler !== !!book.reviewSpoiler || reviewPrivate !== !!book.reviewPrivate;
+  const reviewChanged = hasReviewChanges(draft, savedReview);
   // Spice is only asked of a reader who finished a book it applies to (the server holds the same line).
   const canReportSpice = (status === "COMPLETED" || finished) && spiceAskable(tags, tags?.mine?.warnings ?? []);
   const spiceChanged = canReportSpice && spice !== (tags?.mine?.spice ?? null);
@@ -137,27 +161,29 @@ function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
     || (canReportCliffhanger && readsLike.cliffhanger !== (tags?.mine?.cliffhanger ?? null));
   const tagsChanged = spiceChanged || readsLikeChanged;
   const modeChanged = hasPageCount && inPercent !== entersPercent(book);
-  const hasChanges = isActive ? delta !== 0 || modeChanged || finished || stopping : isClosed ? ratingChanged || reviewChanged || tagsChanged : false;
-  const canSave = !saving && (status === "NOT_STARTED" || status === "PAUSED" || hasChanges);
+  // A length given on its own counts: it settles where the page they're already on is.
+  const hasChanges = isActive ? delta !== 0 || modeChanged || !!typedLength || finished || stopping : isClosed ? reviewChanged || tagsChanged : false;
+  const canSave = !saving && !lengthLoading && (status === "NOT_STARTED" || status === "PAUSED" || hasChanges);
   function at(n: number) { return onMinutes ? { currentMinute: n } : { currentPage: n }; }
   // Where the reader is, as the API takes it: a percent (and the choice to keep logging one), or a position.
   const place = () => (percentMode
     ? { currentPercent: value, ...(hasPageCount && { logsPercent: true }) }
-    : { ...at(page), ...(book.logsPercent && { logsPercent: false }) });
+    : { ...at(page), ...(book.logsPercent && { logsPercent: false }), ...(typedLength && { copyLength: typedLength }) });
   const setPage = (n: number) => setPageInput(String(clamp(n, max)));
 
   // Switching keeps the reader's place: 111 of 300 becomes 37%, and back.
   const changeMode = (mode: "unit" | "percent") => {
     const toPercent = mode === "percent";
     if (toPercent === inPercent) return;
-    setPageInput(String(toPercent ? progress : page));
+    // No honest percent to carry over from an unchecked length: they say it themselves.
+    setPageInput(String(!toPercent ? page : guessed && !typedLength ? 0 : progress));
     setInPercent(toPercent);
   };
 
   const toggleFinished = () => {
     if (!finished) {
       setPageBeforeFinish(value);
-      setPageInput(String(max));
+      setPageInput(String(percentMode ? 100 : pages));
     } else {
       setPageInput(String(pageBeforeFinish ?? startValue));
       setPageBeforeFinish(null);
@@ -211,7 +237,14 @@ function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
 
   const save = () => {
     if (!canSave) return;
-    const ratingAndReview = { rating: rating > 0 ? rating : null, review, reviewSpoiler, reviewPrivate };
+    // Finishing needs neither: a finished book is 100% of any copy.
+    if ((isActive || status === "NOT_STARTED") && !finished && !stopping) {
+      if (noLength && (page > 0 || ownLength.trim())) return setError(LENGTH_QUESTION[unit]);
+      if (askLength && isOverTotal) return setError(onMinutes ? "That's longer than your audiobook runs." : "That's past the last page of your copy.");
+      if (percentMode && guessed && value === 0) return setError("How far through are you, in percent?");
+    }
+    // Only what changed: the rest of the saved review is left alone.
+    const ratingAndReview = reviewChanges(draft, savedReview);
     if (status === "NOT_STARTED") return run({ action: "start", ...place() });
     if (isActive && finished) return run({ action: "complete", ...ratingAndReview });
     if (isActive && stopping) return run({ action: "dnf", ...place(), ...ratingAndReview });
@@ -234,7 +267,7 @@ function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
     : delta > 0 ? `${onMinutes ? formatMinutes(delta) : plural(delta, "page")} since your last update`
     : `${onMinutes ? formatMinutes(-delta) : plural(-delta, "page")} back from your last update`;
   const daysReading = book.startedAt ? (Date.now() - new Date(book.startedAt).getTime()) / 86_400_000 : 0;
-  const daysLeft = status === "STARTED" && !finished && hasPageCount && startPage > 0 && page > 0 && page < pages && daysReading >= PACE_MIN_DAYS
+  const daysLeft = status === "STARTED" && !finished && hasPageCount && !noLength && startPage > 0 && page > 0 && page < pages && daysReading >= PACE_MIN_DAYS
     ? Math.round((pages - page) / (page / daysReading)) : null;
   const paceText = daysLeft === null ? ""
     : daysLeft < 1 ? "Less than a day left at your pace"
@@ -279,7 +312,11 @@ function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
   // "% · page 111 of 300" beside a percent, "of 300" beside a page.
   const besideNumber = percentMode
     ? `%${hasPageCount ? ` · ${onMinutes ? `${formatMinutes(page)} of ${formatMinutes(pages)}` : `page ${page} of ${pages}`}` : ""}`
+    : noLength ? (onMinutes ? `min · ${formatMinutes(page)}` : "")
     : onMinutes ? `min · ${formatMinutes(page)} of ${formatMinutes(pages)}` : `of ${pages}`;
+  const lengthField = askLength && !finished && (
+    <CopyLength unit={unit} listed={listed} value={ownLength} onChange={setOwnLength} onUsePercent={() => changeMode("percent")} disabled={saving} />
+  );
 
   return (
     <Screen>
@@ -314,7 +351,8 @@ function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
               <Text variant="label">{percentMode ? "How far you are" : onMinutes ? "Minutes listened so far" : "Current page"}</Text>
               {modeToggle}
             </View>
-            <View style={styles.numberRow}>{pageField}<Text variant="muted">{percentMode ? besideNumber : `of ${fmt(pages)}`}</Text></View>
+            <View style={styles.numberRow}>{pageField}<Text variant="muted">{percentMode || noLength ? besideNumber : `of ${fmt(pages)}`}</Text></View>
+            {lengthField}
             {isOverTotal && <Text variant="small">{onMinutes ? `This audiobook runs ${formatMinutes(pages)}.` : `This book has ${pages} pages.`}</Text>}
           </View>
         ) : (
@@ -336,11 +374,14 @@ function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
               {pageField}
               <Text variant="muted" style={{ fontSize: 17, flexShrink: 1 }}>{besideNumber}</Text>
             </View>
-            {!percentMode && <Text variant="title">{progress}%</Text>}
+            {!percentMode && !noLength && <Text variant="title">{progress}%</Text>}
           </View>
-          <View style={[styles.track, { backgroundColor: colors.muted }]}>
-            <View style={[styles.fill, { width: `${progress}%`, backgroundColor: accent }]} />
-          </View>
+          {lengthField}
+          {!noLength && (
+            <View style={[styles.track, { backgroundColor: colors.muted }]}>
+              <View style={[styles.fill, { width: `${progress}%`, backgroundColor: accent }]} />
+            </View>
+          )}
           {isOverTotal && <Text variant="small">{onMinutes ? `This audiobook runs ${formatMinutes(pages)}.` : `This book has ${pages} pages.`}</Text>}
           <View style={styles.quickRow}>
             {(percentMode ? PERCENT_QUICK_ADDS : QUICK_ADDS[unit]).map((n) => (
@@ -383,7 +424,7 @@ function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
 
       {isActive && !finished && (stopping ? (
         <View style={{ gap: 2 }}>
-          <Text>Stopping at {percentMode ? `${value}%` : `${onMinutes ? formatMinutes(page) : `page ${page}`} of ${fmt(pages)}`}.</Text>
+          <Text>Stopping at {percentMode ? `${value}%` : `${onMinutes ? formatMinutes(page) : `page ${page}`}${noLength ? "" : ` of ${fmt(pages)}`}`}.</Text>
           <Button variant="ghost" title="Keep reading" onPress={toggleStopping} disabled={saving} />
         </View>
       ) : (
@@ -397,26 +438,26 @@ function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
         <View style={{ gap: 18 }}>
           <View style={{ gap: 8 }}>
             <Text variant="label">Rating <Text variant="muted">· optional</Text></Text>
-            <StarRating value={rating} onChange={setRating} disabled={saving} label="Your rating" />
+            <StarRating value={rating} onChange={(next) => setDraft((d) => ({ ...d, rating: next }))} disabled={saving || !reviewReady} label="Your rating" />
           </View>
           <View style={{ gap: 8 }}>
             <TextField
               label="Review · optional"
               value={review}
-              onChangeText={(t) => setReview(t.slice(0, REVIEW_MAX))}
+              onChangeText={(t) => setDraft((d) => ({ ...d, review: t.slice(0, REVIEW_MAX) }))}
               placeholder="What did you think?"
               multiline
               textAlignVertical="top"
-              editable={!saving}
+              editable={!saving && reviewReady}
               style={{ minHeight: 120, paddingTop: 12 }}
             />
             <View style={styles.switchRow}>
               <Text>Contains spoilers</Text>
-              <Switch value={reviewSpoiler} onValueChange={setReviewSpoiler} disabled={saving} trackColor={{ true: accent }} accessibilityLabel="Contains spoilers" />
+              <Switch value={reviewSpoiler} onValueChange={(next) => setDraft((d) => ({ ...d, reviewSpoiler: next }))} disabled={saving || !reviewReady} trackColor={{ true: accent }} accessibilityLabel="Contains spoilers" />
             </View>
             <View style={styles.switchRow}>
               <Text>Only me</Text>
-              <Switch value={reviewPrivate} onValueChange={setReviewPrivate} disabled={saving} trackColor={{ true: accent }} accessibilityLabel="Only me" />
+              <Switch value={reviewPrivate} onValueChange={(next) => setDraft((d) => ({ ...d, reviewPrivate: next }))} disabled={saving || !reviewReady} trackColor={{ true: accent }} accessibilityLabel="Only me" />
             </View>
           </View>
           <ReadsLikePicker value={readsLike} onChange={setReadsLike} canReportCliffhanger={canReportCliffhanger} disabled={saving} />

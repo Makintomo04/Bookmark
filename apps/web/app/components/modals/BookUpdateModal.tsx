@@ -17,6 +17,8 @@ import { isRereading } from '../books/shelf'
 import { moveBook, setBookPrivacy, type ShelfAction } from '../books/ShelfMenuItems'
 import PrivateBadge from '../books/PrivateBadge'
 import useBookReads from '@/app/hooks/useBookReads'
+import useCopyLength from '@/app/hooks/useCopyLength'
+import CopyLengthHint, { LENGTH_QUESTION } from '../books/CopyLengthHint'
 import { cn } from '@/lib/utils'
 import { readableInk } from '@/lib/colour'
 import useUser from '@/app/hooks/useUser'
@@ -28,7 +30,7 @@ import BuddyReadEntry from '../buddy-reads/BuddyReadEntry'
 import CatchMeUp from '../books/CatchMeUp'
 import { copyCoverLater, refreshAfterBookChange } from '@/app/hooks/refreshAfterBookChange'
 import { celebrate } from '@/app/hooks/useEarnMoment'
-import { NEARLY_FINISHED_PERCENT, PERCENT_QUICK_ADDS, QUICK_ADDS, entersPercent, formatMinutes, formatStoppedAt, percentToPosition, progressPercent, progressScale } from '@/lib/progress'
+import { NEARLY_FINISHED_PERCENT, PERCENT_QUICK_ADDS, QUICK_ADDS, entersPercent, formatMinutes, formatStoppedAt, parseLength, percentToPosition, progressPercent, progressScale, toClock, LENGTH_MAX } from '@/lib/progress'
 import ProgressModeToggle from '../books/ProgressModeToggle'
 import useWorkTags from '@/app/hooks/useWorkTags'
 import useBookDescription from '@/app/hooks/useBookDescription'
@@ -46,6 +48,7 @@ import FinishDates, { defaultFinishDates, finishDatesProblem, type FinishDatesVa
 import ReadHistory from '../books/ReadHistory'
 import ShelfTagsEditor from '../books/ShelfTagsEditor'
 import ReviewFields from '../books/ReviewFields'
+import { draftOf, hasReviewChanges, keepEdits, reviewChanges, type ReviewDraft } from '@bookmark/shared/reviewDraft'
 
 const PACE_MIN_DAYS = 7
 
@@ -69,6 +72,9 @@ const BookUpdateModal: FC = () => {
   // The shelf (for rereads, and the list behind the modal) only while it's open.
   const { books, mutate: booksMutate } = useBooks({ onlyWhen: !!isOpen })
   const { reads, mutate: readsMutate } = useBookReads(isOpen ? book?.id : null)
+  // In a reading circle, a page only counts against the reader's own copy, so an unchecked length is asked for.
+  const { needed: lengthNeeded, isLoading: lengthLoading } = useCopyLength(isOpen ? book?.id : null)
+  const [ownLength, setOwnLength] = useState("")
   const { tags: workTags, mutate: tagsMutate } = useWorkTags({ bookId: isOpen ? book?.id : null })
   // The blurb is for a book you haven't read yet. The reader's own copy may carry one; otherwise ask the catalog.
   const wantsBlurb = isOpen && (book?.status === "NOT_STARTED" || book?.status === "NOT_INTERESTED")
@@ -92,10 +98,12 @@ const BookUpdateModal: FC = () => {
   const [stopping, setStopping] = useState(false)
   const [pageBeforeFinish, setPageBeforeFinish] = useState<number | null>(null)
   const [showStartPage, setShowStartPage] = useState(false)
-  const [rating, setRating] = useState(0)
-  const [review, setReview] = useState("")
-  const [reviewSpoiler, setReviewSpoiler] = useState(false)
-  const [reviewPrivate, setReviewPrivate] = useState(false)
+  // The rating and review being edited, and what they're compared with. The card that opened this may be
+  // holding an old copy of the book, so the saved one is fetched each time and the fields wait for it.
+  const [draft, setDraft] = useState<ReviewDraft>(draftOf(null))
+  const [savedReview, setSavedReview] = useState<ReviewDraft>(draftOf(null))
+  const [reviewLoading, setReviewLoading] = useState(true)
+  const { rating } = draft
   // The whole book private, not just the review. Saved on its own, straight away (togglePrivate).
   const [isPrivate, setIsPrivate] = useState(false)
   // Asked a librarian to add this hand-typed book to the catalogue, this time the modal is open.
@@ -121,19 +129,29 @@ const BookUpdateModal: FC = () => {
     if (!isOpen || !book) return
     setInPercent(entersPercent(book))
     setBeforeSwitch(null)
+    setOwnLength("")
     setPageInput(String(entersPercent(book) ? Math.round(progressPercent(book)) : progressScale(book).current))
     setFinished(false)
     setFinishOn(defaultFinishDates())
     setStopping(false)
     setPageBeforeFinish(null)
     setShowStartPage(false)
-    setRating(book.rating ?? 0)
-    setReview(book.review ?? "")
-    setReviewSpoiler(!!book.reviewSpoiler)
-    setReviewPrivate(!!book.reviewPrivate)
+    const opened = draftOf(book)
+    setDraft(opened)
+    setSavedReview(opened)
+    setReviewLoading(true)
+    let current = true
+    fetcher(`/api/books/${book.id}`).then((fresh) => {
+      if (!current) return
+      const now = draftOf(fresh)
+      setDraft((d) => keepEdits(d, opened, now))
+      setSavedReview(now)
+    // Couldn't check: edit what we have. Only what's changed is sent, so what's saved stays as it is.
+    }).catch(() => {}).finally(() => { if (current) setReviewLoading(false) })
     setIsPrivate(!!book.isPrivate)
     setAskedToAdd(false)
     setFavourite(isFavourite)
+    return () => { current = false }
     // Not on isFavourite: once open, the choice is the reader's until they save.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, book])
@@ -142,6 +160,12 @@ const BookUpdateModal: FC = () => {
     if (isOpen) setTags(workTags?.mine ? { ...EMPTY_TAGS, ...workTags.mine } : EMPTY_TAGS)
   }, [isOpen, workTags])
 
+  // Logs in percent, but the percent on screen came from a length nobody has checked: they say it themselves.
+  useEffect(() => {
+    if (lengthNeeded && book && entersPercent(book) && book.currentPercent == null && progressScale(book).current > 0) setPageInput("0")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lengthNeeded, isOpen])
+
   if (!book) return null
 
   const accent = user?.favColour || '#D92D2D'
@@ -149,41 +173,47 @@ const BookUpdateModal: FC = () => {
   const status = book.status
   // The book's own scale: pages, or minutes listened for an audiobook. `pages` is that scale's
   // total and `page` the position on it, whichever unit it is.
-  const { unit, total: pages, current: startPage } = progressScale(book)
+  const { unit, total: listed, current: startPage } = progressScale(book)
   const onMinutes = unit === "MINUTES"
   const unitWord = onMinutes ? "minute" : "page"
   const fmt = (n: number) => (onMinutes ? formatMinutes(n) : String(n))
-  const hasPageCount = pages > 0
+  const hasPageCount = listed > 0
+  // Asking for the copy's own length: until it's typed, there's nothing to measure the page against.
+  const askLength = lengthNeeded && hasPageCount && !inPercent
+  const typedLength = askLength ? parseLength(ownLength, unit) : null
+  const noLength = askLength && !typedLength
+  const pages = typedLength ?? listed
+  // A percent worked out from that unchecked length isn't one to start from.
+  const guessed = lengthNeeded && book.currentPercent == null && startPage > 0
   // The field's own scale: the book's pages (or minutes), or 0-100 when typing a percent. A book with no
   // length can only take a percent. `value` is what's typed; `page` is always the place on the book's scale.
   const percentMode = inPercent || !hasPageCount
-  const max = percentMode ? 100 : pages
-  const startValue = percentMode ? Math.round(progressPercent(book)) : startPage
+  const max = percentMode ? 100 : noLength ? LENGTH_MAX : pages
+  const startValue = !percentMode ? startPage : guessed ? 0 : Math.round(progressPercent(book))
   const typed = parseInt(pageInput, 10)
-  const isOverTotal = !percentMode && !isNaN(typed) && typed > pages
+  const isOverTotal = !percentMode && !noLength && !isNaN(typed) && typed > pages
   const value = isNaN(typed) ? startValue : clamp(typed, max)
   const page = percentMode ? percentToPosition(value, pages) : value
   const delta = value - startValue
-  const progress = percentMode ? value : Math.round(progressPercent({ ...book, currentPercent: null, ...at(page) }))
-  const ratingChanged = rating !== (book.rating ?? 0)
-  const reviewChanged = review !== (book.review ?? "")
-    || reviewSpoiler !== !!book.reviewSpoiler || reviewPrivate !== !!book.reviewPrivate
+  const progress = percentMode ? value : Math.round(progressPercent({ ...book, ...(onMinutes ? { audioMinutes: pages } : { pages }), currentPercent: null, ...at(page) }))
+  const reviewChanged = hasReviewChanges(draft, savedReview)
   const tagsChanged = !sameTags(tags, workTags?.mine ?? EMPTY_TAGS)
   // The position field the API reads for this book's unit.
   function at(n: number) { return onMinutes ? { currentMinute: n } : { currentPage: n } }
   // Where the reader is, as the API takes it: a percent (and the choice to keep logging one), or a position.
   const place = () => (percentMode
     ? { currentPercent: value, ...(hasPageCount && { logsPercent: true }) }
-    : { ...at(page), ...(book.logsPercent && { logsPercent: false }) })
+    : { ...at(page), ...(book.logsPercent && { logsPercent: false }), ...(typedLength && { copyLength: typedLength }) })
   const modeChanged = hasPageCount && inPercent !== entersPercent(book)
 
   // A paused book shows the same progress controls as one being read, and saving resumes it.
   const isActive = status === "STARTED" || status === "PAUSED"
   const isClosed = status === "COMPLETED" || status === "DNF"
-  const hasChanges = isActive ? delta !== 0 || modeChanged || finished || stopping
-    : isClosed ? ratingChanged || reviewChanged || tagsChanged
+  // A length given on its own counts: it settles where the page they're already on is.
+  const hasChanges = isActive ? delta !== 0 || modeChanged || !!typedLength || finished || stopping
+    : isClosed ? reviewChanged || tagsChanged
     : false
-  const canSave = !isSaving && (status === "NOT_STARTED" || status === "PAUSED" || hasChanges)
+  const canSave = !isSaving && !lengthLoading && (status === "NOT_STARTED" || status === "PAUSED" || hasChanges)
 
   const close = () => onClose(book.id)
   // Its book page, when it's matched to an Open Library work or to a catalogue work that has a page (the
@@ -201,6 +231,13 @@ const BookUpdateModal: FC = () => {
   // switch, it goes back to exactly what was there.
   const changeMode = (toPercent: boolean) => {
     if (toPercent === inPercent) return
+    // No honest percent to carry over: they say it themselves.
+    if (toPercent && guessed && !typedLength) {
+      setBeforeSwitch({ was: value, shown: 0 })
+      setPageInput("0")
+      setInPercent(true)
+      return
+    }
     const next = beforeSwitch && value === beforeSwitch.shown ? beforeSwitch.was : toPercent ? progress : page
     setBeforeSwitch({ was: value, shown: next })
     setPageInput(String(next))
@@ -210,7 +247,7 @@ const BookUpdateModal: FC = () => {
   const toggleFinished = () => {
     if (!finished) {
       setPageBeforeFinish(value)
-      setPageInput(String(max))
+      setPageInput(String(percentMode ? 100 : pages))
     } else {
       setPageInput(String(pageBeforeFinish ?? startValue))
       setPageBeforeFinish(null)
@@ -243,10 +280,17 @@ const BookUpdateModal: FC = () => {
 
   const save = () => {
     if (!canSave) return
+    // Finishing needs neither: a finished book is 100% of any copy.
+    if ((isActive || status === "NOT_STARTED") && !finished && !stopping) {
+      if (noLength && (page > 0 || ownLength.trim())) return notify.error(LENGTH_QUESTION[unit])
+      if (askLength && isOverTotal) return notify.error(onMinutes ? "That's longer than your audiobook runs" : "That's past the last page of your copy")
+      if (percentMode && guessed && value === 0) return notify.error("How far through are you, in percent?")
+    }
     let payload: Record<string, unknown>
     // Only a move between shelves gets a toast: the book leaves the shelf you are looking at.
     let success: string | null
-    const ratingAndReviewPayload = { rating: rating > 0 ? rating : null, review, reviewSpoiler, reviewPrivate }
+    // Only what changed: the rest of the saved review is left alone (packages/shared reviewDraft.ts).
+    const ratingAndReviewPayload = reviewChanges(draft, savedReview)
     if (status === "NOT_STARTED") {
       payload = { id: book.id, action: "start", ...place() }
       success = onMinutes ? "Started listening" : "Started reading"
@@ -338,7 +382,7 @@ const BookUpdateModal: FC = () => {
   // Pauses skew the rate early on, so wait for a week of reading before guessing.
   const daysReading = book.startedAt ? moment().diff(book.startedAt, 'days', true) : 0
   const daysLeft = status === "STARTED" && !finished && hasPageCount && startPage > 0
-    && page > 0 && page < pages && daysReading >= PACE_MIN_DAYS
+    && !noLength && page > 0 && page < pages && daysReading >= PACE_MIN_DAYS
     ? Math.round((pages - page) / (page / daysReading))
     : null
   const paceText = daysLeft === null ? ""
@@ -346,6 +390,25 @@ const BookUpdateModal: FC = () => {
     : daysLeft < 14 ? `About ${daysLeft === 1 ? "a day" : `${daysLeft} days`} left at your pace`
     : daysLeft < 60 ? `About ${plural(Math.round(daysLeft / 7), "week")} left at your pace`
     : `About ${plural(Math.round(daysLeft / 30), "month")} left at your pace`
+
+  const lengthField = (
+    <input
+      type="text"
+      inputMode={onMinutes ? "text" : "numeric"}
+      autoComplete="off"
+      aria-label={onMinutes ? "Running time of your audiobook" : "Pages in your copy"}
+      aria-describedby="copy-length-why"
+      placeholder={onMinutes ? "h:mm" : "Pages"}
+      value={ownLength}
+      onChange={(e) => setOwnLength(e.target.value)}
+      disabled={isSaving || finished}
+      className="h-10 w-20 rounded-md border border-input bg-background px-3 text-base tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+    />
+  )
+  const lengthHint = askLength && !finished && (
+    <CopyLengthHint id="copy-length-why" unit={unit} listed={listed} disabled={isSaving} className="mt-3"
+      onUseListed={() => setOwnLength(onMinutes ? toClock(listed) : String(listed))} onUsePercent={() => changeMode(true)} />
+  )
 
   const pageNumber = (
     <div className="flex items-baseline gap-2">
@@ -376,6 +439,7 @@ const BookUpdateModal: FC = () => {
       </span>
       <span id="page-total" className="text-lg text-muted-foreground tabular-nums whitespace-nowrap">
         {percentMode ? <>%{hasPageCount && <> · {onMinutes ? `${formatMinutes(page)} of ${formatMinutes(pages)}` : `page ${page} of ${pages}`}</>}</>
+          : askLength ? <span className="inline-flex items-center gap-2">{onMinutes ? "min of" : "of"} {lengthField}</span>
           : onMinutes ? <>min · {formatMinutes(page)} of {formatMinutes(pages)}</> : <>of {pages}</>}
       </span>
     </div>
@@ -394,17 +458,18 @@ const BookUpdateModal: FC = () => {
       </div>
       <div className="mt-1 flex items-baseline justify-between gap-4">
         {pageNumber}
-        {!percentMode && <span className="text-lg font-semibold tabular-nums">{progress}%</span>}
+        {!percentMode && !noLength && <span className="text-lg font-semibold tabular-nums">{progress}%</span>}
       </div>
+      {lengthHint}
 
-      {isOverTotal && (
+      {isOverTotal && !askLength && (
         <p className="mt-2 text-sm text-muted-foreground">
           {onMinutes ? `This audiobook runs ${formatMinutes(pages)}.` : `This book has ${pages} pages.`}{" "}
           <button type="button" onClick={editDetails} className="underline underline-offset-4 hover:text-foreground">{onMinutes ? "Change running time" : "Change page count"}</button>
         </p>
       )}
 
-      <input
+      {!noLength && <input
         type="range"
         aria-label={percentMode ? "Percent read" : onMinutes ? "Minutes listened" : "Current page"}
         aria-valuetext={percentMode ? `${value}%` : onMinutes ? `${formatMinutes(page)} of ${formatMinutes(pages)}` : `Page ${page} of ${pages}`}
@@ -415,7 +480,7 @@ const BookUpdateModal: FC = () => {
         disabled={isSaving || finished}
         style={{ accentColor: accent }}
         className="mt-4 w-full h-2 cursor-pointer disabled:cursor-default disabled:opacity-60"
-      />
+      />}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex gap-1.5">
@@ -483,9 +548,10 @@ const BookUpdateModal: FC = () => {
           disabled={isSaving}
           className="h-10 w-[120px] rounded-md border border-input bg-background px-3 text-base tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         />
-        <span id="page-total" className="text-sm text-muted-foreground">{percentMode ? `%${hasPageCount ? ` · ${onMinutes ? formatMinutes(page) : `page ${page}`} of ${fmt(pages)}` : ""}` : `of ${fmt(pages)}`}</span>
+        <span id="page-total" className="text-sm text-muted-foreground">{percentMode ? `%${hasPageCount ? ` · ${onMinutes ? formatMinutes(page) : `page ${page}`} of ${fmt(pages)}` : ""}` : askLength ? <span className="inline-flex items-center gap-2">of {lengthField}</span> : `of ${fmt(pages)}`}</span>
       </div>
-      {isOverTotal && <p className="text-sm text-muted-foreground">{onMinutes ? `This audiobook runs ${formatMinutes(pages)}.` : `This book has ${pages} pages.`}</p>}
+      {lengthHint}
+      {isOverTotal && !askLength && <p className="text-sm text-muted-foreground">{onMinutes ? `This audiobook runs ${formatMinutes(pages)}.` : `This book has ${pages} pages.`}</p>}
     </div>
   ) : (
     // Headed like Reading circle below, and swapped for the page field's own label when that opens.
@@ -522,7 +588,7 @@ const BookUpdateModal: FC = () => {
 
   const stopOptions = stopping ? (
     <p className="text-sm">
-      Stopping at {percentMode ? `${value}%` : `${onMinutes ? formatMinutes(page) : `page ${page}`} of ${fmt(pages)}`}.{" "}
+      Stopping at {percentMode ? `${value}%` : `${onMinutes ? formatMinutes(page) : `page ${page}`}${noLength ? "" : ` of ${fmt(pages)}`}`}.{" "}
       <button type="button" onClick={toggleStopping} disabled={isSaving} className="underline underline-offset-4 text-muted-foreground hover:text-foreground">
         Keep reading
       </button>
@@ -556,14 +622,14 @@ const BookUpdateModal: FC = () => {
     <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">Rating <span className="font-normal text-muted-foreground">· optional</span></span>
-        <StarRating value={rating} onChange={setRating} disabled={isSaving} label="Your rating" />
+        <StarRating value={rating} onChange={(next) => setDraft((d) => ({ ...d, rating: next }))} disabled={isSaving || reviewLoading} label="Your rating" />
         {/* Only while finishing: a finished book's favourite is the bookmark on its cover. */}
         {isActive && finished && <FavouriteChoice value={favourite} onChange={setFavourite} disabled={isSaving} className="mt-2" />}
       </div>
       <ReviewFields
-        value={{ review, reviewSpoiler, reviewPrivate }}
-        onChange={(next) => { setReview(next.review); setReviewSpoiler(next.reviewSpoiler); setReviewPrivate(next.reviewPrivate) }}
-        disabled={isSaving}
+        value={draft}
+        onChange={(next) => setDraft((d) => ({ ...d, review: next.review, reviewSpoiler: next.reviewSpoiler, reviewPrivate: next.reviewPrivate }))}
+        disabled={isSaving || reviewLoading}
         accent={accent}
       />
       <ReaderTagsEditor value={tags} onChange={setTags} disabled={isSaving} accent={accent} canReportSpice={(status === "COMPLETED" || finished) && spiceAskable(workTags, tags.warnings)} canReportCliffhanger={status === "COMPLETED" || finished} />

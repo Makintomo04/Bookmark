@@ -6,9 +6,9 @@ import { canView, notSuspendedWhere, privacyOf, privacySelect, type Relation } f
 import { mutualFollowIds } from "@/lib/recommendations";
 import { appUrl } from "@/lib/siteUrl";
 import { getGoalProgress } from "@/lib/stats";
-import { circleProgress, progressPercent } from "@bookmark/shared/buddyReads";
+import { circleProgress } from "@bookmark/shared/buddyReads";
 import { buildWeeklyDigest, DIGEST_FRIENDS_MAX, goalPace, type DigestData, type DigestFriend } from "@bookmark/shared/digest";
-import { progressSelect } from "@bookmark/shared/progress";
+import { circlePercent, progressSelect } from "@bookmark/shared/progress";
 import { addDays, DIGEST_MINUTE, DIGEST_WEEKDAY, isoWeekKey, localClock } from "@bookmark/shared/reminders";
 import { visibleComments, visibleFinishers } from "./circleCounts";
 import { unlockedCommentsWhere } from "./unlockedComments";
@@ -105,7 +105,7 @@ async function circlesWeek(userId: string, today: string, since: Date, reached?:
   const circles: DigestData["circles"] = [];
   for (const m of memberships) {
     const book = await prisma.book.findUnique({ where: { id: m.bookId }, select: { userId: true, ...progressSelect } });
-    const progress = circleProgress(book && book.userId === userId ? progressPercent(book) : 0, m.notifiedProgress);
+    const progress = circleProgress(book && book.userId === userId ? circlePercent(book) : 0, m.notifiedProgress);
     reached?.set(m.id, progress);
     for (const c of parseSchedule(m.buddyRead.schedule)) {
       // Only sections still ahead of them: one they've read past isn't "due".
