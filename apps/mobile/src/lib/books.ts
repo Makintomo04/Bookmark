@@ -1,5 +1,5 @@
 import useSWR, { mutate } from "swr";
-import type { ProgressBook } from "@bookmark/shared/progress";
+import type { ProgressBook, ProgressUnit } from "@bookmark/shared/progress";
 import { api } from "@/lib/api";
 import type { EarnMoment } from "@bookmark/shared/earnMoment";
 import type { AskReason } from "@bookmark/shared/reminders";
@@ -70,6 +70,10 @@ export const useLibrary = () => useSWR<Library>(`/api/books?shelves=${LIBRARY_PR
 
 // One of your books, with its blurb and whether it's a re-read (GET /api/books/<id>).
 export const useBook = (id: string | undefined) => useSWR<Book & { rereading?: boolean }>(id ? `/api/books/${encodeURIComponent(id)}` : null);
+
+// Whether to ask how long this copy is before a page is logged: it's in a reading circle, and the length on it is a
+// guess (GET /api/books/<id>/length). An older server has no such route, and then nothing is asked.
+export const useCopyLength = (id: string) => useSWR<{ needed: boolean; unit: ProgressUnit; total: number }>(`/api/books/${encodeURIComponent(id)}/length`);
 
 // What select mode keeps of each picked book: enough for SelectionBar's actions.
 export type PickedBook = Pick<Book, "id" | "status" | "isPrivate">;

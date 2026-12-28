@@ -8,12 +8,12 @@ import { createNotifications } from "@/lib/notifications";
 import { Prisma, type BuddyRead, type Club } from "@prisma/client";
 import { staffBadgeOf, staffBadgeSelect } from "@/lib/staffBadge";
 import { booksReadCount, booksReadOf } from "@/lib/readerTier";
-import { circleProgress, makeInviteCode, progressPercent } from "@/lib/buddyReads";
+import { circleProgress, makeInviteCode } from "@/lib/buddyReads";
 import { CLUB_MAX_MEMBERS, canManageClub, clubAllowance, clubBookAdditions, clubBookCap, clubFullMessage, clubRole, clubShelf, inviteFaces, inviteHost, type ClubRole } from "@/lib/clubs";
 import { hiddenWhileSuspended } from "@/lib/suspension";
 import { withinClubCap } from "@/lib/clubLimits";
 export { finishClubBooks } from "@/lib/clubLimits";
-import { progressSelect } from "@/lib/progress";
+import { circlePercent, progressSelect } from "@/lib/progress";
 import {
   blockedAmong,
   buddyReadError,
@@ -104,7 +104,7 @@ export async function loadClubView(clubId: string, viewerId: string) {
   const myBookById = new Map(myBooks.map((b) => [b.id, b]))
   const mine = new Map(myCircleRows.map((m) => {
     const book = myBookById.get(m.bookId)
-    return [m.buddyReadId, circleProgress(book ? progressPercent(book) : 0, m.notifiedProgress)]
+    return [m.buddyReadId, circleProgress(circlePercent(book), m.notifiedProgress)]
   }))
   const countById = new Map(counts.map((c) => [c.buddyReadId, c._count._all]))
 
@@ -242,7 +242,7 @@ async function addMembership(circle: BuddyRead, userId: string) {
   const book = await prisma.book.findUnique({ where: { id: bookId }, select: { id: true, ...progressSelect } })
   try {
     // Starting from their progress means a book already finished never counts as a finished reading circle.
-    await prisma.buddyReadMember.create({ data: { buddyReadId: circle.id, userId, bookId, notifiedProgress: progressPercent(book) } })
+    await prisma.buddyReadMember.create({ data: { buddyReadId: circle.id, userId, bookId, notifiedProgress: circlePercent(book) } })
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return false
     throw e

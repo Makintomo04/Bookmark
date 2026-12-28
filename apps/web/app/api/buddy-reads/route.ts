@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { requireUser } from "@/lib/apiAuth";
 import { rateLimit, tooManyRequestsMessage } from "@/lib/rateLimit";
-import { circleProgress, createBuddyReadSchema, progressPercent } from "@/lib/buddyReads";
+import { circleProgress, createBuddyReadSchema } from "@/lib/buddyReads";
 import { buddyReadError, canHostAnotherCircle, createCircle, hostingRefusal, isBlockedEitherWay, isObjectId, parseBody } from "@/lib/buddyReadsServer";
-import { progressSelect } from "@/lib/progress";
+import { circlePercent, progressSelect } from "@/lib/progress";
 import { staffBadgeOf, staffBadgeSelect } from "@/lib/staffBadge";
 
 // The reader's reading circles (newest first) with everyone's progress, and invites waiting for them.
@@ -55,7 +55,7 @@ export async function GET(req: Request) {
       .map((m) => {
         const u = userById.get(m.userId)!;
         const book = bookById.get(m.bookId);
-        return { userId: u.id, username: u.username, displayName: u.displayName, image: u.image, favColour: u.favColour, staffBadge: staffBadgeOf(u), progress: circleProgress(book?.userId === u.id ? progressPercent(book) : 0, m.notifiedProgress) };
+        return { userId: u.id, username: u.username, displayName: u.displayName, image: u.image, favColour: u.favColour, staffBadge: staffBadgeOf(u), progress: circleProgress(book?.userId === u.id ? circlePercent(book) : 0, m.notifiedProgress) };
       });
     return {
       id: buddyRead.id,

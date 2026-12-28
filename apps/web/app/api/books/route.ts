@@ -150,7 +150,7 @@ const { user: currentUser, response } = await requireUser();
 if (response) return response;
   const body = await req.json().catch(() => null)
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request" }, { status: 400 })
-  const { title, author, coverImgSrc, pages, status, currentPage, currentMinute, finishedThisYear, finishedOn, startedOn, rating, review, reviewSpoiler, reviewPrivate, genre, workKey, description, editionKey, isbn13, isbn10, hardcoverId, format, audioMinutes, isPrivate } = body
+  const { title, author, coverImgSrc, pages, status, currentPage, currentMinute, finishedThisYear, finishedOn, startedOn, rating, review, reviewSpoiler, reviewPrivate, genre, workKey, description, editionKey, isbn13, isbn10, hardcoverId, format, audioMinutes, isPrivate, lengthConfirmed } = body
 
 if (typeof title !== "string" || !title.trim() || typeof author !== "string" || !author.trim()) {
   return NextResponse.json({ error: "Title and author are required" }, { status: 400 })
@@ -259,6 +259,8 @@ const book = await prisma.book.create({
     currentPage: isCompleted ? totalPages : shelf === "STARTED" || isStopped ? startPage : 0,
     progressUnit: runningTime ? "MINUTES" : null,
     audioMinutes: runningTime,
+    // The reader typed the length themselves, rather than leaving the search result's.
+    ...(lengthConfirmed === true && (runningTime || givenPages > 0) && { lengthConfirmedAt: now }),
     currentMinute: runningTime ? (isCompleted ? runningTime : shelf === "STARTED" || isStopped ? startMinute : 0) : null,
     // The day the reader says they finished. Undated past reads count toward totals but no year's goal.
     completedAt: isCompleted ? finishedAt : null,

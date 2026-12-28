@@ -203,6 +203,10 @@ async function applyCopyUpdates(updates: CopyUpdate[], scope: { workId?: string;
       } else {
         ids = (await prisma.book.findMany({ where: { AND: [bookScope, { [u.field]: { in: u.from } }] }, select: { id: true } })).map((r) => r.id);
       }
+      // A reader who said how long their own copy is knows better than the edition.
+      if (u.field === "pages" && ids.length) {
+        ids = (await prisma.book.findMany({ where: { id: { in: ids }, OR: [{ lengthConfirmedAt: null }, { lengthConfirmedAt: { isSet: false } }] }, select: { id: true } })).map((r) => r.id);
+      }
       if (ids.length) await prisma.book.updateMany({ where: { id: { in: ids } }, data: { [u.field]: u.to } });
       ids.forEach((id) => books.add(id));
     } else if (u.model === "circle") {

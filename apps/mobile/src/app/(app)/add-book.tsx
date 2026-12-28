@@ -144,6 +144,8 @@ function ShelfStep({ draft, setDraft, initialShelf, startCircle, clubId, onBack 
         isbn10: draft.found?.isbn10 || undefined,
         status: shelf,
         ...formatPayload(format, runningTime),
+        // A length they typed is their own copy's; one left as search gave it is a guess.
+        lengthConfirmed: isAudio || (!!draft.pages && draft.pages !== String(draft.found?.pages ?? "")) || undefined,
         // For an audiobook the "current page" field holds minutes listened.
         currentPage: shelf === "STARTED" && !isAudio && currentPage ? parseInt(currentPage, 10) : undefined,
         currentMinute: shelf === "STARTED" && isAudio && currentPage ? parseInt(currentPage, 10) : undefined,

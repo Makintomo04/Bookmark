@@ -31,7 +31,7 @@ import {
   type HostingAllowance,
   type HostingPlan,
 } from "@/lib/buddyReads";
-import { progressScale, progressSelect, unitOf } from "@/lib/progress";
+import { circlePercent, needsLength, progressScale, progressSelect, unitOf } from "@/lib/progress";
 import { CLUB_COPY_STATUS, canRemoveFromClubBook, clubBookCap, clubRole, inviteFaces, inviteHost } from "@/lib/clubs";
 import { EntitlementError, entitlementsOf, entitlementsSelect } from "@/lib/entitlements";
 import { entitlementResponse } from "@/lib/entitlementsServer";
@@ -94,7 +94,7 @@ export async function newInviteCode() {
 const userSelect = { id: true, username: true, displayName: true, image: true, favColour: true, ...booksReadCount } as const
 const suspensionSelect = { suspendedAt: true, suspendedUntil: true } as const
 
-type ProgressBook = Pick<Book, "id" | "status" | "currentPage" | "pages" | "progressUnit" | "currentMinute" | "audioMinutes">
+type ProgressBook = Pick<Book, "id" | "status" | "currentPage" | "pages" | "progressUnit" | "currentMinute" | "audioMinutes" | "currentPercent" | "lengthConfirmedAt">
 const progressBookSelect = { id: true, ...progressSelect } as const
 
 // ---- Hosting ------------------------------------------------------------------------------
@@ -149,7 +149,11 @@ export async function findMembership(buddyReadId: string, userId: string) {
   if (!member) return null
   const book = await prisma.book.findUnique({ where: { id: member.bookId }, select: { ...progressBookSelect, userId: true } })
   // A book removed from the shelf, or a re-read back at page 1, keeps everything the member already reached.
-  const progress = circleProgress(book && book.userId === userId ? progressPercent(book) : 0, member.notifiedProgress)
+  const own = book && book.userId === userId ? book : null
+  const progress = circleProgress(circlePercent(own), member.notifiedProgress)
+  // Further on than the circle can count, because nobody has said how long their copy is: ask, and don't take a
+  // comment until then, as it would be filed too early in the book.
+  const lengthNeeded = own && needsLength(own) && progressPercent(own) > progress ? progressScale(own) : null
   const isHost = member.buddyRead.hostId === userId
   const club = member.buddyRead.clubId && !isHost ? await clubManagerOf(member.buddyRead.clubId, userId) : null
   // In a club's circle the club's host and co-hosts can run it too: the schedule, finishing it, inviting.
@@ -157,7 +161,7 @@ export async function findMembership(buddyReadId: string, userId: string) {
   // Moderating (deleting comments, removing readers) outlasts the club: an archived club's books stay open
   // for talk (lib/clubLimits.ts finishClubBooks), so its host and co-hosts keep these powers there.
   const canModerate = isHost || !!club?.manager
-  return { member, buddyRead: member.buddyRead, progress, isHost, canManage, canModerate }
+  return { member, buddyRead: member.buddyRead, progress, lengthNeeded, isHost, canManage, canModerate }
 }
 
 // How many readers a club takes: its host's entitlement (lib/entitlements.ts clubMemberLimit, BOO-79), so a
@@ -266,7 +270,7 @@ export async function loadBuddyReadView(buddyReadId: string, viewerId: string) {
       favColour: user.favColour,
       staffBadge: staffBadgeOf(user),
       booksRead: booksReadOf(user),
-      progress: circleProgress(book && book.userId === m.userId ? progressPercent(book) : 0, m.notifiedProgress),
+      progress: circleProgress(book && book.userId === m.userId ? circlePercent(book) : 0, m.notifiedProgress),
       isHost: m.userId === buddyRead.hostId,
       // In a club's book: their role in the club ("host" is the club's host, not whoever started the book).
       clubRole: clubRoles?.get(m.userId) ?? null,
@@ -315,7 +319,8 @@ export async function loadBuddyReadView(buddyReadId: string, viewerId: string) {
     },
     club: club && { id: club.id, name: club.name, inviteCode: club.status === "ACTIVE" ? club.inviteCode : null },
     // clubMuted: a club host muted them (BOO-79), so the page swaps the composer for a note.
-    viewer: { userId: viewerId, progress, isHost, canManage, canModerate, bookId: membership.member.bookId, muted: !!membership.member.mutedAt, clubMuted },
+    // lengthNeeded: their page and the length on their copy, when they've yet to say how long it really is.
+    viewer: { userId: viewerId, progress, lengthNeeded: membership.lengthNeeded, isHost, canManage, canModerate, bookId: membership.member.bookId, muted: !!membership.member.mutedAt, clubMuted },
     memberCap,
     members,
     comments,
@@ -378,7 +383,7 @@ export async function createCircle(book: Book, hostId: string, opts: { startsAt?
     },
   })
   await prisma.buddyReadMember.create({
-    data: { buddyReadId: buddyRead.id, userId: hostId, bookId: book.id, notifiedProgress: progressPercent(book) },
+    data: { buddyReadId: buddyRead.id, userId: hostId, bookId: book.id, notifiedProgress: circlePercent(book) },
   })
   return buddyRead
 }
@@ -484,7 +489,7 @@ export async function joinBuddyRead(buddyRead: BuddyRead, userId: string): Promi
   try {
     await prisma.buddyReadMember.create({
       // Starting from their progress means a book already finished before joining never counts as a finished reading circle.
-      data: { buddyReadId: buddyRead.id, userId, bookId, notifiedProgress: progressPercent(book) },
+      data: { buddyReadId: buddyRead.id, userId, bookId, notifiedProgress: circlePercent(book) },
     })
   } catch (e) {
     // A double click: the other request already joined.
@@ -560,7 +565,7 @@ export async function bumpNotifications(n: { userIds: string[], actorId: string,
 export async function onBuddyReadProgress(userId: string, book: ProgressBook) {
   const memberships = await prisma.buddyReadMember.findMany({ where: { bookId: book.id, userId } })
   if (memberships.length === 0) return
-  const progress = progressPercent(book)
+  const progress = circlePercent(book)
 
   for (const m of memberships) {
     // Finishing means reaching 100% while a member, not joining with the book already done.
