@@ -24,6 +24,8 @@ export type ProgressBook = {
   locations?: number | null
   currentLocation?: number | null
   logsIn?: ProgressEntry | null
+  // When the reader gave their own copy's length; unset, it's a guess (needsLength below).
+  lengthConfirmedAt?: Date | string | null
 }
 
 // How a reader logs one book. Percent, chapters and Kindle locations all store a percent (currentPercent,
@@ -40,6 +42,7 @@ export const progressSelect = {
   audioMinutes: true,
   currentPercent: true,
   logsPercent: true,
+  lengthConfirmedAt: true,
 } as const
 
 // A book runs on minutes only when it says so and its running time is known; otherwise pages, even
@@ -74,6 +77,44 @@ export function progressPercent(book: ProgressBook | null | undefined): number {
   const { current, total } = progressScale(book)
   if (!(total > 0)) return 0
   return roundPercent((current / total) * 100)
+}
+
+// ---- A copy's own length ---------------------------------------------------------------------
+// Page 135 is 33% of the host's 407 pages but 26% of a 510-page copy. A copy starts on a length nobody has
+// checked (the catalogue's, or the host's for someone who joined without the book), which is fine for the
+// reader's own bar. In a circle the percent opens other people's comments, so a page or minute counts there
+// only once the reader has said how long their copy is. A percent they typed, and a finished book, always do.
+
+// Required here, though optional on ProgressBook: a query that forgot it would hold every reader back.
+export type CircleBook = ProgressBook & { lengthConfirmedAt: Date | string | null }
+
+// The place rests on a length the reader hasn't confirmed.
+export function needsLength(book: CircleBook | null | undefined): boolean {
+  if (!book || book.status === "COMPLETED" || book.currentPercent != null || book.lengthConfirmedAt) return false
+  return progressScale(book).total > 0
+}
+
+// How far through a circle counts this copy as being.
+export function circlePercent(book: CircleBook | null | undefined): number {
+  return needsLength(book) ? 0 : progressPercent(book)
+}
+
+// The longest length a copy can be given, in pages or minutes.
+export const LENGTH_MAX = 100_000
+
+// "3:23" or "203" (minutes) → minutes; NaN when it isn't either.
+export function parseClock(raw: string): number {
+  const m = raw.trim().match(/^(\d+):([0-5]?\d)$/)
+  return m ? Number(m[1]) * 60 + Number(m[2]) : raw.trim() ? Number(raw) : NaN
+}
+
+// 203 → "3:23", the way a time field takes it.
+export const toClock = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`
+
+// A length as typed: whole pages, or a running time. Null until it's a real one.
+export function parseLength(raw: string, unit: ProgressUnit): number | null {
+  const n = unit === "MINUTES" ? parseClock(raw) : raw.trim() ? Number(raw) : NaN
+  return Number.isInteger(n) && n > 0 && n <= LENGTH_MAX ? n : null
 }
 
 // Whole-number percent for bars and cards.

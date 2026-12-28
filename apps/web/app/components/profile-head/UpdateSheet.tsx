@@ -6,9 +6,11 @@ import { Check, Loader2, Minus, Plus, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { notify, apiError } from '@/lib/notify'
 import {
-  PERCENT_QUICK_ADDS, QUICK_ADDS, chapterAt, chapterPercent, entryOf, formatMinutes, locationPercent, progressPercent, progressScale, type ProgressEntry,
+  PERCENT_QUICK_ADDS, QUICK_ADDS, chapterAt, chapterPercent, entryOf, locationPercent, parseClock, parseLength, progressPercent, progressScale, toClock, type ProgressEntry,
 } from '@/lib/progress'
 import useBooks from '@/app/hooks/useBooks'
+import useCopyLength from '@/app/hooks/useCopyLength'
+import CopyLengthHint, { LENGTH_QUESTION } from '../books/CopyLengthHint'
 import { refreshAfterBookChange } from '@/app/hooks/refreshAfterBookChange'
 import { useRemindersPrompt } from '@/app/hooks/useEarnMoment'
 import type { AskReason } from '@bookmark/shared/reminders'
@@ -29,15 +31,6 @@ const fieldClass = "h-11 w-full rounded-lg border border-neutral-300 dark:border
 // The sheet's buttons: a full-width 44px target on a phone, the usual size from sm up, all rounded-lg.
 const sheetButton = "h-11 w-full rounded-lg sm:h-9 sm:w-auto"
 const ghostClass = "inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground transition hover:bg-neutral-100 hover:text-foreground disabled:opacity-60 dark:hover:bg-neutral-900 sm:h-9 sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-
-// "3:23" or "203" (minutes) → minutes; NaN when it isn't either.
-const parseTime = (raw: string) => {
-  const m = raw.trim().match(/^(\d+):([0-5]?\d)$/)
-  return m ? Number(m[1]) * 60 + Number(m[2]) : Number(raw)
-}
-
-// 203 → "3:23", the way the time field takes it.
-const toClock = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`
 
 // The body that puts the book back where it was, for Undo.
 const placeOf = (book: Book) => book.currentPercent != null
@@ -62,6 +55,10 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
   const entry = entryOf(book)
   // A book started before its page count was known (Up next's Start) opens on Percent rather than "of ?" pages.
   const [unit, setUnit] = useState<Unit>(entry === 'PERCENT' ? 'percent' : entry === 'CHAPTERS' ? 'chapters' : entry === 'LOCATION' ? 'location' : audio ? 'time' : scale.total ? 'pages' : 'percent')
+  // In a reading circle the length decides which comments open, so a copy nobody has checked asks for its own.
+  const { needed: lengthNeeded, isLoading: lengthLoading } = useCopyLength(book.id)
+  // The percent we'd show rests on that unchecked length, so the other units start empty rather than from it.
+  const guessed = lengthNeeded && book.currentPercent == null && scale.current > 0
   const percentNow = progressPercent(book)
   const [value, setValue] = useState('')
   const [total, setTotal] = useState('')
@@ -79,16 +76,26 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
   useEffect(() => {
     if (unit === 'pages') setValue(String(book.currentPage ?? 0))
     if (unit === 'time') setValue(toClock(book.currentMinute ?? 0))
-    if (unit === 'percent') setValue(String(Math.round(percentNow)))
+    if (unit === 'percent') setValue(guessed ? '' : String(Math.round(percentNow)))
     if (unit === 'chapters') {
       setTotal(book.chapters ? String(book.chapters) : '')
-      setValue(book.chapters ? String(book.currentChapter || chapterAt(percentNow, book.chapters)) : '')
+      setValue(book.chapters && !guessed ? String(book.currentChapter || chapterAt(percentNow, book.chapters)) : '')
     }
     if (unit === 'location') {
       setTotal(book.locations ? String(book.locations) : '')
       setValue(book.currentLocation != null ? String(book.currentLocation) : '')
     }
+    // Not on guessed: it can arrive after the reader has started typing a page. The effect below clears the rest.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unit, book, percentNow])
+  useEffect(() => {
+    if (guessed && (unit === 'percent' || unit === 'chapters')) setValue('')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guessed])
+  // Pages and time are out of the copy's own length, which can be put right here.
+  useEffect(() => {
+    if (unit === 'pages' || unit === 'time') setTotal(lengthLoading || lengthNeeded || !scale.total ? '' : unit === 'time' ? toClock(scale.total) : String(scale.total))
+  }, [unit, lengthLoading, lengthNeeded, scale.total])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -99,8 +106,8 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
   // The stepper and the quick adds (+10 pages, +10%) from the old update modal: they move what's typed, and
   // Save still decides. Held inside 0 (1 for chapters) and the book's own end, where it has one.
   const bump = (by: number) => {
-    const now = unit === 'time' ? parseTime(value) : Number(value)
-    const end = unit === 'percent' ? 100 : unit === 'pages' || unit === 'time' ? scale.total || Infinity : Number(total) || Infinity
+    const now = unit === 'time' ? parseClock(value) : Number(value)
+    const end = unit === 'percent' ? 100 : unit === 'pages' || unit === 'time' ? parseLength(total, scale.unit) ?? Infinity : Number(total) || Infinity
     const next = Math.min(Math.max((Number.isFinite(now) ? now : 0) + by, unit === 'chapters' ? 1 : 0), end)
     setValue(unit === 'time' ? toClock(Math.round(next)) : String(Math.round(next * 100) / 100))
   }
@@ -112,10 +119,16 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
 
   // The body for what's typed, or an error to show.
   const bodyFor = (): Record<string, unknown> | string => {
-    const n = unit === 'time' ? parseTime(value) : Number(value)
+    const n = unit === 'time' ? parseClock(value) : value.trim() ? Number(value) : NaN
     if (!Number.isFinite(n) || n < 0) return "Enter a number"
-    if (unit === 'pages') return { currentPage: Math.round(n) }
-    if (unit === 'time') return { currentMinute: Math.round(n) }
+    if (unit === 'pages' || unit === 'time') {
+      const at = Math.round(n)
+      const length = parseLength(total, scale.unit)
+      // Nothing opens at the very start, so there's no need to ask yet.
+      if (!length && (at > 0 || total.trim())) return LENGTH_QUESTION[scale.unit]
+      if (length && at > length) return unit === 'pages' ? "That's past the last page of your copy" : "That's longer than your audiobook runs"
+      return { ...(unit === 'pages' ? { currentPage: at } : { currentMinute: at }), ...(length && (lengthNeeded || length !== scale.total) && { copyLength: length }) }
+    }
     if (unit === 'percent') return n > 100 ? "That's more than 100%" : { currentPercent: n }
     const t = Number(total)
     if (!(t > 0)) return unit === 'chapters' ? "How many chapters does it have?" : "How many locations does it have?"
@@ -126,6 +139,7 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
 
   const save = async (e?: FormEvent) => {
     e?.preventDefault()
+    if (lengthLoading) return
     const body = bodyFor()
     if (typeof body === 'string') return notify.error(body)
     const before = placeOf(book)
@@ -160,7 +174,13 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
     }
   }
 
-  const of = unit === 'pages' ? `of ${scale.total || '?'}` : unit === 'time' ? `of ${formatMinutes(scale.total)}` : unit === 'percent' ? '%' : null
+  const TOTAL: Partial<Record<Unit, { label: string, placeholder: string }>> = {
+    pages: { label: 'Pages in your copy', placeholder: 'Pages' },
+    time: { label: 'Running time of your audiobook', placeholder: 'h:mm' },
+    chapters: { label: 'Chapters in your edition', placeholder: '14' },
+    location: { label: 'Locations in your edition', placeholder: '5,120' },
+  }
+  const totalField = TOTAL[unit]
 
   return (
     <>
@@ -200,15 +220,22 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
                   placeholder={unit === 'time' ? 'h:mm' : undefined} className={cn(fieldClass, (unit === 'chapters' || unit === 'location') && (unit === 'chapters' ? "pl-10" : "pl-11"))} />
               </label>
               <button type="button" onClick={() => bump(1)} aria-label={`One ${unit === 'percent' ? 'percent' : unit === 'time' ? 'minute' : unit === 'pages' ? 'page' : unit === 'chapters' ? 'chapter' : 'location'} forward`} className={stepClass}><Plus size={16} aria-hidden /></button>
-              {of && <span className="shrink-0 text-sm text-muted-foreground tabular-nums">{of}</span>}
-              {(unit === 'chapters' || unit === 'location') && (
+              {unit === 'percent' && <span className="shrink-0 text-sm text-muted-foreground tabular-nums">%</span>}
+              {totalField && (
                 <>
                   <span className="shrink-0 text-sm text-muted-foreground">of</span>
-                  <input inputMode="numeric" aria-label={unit === 'chapters' ? 'Chapters in your edition' : 'Locations in your edition'} value={total} onChange={(e) => setTotal(e.target.value)}
-                    placeholder={unit === 'chapters' ? '14' : '5,120'} className={cn(fieldClass, "w-24 shrink-0")} />
+                  <input inputMode={unit === 'time' ? 'text' : 'numeric'} aria-label={totalField.label} value={total} onChange={(e) => setTotal(e.target.value)}
+                    // Until we know whether to ask, so a number typed here isn't replaced when the answer comes.
+                    disabled={lengthLoading && (unit === 'pages' || unit === 'time')}
+                    aria-describedby={lengthNeeded && (unit === 'pages' || unit === 'time') ? 'sheet-length-why' : undefined}
+                    placeholder={totalField.placeholder} className={cn(fieldClass, "w-20 shrink-0 sm:w-24")} />
                 </>
               )}
             </div>
+            {lengthNeeded && (unit === 'pages' || unit === 'time') && (
+              <CopyLengthHint id="sheet-length-why" unit={scale.unit} listed={scale.total} disabled={saving} className="mt-3"
+                onUseListed={() => setTotal(audio ? toClock(scale.total) : String(scale.total))} onUsePercent={() => setUnit('percent')} />
+            )}
             {quickAdds.length > 0 && (
               <div className="mt-3 flex gap-1.5">
                 {quickAdds.map((n) => (
@@ -223,7 +250,7 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
             {/* Mark finished is a quiet way out, not a second answer beside Save, so it doesn't read as Cancel. */}
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
               <button type="button" onClick={() => setStep('rate')} className={ghostClass}><Check size={15} aria-hidden />Mark finished</button>
-              <button type="submit" disabled={saving} className={cn(primaryButtonClass, sheetButton)}>
+              <button type="submit" disabled={saving || lengthLoading} className={cn(primaryButtonClass, sheetButton)}>
                 {saving && <Loader2 size={15} className="animate-spin" aria-hidden />}Save
               </button>
             </div>

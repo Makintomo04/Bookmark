@@ -7,6 +7,7 @@ import { EditionFormat } from "@prisma/client";
 import { convertPosition, percentToPosition, progressScale, readLengthsAfterEdit } from "@/lib/progress";
 import { bookFieldsProblem, parseAudioMinutes } from "@/lib/bookInput";
 import { shareableCover } from "@/lib/uploads";
+import { onBuddyReadProgress } from "@/lib/buddyReadsServer";
 
 // A new cover is copied to UploadThing afterwards, by ./cover.
 
@@ -90,6 +91,9 @@ export async function PATCH(request: Request, props: { params: Promise<{ bookId:
   const position = book.currentPercent != null && after.total > 0 ? percentToPosition(book.currentPercent, after.total)
     : moved ? convertPosition(before.current, before.total, after.total) : null
   const open = book.status === "STARTED" || book.status === "PAUSED"
+  // A length the reader changed is their own copy's. Saved as it was, it's no more certain than before; a
+  // switch of format onto a length nobody touched is a guess again.
+  const gaveLength = wantsMinutes ? runningTime !== book.audioMinutes : totalPages !== book.pages
 
   // Ended reads keep the format and length they were read in: a correction reaches the reads of this
   // edition, a switch to another format doesn't (lib/progress.ts readLengthsAfterEdit).
@@ -114,6 +118,7 @@ export async function PATCH(request: Request, props: { params: Promise<{ bookId:
         genre: genre || null,
         progressUnit: wantsMinutes ? "MINUTES" : book.progressUnit ? "PAGES" : undefined,
         audioMinutes: runningTime,
+        ...(gaveLength ? { lengthConfirmedAt: new Date() } : before.unit !== after.unit ? { lengthConfirmedAt: null } : {}),
         ...(position !== null && (wantsMinutes ? { currentMinute: position } : { currentPage: position })),
         // The open read mirrors the book's scale.
         ...(open && {
@@ -131,6 +136,8 @@ export async function PATCH(request: Request, props: { params: Promise<{ bookId:
       }
     })
   })
+  // Their page now counts in the circles this book is in, which can open comments.
+  if (gaveLength) await onBuddyReadProgress(currentUser.id, updatedBook)
   return NextResponse.json(updatedBook)
 }
 export async function DELETE(request: Request, props: { params: Promise<{ bookId: string }> }) {

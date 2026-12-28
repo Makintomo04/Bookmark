@@ -1,4 +1,5 @@
 import { Share } from "react-native";
+import type { ProgressScale } from "@bookmark/shared/progress";
 import type { BuddyReadSchedule, SerializedComment } from "@bookmark/shared/buddyReads";
 import { api } from "@/lib/api";
 import { API_URL } from "@/lib/config";
@@ -73,7 +74,8 @@ export type CircleView = {
   // canManage: the host, or in a club's circle the club's host or a co-host (the schedule, finishing it).
   // canModerate: deleting comments and removing readers, which a club's host and co-hosts keep once it's archived.
   // clubMuted: the club's host or a co-host muted them (BOO-79), so they read along without commenting.
-  viewer: { userId: string; progress: number; isHost: boolean; canManage: boolean; canModerate?: boolean; bookId: string; muted: boolean; clubMuted?: boolean };
+  // lengthNeeded: their place, when they've yet to say how long their copy is, so it doesn't count here yet.
+  viewer: { userId: string; progress: number; lengthNeeded?: ProgressScale | null; isHost: boolean; canManage: boolean; canModerate?: boolean; bookId: string; muted: boolean; clubMuted?: boolean };
   // How many readers it takes: a club's book takes the club's size.
   memberCap?: number;
   members: CircleMember[];

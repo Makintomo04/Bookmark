@@ -19,6 +19,8 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
   if (buddyRead.status === "ARCHIVED") return buddyReadError("This reading circle has ended.", 409);
   // Muted by the club's host or a co-host (BOO-79): reading along, not commenting.
   if (await mutedInCircleClub(buddyRead, currentUser.id)) return buddyReadError(CLUB_MUTED_MESSAGE, 403);
+  // Their place isn't counted yet, so the comment would open to readers who haven't got that far.
+  if (membership.lengthNeeded) return buddyReadError("Say how long your copy is first, so your comment opens at the right point.", 409);
 
   const parsed = await parseBody(req, commentSchema);
   if (parsed.response) return parsed.response;

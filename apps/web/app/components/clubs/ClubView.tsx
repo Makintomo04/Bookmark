@@ -193,7 +193,7 @@ const ClubView: FC<{ id: string, initial: View }> = ({ id, initial }) => {
               )}
             </div>
             {reading.length > 0 ? (
-              <ul className="grid gap-4 md:grid-cols-2">{reading.map((c) => <li key={c.id}><CircleCard circle={c} /></li>)}</ul>
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{reading.map((c) => <li key={c.id}><CircleCard circle={c} /></li>)}</ul>
             ) : (
               <p className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6 text-sm text-muted-foreground">
                 {clubReadingEmpty({ archived, isHost, canManage: viewer.canManage, upcoming: upcoming.length })}
@@ -204,7 +204,7 @@ const ClubView: FC<{ id: string, initial: View }> = ({ id, initial }) => {
           {upcoming.length > 0 && (
             <section aria-labelledby="next-heading" className="flex flex-col gap-3">
               <h2 id="next-heading" className="text-lg font-semibold">Up next</h2>
-              <ul className="grid gap-4 md:grid-cols-2">{upcoming.map((c) => <li key={c.id}><CircleCard circle={c} upcoming /></li>)}</ul>
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{upcoming.map((c) => <li key={c.id}><CircleCard circle={c} upcoming /></li>)}</ul>
             </section>
           )}
 
