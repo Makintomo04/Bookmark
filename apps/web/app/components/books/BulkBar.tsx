@@ -45,6 +45,7 @@ export async function bulk(body: Record<string, unknown>, ids: string[]) {
 
 // The action bar for the shelf's select mode. Only moves with no read history are offered here
 // (Will not read and back); starting or finishing a book stays one book at a time.
+// On a phone it takes the tab bar's place (data-replaces-tab-bar, in globals.css).
 const BulkBar: FC<{ selected: Book[], onDone: () => void, onCancel: () => void }> = ({ selected, onDone, onCancel }) => {
   const { books, mutate: mutateBooks } = useBooks()
   const { mutate: mutateFav } = useFavourite()
@@ -109,8 +110,8 @@ const BulkBar: FC<{ selected: Book[], onDone: () => void, onCancel: () => void }
   }
 
   return (
-    <div role="toolbar" aria-label="Selected books"
-      className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-3xl flex flex-wrap items-center gap-2 rounded-xl border bg-background p-3 shadow-lg">
+    <div role="toolbar" aria-label="Selected books" data-replaces-tab-bar
+      className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-3xl flex flex-wrap items-center gap-2 rounded-xl border bg-background p-3 shadow-lg">
       <p className="text-sm font-medium mr-auto tabular-nums" aria-live="polite">{selected.length === 0 ? "Select books" : `${plural(selected.length)} selected`}</p>
       {wanted > 0 && (
         <Button size="sm" variant="outline" disabled={busy} onClick={() => run({ action: "notInterested" }, (d) => `Moved ${plural(d.updated ?? 0)} to Will not read`)}>
