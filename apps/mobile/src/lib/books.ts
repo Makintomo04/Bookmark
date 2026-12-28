@@ -32,6 +32,7 @@ export interface Book extends ProgressBook {
   completedAt: string | null;
   stoppedAt: string | null;
   workKey: string | null;
+  pageWorkId?: string | null;
   recommendedBy: string | null;
 }
 

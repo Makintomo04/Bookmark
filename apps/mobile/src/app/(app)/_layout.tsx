@@ -49,6 +49,8 @@ export default function AppLayout() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="book/[id]" options={{ title: "" }} />
+        <Stack.Screen name="books/[key]/index" options={{ title: "" }} />
+        <Stack.Screen name="books/[key]/reviews" options={{ title: "Reviews" }} />
         <Stack.Screen name="add-book" options={{ title: "Add a book", presentation: "modal" }} />
         <Stack.Screen name="book/edit/[id]" options={{ title: "Edit details" }} />
         <Stack.Screen name="shelf/[shelf]" options={{ title: "" }} />

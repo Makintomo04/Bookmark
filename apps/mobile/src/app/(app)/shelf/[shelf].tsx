@@ -20,6 +20,7 @@ import { Notice } from "@/components/ui/Notice";
 import { Sheet } from "@/components/ui/Sheet";
 import { Text } from "@/components/ui/Text";
 import { shelfPageKey, type Book, type ShelfOptions, type ShelfPage } from "@/lib/books";
+import { hasBookPage, openBookPage } from "@/lib/bookPage";
 import { useTheme } from "@/lib/theme";
 
 // One shelf (/shelf/finished), or every shelf (/shelf/all), as a grid: the Library tab's See all and its
@@ -285,16 +286,16 @@ export default function ShelfScreen() {
   );
 }
 
-// A cover and its title; searching every shelf, the shelf it's on as well. Another reader's books don't open
-// (book pages are for your own copies), as on their profile.
+// A cover and its title; searching every shelf, the shelf it's on as well. Another reader's book
+// opens its page, as on their profile; your own opens your copy.
 function Tile({ book, width, accent, showShelf, readOnly }: { book: Book; width: number; accent: string; showShelf: boolean; readOnly: boolean }) {
   const shelf = SHELF_TITLE[shelfOf(book.status)];
   if (readOnly) {
     return (
-      <View style={{ width, gap: 6 }} accessible accessibilityLabel={`${book.title} by ${book.author}`}>
+      <Pressable accessibilityRole={hasBookPage(book) ? "link" : undefined} accessibilityLabel={`${book.title} by ${book.author}`} disabled={!hasBookPage(book)} onPress={() => openBookPage(book)} style={{ width, gap: 6 }}>
         <BookCover book={book} width={width} />
         <Text variant="small" numberOfLines={2}>{book.title}</Text>
-      </View>
+      </Pressable>
     );
   }
   return (

@@ -5,7 +5,7 @@ import { EyeOff, SlidersHorizontal } from "lucide-react-native";
 import { joinLabels } from "@bookmark/shared/genres";
 import { BookCover } from "@/components/books/BookCover";
 import { Text } from "@/components/ui/Text";
-import { openOrAdd, tileAction, useOnShelf } from "@/lib/discover";
+import { openBook, tileAction, useOnShelf } from "@/lib/discover";
 import type { FoundBook } from "@/lib/useBookSearch";
 import { useTheme } from "@/lib/theme";
 
@@ -48,7 +48,7 @@ export function GenrePicks({ placement, onHide }: { placement: "shelf" | "discov
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: 12 }}
         renderItem={({ item: book, index }) => (
-          <Pressable accessibilityRole="button" accessibilityLabel={`${book.title} by ${book.author}. ${tileAction(onShelf(index))}`} onPress={() => openOrAdd(book, onShelf(index))} style={styles.book}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${book.title} by ${book.author}. ${tileAction(book, onShelf(index))}`} onPress={() => openBook(book, onShelf(index))} style={styles.book}>
             <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={100} />
             <Text variant="small" numberOfLines={2}>{book.title}</Text>
             {onShelf(index) && <Text variant="small" style={{ color: colors.mutedForeground }}>On your shelf</Text>}

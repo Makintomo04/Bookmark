@@ -23,6 +23,8 @@ import { Text } from "@/components/ui/Text";
 import { TextField } from "@/components/ui/TextField";
 import { ApiError, api } from "@/lib/api";
 import { goBack } from "@/lib/navigation";
+import { hasBookPage, openBookPage } from "@/lib/bookPage";
+import { paceText } from "@/lib/pace";
 import { bookSeriesKey, type BookSeries } from "@/lib/series";
 import { formatDay, saveBook, useBook, type Book, type BookAction, type BookRead } from "@/lib/books";
 import { useTheme } from "@/lib/theme";
@@ -32,8 +34,6 @@ import { useTheme } from "@/lib/theme";
 // sending it to a friend and its reading circles follow in the port.
 
 const REVIEW_MAX = 2000;
-// Pauses skew the rate early on, so wait for a week of reading before guessing (the web's PACE_MIN_DAYS).
-const PACE_MIN_DAYS = 7;
 const plural = (n: number, word: string) => `${n.toLocaleString("en-GB")} ${n === 1 ? word : `${word}s`}`;
 const clamp = (n: number, max: number) => Math.max(0, Math.min(max, n));
 
@@ -224,14 +224,7 @@ function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
     : percentMode ? `${Math.abs(delta)}% ${delta > 0 ? "since" : "back from"} your last update`
     : delta > 0 ? `${onMinutes ? formatMinutes(delta) : plural(delta, "page")} since your last update`
     : `${onMinutes ? formatMinutes(-delta) : plural(-delta, "page")} back from your last update`;
-  const daysReading = book.startedAt ? (Date.now() - new Date(book.startedAt).getTime()) / 86_400_000 : 0;
-  const daysLeft = status === "STARTED" && !finished && hasPageCount && startPage > 0 && page > 0 && page < pages && daysReading >= PACE_MIN_DAYS
-    ? Math.round((pages - page) / (page / daysReading)) : null;
-  const paceText = daysLeft === null ? ""
-    : daysLeft < 1 ? "Less than a day left at your pace"
-    : daysLeft < 14 ? `About ${daysLeft === 1 ? "a day" : `${daysLeft} days`} left at your pace`
-    : daysLeft < 60 ? `About ${plural(Math.round(daysLeft / 7), "week")} left at your pace`
-    : `About ${plural(Math.round(daysLeft / 30), "month")} left at your pace`;
+  const pace = finished ? "" : paceText(book, page);
 
   const primaryLabel = status === "NOT_STARTED" ? (onMinutes ? "Start listening" : "Start reading")
     : isClosed ? "Save"
@@ -282,8 +275,9 @@ function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
           <AuthorNames author={book.author} />
           {meta ? <Text variant="small">{meta}</Text> : null}
           <BookSeriesPlace bookId={book.id} />
-          <View style={{ alignItems: "flex-start" }}>
-            <Button title="Edit details" variant="ghost" disabled={saving} onPress={() => router.push(`/book/edit/${book.id}`)} />
+          <View style={styles.bookLinks}>
+            {hasBookPage(book) && <Button title="About this book" variant="outline" size="sm" onPress={() => openBookPage(book)} />}
+            <Button title="Edit details" variant="outline" size="sm" disabled={saving} onPress={() => router.push(`/book/edit/${book.id}`)} />
           </View>
         </View>
       </View>
@@ -347,7 +341,7 @@ function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
             ))}
           </View>
           {deltaText ? <Text variant="small" accessibilityLiveRegion="polite">{deltaText}</Text> : null}
-          {paceText ? <Text variant="small">{paceText}</Text> : null}
+          {pace ? <Text variant="small">{pace}</Text> : null}
           {/* Kindle books often end in acknowledgements and a preview of the next book, from about 97%. */}
           {(value === max || (percentMode && value >= NEARLY_FINISHED_PERCENT)) && !finished && (
             <Button
@@ -424,13 +418,14 @@ function BookEditor({ book }: { book: Book & { rereading?: boolean } }) {
         {status === "NOT_STARTED" && <Button title="Move to Will not read" variant="ghost" disabled={saving} onPress={() => run({ action: "notInterested" })} />}
       </View>
 
-      <BookSeriesSection bookId={book.id} accent={accent} />
+      <BookSeriesSection bookId={book.id} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   bookRow: { flexDirection: "row", gap: 16, alignItems: "flex-start" },
+  bookLinks: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 },
   numberRow: { flexDirection: "row", alignItems: "baseline", gap: 10 },
   labelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   bigNumber: { fontSize: 44, minWidth: 64, borderBottomWidth: 2, paddingHorizontal: 4, paddingVertical: 0 },
@@ -452,10 +447,10 @@ function BookSeriesPlace({ bookId }: { bookId: string }) {
 
 // "In this series": the series' books in order and Follow series (one request, shared with the line above).
 // A server from before the section sends no books, so it falls back to Follow series alone.
-function BookSeriesSection({ bookId, accent }: { bookId: string; accent: string }) {
+function BookSeriesSection({ bookId }: { bookId: string }) {
   const { data } = useSWR<BookSeries>(bookSeriesKey(bookId));
   const series = data?.series;
   if (!series) return null;
   if (!series.track) return <FollowSeries name={series.name} author={series.author} following={series.isFollowing} refreshKey={bookSeriesKey(bookId)} />;
-  return <SeriesSection track={series.track} workId={series.workId ?? null} position={series.position} refreshKey={bookSeriesKey(bookId)} accent={accent} />;
+  return <SeriesSection track={series.track} workId={series.workId ?? null} position={series.position} refreshKey={bookSeriesKey(bookId)} />;
 }
