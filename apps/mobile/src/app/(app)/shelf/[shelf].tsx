@@ -20,6 +20,9 @@ import { Notice } from "@/components/ui/Notice";
 import { Sheet } from "@/components/ui/Sheet";
 import { Text } from "@/components/ui/Text";
 import { shelfPageKey, type Book, type ShelfOptions, type ShelfPage } from "@/lib/books";
+import { remember, useOffline } from "@/lib/offline";
+import { OfflineNote } from "@/components/library/OfflineNote";
+import { hasBookPage, openBookPage } from "@/lib/bookPage";
 import { useTheme } from "@/lib/theme";
 
 // One shelf (/shelf/finished), or every shelf (/shelf/all), as a grid: the Library tab's See all and its
@@ -64,7 +67,17 @@ export default function ShelfScreen() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  const { data, error, isLoading, isValidating, size, setSize, mutate } = useSWRInfinite<ShelfPage>(shelfPageKey(filter, reader), fetcher);
+  // Your own shelf, opened as it is (no search or filter), keeps its first page on the phone (BOO-105). The
+  // infinite list doesn't see the app's SWRConfig (above), so the copy is handed to it here, and each fresh
+  // first page saved; remember skips any key it doesn't keep.
+  const firstKey = shelfPageKey(filter, reader)(0, null)!;
+  const savedFirst = useOffline((s) => (reader ? undefined : (s.saved[firstKey]?.data as ShelfPage | undefined)));
+  const { data, error, isLoading, isValidating, size, setSize, mutate } = useSWRInfinite<ShelfPage>(shelfPageKey(filter, reader), fetcher, { fallbackData: savedFirst ? [savedFirst] : undefined });
+  const fresh = data?.[0];
+  useEffect(() => {
+    if (!reader && fresh && fresh !== savedFirst) remember(firstKey, fresh);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fresh]);
   // A new search starts from an empty first page: keep showing the last results (and menus) until it lands,
   // so the grid doesn't blank between keystrokes.
   const last = useRef<{ pages: ShelfPage[]; options: ShelfOptions | null; counts: ShelfPage["counts"] | null }>({ pages: [], options: null, counts: null });
@@ -219,6 +232,7 @@ export default function ShelfScreen() {
           </Pressable>
         )}
       </View>
+      {!reader && <OfflineNote savedKey={savedFirst ? firstKey : undefined} />}
       {error && !data && (
         <View style={{ gap: 8 }}>
           <Notice tone="error" message="We couldn't load this shelf. Check your connection." />
@@ -285,16 +299,16 @@ export default function ShelfScreen() {
   );
 }
 
-// A cover and its title; searching every shelf, the shelf it's on as well. Another reader's books don't open
-// (book pages are for your own copies), as on their profile.
+// A cover and its title; searching every shelf, the shelf it's on as well. Another reader's book
+// opens its page, as on their profile; your own opens your copy.
 function Tile({ book, width, accent, showShelf, readOnly }: { book: Book; width: number; accent: string; showShelf: boolean; readOnly: boolean }) {
   const shelf = SHELF_TITLE[shelfOf(book.status)];
   if (readOnly) {
     return (
-      <View style={{ width, gap: 6 }} accessible accessibilityLabel={`${book.title} by ${book.author}`}>
+      <Pressable accessibilityRole={hasBookPage(book) ? "link" : undefined} accessibilityLabel={`${book.title} by ${book.author}`} disabled={!hasBookPage(book)} onPress={() => openBookPage(book)} style={{ width, gap: 6 }}>
         <BookCover book={book} width={width} />
         <Text variant="small" numberOfLines={2}>{book.title}</Text>
-      </View>
+      </Pressable>
     );
   }
   return (

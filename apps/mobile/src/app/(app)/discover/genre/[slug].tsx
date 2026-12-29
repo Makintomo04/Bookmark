@@ -6,12 +6,12 @@ import { BookCover } from "@/components/books/BookCover";
 import { ListCard } from "@/components/discover/ListCard";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
-import { openOrAdd, tileAction, useOnShelf, type ListSummary } from "@/lib/discover";
+import { openBook, tileAction, useOnShelf, type ListSummary } from "@/lib/discover";
 import type { FoundBook } from "@/lib/useBookSearch";
 import { useTheme } from "@/lib/theme";
 
 // One genre (the web's /discover/genre/<slug>): Bookmark's picks and readers' lists, then what's
-// trending on Open Library. Tap a book to add it.
+// trending on Open Library. Tap a book for its page.
 export default function Genre() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { colors, radii } = useTheme();
@@ -37,7 +37,7 @@ export default function Genre() {
           <Text variant="title">Trending</Text>
           <View style={styles.grid}>
             {data.books.map((book, i) => (
-              <Pressable key={`${book.workKey ?? book.title}-${i}`} accessibilityRole="button" accessibilityLabel={`${book.title} by ${book.author}. ${tileAction(onShelf(i))}`} onPress={() => openOrAdd(book, onShelf(i))} style={styles.book}>
+              <Pressable key={`${book.workKey ?? book.title}-${i}`} accessibilityRole="button" accessibilityLabel={`${book.title} by ${book.author}. ${tileAction(book, onShelf(i))}`} onPress={() => openBook(book, onShelf(i))} style={styles.book}>
                 <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={100} />
                 <Text variant="small" numberOfLines={2}>{book.title}</Text>
                 {onShelf(i) && <Text variant="small" style={{ color: colors.mutedForeground }}>On your shelf</Text>}

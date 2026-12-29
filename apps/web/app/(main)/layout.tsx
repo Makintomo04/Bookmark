@@ -1,8 +1,6 @@
 
 import Header from "@/app/components/Header";
 import EditProfileModal from "../components/modals/EditProfileModal";
-import getCurrentUser from "../actions/getCurrentUser";
-import { getSession, useSession } from "next-auth/react";
 import { Metadata } from "next";
 import BookUpdateModal from "../components/modals/BookUpdateModal";
 import BookEntryModal from "../components/modals/BookEntryModal";
@@ -18,10 +16,11 @@ import JoinPromptModal from "../components/modals/JoinPromptModal";
 import UpgradePromptModal from "../components/modals/UpgradePromptModal";
 import TierPreviewBadge from "../components/dev/TierPreviewBadge";
 import Footer from "../components/footer/Footer";
+import PhoneFooterGate from "../components/footer/PhoneFooterGate";
+import TabBar from "../components/TabBar";
 import RoleWelcome from "../components/staff/RoleWelcome";
 import RouteTrail from "../components/RouteTrail";
 import { Suspense } from "react";
-import { useRouter } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -48,10 +47,13 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <Suspense fallback={null}><RouteTrail/></Suspense>
         <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex-grow pb-16">{children}</main>
-      <hr/>
-      <Footer/>
+      <main className="flex-grow pb-[calc(4rem+var(--screen-bottom))]">{children}</main>
+      <PhoneFooterGate>
+        <hr/>
+        <Footer/>
+      </PhoneFooterGate>
         </div>
+        <TabBar/>
     </div>
   )
 }

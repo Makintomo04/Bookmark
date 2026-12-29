@@ -17,8 +17,9 @@ export default function Toaster() {
     <Sonner
       position="bottom-center"
       theme={resolvedTheme === "light" ? "light" : "dark"}
-      offset={16}
-      mobileOffset={12}
+      // Clear of the phone tab bar and the home bar (globals.css).
+      offset={{ top: 16, right: 16, left: 16, bottom: "calc(16px + var(--screen-bottom))" }}
+      mobileOffset={{ top: 12, right: 12, left: 12, bottom: "calc(12px + var(--screen-bottom))" }}
       gap={8}
       visibleToasts={3}
       // Inherit Inter from <body> instead of sonner's system stack. Wider than sonner's 356px, so a long book title

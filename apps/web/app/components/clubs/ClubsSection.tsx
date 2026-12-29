@@ -66,7 +66,7 @@ const ClubsSection: FC = () => {
         )}
       </div>
       {clubs.length > 0 && (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {clubs.map((c) => <li key={c.id}><ClubCard club={c} /></li>)}
         </ul>
       )}

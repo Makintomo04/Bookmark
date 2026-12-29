@@ -5,13 +5,15 @@ import { earnMomentFor } from "@/lib/earnMomentServer";
 import { progressTriggers } from "@/lib/achievementTriggers";
 import { onBuddyReadProgress } from "@/lib/buddyReadsServer";
 import { OPEN_READ_STATUSES, RATING_ERROR, RESHELVE_TARGETS, optionalDaySchema, ratingInputSchema, readFromBook, reshelvedFields } from "@/lib/readHistory";
-import { lengthSnapshot, progressScale } from "@/lib/progress";
-import { positionFromBody } from "@/lib/progressPayload";
+import { LENGTH_MAX, lengthSnapshot, progressScale } from "@/lib/progress";
+import { lengthFields, lengthProblem, positionFromBody } from "@/lib/progressPayload";
+import { applyCopyLength } from "@/lib/copyLength";
 import { editionPageCount } from "@/lib/catalog/pageCount";
 import { Prisma, type ActivityType, type Book, type Status } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ASK_HABIT_DAYS, type AskReason } from "@bookmark/shared/reminders";
+import { isStaleProgress, progressMoment } from "@bookmark/shared/offlineShelf";
 
 const ACTIONS = ["start", "progress", "complete", "rate", "pause", "resume", "dnf", "restart", "wantToRead", "notInterested", "reshelve"] as const
 type Action = typeof ACTIONS[number]
@@ -81,6 +83,8 @@ const bodySchema = z.object({
   currentChapter: z.number().int().min(1).max(1000).optional(),
   locations: z.number().int().min(1).max(1_000_000).optional(),
   currentLocation: z.number().int().min(0).max(1_000_000).optional(),
+  // How long the reader's own copy is, in pages or minutes, answered with the first page logged in a circle.
+  copyLength: z.number().int().min(1).max(LENGTH_MAX).optional(),
   rating: ratingInputSchema.optional(),
   review: z.string().max(2000, "Review must be 2000 characters or fewer").optional(),
   // Spoiler reviews show collapsed behind a click-to-reveal; private ones only to the reader (lib/privacy.ts).
@@ -93,6 +97,9 @@ const bodySchema = z.object({
   // complete defaults to today; reshelve falls back to finishedThisYear.
   finishedOn: optionalDaySchema.optional(),
   startedOn: optionalDaySchema.optional(),
+  // progress logged on a phone without a connection and sent later (BOO-105): when the reader logged it, so the
+  // reading day and progressAt are theirs rather than the moment it arrived (@bookmark/shared/offlineShelf).
+  loggedAt: z.string().datetime({ offset: true }).optional(),
   // Older clients sent flags instead of an action.
   isStarted: z.boolean().optional(),
   isComplete: z.boolean().optional(),
@@ -135,13 +142,18 @@ export async function POST(req: Request) {
   const body = parsed.data
   const { id, rating, review, reviewSpoiler, reviewPrivate } = body
 
-  const book = await prisma.book.findUnique({ where: { id } })
-  if (!book) {
+  const stored = await prisma.book.findUnique({ where: { id } })
+  if (!stored) {
     return NextResponse.json({ error: 'Book Not Found' }, { status: 404 })
   }
-  if (book.userId !== currentUser.id) {
+  if (stored.userId !== currentUser.id) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
+  // Their copy's own length comes first, so the place sent with it is measured (and held) against that.
+  const shortBy = body.copyLength && lengthProblem(stored, body.copyLength, body)
+  if (shortBy) return NextResponse.json({ error: shortBy }, { status: 400 })
+  const ownLength = body.copyLength ? lengthFields(stored, body.copyLength, new Date()) : null
+  const book: Book = { ...stored, ...ownLength }
 
   const action = body.action ?? legacyAction(body, book.status)
   if (!action) {
@@ -175,6 +187,13 @@ export async function POST(req: Request) {
   const filledPages = (action === "start" || action === "restart") && !book.pages && !onMinutes ? await editionPageCount(book.editionId) : null
 
   const now = new Date()
+  // A late progress save: skipped when the book has moved on since (logged on the web or another phone),
+  // otherwise dated when the reader logged it. Only progress can arrive late; other actions ignore it.
+  const loggedAt = action === "progress" && body.loggedAt ? new Date(body.loggedAt) : undefined
+  if (isStaleProgress(loggedAt, book.progressAt)) {
+    return NextResponse.json({ error: "Newer progress was logged since.", code: "stale" }, { status: 409 })
+  }
+  const moment = progressMoment(loggedAt, now)
   const ratingForRead = rating !== undefined ? rating : book.rating
   if (body.startedOn && body.finishedOn && body.startedOn > body.finishedOn) {
     return NextResponse.json({ error: "The start date is after the finish date" }, { status: 400 })
@@ -190,6 +209,7 @@ export async function POST(req: Request) {
   try {
     updated = await prisma.$transaction(async (tx) => {
       let data: Prisma.BookUpdateInput = {}
+      if (ownLength) await applyCopyLength(tx, stored, ownLength)
       switch (action) {
         case "start":
         case "restart":
@@ -274,7 +294,8 @@ export async function POST(req: Request) {
         }
       }
       // When the reader last moved their place in the book (lib/recap.ts tells a book left untouched by it).
-      if (action === "start" || action === "restart" || action === "progress" || action === "resume") data.progressAt = now
+      if (action === "start" || action === "restart" || action === "resume") data.progressAt = now
+      if (action === "progress") data.progressAt = moment.at
       if (body.logsPercent !== undefined) data.logsPercent = body.logsPercent
       if (body.logsIn !== undefined) {
         data.logsIn = body.logsIn
@@ -291,7 +312,7 @@ export async function POST(req: Request) {
       if (reviewPrivate !== undefined) data.reviewPrivate = reviewPrivate
       // Matching the status we checked makes a concurrent change (another tab, a double submit) fail
       // with P2025 and roll the whole transaction back, instead of opening two reads.
-      return tx.book.update({ where: { id: book.id, status: book.status }, data })
+      return tx.book.update({ where: { id: book.id, status: book.status }, data: { ...ownLength, ...data } })
     })
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
@@ -326,6 +347,8 @@ export async function POST(req: Request) {
       rated: activities.includes("RATED_BOOK"),
       reviewed: activities.includes("REVIEWED_BOOK"),
     }),
+    // A late progress save counts for the day it was logged, or for no day when it's over a week old.
+    ...(action === "progress" && { readingAt: moment.readingDay ? moment.at : null }),
   })
   // What this save earned, sent back with the book so the app can celebrate it there and then.
   const finished = action === "complete" || (action === "reshelve" && to === "COMPLETED")

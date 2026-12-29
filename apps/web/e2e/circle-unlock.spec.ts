@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { addBookAndStartCircle, chooseUsername, copyInvite, logProgress, newReader, readerContext, register, signUpAndOnboard } from "./helpers"
+import { addBookAndStartCircle, chooseUsername, copyInvite, expectNoSidewaysScroll, logProgress, newReader, readerContext, register, signUpAndOnboard } from "./helpers"
 
 // Flow 2: the spoiler lock. A comment posted at 50% stays hidden from a reader who hasn't got there,
 // and opens once they log progress past it.
@@ -36,8 +36,9 @@ test("a second reader joins through the invite and posts; the host unlocks it by
   await reminders.getByRole("button", { name: "Not now" }).click()
   await expect(reminders).toBeHidden()
 
-  // Halfway through, then a comment, which is pinned where the guest is.
-  await logProgress(guest, 150)
+  // Their copy is longer than the host's 300 pages, so page 200 is halfway, not two thirds. Then a comment, which
+  // is pinned where the guest is.
+  await logProgress(guest, 200, { ofPages: 400 })
   // The circle refetches once the shelf has, which can wait behind another route's first compile on CI.
   await expect(guest.getByText("You're at 50%.")).toBeVisible({ timeout: 60_000 })
   const comment = `Did not see that twist coming (${guestReader.username})`
@@ -53,6 +54,11 @@ test("a second reader joins through the invite and posts; the host unlocks it by
   await logProgress(host, 200)
   await expect(host.getByText(comment)).toBeVisible({ timeout: 60_000 })
   await expect(host.getByText(/comment ahead at/)).toHaveCount(0)
+
+  // The list of circles fits the screen, a long title included.
+  await host.goto("/circles")
+  await expect(host.getByRole("heading", { name: "Reading now" })).toBeVisible()
+  await expectNoSidewaysScroll(host)
 
   await hostContext.close()
   await guestContext.close()

@@ -3,6 +3,7 @@ import useSWR from "swr";
 import { api } from "@/lib/api";
 import type { Person } from "@/lib/social";
 import type { FoundBook } from "@/lib/useBookSearch";
+import { hasBookPage, openBookPage } from "@/lib/bookPage";
 
 // Discover's lists and picks, as the API serves them (the web's lib/lists.ts summaries).
 
@@ -36,7 +37,7 @@ export interface DiscoverHome {
 
 // The reader's copy of a book shown on a page, if they have one: its id and shelf.
 export type ShelfCopy = { bookId: string; status: string } | null;
-type Shelvable = { title: string; author: string; workKey?: string | null };
+type Shelvable = { title: string; author: string; workKey?: string | null; pageWorkId?: string | null };
 const ON_SHELF_MAX = 200;
 
 // Which of a row of books the reader already has (POST /api/books/on-shelf), so a tile says "On your shelf"
@@ -48,19 +49,21 @@ export function useOnShelf(books: Shelvable[] | undefined): (index: number) => S
   return (index) => data?.books[index] ?? null;
 }
 
-// A book tile's press: the reader's copy if they have it, else Add a book.
-export function openOrAdd(book: Shelvable & { coverUrl?: string | null; pages?: number | null }, copy: ShelfCopy) {
+// A book tile's press: the book's page. One without a page (typed in by hand) opens the reader's copy, or Add a book.
+export function openBook(book: Shelvable & { coverUrl?: string | null; pages?: number | null }, copy: ShelfCopy) {
+  if (openBookPage(book)) return;
   if (copy) router.push(`/book/${copy.bookId}` as never);
   else addBook(book);
 }
 
 // The end of a tile's label for screen readers: what pressing it does.
-export const tileAction = (copy: ShelfCopy) => (copy ? "On your shelf. Open it." : "Add it.");
+export const tileAction = (book: Shelvable, copy: ShelfCopy) => (copy ? "On your shelf. Open it." : hasBookPage(book) ? "Open it." : "Add it.");
 
 // Opens Add a book on this book, ready to choose a shelf (`shelf` picks which one starts selected).
-export function addBook(book: { title: string; author: string; coverUrl?: string | null; pages?: number | null; workKey?: string | null }, shelf?: "STARTED" | "NOT_STARTED") {
+export function addBook(book: { title: string; author: string; coverUrl?: string | null; pages?: number | null; workKey?: string | null }, shelf?: "STARTED" | "NOT_STARTED" | "COMPLETED", startCircle = false) {
   const params = new URLSearchParams({ title: book.title, author: book.author });
   if (shelf) params.set("shelf", shelf);
+  if (startCircle) params.set("startCircle", "1");
   if (book.coverUrl) params.set("coverUrl", book.coverUrl);
   if (book.pages) params.set("pages", String(book.pages));
   if (book.workKey) params.set("workKey", book.workKey);

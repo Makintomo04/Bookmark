@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/Button";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { ApiError } from "@/lib/api";
+import { hasBookPage, openBookPage } from "@/lib/bookPage";
 import { profileKey, setBlocked, toggleFollow } from "@/lib/social";
 import { useTheme } from "@/lib/theme";
 
@@ -26,6 +27,9 @@ import { useTheme } from "@/lib/theme";
 
 type PublicBook = {
   id: string;
+  // Its page's keys (lib/bookPage.ts).
+  workKey?: string | null;
+  pageWorkId?: string | null;
   title: string;
   author: string;
   coverImage: string;
@@ -233,13 +237,13 @@ function Reading({ profile }: { profile: Profile }) {
         <View style={{ gap: 10 }}>
           <Text variant="title">Reading now</Text>
           {reading.map((b) => (
-            <View key={b.id} style={styles.readingRow}>
+            <Pressable key={b.id} accessibilityRole={hasBookPage(b) ? "link" : undefined} disabled={!hasBookPage(b)} onPress={() => openBookPage(b)} style={({ pressed }) => [styles.readingRow, pressed && { opacity: 0.8 }]}>
               <BookCover book={b} width={48} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text numberOfLines={2}>{b.title}</Text>
                 <Text variant="small">{b.author} · {progressWhole(b)}%</Text>
               </View>
-            </View>
+            </Pressable>
           ))}
         </View>
       )}
@@ -251,13 +255,13 @@ function Reading({ profile }: { profile: Profile }) {
           <SectionHeading title="Reviews" total={profile.reviewCount ?? reviews.length} onSeeAll={(profile.reviewCount ?? 0) > reviews.length ? () => router.push(`/u/${encodeURIComponent(profile.username)}/reviews`) : undefined} />
           {reviews.map((b) => (
             <View key={b.id} style={{ gap: 6 }}>
-              <View style={styles.readingRow}>
+              <Pressable accessibilityRole={hasBookPage(b) ? "link" : undefined} disabled={!hasBookPage(b)} onPress={() => openBookPage(b)} style={({ pressed }) => [styles.readingRow, pressed && { opacity: 0.8 }]}>
                 <BookCover book={b} width={36} />
                 <View style={{ flex: 1 }}>
                   <Text numberOfLines={1}>{b.title}</Text>
                   {b.rating ? <StarRating value={b.rating} size={14} /> : null}
                 </View>
-              </View>
+              </Pressable>
               <ReviewText review={b.review!} spoiler={b.reviewSpoiler} />
               <ReportReview bookId={b.id} />
             </View>
@@ -305,10 +309,10 @@ function CoverRow({ title, books, total, accent, onSeeAll }: { title: string; bo
         windowSize={3}
         removeClippedSubviews
         renderItem={({ item }) => (
-          <View style={{ width: COVER, gap: 4 }} accessible accessibilityLabel={`${item.title} by ${item.author}`}>
+          <Pressable accessibilityRole={hasBookPage(item) ? "link" : undefined} accessibilityLabel={`${item.title} by ${item.author}`} disabled={!hasBookPage(item)} onPress={() => openBookPage(item)} style={({ pressed }) => [{ width: COVER, gap: 4 }, pressed && { opacity: 0.8 }]}>
             <BookCover book={item} width={COVER} />
             <Text variant="small" numberOfLines={2}>{item.title}</Text>
-          </View>
+          </Pressable>
         )}
       />
     </View>

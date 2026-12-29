@@ -7,7 +7,9 @@ import { Check, Ellipsis, Lock, Share2, UserPlus } from "lucide-react-native";
 import { BUDDY_READ_EMOJI, BUDDY_READ_MAX_MEMBERS, BUDDY_READ_REFRESH_MS, COMMENT_MAX, COMMENT_REPORT_REASONS, formatPercent, trackRows, type BuddyReadSchedule, type SerializedComment, type UnlockedComment } from "@bookmark/shared/buddyReads";
 import { CLUB_MUTED_MESSAGE } from "@bookmark/shared/clubs";
 import { DEFAULT_COLOUR } from "@bookmark/shared/profile";
+import { formatMinutes, parseLength, type ProgressScale } from "@bookmark/shared/progress";
 import { BookCover } from "@/components/books/BookCover";
+import { CopyLength, LENGTH_QUESTION } from "@/components/books/CopyLength";
 import { FriendsPicker } from "@/components/circles/FriendsPicker";
 import { Avatar } from "@/components/profile/Avatar";
 import { StaffSeal } from "@/components/profile/StaffSeal";
@@ -19,7 +21,7 @@ import { Text } from "@/components/ui/Text";
 import { TextField } from "@/components/ui/TextField";
 import { ApiError, api } from "@/lib/api";
 import { goBack } from "@/lib/navigation";
-import { formatDay } from "@/lib/books";
+import { formatDay, refreshAfterBookChange } from "@/lib/books";
 import { shareInvite, type CircleMember, type CircleView } from "@/lib/circles";
 import { shareClubInvite } from "@/lib/clubs";
 import { useTheme } from "@/lib/theme";
@@ -107,7 +109,10 @@ export default function CircleScreen() {
       <Discussion circleId={buddyRead.id} comments={comments} progress={viewer.progress} isHost={viewer.canModerate ?? viewer.canManage} onReply={setReplyTo} onChange={() => mutate()} />
       {/* A finished book stays open for talk, as on the web; only an archived one is closed. */}
       {!archived && viewer.clubMuted && <Notice message={CLUB_MUTED_MESSAGE} />}
-      {!archived && !viewer.clubMuted && (
+      {!archived && !viewer.clubMuted && viewer.lengthNeeded && (
+        <LengthPrompt bookId={viewer.bookId} place={viewer.lengthNeeded} onSaved={() => mutate()} />
+      )}
+      {!archived && !viewer.clubMuted && !viewer.lengthNeeded && (
         <Composer circleId={buddyRead.id} progress={viewer.progress} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} onPosted={() => { setReplyTo(null); void mutate(); }} />
       )}
 
@@ -362,6 +367,36 @@ function ReportComment({ circleId, commentId, onDone }: { circleId: string; comm
       </View>
       {error && <Text variant="small">{error}</Text>}
       <Button title="Cancel" variant="ghost" disabled={!!sending} onPress={() => onDone(false)} />
+    </View>
+  );
+}
+
+// For someone who came to the circle partway through the book: until they say how long their copy is, their page
+// doesn't count here, so nothing opens and there's nowhere to pin a comment (the web's LengthPrompt).
+function LengthPrompt({ bookId, place, onSaved }: { bookId: string; place: ProgressScale; onSaved: () => void }) {
+  const [value, setValue] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    const length = parseLength(value, place.unit);
+    if (!length) return setError(LENGTH_QUESTION[place.unit]);
+    setSaving(true);
+    setError(null);
+    try {
+      await api.post(`/api/books/${bookId}/length`, { length });
+      void refreshAfterBookChange();
+      onSaved();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Couldn't save that. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <View style={{ gap: 8 }}>
+      <Text variant="title">{place.unit === "MINUTES" ? `You’re ${formatMinutes(place.current)} in` : `You’re on page ${place.current}`}</Text>
+      <CopyLength unit={place.unit} listed={place.total} value={value} onChange={setValue} onUsePercent={() => router.push(`/book/${bookId}`)} disabled={saving} error={error} />
+      <Button title="Save" loading={saving} onPress={save} />
     </View>
   );
 }

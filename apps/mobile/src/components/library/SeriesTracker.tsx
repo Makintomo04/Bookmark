@@ -7,7 +7,7 @@ import { BookCover } from "@/components/books/BookCover";
 import { Segmented } from "@/components/ui/Segmented";
 import { Text } from "@/components/ui/Text";
 import { useLibrary } from "@/lib/books";
-import { addBook } from "@/lib/discover";
+import { openBook } from "@/lib/discover";
 import { SERIES_TRACKER_KEY, type SeriesTracker as Tracker } from "@/lib/series";
 import { useTheme } from "@/lib/theme";
 
@@ -19,9 +19,9 @@ const EMPTY: Record<Tab, string> = {
   unfinished: "You’ve finished every series you’ve started.",
 };
 
-// A book on your shelf opens there; one that isn't goes to Add a book.
+// A book on your shelf opens there, as everywhere in the Library; one that isn't opens its page.
 const openEntry = (entry: SeriesEntry) =>
-  entry.bookId ? router.push(`/book/${entry.bookId}`) : addBook({ title: entry.title, author: entry.author, coverUrl: entry.coverUrl, workKey: entry.workKey });
+  entry.bookId ? router.push(`/book/${entry.bookId}`) : openBook(entry, null);
 
 // The series tracker on the Library tab (the web's SeriesTracker): the next book in each series, the
 // series you've started, and the ones you haven't finished.
@@ -82,7 +82,7 @@ function NextCard({ track, accent }: { track: SeriesTrack; accent: string }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${entry.title}, ${where}${entry.status === "STARTED" ? ", reading now" : entry.bookId ? "" : ". Add it."}`}
+      accessibilityLabel={`${entry.title}, ${where}${entry.status === "STARTED" ? ", reading now" : entry.bookId ? "" : ". Open it."}`}
       onPress={() => openEntry(entry)}
       style={{ width: 112, gap: 4 }}
     >

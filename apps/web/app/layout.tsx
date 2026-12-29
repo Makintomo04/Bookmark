@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Literata } from "next/font/google";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next"
@@ -40,6 +40,10 @@ export const metadata: Metadata = {
     description,
   },
 };
+
+// Draws to the screen's edges, so env(safe-area-inset-*) is real and what sits at the bottom can clear an iPhone's
+// home bar. globals.css keeps the page itself clear of the notch when the phone is on its side.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({
   children,

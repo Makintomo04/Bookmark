@@ -11,13 +11,13 @@ import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { authorPageKey, setFollowingAuthor, type AuthorPage } from "@/lib/authors";
 import { ApiError, api } from "@/lib/api";
-import { openOrAdd, tileAction, useOnShelf } from "@/lib/discover";
+import { openBook, tileAction, useOnShelf } from "@/lib/discover";
 import { useTheme } from "@/lib/theme";
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
 // One author (the web's /authors/<slug>): Follow, about them, their series, and their books, most read first. Tap a
-// book to add it, or to open your copy if it's on your shelf. Show more loads the next page of books.
+// book for its page. Show more loads the next page of books.
 export default function Author() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { colors, radii } = useTheme();
@@ -102,7 +102,7 @@ export default function Author() {
           <Text variant="title">Books</Text>
           <View style={styles.grid}>
             {books.map((book, i) => (
-              <Pressable key={`${book.workKey ?? book.title}-${i}`} accessibilityRole="button" accessibilityLabel={`${book.title}. ${tileAction(onShelf(i))}`} onPress={() => openOrAdd(book, onShelf(i))} style={styles.book}>
+              <Pressable key={`${book.workKey ?? book.title}-${i}`} accessibilityRole="button" accessibilityLabel={`${book.title}. ${tileAction(book, onShelf(i))}`} onPress={() => openBook(book, onShelf(i))} style={styles.book}>
                 <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={100} />
                 <Text variant="small" numberOfLines={2}>{book.title}</Text>
                 {onShelf(i) && <Text variant="small" style={{ color: colors.mutedForeground }}>On your shelf</Text>}

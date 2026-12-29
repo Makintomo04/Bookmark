@@ -13,6 +13,7 @@ import { AppBar } from "@/components/ui/AppBar";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Text } from "@/components/ui/Text";
+import { hasBookPage, openBookPage } from "@/lib/bookPage";
 import { ACTIVITY_COPY, timeAgo, type Activity } from "@/lib/social";
 import { useTheme } from "@/lib/theme";
 import { StaffSeal } from "@/components/profile/StaffSeal";
@@ -82,7 +83,9 @@ export default function Feed() {
                 {item.type === "REVIEWED_BOOK" && book.review ? <ReviewText review={book.review} spoiler={book.reviewSpoiler} maxChars={220} /> : null}
                 {item.type === "REVIEWED_BOOK" && book.review && book.id ? <ReportReview bookId={book.id} /> : null}
               </View>
-              <BookCover book={book} width={44} />
+              <Pressable accessibilityRole="link" accessibilityLabel={`${book.title} by ${book.author}`} disabled={!hasBookPage(book)} onPress={() => openBookPage(book)} hitSlop={8}>
+                <BookCover book={book} width={44} />
+              </Pressable>
             </View>
           );
         }}

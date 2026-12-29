@@ -1,5 +1,5 @@
 import prisma from "@/lib/db";
-import { progressPercent, progressSelect } from "@/lib/progress";
+import { circlePercent, progressSelect } from "@/lib/progress";
 import { circleProgress } from "@/lib/buddyReads";
 
 // A reading circle the viewer and a reader are both in, keyed by the reader's own shelf book: where the rest of
@@ -45,7 +45,7 @@ async function circlesIn(viewerId: string, readerId: string): Promise<SharedCirc
       .filter((o) => o.buddyReadId === m.buddyReadId)
       .map((o) => {
         const book = bookById.get(o.bookId);
-        return circleProgress(book?.userId === o.userId ? progressPercent(book) : 0, o.notifiedProgress);
+        return circleProgress(book?.userId === o.userId ? circlePercent(book) : 0, o.notifiedProgress);
       })
       .sort((a, b) => a - b);
     return { bookId: m.bookId, circleId: m.buddyReadId, at: progress.length ? progress[Math.floor((progress.length - 1) / 2)] : null };

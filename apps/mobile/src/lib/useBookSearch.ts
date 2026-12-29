@@ -6,6 +6,8 @@ import { api } from "@/lib/api";
 
 export interface FoundBook {
   workKey: string | null;
+  // The catalogue Work its page goes by when it has no work key (packages/shared/src/workKey.ts bookKeyOf).
+  pageWorkId?: string | null;
   title: string;
   author: string;
   pages: number | null;

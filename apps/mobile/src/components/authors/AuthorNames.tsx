@@ -6,8 +6,8 @@ import { authorPath } from "@/lib/authors";
 import { useTheme } from "@/lib/theme";
 
 // A credit with each person tappable through to their author page (the web's AuthorLink). Placeholders
-// ("Unknown") stay plain text.
-export function AuthorNames({ author, variant = "muted" }: { author: string | null | undefined; variant?: "muted" | "body" | "small" }) {
+// ("Unknown") stay plain text. `plain` drops the underline, for a book's page where the name stands alone.
+export function AuthorNames({ author, variant = "muted", plain = false }: { author: string | null | undefined; variant?: "muted" | "body" | "small"; plain?: boolean }) {
   const { colors } = useTheme();
   const names = authorNames(author);
   if (names.length === 0) return <Text variant={variant}>{author}</Text>;
@@ -22,7 +22,7 @@ export function AuthorNames({ author, variant = "muted" }: { author: string | nu
               accessibilityRole="link"
               accessibilityHint="Opens the author's page"
               onPress={() => router.push(authorPath(name) as never)}
-              style={{ color: colors.foreground, textDecorationLine: "underline" }}
+              style={{ color: colors.foreground, textDecorationLine: plain ? "none" : "underline" }}
             >
               {name}
             </Text>
