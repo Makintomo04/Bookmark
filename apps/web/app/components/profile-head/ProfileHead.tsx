@@ -53,13 +53,16 @@ const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : ma
 // heading's right, then what to start next. With nothing on the go, Up next leads (your header says so in a
 // line). While you search, both make way for the results, right under the field: a full-width panel lower
 // down would start below your column, however tall it is.
-const BooksTop: FC = () => {
+// Until your shelf arrives everything is already in its place: each section draws its own loading shape, and
+// `readingCount` (from the page) sizes the cards.
+const BooksTop: FC<{ readingCount: number }> = ({ readingCount }) => {
   const { user } = useUser()
   const { books } = useBooks()
   const shared = useSharedShelfFilter()
   const bookEntryModal = useBookEntryModal()
-  if (!Array.isArray(books)) return <ReadingNowSkeleton progress heading="w-44" />
-  const { reading, finished } = groupShelf(books as Book[])
+  const pending = !Array.isArray(books)
+  const { reading, finished } = groupShelf(pending ? [] : books as Book[])
+  const onTheGo = pending ? readingCount : reading.length
   const searching = !!shared && (isNarrowed(shared.filter) || shared.filtersOpen)
   return (
     <>
@@ -69,7 +72,7 @@ const BooksTop: FC = () => {
     <section aria-labelledby="continue-reading">
       <div className="mb-4 flex min-h-10 items-center justify-between gap-4">
         <h2 id="continue-reading" className="flex items-baseline gap-2 text-lg font-semibold">
-          {searching ? "Your shelf" : reading.length > 0 ? <>Continue reading <span className="text-sm font-normal text-muted-foreground tabular-nums">{reading.length}</span></> : "Up next"}
+          {searching ? "Your shelf" : onTheGo > 0 ? <>Continue reading <span className="text-sm font-normal text-muted-foreground tabular-nums">{onTheGo}</span></> : "Up next"}
         </h2>
         {/* Adding a book heads the first books section, high on the page and beside the books it joins (BOO-97). */}
         <div className="flex shrink-0 items-center gap-2">
@@ -81,12 +84,12 @@ const BooksTop: FC = () => {
           </button>
         </div>
       </div>
-      {searching ? <BookList slot="results" /> : reading.length > 0
-        ? <><ContinueReading books={reading} finished={finished} accentColour={user?.favColour} /><div className="lg:hidden"><UpNext /></div></>
+      {searching ? <BookList slot="results" /> : onTheGo > 0
+        ? <>{pending ? <ReadingNowSkeleton count={onTheGo} /> : <ContinueReading books={reading} finished={finished} accentColour={user?.favColour} />}<div className="lg:hidden"><UpNext /></div></>
         : <UpNext bare />}
       {/* Nothing on the go and something on the shelf: the first-book picker, which starts with your Want to read
           (BOO-52). An empty shelf has its own card pointing there. */}
-      {!searching && reading.length === 0 && books.length > 0 && (
+      {!searching && !pending && reading.length === 0 && books.length > 0 && (
         <p className="mt-4 text-sm text-muted-foreground">
           Can&apos;t decide? <Link href="/first-book" className="font-medium text-foreground underline-offset-4 hover:underline">Help me pick a book</Link>
         </p>
@@ -111,7 +114,7 @@ const BooksTop: FC = () => {
 // In bands your header becomes a column from lg up, with what you're reading beside it. The goal
 // is two lines in that column, or two lines in words under your stats below lg; the authors you follow get a line
 // under your bio; the banner is shorter.
-const ProfileHead: FC<{ layout?: ProfileLayout }> = ({ layout = 'bands' }) => {
+const ProfileHead: FC<{ layout?: ProfileLayout; readingCount?: number }> = ({ layout = 'bands', readingCount = 0 }) => {
   const bands = layout === 'bands'
   const { user, isError, isLoading, mutate: mutateUser } = useUser()
   const booksReadFor = useBooksReadFor()
@@ -123,7 +126,7 @@ const ProfileHead: FC<{ layout?: ProfileLayout }> = ({ layout = 'bands' }) => {
   const [showLightbox, setShowLightbox] = useState(false)
 
   // SWR reports isLoading while it revalidates server-provided fallback data too, so check for data.
-  if (isLoading && !user) return <ProfileSkeleton own shelves={false} />
+  if (isLoading && !user) return <ProfileSkeleton own />
 
   if (isError || !user) {
     return <FetchErrorState error={isError} what="your profile" onRetry={() => mutateUser()}/>
@@ -132,7 +135,7 @@ const ProfileHead: FC<{ layout?: ProfileLayout }> = ({ layout = 'bands' }) => {
   // Until the shelf and achievements load, use the counts that came with the server render, so the stats don't flash 0.
   const booksRead = books ? books.filter(isFinishedBook).length : user._count?.books ?? 0
   // How many you're reading, for whether Up next sits in your header's column (identityFooter).
-  const reading = Array.isArray(books) ? groupShelf(books as Book[]).reading.length : 0
+  const reading = Array.isArray(books) ? groupShelf(books as Book[]).reading.length : readingCount
   const earnedKeys = achievementsLoading
     ? profile?.achievements ?? []
     : achievements.flatMap((a) => a.milestones.filter((m) => m.earned).map((m) => ({ key: milestoneKey(a.key as AchievementKey, m.value) })))
@@ -156,7 +159,7 @@ const ProfileHead: FC<{ layout?: ProfileLayout }> = ({ layout = 'bands' }) => {
         {...supporterOf(user)}
         staffBadge={staffBadgeOf(user)}
         compact={bands}
-        besides={bands ? <BooksTop /> : undefined}
+        besides={bands ? <BooksTop readingCount={readingCount} /> : undefined}
         // From md to lg your favourites sit beside your header. On a phone what you're reading comes first, as it's
         // what you come here to update, and they follow it (BooksTop).
         lead={bands ? <ProfileFavourites half /> : undefined}

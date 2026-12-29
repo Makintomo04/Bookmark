@@ -14,6 +14,7 @@ import { GOAL_MONTHLY_MAX, GOAL_PAGES_MAX, monthTarget } from '@/lib/goals'
 import { expectedBooks, goalPace, streakText } from '@bookmark/shared/goals'
 import { Input as RawInput } from '../ui/input'
 import { Skeleton } from '../ui/skeleton'
+import { GoalBarSkeleton } from './ProfileSkeleton'
 import UpgradePrompt from '../plus/UpgradePrompt'
 import { useForm, FieldValues, SubmitHandler } from 'react-hook-form'
 import { primaryButtonClass, secondaryButtonClass } from './ProfileHeader'
@@ -90,14 +91,7 @@ const GoalSkeleton: FC<{ variant: NonNullable<ReadingGoalWidgetProps['variant']>
       </div>
     )
   }
-  if (variant === 'bar') {
-    return (
-      <div aria-hidden className="mt-6 flex flex-col gap-2.5 py-1.5">
-        <Skeleton className="h-4 w-3/5" />
-        <Skeleton className="h-1 w-full" />
-      </div>
-    )
-  }
+  if (variant === 'bar') return <GoalBarSkeleton />
   if (variant === 'lines') {
     return (
       <div aria-hidden className="mt-3 flex flex-col gap-1.5 py-0.5">

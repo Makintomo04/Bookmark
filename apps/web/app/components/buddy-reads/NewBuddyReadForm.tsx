@@ -17,6 +17,7 @@ import { LABEL_MAX, SCHEDULE_MAX } from '@/lib/buddyReads'
 import { clubBookLeftOutMessage } from '@/lib/clubs'
 import { formatLength, progressScale } from '@/lib/progress'
 import BookCover from '../cards/BookCover'
+import { Skeleton, SkeletonLine } from '../ui/skeleton'
 import BookSearchResults, { BookSearchResult } from '../modals/BookSearchResults'
 import FetchErrorState from '../FetchErrorState'
 import { primaryButtonClass, secondaryButtonClass } from '../profile-head/ProfileHeader'
@@ -253,7 +254,20 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
               ) : isError && !books ? (
                 <FetchErrorState error={isError} what="your shelf" onRetry={() => mutate()} />
               ) : !books ? (
-                <div className="h-48 rounded-xl bg-neutral-100 dark:bg-neutral-900 motion-safe:animate-pulse" aria-busy="true" />
+                <div className="mt-2 flex flex-col gap-3" aria-busy="true" aria-label="Loading your shelf">
+                  <SkeletonLine className="h-4" bar="h-3 w-28" />
+                  <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-6">
+                    {Array.from({ length: COVERS_SHOWN }, (_, i) => (
+                      <div key={i} className="flex flex-col gap-2">
+                        <Skeleton className="aspect-[2/3] w-full" />
+                        <div>
+                          <SkeletonLine className="h-[19.25px]" bar="h-3.5 w-full" />
+                          <SkeletonLine className="h-4" bar="h-3 w-2/3" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               ) : candidates.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   Nothing in Want to read or Reading yet.{" "}

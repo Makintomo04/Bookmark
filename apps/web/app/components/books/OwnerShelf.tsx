@@ -3,7 +3,7 @@ import { FC } from 'react'
 import { Book } from '@prisma/client'
 import useBooks from '@/app/hooks/useBooks'
 import type { ShelfKey } from '@/lib/shelfFilter'
-import Loader from '../Loader'
+import { ShelfPageSkeleton } from '../profile-head/ProfileSkeleton'
 import FetchErrorState from '../FetchErrorState'
 import BookGrid from './BookGrid'
 
@@ -11,7 +11,7 @@ import BookGrid from './BookGrid'
 const OwnerShelf: FC<{ shelf: ShelfKey }> = ({ shelf }) => {
   const { books, isLoading, isError, mutate } = useBooks()
   if (isError) return <FetchErrorState error={isError} what="your books" onRetry={() => mutate()} />
-  if (isLoading || !books) return <Loader />
+  if (isLoading || !books) return <ShelfPageSkeleton own />
   return <BookGrid books={books as Book[]} shelf={shelf} />
 }
 

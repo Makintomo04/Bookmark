@@ -21,7 +21,7 @@ const useFavouriteBooks = () => {
 // `half`: no margin of its own, where its container spaces it (beside your header below lg).
 export const ProfileFavourites: FC<{ half?: boolean }> = ({ half = false }) => {
   const { loading, pending, books, favs } = useFavouriteBooks()
-  if (loading) return pending ? <FavouritesRowSkeleton /> : null
+  if (loading) return pending ? <FavouritesRowSkeleton half={half} /> : null
   return <FavouritesRow books={favs} href="/favourites" hintWhenEmpty={books.length > 0} half={half} />
 }
 
