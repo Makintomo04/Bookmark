@@ -29,11 +29,13 @@ const ShelfSearch: FC = () => {
 
   if (!shared) return null
   const { filter, setFilter, filtersOpen, setFiltersOpen } = shared
-  // Opens the search in the shelves' sticky row, further down, and takes you there.
+  // Opens the search in the shelves' sticky row, further down, and takes you there, ready to type even if it was
+  // already open.
   const toPhoneSearch = () => {
     const toggle = document.getElementById('shelf-search-toggle')
     toggle?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     if (toggle?.getAttribute('aria-expanded') !== 'true') toggle?.click()
+    else document.getElementById('shelf-search-input')?.focus({ preventScroll: true })
   }
 
   return (

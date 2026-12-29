@@ -103,6 +103,18 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
     if (slot !== 'shelves') return
     try { setTab(localStorage.getItem(TAB_KEY) as ShelfKey | 'all' | null) } catch {}
   }, [slot])
+  // On a phone the filters open at the top of the shelf, under its sticky row. Asked for from further down they'd
+  // open out of sight, so bring them back into view (the frame's wait lets the browser finish its own adjusting).
+  const phoneFilters = useRef<HTMLDivElement>(null)
+  const filtersOpen = !!shared?.filtersOpen
+  useEffect(() => {
+    if (slot !== 'shelves' || !filtersOpen) return
+    const frame = requestAnimationFrame(() => {
+      const el = phoneFilters.current
+      if (el && el.offsetParent && el.getBoundingClientRect().top < 64) el.scrollIntoView({ block: 'start' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [slot, filtersOpen])
   const chooseTab = (key: ShelfKey | 'all') => {
     setTab(key)
     try { localStorage.setItem(TAB_KEY, key) } catch {}
@@ -271,26 +283,35 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
     const items = filter.sort === "recent" && current !== 'all' ? byTab[current] : sortBooks(byTab[current], filter.sort)
     const iconButton = "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     const phoneGrid = activeMode === 'comfortable' ? phoneShelfGridClass : undefined
+    // A link or a reload can arrive with a search already in it (?q=), and the field has to be there to change it.
+    const searchOpen = phoneSearch || filter.q !== ''
     const togglePhoneSearch = () => {
-      if (phoneSearch) setFilter({ ...filter, q: '' })
-      setPhoneSearch(!phoneSearch)
+      if (searchOpen) setFilter({ ...filter, q: '' })
+      setPhoneSearch(!searchOpen)
+    }
+    // Puts the filters away, keeping any you've chosen, and hands focus back to the menu they came from.
+    const closeFilters = () => {
+      shared?.setFiltersOpen(false)
+      document.getElementById('shelf-menu')?.focus()
     }
     return (
       <section aria-label="Your shelves" className="w-full">
         <div className="z-20 mb-6 flex items-center gap-1 border-b border-neutral-200 dark:border-neutral-800 bg-background pb-2 max-sm:sticky max-sm:top-0 max-sm:-mx-4 max-sm:px-2 max-sm:pt-2 sm:gap-3 sm:pb-3">
-          {phoneSearch && (
+          {searchOpen && (
             <label className="relative flex-1 sm:hidden">
               <span className="sr-only">Search your shelf</span>
               <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input autoFocus type="search" value={filter.q} onChange={(e) => setFilter({ ...filter, q: e.target.value })} placeholder="Search your shelf"
+              <input id="shelf-search-input" autoFocus={phoneSearch} type="search" value={filter.q} placeholder="Search your shelf"
+                // Open from here on, so emptying a search that came from a link doesn't take the field away.
+                onChange={(e) => { setPhoneSearch(true); setFilter({ ...filter, q: e.target.value }) }}
                 className="h-10 w-full rounded-full border border-neutral-300 dark:border-neutral-700 bg-background pl-9 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
             </label>
           )}
-          <button id="shelf-search-toggle" type="button" onClick={togglePhoneSearch} aria-expanded={phoneSearch}
-            aria-label={phoneSearch ? "Close search" : "Search your shelf"} className={cn(iconButton, "sm:hidden")}>
-            {phoneSearch ? <X size={18} aria-hidden /> : <Search size={18} aria-hidden />}
+          <button id="shelf-search-toggle" type="button" onClick={togglePhoneSearch} aria-expanded={searchOpen}
+            aria-label={searchOpen ? "Close search" : "Search your shelf"} className={cn(iconButton, "sm:hidden")}>
+            {searchOpen ? <X size={18} aria-hidden /> : <Search size={18} aria-hidden />}
           </button>
-          <div className={cn("relative min-w-0 flex-1", phoneSearch && "max-sm:hidden")}>
+          <div className={cn("relative min-w-0 flex-1", searchOpen && "max-sm:hidden")}>
           <div ref={tablistRef} role="tablist" aria-label="Shelves"
             className={cn("scrollbar-none relative flex gap-1 overflow-x-auto max-sm:px-5 max-sm:[mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-24px),transparent)]")}>
             {tabs.map((key) => (
@@ -313,7 +334,7 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
             {viewToggle}
           </div>
           <DropdownMenu>
-            <DropdownMenuTrigger aria-label="Sort, view and filter" className={cn(iconButton, "xl:hidden")}>
+            <DropdownMenuTrigger id="shelf-menu" aria-label="Sort, view and filter" className={cn(iconButton, "xl:hidden")}>
               <SlidersHorizontal size={18} aria-hidden />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
@@ -328,7 +349,7 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
                 <DropdownMenuRadioItem value="compact">List</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => shared?.setFiltersOpen(true)}>Filter</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => shared?.setFiltersOpen(!shared.filtersOpen)}>{shared?.filtersOpen ? "Hide filters" : "Filter"}</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => (selecting ? stopSelecting() : setSelecting(true))}>{selecting ? "Done selecting" : "Select books"}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -337,7 +358,12 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
             <Plus size={18} aria-hidden />
           </button>
         </div>
-        {shared?.filtersOpen && <div className="sm:hidden"><ShelfToolbar books={books} filter={filter} onChange={setFilter} searchless /></div>}
+        {filtersOpen && (
+          <div ref={phoneFilters} className="scroll-mt-16 sm:hidden">
+            <ShelfToolbar books={books} filter={filter} onChange={setFilter} searchless
+              actions={<button type="button" onClick={closeFilters} className={cn(pillClass, "ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>Done</button>} />
+          </div>
+        )}
         {narrowed && <div className="sm:hidden">{results}</div>}
         <div className={narrowed ? "max-sm:hidden" : undefined}>
           {activeMode === 'comfortable'

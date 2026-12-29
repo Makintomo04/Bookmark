@@ -24,6 +24,7 @@ import BandsShowcase, { ProfileFavourites } from './BandsShowcase'
 import BookList from '../books/BookList'
 import { BANDS_AUTHORS, OwnAuthors } from './ProfileAuthors'
 import { useSharedShelfFilter } from '@/app/hooks/useShelfFilter'
+import useMedia, { PHONE } from '@/app/hooks/useMedia'
 import { isNarrowed } from '@/lib/shelfFilter'
 import { groupShelf } from '../books/shelf'
 import { BANDS_REVIEWS, type ProfileLayout } from './Band'
@@ -52,7 +53,8 @@ const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : ma
 // Beside your header in bands from lg up (under it below lg): what you're reading, with the shelf search on the
 // heading's right, then what to start next. With nothing on the go, Up next leads (your header says so in a
 // line). While you search, both make way for the results, right under the field: a full-width panel lower
-// down would start below your column, however tall it is.
+// down would start below your column, however tall it is. Not on a phone, where the search, the filters and their
+// results are all in the shelves' own row (BookGrid): taking that away would take the search field with it.
 // Until your shelf arrives everything is already in its place: each section draws its own loading shape, and
 // `readingCount` (from the page) sizes the cards.
 const BooksTop: FC<{ readingCount: number }> = ({ readingCount }) => {
@@ -60,10 +62,11 @@ const BooksTop: FC<{ readingCount: number }> = ({ readingCount }) => {
   const { books } = useBooks()
   const shared = useSharedShelfFilter()
   const bookEntryModal = useBookEntryModal()
+  const phone = useMedia(PHONE)
   const pending = !Array.isArray(books)
   const { reading, finished } = groupShelf(pending ? [] : books as Book[])
   const onTheGo = pending ? readingCount : reading.length
-  const searching = !!shared && (isNarrowed(shared.filter) || shared.filtersOpen)
+  const searching = !phone && !!shared && (isNarrowed(shared.filter) || shared.filtersOpen)
   return (
     <>
     {/* From lg up your favourites lead this column, above what you're reading; below lg they open the profile
