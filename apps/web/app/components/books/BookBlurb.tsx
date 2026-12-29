@@ -2,7 +2,7 @@
 import { FC, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { emphasisParts } from '@/lib/emphasis'
-import { Skeleton } from '../ui/skeleton'
+import { SkeletonLine } from '../ui/skeleton'
 
 interface BookBlurbProps {
   description: string | null
@@ -38,10 +38,10 @@ const BookBlurb: FC<BookBlurbProps> = ({ description, headline, isLoading, hideH
     <section aria-labelledby={hideHeading ? undefined : "book-blurb-heading"} className={className}>
       {!hideHeading && <h3 id="book-blurb-heading" className="text-sm font-medium">About this book</h3>}
       {isLoading ? (
-        <div className="mt-2 flex flex-col gap-2" aria-label="Loading description">
-          <Skeleton className="h-3.5 w-full" />
-          <Skeleton className="h-3.5 w-full" />
-          <Skeleton className="h-3.5 w-4/5" />
+        // Four lines, where the text is clamped, then Read more.
+        <div className={hideHeading ? undefined : "mt-1.5"} aria-label="Loading description">
+          {["w-full", "w-full", "w-full", "w-4/5"].map((w, i) => <SkeletonLine key={i} className="h-[22.75px]" bar={`h-3.5 ${w}`} />)}
+          <SkeletonLine className="mt-1 h-6" bar="h-3.5 w-20" />
         </div>
       ) : (
         <>

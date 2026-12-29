@@ -5,7 +5,7 @@ import { useOwnerLists } from '@/app/hooks/useLists'
 import useListEditorModal, { emptyList } from '@/app/hooks/useListEditorModal'
 import useUser from '@/app/hooks/useUser'
 import { preferencesOf } from '@/lib/preferences'
-import { Skeleton } from '../ui/skeleton'
+import { ListsGridSkeleton } from '../profile-head/ProfileSkeleton'
 import { secondaryButtonClass } from '../profile-head/ProfileHeader'
 import FetchErrorState from '../FetchErrorState'
 import ListCard from './ListCard'
@@ -31,9 +31,7 @@ const AllLists: FC<{ username: string; isSelf: boolean; name: string }> = ({ use
         )}
       </div>
       {isLoading ? (
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-40 rounded-xl" />)}
-        </div>
+        <ListsGridSkeleton />
       ) : isError ? (
         <FetchErrorState error={isError} what="these lists" onRetry={() => mutate()} />
       ) : lists.length === 0 ? (

@@ -11,6 +11,7 @@ import Modal from './Modal'
 import ModalFooter from './ModalFooter'
 import { Button } from '../ui/button'
 import { ClearableInput } from '@/app/components/ui/clearable-input'
+import { Skeleton, SkeletonLine } from '../ui/skeleton'
 import { cn } from '@/lib/utils'
 import { toHex } from '@/lib/colour'
 import { BIO_MAX, DEFAULT_COLOUR, DISPLAY_NAME_MAX, PROFILE_LINKS_MAX, displayNameProblem, normaliseDisplayName, normaliseProfileLink, normaliseUsername, usernameProblem } from '@/lib/profile'
@@ -37,6 +38,37 @@ const linkRows = (links: string[] = []) => [...links, ...Array(PROFILE_LINKS_MAX
 
 const fieldClass = "w-full rounded-md border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
 const overlayButtonClass = "inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-medium bg-black/60 text-white backdrop-blur-sm hover:bg-black/75 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60"
+
+// The form while your account loads: the banner with your photo over its foot, then the name, username and bio fields.
+// A step stronger than the usual skeleton, which barely shows on a dialog's background.
+const ON_DIALOG = "bg-neutral-200 dark:bg-neutral-700"
+const FormSkeleton: FC = () => (
+  <div className="w-full px-6 self-start flex flex-col gap-8 pb-2" aria-busy="true" aria-label="Loading your profile">
+    <div>
+      <Skeleton className={cn("h-32 rounded-xl sm:h-40", ON_DIALOG)} />
+      <div className="-mt-10 flex items-end gap-3 px-4 sm:-mt-12">
+        {/* On the page's colour, so the banner doesn't show through as it pulses. */}
+        <div className="relative size-20 shrink-0 rounded-full bg-background p-1 sm:size-24"><Skeleton className={cn("size-full rounded-full", ON_DIALOG)} /></div>
+        <SkeletonLine className="h-5 pb-1" bar={cn("h-3 w-44", ON_DIALOG)} />
+      </div>
+    </div>
+    <div className="flex flex-col gap-6">
+      {["h-10", "h-10", "h-[78px]"].map((field, i) => (
+        <div key={i} className="flex flex-col gap-2">
+          <SkeletonLine className="h-5" bar={cn("h-3.5 w-24", ON_DIALOG)} />
+          <Skeleton className={cn(field, ON_DIALOG)} />
+          {/* The hint under the name takes two lines, the username's one. */}
+          {i < 2 && (
+            <div>
+              {i === 0 && <SkeletonLine className="h-4" bar={cn("h-3 w-full", ON_DIALOG)} />}
+              <SkeletonLine className="h-4" bar={cn("h-3 w-2/5", ON_DIALOG)} />
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+)
 
 const EditProfileModal: FC = () => {
   const { user, isLoading: isUserLoading, mutate } = useUser()
@@ -285,13 +317,7 @@ const EditProfileModal: FC = () => {
   )
 
 
-  const body = isUserLoading || !user ? (
-    <div className="w-full px-6 self-start flex flex-col gap-4" aria-busy="true">
-      <div className="h-32 sm:h-40 rounded-xl bg-neutral-200 dark:bg-neutral-800 motion-safe:animate-pulse" />
-      <div className="h-10 rounded-md bg-neutral-200 dark:bg-neutral-800 motion-safe:animate-pulse" />
-      <div className="h-20 rounded-md bg-neutral-200 dark:bg-neutral-800 motion-safe:animate-pulse" />
-    </div>
-  ) : (
+  const body = isUserLoading || !user ? <FormSkeleton /> : (
     <form
       id="edit-profile-form"
       onSubmit={handleSubmit(onSubmit)}

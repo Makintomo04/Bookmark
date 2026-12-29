@@ -85,9 +85,9 @@ const FavouritesRow: FC<FavouritesRowProps> = ({ books, href, readOnly = false, 
   )
 }
 
-// Your own favourites while the shelf they're drawn from loads: one row of small covers.
-export const FavouritesRowSkeleton: FC = () => (
-  <div className="mb-12" aria-busy="true" aria-label="Loading your favourites">
+// Your own favourites while the shelf they're drawn from loads: one row of small covers. `half` as on the row itself.
+export const FavouritesRowSkeleton: FC<{ half?: boolean }> = ({ half = false }) => (
+  <div className={half ? undefined : "mb-12"} aria-busy="true" aria-label="Loading your favourites">
     <FavouritesSkeleton />
   </div>
 )

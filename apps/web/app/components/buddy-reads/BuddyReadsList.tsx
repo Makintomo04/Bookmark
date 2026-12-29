@@ -11,6 +11,7 @@ import useBuddyReads, { type BuddyReadSummary } from '@/app/hooks/useBuddyReads'
 import { circleStanding, formatPercent } from '@/lib/buddyReads'
 import BookCover from '../cards/BookCover'
 import FetchErrorState from '../FetchErrorState'
+import { Skeleton, SkeletonLine } from '../ui/skeleton'
 import { primaryButtonClass, secondaryButtonClass } from '../profile-head/ProfileHeader'
 import MemberAvatar from './MemberAvatar'
 import UpgradePrompt from '../plus/UpgradePrompt'
@@ -61,6 +62,21 @@ const BuddyReadCard: FC<{ buddyRead: BuddyReadSummary }> = ({ buddyRead }) => {
     </Link>
   )
 }
+
+// The same card while it loads: cover, title and author, the track, where you are.
+const BuddyReadCardSkeleton: FC = () => (
+  <div className="flex gap-4 rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
+    <Skeleton className="aspect-[2/3] w-16 shrink-0 self-start" />
+    <div className="flex min-w-0 flex-1 flex-col gap-3">
+      <div>
+        <SkeletonLine className="h-[22px]" bar="h-4 w-3/5" />
+        <SkeletonLine className="h-5" bar="h-3.5 w-2/5" />
+      </div>
+      <SkeletonLine className="mx-3 h-8" bar="h-1.5 w-full rounded-full" />
+      <div className="flex h-4 items-center justify-between"><Skeleton className="h-3 w-24" /><Skeleton className="h-3 w-20" /></div>
+    </div>
+  </div>
+)
 
 const BuddyReadsList: FC = () => {
   const router = useRouter()
@@ -141,8 +157,9 @@ const BuddyReadsList: FC = () => {
       )}
 
       {isLoading && !buddyReads ? (
-        <div className="flex flex-col gap-4" aria-busy="true">
-          {[0, 1].map((i) => <div key={i} className="h-28 rounded-xl bg-neutral-100 dark:bg-neutral-900 motion-safe:animate-pulse" />)}
+        <div className="flex flex-col gap-2" aria-busy="true" aria-label="Loading your reading circles">
+          <SkeletonLine className="h-7" bar="h-5 w-32" />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{[0, 1].map((i) => <BuddyReadCardSkeleton key={i} />)}</div>
         </div>
       ) : buddyReads && active.length === 0 && finished.length === 0 ? (
         <div className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 p-10 text-center flex flex-col items-center gap-3">

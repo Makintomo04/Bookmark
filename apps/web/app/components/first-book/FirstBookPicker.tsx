@@ -11,7 +11,8 @@ import type { FirstBookPicks, StarterBook, StarterSection } from '@bookmark/shar
 import { refreshAfterBookChange } from '@/app/hooks/refreshAfterBookChange'
 import useBookDetailsModal from '@/app/hooks/useBookDetailsModal'
 import FetchErrorState from '../FetchErrorState'
-import { Skeleton } from '../ui/skeleton'
+import { SkeletonLine } from '../ui/skeleton'
+import { BookCardSkeleton } from '../discover/GenreBooks'
 import BookCover from '../cards/BookCover'
 import DiscoverBookCard from '../discover/DiscoverBookCard'
 import { AiLabel } from '../discover/AskShelf'
@@ -174,10 +175,10 @@ const PickerSkeleton = () => (
   <div className="flex flex-col gap-10" aria-busy="true" aria-label="Loading suggestions">
     {[0, 1].map((s) => (
       <div key={s}>
-        <Skeleton className="h-6 w-56" />
-        <Skeleton className="mt-2 h-4 w-80 max-w-full" />
+        <SkeletonLine className="h-7" bar="h-5 w-56" />
+        <SkeletonLine className="mt-1 h-5" bar="h-3.5 w-80 max-w-full" />
         <div className={`mt-4 ${gridClass}`}>
-          {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="aspect-[2/3] w-full rounded-md" />)}
+          {Array.from({ length: 6 }, (_, i) => <BookCardSkeleton key={i} />)}
         </div>
       </div>
     ))}

@@ -10,6 +10,15 @@ export type ProfileLayout = 'bands' | 'classic'
 // Empty sections wrap in empty:hidden, so a missing one leaves no stray rule.
 export const SECTIONS = "mt-10 flex flex-col gap-10 [&>*]:!mb-0 [&>*]:border-t [&>*]:border-neutral-200 dark:[&>*]:border-neutral-800 [&>*]:pt-10"
 
+// The top of the profile, shared by ProfileHeader and its loading shape (ProfileSkeleton) so the two can't drift:
+// from lg up the header is the left third of a grid and the books sit in the other two thirds; from md to lg the header
+// and the favourites that open the profile (`lead`) are side by side; below that everything stacks.
+export const PROFILE_GRID = "lg:grid lg:grid-cols-12 lg:gap-16"
+export const PROFILE_PAIR = "md:grid md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:gap-8"
+export const PROFILE_IDENTITY = "min-w-0 sm:max-w-md lg:max-w-none lg:col-span-4 lg:flex lg:flex-col lg:self-start"
+export const PROFILE_LEAD = "mt-6 min-w-0 border-t border-neutral-200 pt-6 dark:border-neutral-800 md:mt-16 md:border-t-0 md:pt-0 lg:hidden"
+export const PROFILE_BOOKS = "mt-10 min-w-0 border-t border-neutral-200 pt-10 dark:border-neutral-800 lg:col-span-8 lg:self-start lg:mt-16 lg:border-t-0 lg:pt-0"
+
 // How many reviews show before "Show more" in bands, where from lg up they sit in the header's column.
 export const BANDS_REVIEWS = 3
 

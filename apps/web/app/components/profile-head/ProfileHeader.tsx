@@ -11,6 +11,7 @@ import type { StaffBadgeKind } from '@/lib/staffBadge'
 import { profileLinkLabel, readerName } from '@/lib/profile'
 import TierAvatar from './TierAvatar'
 import StaffSeal from './StaffSeal'
+import { PROFILE_BOOKS, PROFILE_GRID, PROFILE_IDENTITY, PROFILE_LEAD, PROFILE_PAIR } from './Band'
 import FollowListStat from './FollowListStat'
 
 // No "use client": the public profile renders this on the server. Only the owner's
@@ -191,11 +192,11 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({ username, displayName, bio, lin
 
       {/* In bands (`besides`), from lg up this is the left third of a grid and the books sit in the other two
           thirds. Below lg it's the header as ever, with the books under it. */}
-      <div data-top-grid className={cn(besides && "lg:grid lg:grid-cols-12 lg:gap-16")}>
+      <div data-top-grid className={cn(besides && PROFILE_GRID)}>
       {/* From md to lg, the header and `lead` side by side. From lg up this wrapper always steps aside (contents), with
           or without a lead, so the header's column is a cell of the grid above, not this wrapper. */}
-      <div className={cn("lg:contents", lead && "md:grid md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:gap-8")}>
-      <div data-identity className={cn("min-w-0 sm:max-w-md lg:max-w-none", besides && "lg:col-span-4 lg:flex lg:flex-col lg:self-start")}>
+      <div className={cn("lg:contents", lead && PROFILE_PAIR)}>
+      <div data-identity className={besides ? PROFILE_IDENTITY : "min-w-0 sm:max-w-md lg:max-w-none"}>
         <div className="relative -mt-10 sm:-mt-14 w-fit">{avatarButton}</div>
         <div className="mt-3">{nameBlock}</div>
 
@@ -231,12 +232,12 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({ username, displayName, bio, lin
       {lead && (
         // Its heading starts level with the name, under the overlapping photo (mt-16), rather than floating between
         // the two.
-        <div data-lead className={cn("mt-6 min-w-0 border-t border-neutral-200 pt-6 dark:border-neutral-800 md:mt-16 md:border-t-0 md:pt-0 lg:hidden", !leadOnPhone && "max-md:hidden")}>
+        <div data-lead className={cn(PROFILE_LEAD, !leadOnPhone && "max-md:hidden")}>
           {lead}
         </div>
       )}
       </div>
-      {besides && <div data-books className={cn("mt-10 min-w-0 border-t border-neutral-200 pt-10 dark:border-neutral-800 lg:col-span-8 lg:self-start lg:mt-16 lg:border-t-0 lg:pt-0")}>{besides}</div>}
+      {besides && <div data-books className={PROFILE_BOOKS}>{besides}</div>}
       </div>
     </header>
   )
