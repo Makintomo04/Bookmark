@@ -15,7 +15,7 @@ const TierPreviewBadge: FC = () => {
   const label = getReaderTier(booksRead)?.label ?? "No tier"
 
   return (
-    <div className="fixed bottom-4 left-4 z-40 flex items-center gap-3 rounded-full bg-foreground py-1.5 pl-4 pr-1.5 text-sm text-background shadow-lg">
+    <div className="fixed bottom-[calc(1rem+var(--screen-bottom))] left-4 z-40 flex items-center gap-3 rounded-full bg-foreground py-1.5 pl-4 pr-1.5 text-sm text-background shadow-lg">
       <Link href="/dev/tiers" className="hover:underline">Previewing {label} tier</Link>
       <button type="button" onClick={() => setBooksRead(null)} className="rounded-full bg-background/15 px-3 py-1 font-medium hover:bg-background/25">
         Reset
