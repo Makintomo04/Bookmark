@@ -2,7 +2,7 @@
 import { FC, ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Book } from '@prisma/client'
-import { ArrowUpDown, LayoutGrid, Grid3x3, ListChecks, Plus, Search, SlidersHorizontal, X } from 'lucide-react'
+import { LayoutGrid, Grid3x3, ListChecks, Plus, Search, SlidersHorizontal, X } from 'lucide-react'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
@@ -16,11 +16,14 @@ import useCollapsedSections from '@/app/hooks/useCollapsedSections'
 import BookCoverCard from '../cards/BookCoverCard'
 import CompactBookCard from '../cards/CompactBookCard'
 import CurrentlyReadingCard from '../cards/CurrentlyReadingCard'
-import { SeeAllLink, ShelfSection, coverOnlyGridClass, groupShelf, isRereading, phoneShelfGridClass, readingGridCols } from './shelf'
+import { SeeAllLink, ShelfSection, coverOnlyGridClass, groupShelf, isRereading, profileCoversClass, readingGridCols } from './shelf'
 import BulkBar from './BulkBar'
 import { useShelfFilterState, useSharedShelfFilter } from '@/app/hooks/useShelfFilter'
-import ShelfToolbar, { PillSelect, pillClass } from './ShelfToolbar'
+import useMedia, { FROM_MD, PHONE } from '@/app/hooks/useMedia'
+import ShelfToolbar, { pillClass } from './ShelfToolbar'
 import GrowingList from './GrowingList'
+import ShelfPreview from './ShelfPreview'
+import { moveTab } from './tabKeys'
 import useScrollRow from '@/app/hooks/useScrollRow'
 import RowArrows from '../RowArrows'
 import {
@@ -86,6 +89,10 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
   const top = useRef<HTMLDivElement>(null)
   const [tab, setTab] = useState<ShelfKey | 'all' | null>(null)
   const [phoneSearch, setPhoneSearch] = useState(false)
+  const phone = useMedia(PHONE)
+  // Below md the shelves have the rest of your profile after them, so they show their first books (ShelfPreview).
+  const grows = useMedia(FROM_MD)
+  const [openAll, setOpenAll] = useState(false)
   // The shelves' tab row scrolls on a phone: keep the open tab in view, clear of the fade at its edge.
   const tablist = useRef<HTMLDivElement | null>(null)
   // It drags with a mouse too, with arrows while there are tabs out of sight (useScrollRow).
@@ -95,7 +102,8 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
     const row = tablist.current
     const active = row?.querySelector<HTMLElement>('[aria-selected="true"]')
     if (!row || !active) return
-    const fade = 32
+    // The fade on a phone, or an arrow and a little air with a mouse.
+    const fade = 44
     if (active.offsetLeft + active.offsetWidth > row.scrollLeft + row.clientWidth - fade) row.scrollLeft = active.offsetLeft + active.offsetWidth - row.clientWidth + fade
     else if (active.offsetLeft < row.scrollLeft + fade) row.scrollLeft = Math.max(0, active.offsetLeft - fade)
   }, [tab, books.length, phoneSearch])
@@ -117,6 +125,7 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
   }, [slot, filtersOpen])
   const chooseTab = (key: ShelfKey | 'all') => {
     setTab(key)
+    setOpenAll(false)
     try { localStorage.setItem(TAB_KEY, key) } catch {}
   }
 
@@ -255,24 +264,24 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
     </section>
   )
 
-  // In bands, in place of what you're reading, right under the search: sort and filters, and what they found. From sm up only; on a phone
-  // the search is in the shelves' tab row and its results open there.
+  // In bands, in place of what you're reading, right under the search: sort and filters, and what they found. From
+  // sm up only (ProfileHead); on a phone the search is in the shelves' tab row and its results open there.
   if (slot === 'results') {
     if (!narrowed && !shared?.filtersOpen) return null
     return (
-      <div ref={top} className="hidden sm:block scroll-mt-24">
+      <div ref={top} className="scroll-mt-24">
         {/* Sort, select and the filters stay behind the filter icon, so the results start right under the field. */}
-        {shared?.filtersOpen && <ShelfToolbar books={books} filter={filter} onChange={setFilter} actions={viewToggle} searchless />}
+        {shared?.filtersOpen && <ShelfToolbar books={books} filter={filter} onChange={setFilter} searchless
+          actions={<>{viewToggle}<button type="button" onClick={() => shared.setFiltersOpen(false)} className={cn(pillClass, "ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>Done</button></>} />}
         {narrowed && results}
         {bulkBar}
       </div>
     )
   }
 
-  // In bands, further down: the shelves as tabs, opening on the one you last used. From sm up the tab row holds
-  // sort and the view. On a phone it's one row that sticks to the top as the shelf scrolls: search (which opens
-  // over the tabs), the tabs (scrolling, faded at the edge), and one menu for sort, view, filters and select.
-  // Covers are three across on a phone, so a big library doesn't scroll forever.
+  // In bands, further down: the shelves as tabs, opening on the one you last used, then one menu for sort, view,
+  // filters and select, and Add. On a phone the row sticks to the top as the shelf scrolls and starts with search
+  // (which opens over the tabs).
   if (slot === 'shelves') {
     const byTab: Record<ShelfKey | 'all', Book[]> = {
       want: wantToRead, reading, finished, paused, dnf: didNotFinish, notInterested, all: books,
@@ -282,7 +291,20 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
     const current = tab && tabs.includes(tab) ? tab : tabs[0]
     const items = filter.sort === "recent" && current !== 'all' ? byTab[current] : sortBooks(byTab[current], filter.sort)
     const iconButton = "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    const phoneGrid = activeMode === 'comfortable' ? phoneShelfGridClass : undefined
+    const shelfClass = activeMode === 'comfortable' ? profileCoversClass : gridClass
+    const toggleFilters = () => {
+      if (!shared) return
+      // From sm up they open at the top of the page, under the search, and come back here when they're put away.
+      if (!phone && !shared.filtersOpen) shared.returnTo.current = 'shelf-menu'
+      shared.setFiltersOpen(!shared.filtersOpen)
+    }
+    // Once the menu has closed: it hands focus back to its button, which has made way for the filters, so take it to
+    // the first of them instead.
+    const toOpenedFilters = (e: Event) => {
+      if (!shared?.filtersOpen || !shared.returnTo.current) return
+      e.preventDefault()
+      document.querySelector<HTMLElement>('[role="group"][aria-label="Filters"] button')?.focus({ preventScroll: true })
+    }
     // A link or a reload can arrive with a search already in it (?q=), and the field has to be there to change it.
     const searchOpen = phoneSearch || filter.q !== ''
     const togglePhoneSearch = () => {
@@ -311,33 +333,28 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
             aria-label={searchOpen ? "Close search" : "Search your shelf"} className={cn(iconButton, "sm:hidden")}>
             {searchOpen ? <X size={18} aria-hidden /> : <Search size={18} aria-hidden />}
           </button>
-          <div className={cn("relative min-w-0 flex-1", searchOpen && "max-sm:hidden")}>
-          <div ref={tablistRef} role="tablist" aria-label="Shelves"
+          {/* With a mouse the arrows sit beside the tabs, in room made for them, rather than over one. */}
+          <div className={cn("relative min-w-0 flex-1", searchOpen && "max-sm:hidden", tabRow.canBack && "pointer-fine:pl-10", tabRow.canForward && "pointer-fine:pr-10")}>
+          <div ref={tablistRef} role="tablist" aria-label="Shelves" onKeyDown={moveTab}
             className={cn("scrollbar-none relative flex gap-1 overflow-x-auto max-sm:px-5 max-sm:[mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-24px),transparent)]")}>
             {tabs.map((key) => (
-              <button key={key} type="button" role="tab" aria-selected={key === current} onClick={() => chooseTab(key)}
+              <button key={key} id={`shelf-tab-${key}`} type="button" role="tab" aria-selected={key === current} aria-controls="shelf-panel" tabIndex={key === current ? 0 : -1} onClick={() => chooseTab(key)}
                 className={cn(
-                  "h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                   key === current ? "bg-neutral-200 text-foreground dark:bg-neutral-800" : "text-muted-foreground hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-900",
                 )}>
-                {key === 'all' ? "All" : key === 'reading' ? "Reading" : SHELF_TITLE[key]} <span className="tabular-nums opacity-70">{byTab[key].length.toLocaleString('en-GB')}</span>
+                {key === 'all' ? "All" : key === 'reading' ? "Reading" : SHELF_TITLE[key]} <span className="tabular-nums">{byTab[key].length.toLocaleString('en-GB')}</span>
               </button>
             ))}
           </div>
           <RowArrows row={tabRow} label="shelves" inside />
           </div>
-          {/* Sort, Select and the view switch sit in the row from xl up, where there's room for them beside the tabs;
-              narrower (and in the profile's right-hand column) they're in the menu, as on a phone. */}
-          <div className="hidden shrink-0 items-center gap-2 xl:flex">
-            <PillSelect label="Sort" icon={<ArrowUpDown size={15} aria-hidden className="shrink-0" />} value={filter.sort}
-              options={SHELF_SORTS.map((s) => ({ value: s, label: SORT_LABEL[s] }))} onChange={(v) => setFilter({ ...filter, sort: v as ShelfSort })} />
-            {viewToggle}
-          </div>
+          {/* One menu at every width, so the tabs have the row. */}
           <DropdownMenu>
-            <DropdownMenuTrigger id="shelf-menu" aria-label="Sort, view and filter" className={cn(iconButton, "xl:hidden")}>
+            <DropdownMenuTrigger id="shelf-menu" aria-label="Sort, view and filter" className={iconButton}>
               <SlidersHorizontal size={18} aria-hidden />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent align="end" className="w-56" onCloseAutoFocus={toOpenedFilters}>
               <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">Sort</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={filter.sort} onValueChange={(v) => setFilter({ ...filter, sort: v as ShelfSort })}>
                 {SHELF_SORTS.map((s) => <DropdownMenuRadioItem key={s} value={s}>{SORT_LABEL[s]}</DropdownMenuRadioItem>)}
@@ -349,7 +366,7 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
                 <DropdownMenuRadioItem value="compact">List</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => shared?.setFiltersOpen(!shared.filtersOpen)}>{shared?.filtersOpen ? "Hide filters" : "Filter"}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={toggleFilters}>{shared?.filtersOpen ? "Hide filters" : "Filter"}</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => (selecting ? stopSelecting() : setSelecting(true))}>{selecting ? "Done selecting" : "Select books"}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -358,17 +375,19 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
             <Plus size={18} aria-hidden />
           </button>
         </div>
-        {filtersOpen && (
-          <div ref={phoneFilters} className="scroll-mt-16 sm:hidden">
+        {phone && filtersOpen && (
+          <div ref={phoneFilters} className="scroll-mt-16">
             <ShelfToolbar books={books} filter={filter} onChange={setFilter} searchless
               actions={<button type="button" onClick={closeFilters} className={cn(pillClass, "ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>Done</button>} />
           </div>
         )}
-        {narrowed && <div className="sm:hidden">{results}</div>}
-        <div className={narrowed ? "max-sm:hidden" : undefined}>
-          {activeMode === 'comfortable'
-            ? <GrowingList items={items} render={(book) => card(book)} className={cn(gridClass, phoneGrid)} resetKey={`${current}|${shelfParams(filter)}|${activeMode}`} />
-            : longShelf(items)}
+        {phone && narrowed && results}
+        <div id="shelf-panel" role="tabpanel" aria-labelledby={`shelf-tab-${current}`} hidden={phone && narrowed}>
+          {/* Selecting opens the whole shelf, as any of it might be what you're after. */}
+          {grows || openAll || selecting
+            ? <GrowingList items={items} render={(book) => card(book)} className={shelfClass} resetKey={`${current}|${shelfParams(filter)}|${activeMode}`} />
+            : <ShelfPreview items={items} render={(book) => card(book)} className={shelfClass} count={items.length}
+                href={current === 'all' ? null : seeAllHref(current)} onAll={() => setOpenAll(true)} />}
         </div>
         {bulkBar}
       </section>

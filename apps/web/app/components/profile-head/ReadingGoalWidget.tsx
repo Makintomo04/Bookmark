@@ -299,7 +299,7 @@ const ReadingGoalWidget: FC<ReadingGoalWidgetProps> = ({ variant = 'strip' }) =>
         </div>
         <div role="progressbar" aria-label={`${year} reading goal`} aria-valuenow={completedThisYear} aria-valuemin={0} aria-valuemax={target}
           className="h-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-          <div className="h-full rounded-full bg-foreground transition-[width] duration-700" style={{ width: `${ratio * 100}%` }} />
+          <div className="h-full w-full origin-left bg-foreground transition-transform duration-700 motion-reduce:transition-none" style={{ transform: `scaleX(${ratio})` }} />
         </div>
       </section>
     )

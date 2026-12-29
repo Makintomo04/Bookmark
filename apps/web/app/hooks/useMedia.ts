@@ -13,3 +13,5 @@ export default function useMedia(query: string) {
 
 // Below Tailwind's sm.
 export const PHONE = "(max-width: 639px)"
+// Tailwind's md and up: where the profile stops being one column with the shelf in the middle.
+export const FROM_MD = "(min-width: 768px)"
