@@ -15,7 +15,7 @@ import AdSlot from '@/app/components/ads/AdSlot'
 import getCurrentUser from '@/app/actions/getCurrentUser'
 import { GENRES, favouritesFirst } from '@/lib/genres'
 import { findLists, ListSummary } from '@/lib/lists'
-import { isOpenLibraryCover } from '@/utils/helpers'
+import { isOpenLibraryCover, openLibraryThumb } from '@/utils/helpers'
 import { zoneOf } from '@/lib/jobs/common'
 import { localClock } from '@bookmark/shared/reminders'
 
@@ -42,7 +42,7 @@ const Spotlight =({ list }: { list: ListSummary }) => (
     <div className="relative z-10 flex shrink-0 -space-x-6 sm:-space-x-8">
       {list.items.slice(0, 4).map((cover, i) => (
         <div key={i} className="relative aspect-[2/3] w-20 sm:w-28 overflow-hidden rounded-md bg-white/10 shadow-xl ring-1 ring-white/10 transition-transform group-hover:-translate-y-1" style={{ rotate: `${(i - 1.5) * 4}deg`, transitionDelay: `${i * 30}ms` }}>
-          {cover.coverUrl && <Image src={cover.coverUrl} alt="" fill sizes="112px" unoptimized={isOpenLibraryCover(cover.coverUrl)} className="object-cover" />}
+          {cover.coverUrl && <Image src={openLibraryThumb(cover.coverUrl)} alt="" fill sizes="112px" unoptimized={isOpenLibraryCover(cover.coverUrl)} className="object-cover" />}
         </div>
       ))}
     </div>

@@ -46,6 +46,7 @@ const CoverLink: FC<{ book: DiscoverBook }> = ({ book }) => (
     <BookCover
       book={{ title: book.title, author: book.author, coverImage: book.coverUrl || "", cardColour: null }}
       sizes="(min-width: 640px) 144px, 128px"
+      small
       className="shadow-sm transition group-hover:-translate-y-0.5 group-hover:shadow-md"
     />
     <span className="flex min-w-0 flex-col">
