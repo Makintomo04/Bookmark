@@ -26,6 +26,8 @@ import { ShelfFilterProvider } from '@/app/hooks/useShelfFilter'
 interface OwnerProfileProps {
   username: string
   layout?: ProfileLayout
+  // How many books you're reading, known before your shelf arrives, so their place is held at the right size.
+  readingCount?: number
   // SWR keys the server already has answers for, so the header renders on the first paint
   // instead of behind a loader. Everything still revalidates on mount.
   fallback: Record<string, unknown>
@@ -75,9 +77,9 @@ const OwnListsPrompt: FC<{ username: string }> = ({ username }) => {
 // reading, and your shelves as tabs end that column. Then, each under a hairline rather than in a box: your
 // reviews, your favourites and lists, the authors you follow, and (below lg, where your header's column ends with them) your
 // achievements and stats. One filter serves the search, the results and the tabs.
-const OwnerBands: FC<{ username: string }> = ({ username }) => (
+const OwnerBands: FC<{ username: string; readingCount: number }> = ({ username, readingCount }) => (
   <ShelfFilterProvider>
-    <ProfileHead layout="bands" />
+    <ProfileHead layout="bands" readingCount={readingCount} />
     <div className={SECTIONS}>
       <FollowRequests />
       {/* From lg up your reviews are in your header's column (ProfileHead). */}
@@ -111,9 +113,9 @@ const NewShelfPicks: FC = () => {
 }
 
 // Your own profile: editable, so it stays client-side, but starts from server data.
-const OwnerProfile: FC<OwnerProfileProps> = ({ username, layout = 'bands', fallback }) => (
+const OwnerProfile: FC<OwnerProfileProps> = ({ username, layout = 'bands', readingCount = 0, fallback }) => (
   <SWRConfig value={{ fallback }}>
-    {layout === 'bands' ? <OwnerBands username={username} /> : <>
+    {layout === 'bands' ? <OwnerBands username={username} readingCount={readingCount} /> : <>
     <ProfileHead layout="classic" />
     <div className="mt-6 sm:mt-8">
       <FollowRequests className="mb-10" />

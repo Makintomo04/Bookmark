@@ -102,6 +102,7 @@ export default async function Page(props: PageProps) {
       <OwnerProfile
         username={profile.username}
         layout={layout}
+        readingCount={books.filter((b) => b.status === SHELF_STATUS.reading).length}
         fallback={{
           // The same payloads those routes return, so the owner's header paints with the page.
           "/api/user": { ...self, _count: { books: readingCounts(data.profile.books).booksRead } },

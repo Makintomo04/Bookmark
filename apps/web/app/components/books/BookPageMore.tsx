@@ -8,7 +8,7 @@ import { readersAlsoLiked } from '@/lib/similarBooks'
 import BookCover from '../cards/BookCover'
 import { bookHref } from '@/lib/workKey'
 import AuthorBrief from './AuthorBrief'
-import { Skeleton } from '../ui/skeleton'
+import { Skeleton, SkeletonLine } from '../ui/skeleton'
 import CoverCarousel from '../cards/CoverCarousel'
 
 // "About {author}", "More by …" and "Readers also liked" on a book page (BOO-92). The two rows are just covers and titles,
@@ -21,16 +21,19 @@ const CARD = "flex w-32 shrink-0 snap-start sm:w-36"
 
 type Shown = Pick<DiscoverBook, "title" | "author" | "workKey">
 
-// Shaped like a row of DiscoverBookCards, under the section's real heading, so the page doesn't jump.
+// Shaped like a row of CoverLinks, under the section's real heading, so the page doesn't jump.
 export const MoreRowSkeleton: FC<{ heading: string, headingClassName: string, panelClassName: string }> = ({ heading, headingClassName, panelClassName }) => (
   <section className={`${panelClassName} flex flex-col gap-4`} aria-busy="true">
     <h2 className={headingClassName}>{heading}</h2>
     <div className="-mx-4 px-4 flex gap-4 overflow-hidden pt-1 pb-2" aria-hidden>
       {Array.from({ length: MORE_SHOWN }, (_, i) => (
-        <div key={i} className={`${CARD} flex flex-col gap-2.5`}>
+        <div key={i} className={`${CARD} flex-col gap-2`}>
           <Skeleton className="aspect-[2/3] w-full" />
-          <Skeleton className="h-3.5 w-full" />
-          <Skeleton className="h-3 w-1/2" />
+          <div>
+            <SkeletonLine className="h-[19.25px]" bar="h-3.5 w-full" />
+            <SkeletonLine className="h-[19.25px]" bar="h-3.5 w-2/3" />
+            <SkeletonLine className="h-4" bar="h-3 w-1/2" />
+          </div>
         </div>
       ))}
     </div>
@@ -85,7 +88,13 @@ export const AuthorSectionsSkeleton: FC<{ credit: string, headingClassName: stri
         <h2 className={headingClassName}>About {name}</h2>
         <div className="flex items-start gap-4">
           <Skeleton className="size-16 shrink-0 rounded-full" />
-          <div className="flex flex-1 flex-col gap-2"><Skeleton className="h-3.5 w-full" /><Skeleton className="h-3.5 w-full" /><Skeleton className="h-3.5 w-2/3" /></div>
+          {/* Four lines of bio, then the link to their page. */}
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="max-w-2xl">
+              {["w-full", "w-full", "w-full", "w-2/3"].map((w, i) => <SkeletonLine key={i} className="h-[22.75px]" bar={`h-3.5 ${w}`} />)}
+            </div>
+            <SkeletonLine className="h-5" bar="h-3.5 w-40" />
+          </div>
         </div>
       </section>
       <MoreRowSkeleton heading={`More by ${name}`} headingClassName={headingClassName} panelClassName="" />

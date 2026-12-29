@@ -16,7 +16,7 @@ import useCollapsedSections from '@/app/hooks/useCollapsedSections'
 import BookCoverCard from '../cards/BookCoverCard'
 import CompactBookCard from '../cards/CompactBookCard'
 import CurrentlyReadingCard from '../cards/CurrentlyReadingCard'
-import { SeeAllLink, ShelfSection, coverOnlyGridClass, groupShelf, isRereading, readingGridCols } from './shelf'
+import { SeeAllLink, ShelfSection, coverOnlyGridClass, groupShelf, isRereading, phoneShelfGridClass, readingGridCols } from './shelf'
 import BulkBar from './BulkBar'
 import { useShelfFilterState, useSharedShelfFilter } from '@/app/hooks/useShelfFilter'
 import ShelfToolbar, { PillSelect, pillClass } from './ShelfToolbar'
@@ -270,7 +270,7 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
     const current = tab && tabs.includes(tab) ? tab : tabs[0]
     const items = filter.sort === "recent" && current !== 'all' ? byTab[current] : sortBooks(byTab[current], filter.sort)
     const iconButton = "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    const phoneGrid = activeMode === 'comfortable' ? "max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:gap-y-6" : undefined
+    const phoneGrid = activeMode === 'comfortable' ? phoneShelfGridClass : undefined
     const togglePhoneSearch = () => {
       if (phoneSearch) setFilter({ ...filter, q: '' })
       setPhoneSearch(!phoneSearch)

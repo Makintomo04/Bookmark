@@ -12,7 +12,7 @@ import { readableInk } from '@/lib/colour';
 import { primaryButtonClass, secondaryButtonClass } from '../profile-head/ProfileHeader';
 import BookGrid from './BookGrid';
 import FetchErrorState from '../FetchErrorState';
-import { ShelvesSkeleton } from '../profile-head/ProfileSkeleton';
+import { CoversSkeleton, ShelvesSkeleton } from '../profile-head/ProfileSkeleton';
 // `slot`: one part of the shelf on your profile in bands. See BookGrid.
 const BookList: FC<{ slot?: 'results' | 'shelves' }> = ({ slot }) => {
   const {books,isLoading:isLoadingBooks,isError:isErrorBooks,mutate:mutateBooks} = useBooks();
@@ -30,8 +30,10 @@ const BookList: FC<{ slot?: 'results' | 'shelves' }> = ({ slot }) => {
     const dateB = new Date(b.createdAt);
     return dateB.getTime() - dateA.getTime()
 })
-// The results panel has nothing to say until there's a shelf to search.
-if(slot === 'results' && !books?.length) return null
+// The results panel has nothing to say without a shelf to search. While it loads (a link with a search in it), the
+// place of its heading and covers.
+if(slot === 'results' && !books) return isErrorBooks ? null : <div className="hidden pt-[76px] sm:block" aria-busy="true"><CoversSkeleton/></div>
+if(slot === 'results' && !books.length) return null
 if(isErrorBooks) return <FetchErrorState error={isErrorBooks} what="your books" onRetry={() => mutateBooks()}/>
 // The shelf isn't in the server render, so until it arrives, its outline rather than an empty Currently reading.
 if(!books) return <ShelvesSkeleton own label="Loading your shelf"/>

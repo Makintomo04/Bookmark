@@ -4,7 +4,7 @@ import useAchievements from '@/app/hooks/useAchievements'
 import AchievementDetail from '@/app/components/achievements/AchievementDetail'
 import MedalList from '@/app/components/achievements/MedalList'
 import UpNext from '@/app/components/achievements/UpNext'
-import { Skeleton } from '@/app/components/ui/skeleton'
+import AchievementsSkeleton from '@/app/components/achievements/AchievementsSkeleton'
 import FetchErrorState from '@/app/components/FetchErrorState'
 import TierCarousel from '@/app/components/achievements/TierCarousel'
 
@@ -13,17 +13,7 @@ const AchievementsView: FC = () => {
   const { achievements, isLoading, isError, mutate } = useAchievements()
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col gap-10">
-        <Skeleton className="h-[26rem] w-full rounded-2xl" />
-        <div className="grid gap-3 sm:grid-cols-3">
-          {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
-        </div>
-        <Skeleton className="h-96 w-full rounded-2xl" />
-      </div>
-    )
-  }
+  if (isLoading) return <AchievementsSkeleton />
 
   if (isError || !Array.isArray(achievements)) {
     return <FetchErrorState error={isError} what="your achievements" onRetry={() => mutate()}/>

@@ -1,3 +1,5 @@
+import { withSentryConfig } from '@sentry/nextjs/config';
+
 // What a full Content-Security-Policy would allow. Report-Only: browsers log what it would block and block
 // nothing. It can't be enforced as it stands, since script-src leaves out the inline scripts on every page
 // (Next's own, UploadThing's and next-themes'), which need a nonce or hashes first (BOO-110).
@@ -9,8 +11,8 @@ const reportOnlyPolicy = [
   // Any https host: a librarian's author photo can be on any of them (components/authors/AuthorPhoto.tsx).
   "img-src 'self' data: blob: https:",
   "font-src 'self'",
-  // Uploads go from the browser straight to UploadThing's storage.
-  "connect-src 'self' https://uploadthing.com https://*.amazonaws.com",
+  // Uploads go from the browser straight to UploadThing's storage; errors go to Sentry (lib/sentry.ts).
+  "connect-src 'self' https://uploadthing.com https://*.amazonaws.com https://*.sentry.io",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
@@ -23,6 +25,9 @@ const nextConfig = {
   poweredByHeader: false,
   // packages/shared ships TypeScript source, so Next compiles it like the app's own files.
   transpilePackages: ['@bookmark/shared'],
+  // Always defined, even when unset, so Next writes it into the code and builds without a DSN drop the
+  // Sentry SDK entirely (lib/reportError.ts, instrumentation.ts, instrumentation-client.ts).
+  env: { NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN ?? '' },
   // Lets a second dev server use its own build folder (see scripts/dev-isolated.mjs).
   distDir: process.env.NEXT_DIST_DIR || '.next',
   images: {
@@ -82,4 +87,26 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+// Error monitoring (BOO-54, docs/ops/error-monitoring.md). Wraps server routes and pages so their errors
+// reach Sentry, tags the build with the git commit as its release, and, when SENTRY_AUTH_TOKEN is set (on
+// Vercel), uploads source maps and then deletes them from the deploy so they're never public.
+// Production builds only (`next build` sets NODE_ENV before reading this file): under `next dev` the
+// wrapper kept triggering Fast Refresh rebuilds, which slowed the e2e suite enough to time out, and there's
+// no DSN in development anyway. instrumentation.ts still loads. withSentryConfig changes the object it's
+// given, so it only ever sees a copy. The export stays an object: tests read it (shareImages.test.ts).
+const sentryOptions = {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  sourcemaps: {
+    disable: !process.env.SENTRY_AUTH_TOKEN,
+    deleteSourcemapsAfterUpload: true,
+  },
+  // No session replay (it would record what readers type), so leave its code out of the bundle.
+  bundleSizeOptimizations: { excludeReplayIframe: true, excludeReplayShadowDom: true, excludeReplayWorker: true },
+  telemetry: false,
+};
+
+export default process.env.NODE_ENV === 'production' ? withSentryConfig({ ...nextConfig }, sentryOptions) : nextConfig;

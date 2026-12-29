@@ -20,6 +20,7 @@ import BookCover from '../cards/BookCover'
 import { SERIES_TRACKER_KEY } from '../series/FollowSeriesButton'
 import useScrollRow from '@/app/hooks/useScrollRow'
 import RowArrows from '../RowArrows'
+import { UpNextSkeleton } from './ProfileSkeleton'
 
 // Covers in the row: eight fill the books column on a wide screen; a phone swipes through them.
 const MOST = 8
@@ -155,7 +156,7 @@ const PickTile: FC<{ pick: Pick; row?: boolean }> = ({ pick, row = false }) => {
 // Update sheet after Finished). `row`: a row you swipe at every width, for somewhere narrow (that sheet).
 // `after`: the book just finished, which adds a short "Because you finished" row of books like it above the rest.
 const UpNext: FC<{ bare?: boolean; row?: boolean; cap?: number; after?: { title: string; author: string } }> = ({ bare = false, row = false, cap, after }) => {
-  const { books } = useBooks()
+  const { books, isError } = useBooks()
   const { settings } = useSettings()
   // Draggable with a mouse, with arrows while there's more to see (useScrollRow); a phone swipes it.
   const scroller = useScrollRow<HTMLUListElement>()
@@ -164,7 +165,10 @@ const UpNext: FC<{ bare?: boolean; row?: boolean; cap?: number; after?: { title:
   // Fetched once per finished book; empty (and the row left out) when there aren't two or three good matches.
   const { data: like } = useSWR<{ books: DiscoverBook[] }>(
     after ? `/api/discover/similar?title=${encodeURIComponent(after.title)}&author=${encodeURIComponent(after.author)}` : null, fetcher, swrOptions)
-  if (!Array.isArray(books)) return null
+  const sectionClass = bare || cap ? undefined : "mt-8"
+  // Capped, it sits beside Lists: the heading takes a section heading's height so the two line up.
+  const heading = !bare && <h2 id="up-next" className={cn("text-lg font-semibold", cap ? "mb-5 flex min-h-10 items-center" : "mb-4")}>Up next</h2>
+  if (!Array.isArray(books)) return isError ? null : <div className={sectionClass} aria-busy="true">{heading}<UpNextSkeleton cap={cap} /></div>
 
   const picks: Pick[] = []
   const seen = new Set<string>()
@@ -204,9 +208,8 @@ const UpNext: FC<{ bare?: boolean; row?: boolean; cap?: number; after?: { title:
   if (picks.length === 0 && similar.length === 0) return null
 
   return (
-    <section aria-labelledby={bare ? undefined : "up-next"} aria-label={bare ? "Up next" : undefined} className={bare || cap ? undefined : "mt-8"}>
-      {/* Capped, it sits beside Lists: the heading takes a section heading's height so the two line up. */}
-      {!bare && <h2 id="up-next" className={cn("text-lg font-semibold", cap ? "mb-5 flex min-h-10 items-center" : "mb-4")}>Up next</h2>}
+    <section aria-labelledby={bare ? undefined : "up-next"} aria-label={bare ? "Up next" : undefined} className={sectionClass}>
+      {heading}
       {after && similar.length > 0 && (
         <div className="mb-4">
           <p className="mb-2 text-xs font-medium text-muted-foreground">Because you finished {after.title}</p>

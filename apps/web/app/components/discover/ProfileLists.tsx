@@ -41,7 +41,7 @@ const ProfileLists: FC<ProfileListsProps> = ({ username, isSelf, half = false, f
   // On a phone the swipe row drags with a mouse too, with arrows while there's more (useScrollRow).
   const scroller = useScrollRow<HTMLDivElement>()
 
-  if (isLoading) return <ListsSkeleton half={half} swipe={swipe} className={half || flush ? undefined : "mt-12"} />
+  if (isLoading) return <ListsSkeleton half={half} swipe={swipe} own={isSelf} className={half || flush ? undefined : "mt-12"} />
   if (isError) {
     // Only the owner gets an error: on someone else's profile a missing section reads the same as none.
     return isSelf ? <div className="mt-12"><FetchErrorState error={isError} what="your lists" onRetry={() => mutate()} /></div> : null
