@@ -11,8 +11,8 @@ allowBuilds:
   unrs-resolver: true
   '@vercel/speed-insights': false
 
-# next-auth 4 declares an optional peer of nodemailer ^7; the app pins 10.0.16 for the high-severity
-# advisories up to 10.0.5 and replaces next-auth's default sender with lib/mailer, so the newer major is fine.
+# next-auth 4 declares an optional peer of nodemailer ^7; the app pins 10.6.11 for the
+# advisories up to 10.1.3 and replaces next-auth's default sender with lib/mailer, so the newer major is fine.
 peerDependencyRules:
   allowedVersions:
     next-auth>nodemailer: "10"
