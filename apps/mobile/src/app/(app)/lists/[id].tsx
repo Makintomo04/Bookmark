@@ -16,6 +16,7 @@ import { Text } from "@/components/ui/Text";
 import { ApiError, api } from "@/lib/api";
 import { useShelfCopy } from "@/lib/books";
 import { addBook } from "@/lib/discover";
+import { hasBookPage, openBookPage } from "@/lib/bookPage";
 import type { Person } from "@/lib/social";
 import { useTheme } from "@/lib/theme";
 
@@ -78,10 +79,14 @@ export default function ListScreen() {
         {list.items.map((item, i) => (
           <View key={item.id} style={[styles.item, { borderBottomColor: colors.border }]}>
             <Text variant="small" style={{ width: 20 }}>{i + 1}</Text>
-            <BookCover book={{ title: item.title, author: item.author, coverImage: item.coverUrl }} width={52} />
+            <Pressable accessibilityElementsHidden importantForAccessibility="no" disabled={!hasBookPage(item)} onPress={() => openBookPage(item)}>
+              <BookCover book={{ title: item.title, author: item.author, coverImage: item.coverUrl }} width={52} />
+            </Pressable>
             <View style={{ flex: 1, gap: 4 }}>
-              <Text numberOfLines={2} style={{ fontSize: 16 }}>{item.title}</Text>
-              <Text variant="muted" numberOfLines={1}>{item.author}</Text>
+              <Pressable accessibilityRole={hasBookPage(item) ? "link" : undefined} disabled={!hasBookPage(item)} onPress={() => openBookPage(item)} style={{ gap: 4 }}>
+                <Text numberOfLines={2} style={{ fontSize: 16 }}>{item.title}</Text>
+                <Text variant="muted" numberOfLines={1}>{item.author}</Text>
+              </Pressable>
               {item.note && (
                 <View style={styles.note}>
                   {item.curator && <Avatar image={item.curator.image} name={item.curator.username} colour={item.curator.favColour} size={16} />}

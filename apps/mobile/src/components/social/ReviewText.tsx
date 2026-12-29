@@ -30,7 +30,7 @@ export function ReviewText({ review, spoiler, maxChars = 280 }: { review: string
   return (
     <View>
       <Text>{long && !expanded ? `${review.slice(0, maxChars).trimEnd()}…` : review}</Text>
-      {long && <Text variant="small" style={{ color: colors.brandText }} onPress={() => setExpanded(!expanded)}>{expanded ? "Show less" : "Read more"}</Text>}
+      {long && <Text variant="small" accessibilityRole="button" style={{ color: colors.foreground, textDecorationLine: "underline", paddingVertical: 6 }} onPress={() => setExpanded(!expanded)}>{expanded ? "Show less" : "Read more"}</Text>}
     </View>
   );
 }

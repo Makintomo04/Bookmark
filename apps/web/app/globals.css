@@ -109,6 +109,28 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* The page draws to the screen's edges (viewport-fit in app/layout.tsx); on its side, a phone's notch would
+       cover the start of every line. */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /* What's already taken at the bottom of the screen: a phone's home bar, and the tab bar above it (TabBar.tsx,
+     57px) while there is one. Anything fixed to the bottom, and the end of the page, starts from here. */
+  :root {
+    --screen-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (max-width: 767.98px) {
+    :root:has([data-tab-bar]) {
+      --screen-bottom: calc(57px + env(safe-area-inset-bottom, 0px));
+    }
+    /* Select mode's toolbar (BulkBar.tsx) stands where the tab bar was, wrapped to three rows. */
+    :root:has([data-replaces-tab-bar]) {
+      --screen-bottom: calc(12rem + env(safe-area-inset-bottom, 0px));
+    }
+    :root:has([data-replaces-tab-bar]) [data-tab-bar] {
+      display: none;
+    }
   }
 }
 progress[value],progress[value]::-webkit-progress-bar  {

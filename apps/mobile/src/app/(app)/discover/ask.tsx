@@ -17,6 +17,7 @@ import { Text } from "@/components/ui/Text";
 import { TextField } from "@/components/ui/TextField";
 import { ApiError, api } from "@/lib/api";
 import { addBook } from "@/lib/discover";
+import { hasBookPage, openBookPage } from "@/lib/bookPage";
 import type { Person } from "@/lib/social";
 import { useTheme } from "@/lib/theme";
 
@@ -266,9 +267,11 @@ function ResultCard({ result }: { result: Result }) {
   return (
     <View style={[styles.card, { borderRadius: radii.lg, borderColor: colors.border }]}>
       <View style={styles.row}>
-        <BookCover book={{ title: result.title, author: result.author, coverImage: result.coverUrl }} width={64} />
+        <Pressable accessibilityElementsHidden importantForAccessibility="no" disabled={!hasBookPage(result)} onPress={() => openBookPage(result)}>
+          <BookCover book={{ title: result.title, author: result.author, coverImage: result.coverUrl }} width={64} />
+        </Pressable>
         <View style={{ flex: 1, gap: 4 }}>
-          <Text style={{ fontSize: 16 }} numberOfLines={2}>{result.title}</Text>
+          <Text style={{ fontSize: 16 }} numberOfLines={2} accessibilityRole={hasBookPage(result) ? "link" : undefined} onPress={hasBookPage(result) ? () => openBookPage(result) : undefined}>{result.title}</Text>
           <Text variant="muted" numberOfLines={1}>{result.author}{result.pages ? ` · ${result.pages} pages` : ""}</Text>
           {result.shelf && (
             <View style={styles.row}><BookCheck size={12} color={colors.mutedForeground} /><Text variant="small">{result.shelf.status === "COMPLETED" && result.shelf.rating ? `You rated it ${String(result.shelf.rating)}` : "On your shelf"}</Text></View>

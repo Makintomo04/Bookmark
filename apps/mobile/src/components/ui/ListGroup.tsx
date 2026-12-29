@@ -1,4 +1,4 @@
-import { Children, Fragment, type ComponentType, type ReactNode } from "react";
+import { Children, Fragment, isValidElement, type ComponentType, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import { useTheme } from "@/lib/theme";
@@ -10,13 +10,15 @@ import { Text } from "./Text";
 export function ListGroup({ label, children }: { label?: string; children: ReactNode }) {
   const { colors, radii } = useTheme();
   const rows = Children.toArray(children).filter(Boolean);
+  // The hairline starts under the words: past the icon, where there is one.
+  const inset = (row: ReactNode) => (isValidElement<{ icon?: unknown }>(row) && row.props.icon === undefined && row.type === ListRow ? 14 : 48);
   return (
     <View style={{ gap: 8 }}>
       {label && <Text variant="muted" accessibilityRole="header" style={{ paddingHorizontal: 4 }}>{label}</Text>}
       <View style={[cardStyle(colors, radii.lg), { overflow: "hidden" }]}>
         {rows.map((row, i) => (
           <Fragment key={i}>
-            {i > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: 48 }} />}
+            {i > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: inset(row) }} />}
             {row}
           </Fragment>
         ))}

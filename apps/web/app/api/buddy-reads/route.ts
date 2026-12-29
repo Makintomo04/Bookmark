@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { requireUser } from "@/lib/apiAuth";
 import { rateLimit, tooManyRequestsMessage } from "@/lib/rateLimit";
-import { circleProgress, createBuddyReadSchema } from "@/lib/buddyReads";
-import { buddyReadError, canHostAnotherCircle, createCircle, hostingRefusal, isBlockedEitherWay, isObjectId, parseBody } from "@/lib/buddyReadsServer";
-import { circlePercent, progressSelect } from "@/lib/progress";
+import { circleProgress, createBuddyReadSchema, nextUnlock, progressPercent } from "@/lib/buddyReads";
+import { blockedAmong, buddyReadError, canHostAnotherCircle, createCircle, hostingRefusal, isBlockedEitherWay, isObjectId, parseBody } from "@/lib/buddyReadsServer";
+import { circlePercent, needsLength, progressSelect } from "@/lib/progress";
 import { staffBadgeOf, staffBadgeSelect } from "@/lib/staffBadge";
+import { notSuspendedWhere } from "@/lib/privacy";
 
 // The reader's reading circles (newest first) with everyone's progress, and invites waiting for them.
 // ?bookId= narrows it to the reading circles that shelf book is in (the book modal's entry point).
@@ -49,6 +50,24 @@ export async function GET(req: Request) {
   const blocked = new Set<string>();
   for (const id of userIds) if (id !== currentUser.id && (await isBlockedEitherWay(currentUser.id, id))) blocked.add(id);
 
+  // For one book, the next comments each circle has waiting (the app's book page). Not for the whole list.
+  const comments = bookId && buddyReadIds.length > 0
+    ? await prisma.buddyReadComment.findMany({
+        where: { buddyReadId: { in: buddyReadIds } },
+        orderBy: { position: "asc" },
+        take: 2000,
+        select: { buddyReadId: true, userId: true, position: true, parentId: true, deletedAt: true },
+      })
+    : [];
+  const writerIds = Array.from(new Set(comments.map((c) => c.userId).filter((id) => id !== currentUser.id)));
+  const [suspendedWriters, blockedWriters] = writerIds.length > 0
+    ? await Promise.all([
+        prisma.user.findMany({ where: { id: { in: writerIds }, NOT: notSuspendedWhere() }, select: { id: true } }),
+        blockedAmong(currentUser.id, writerIds),
+      ])
+    : [[], new Set<string>()];
+  const hiddenWriters = new Set([...blockedWriters, ...suspendedWriters.map((u) => u.id)]);
+
   const buddyReads = mine.map(({ buddyRead }) => {
     const members = allMembers
       .filter((m) => m.buddyReadId === buddyRead.id && userById.has(m.userId) && !blocked.has(m.userId))
@@ -57,6 +76,8 @@ export async function GET(req: Request) {
         const book = bookById.get(m.bookId);
         return { userId: u.id, username: u.username, displayName: u.displayName, image: u.image, favColour: u.favColour, staffBadge: staffBadgeOf(u), progress: circleProgress(book?.userId === u.id ? circlePercent(book) : 0, m.notifiedProgress) };
       });
+    const own = bookId ? bookById.get(bookId) : null;
+    const myProgress = members.find((m) => m.userId === currentUser.id)?.progress ?? 0;
     return {
       id: buddyRead.id,
       title: buddyRead.title,
@@ -67,8 +88,13 @@ export async function GET(req: Request) {
       startsAt: buddyRead.startsAt.toISOString(),
       isHost: buddyRead.hostId === currentUser.id,
       club: (buddyRead.clubId && clubById.get(buddyRead.clubId)) || null,
-      myProgress: members.find((m) => m.userId === currentUser.id)?.progress ?? 0,
+      myProgress,
       members,
+      ...(bookId && {
+        nextUnlock: nextUnlock(comments.filter((c) => c.buddyReadId === buddyRead.id), { userId: currentUser.id, progress: myProgress }, hiddenWriters),
+        // Their place doesn't count here until they say how long their copy is, as the circle's own page asks.
+        lengthNeeded: needsLength(own) && progressPercent(own) > myProgress,
+      }),
     };
   });
 

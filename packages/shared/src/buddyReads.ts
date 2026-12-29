@@ -223,6 +223,17 @@ export function canSeeComment(comment: Pick<CommentRow, "userId" | "position">, 
   return comment.userId === viewer.userId || comment.position <= viewer.progress
 }
 
+// The next comments waiting ahead of a member ("2 comments unlock at 45%", on the book's page): how many, and
+// where. Only positions and writers are looked at, never what was said. `hidden` is the writers the member can't see
+// (blocked or suspended); replies open with their comment, so they aren't counted.
+export function nextUnlock(rows: Pick<CommentRow, "userId" | "position" | "parentId" | "deletedAt">[], viewer: Viewer, hidden: Set<string>): { count: number; position: number } | null {
+  const ahead = rows.filter((r) => !r.parentId && !r.deletedAt && !hidden.has(r.userId) && !canSeeComment(r, viewer))
+  if (ahead.length === 0) return null
+  const position = Math.min(...ahead.map((r) => r.position))
+  // As the reader sees it: 45.1 and 45.3 both unlock "at 45%".
+  return { count: ahead.filter((r) => formatPercent(r.position) === formatPercent(position)).length, position }
+}
+
 // ---- Who hears about a comment -------------------------------------------------------------
 //
 // Every (member, comment) pair is told about once, by one of two paths, and never before the member's

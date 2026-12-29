@@ -17,7 +17,7 @@ import { SectionHeading, cardStyle } from "@/components/ui/Section";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
-import { openOrAdd, tileAction, useOnShelf, type DiscoverHome, type FollowingPick, type ListSummary, type ShelfCopy } from "@/lib/discover";
+import { openBook, tileAction, useOnShelf, type DiscoverHome, type FollowingPick, type ListSummary, type ShelfCopy } from "@/lib/discover";
 import { useTheme } from "@/lib/theme";
 
 // Discover (the web's /discover): searching, Ask the shelf, the spotlight list, genres (your favourites
@@ -161,7 +161,7 @@ interface UpcomingBook {
 }
 
 // Upcoming (the web's Discover row): books not out yet, soonest first, followed authors and series first.
-// Pressing one adds it, so it's on Want to read for the morning it comes out.
+// Pressing one opens its page, where Want to read keeps it for the morning it comes out.
 function UpcomingRow() {
   const { colors, radii } = useTheme();
   const { data } = useSWR<{ books: UpcomingBook[] }>("/api/discover/upcoming?limit=12");
@@ -179,8 +179,8 @@ function UpcomingRow() {
         renderItem={({ item, index }) => (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${item.title} by ${item.author}, out ${formatReleaseDate(item.releaseDate)}. ${tileAction(onShelf(index))}`}
-            onPress={() => openOrAdd(item, onShelf(index))}
+            accessibilityLabel={`${item.title} by ${item.author}, out ${formatReleaseDate(item.releaseDate)}. ${tileAction(item, onShelf(index))}`}
+            onPress={() => openBook(item, onShelf(index))}
             style={({ pressed }) => [styles.pick, cardStyle(colors, radii.lg, pressed, colors.muted)]}
           >
             <BookCover book={{ title: item.title, author: item.author, coverImage: item.coverUrl ?? "" }} width={96} />
@@ -199,8 +199,8 @@ function PickCard({ pick, copy }: { pick: FollowingPick; copy: ShelfCopy }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${pick.book.title} by ${pick.book.author}, picked by ${readerName(pick.person) || "a reader"}. ${tileAction(copy)}`}
-      onPress={() => openOrAdd(pick.book, copy)}
+      accessibilityLabel={`${pick.book.title} by ${pick.book.author}, picked by ${readerName(pick.person) || "a reader"}. ${tileAction(pick.book, copy)}`}
+      onPress={() => openBook(pick.book, copy)}
       style={({ pressed }) => [styles.pick, cardStyle(colors, radii.lg, pressed, colors.muted)]}
     >
       <BookCover book={{ title: pick.book.title, author: pick.book.author, coverImage: pick.book.coverUrl }} width={96} />

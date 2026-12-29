@@ -2,6 +2,7 @@ import { booksReadCount } from "@/lib/readerTier";
 import { requireUser } from "@/lib/apiAuth";
 import prisma from "@/lib/db";
 import { blockedUserIds, canView, notSuspendedWhere, privacyOf, privacySelect, visibleReview, type Relation } from "@/lib/privacy";
+import { workIdsWithPages } from "@/lib/workPages";
 import { NextResponse } from "next/server";
 import { staffBadgeOf, staffBadgeSelect } from "@/lib/staffBadge"
 
@@ -51,10 +52,13 @@ export async function GET(req: Request) {
     take: batch + 1,
     include: {
       user: { select: { username: true, displayName: true, image: true, favColour: true, ...booksReadCount, ...privacySelect, ...staffBadgeSelect } },
-      book: { select: { title: true, author: true, coverImage: true, cardColour: true, rating: true, status: true, review: true, reviewSpoiler: true, reviewPrivate: true, reviewHiddenAt: true, isPrivate: true } },
+      book: { select: { workKey: true, workId: true, title: true, author: true, coverImage: true, cardColour: true, rating: true, status: true, review: true, reviewSpoiler: true, reviewPrivate: true, reviewHiddenAt: true, isPrivate: true } },
     },
   })
   const examined = rows.slice(0, batch)
+
+  // What a row's book opens: its work key, else its catalogue Work when that has a page (DiscoverBook.pageWorkId).
+  const withPages = await workIdsWithPages(examined.map((r) => (r.book && !r.book.workKey ? r.book.workId : null)))
 
   // Everyone here is someone the viewer follows.
   const relation: Relation = { isSelf: false, isFollower: true, blocked: null }
@@ -68,7 +72,8 @@ export async function GET(req: Request) {
     if (!canView(relation, privacy, "activity")) return null
     if (!book) return { ...activity, user: publicUser, book: null }
 
-    const { status, review, reviewSpoiler, reviewPrivate, reviewHiddenAt, isPrivate, ...publicBook } = book
+    const { status, review, reviewSpoiler, reviewPrivate, reviewHiddenAt, isPrivate, workId, ...stock } = book
+    const publicBook = { ...stock, pageWorkId: !stock.workKey && workId && withPages.has(workId) ? workId : null }
     // A private book posts nothing, including what it posted before it was made private.
     if (isPrivate) return null
     // Adding to Want to read is a peek at that shelf.
