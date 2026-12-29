@@ -48,7 +48,8 @@ export interface BookReview {
 export interface BookReviews { reviews: BookReview[]; total: number; nextOffset: number | null }
 
 // The circles the reader's copy is in, with the next comments each has waiting.
-export type BookCircle = CircleSummary & { nextUnlock?: { count: number; position: number } | null };
+// lengthNeeded: the reader's place doesn't count there until they say how long their copy is.
+export type BookCircle = CircleSummary & { lengthNeeded?: boolean; nextUnlock?: { count: number; position: number } | null };
 
 // All under /api/books, so refreshAfterBookChange brings them up to date after a shelf change (but the circle's,
 // which the page refreshes when it's come back to).

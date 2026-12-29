@@ -157,7 +157,7 @@ const BuddyReadsList: FC = () => {
           {active.length > 0 && (
             <section aria-labelledby="active-heading" className="flex flex-col gap-2">
               <h2 id="active-heading" className="text-lg font-semibold">Reading now</h2>
-              <ul className="grid gap-4 md:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {active.map((b) => <li key={b.id}><BuddyReadCard buddyRead={b} /></li>)}
               </ul>
             </section>
@@ -165,7 +165,7 @@ const BuddyReadsList: FC = () => {
           {finished.length > 0 && (
             <section aria-labelledby="finished-heading" className="flex flex-col gap-2">
               <h2 id="finished-heading" className="text-lg font-semibold">Finished</h2>
-              <ul className="grid gap-4 md:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {finished.map((b) => <li key={b.id}><BuddyReadCard buddyRead={b} /></li>)}
               </ul>
             </section>

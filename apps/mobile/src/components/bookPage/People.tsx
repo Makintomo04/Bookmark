@@ -39,7 +39,8 @@ function CircleCard({ circle, me }: { circle: BookCircle; me: string | undefined
   const faces = [...others.slice(0, FACES - 1), ...you];
   const names = circleNames(others.map((m) => readerName(m) || "a reader"));
   const next = circle.nextUnlock;
-  const waiting = next ? `${next.count} ${next.count === 1 ? "comment unlocks" : "comments unlock"} at ${formatPercent(next.position)}` : null;
+  // Their place isn't counted yet, so nothing opens however far they've read. The circle asks for the length.
+  const waiting = circle.lengthNeeded ? "Say how long your copy is to open comments" : next ? `${next.count} ${next.count === 1 ? "comment unlocks" : "comments unlock"} at ${formatPercent(next.position)}` : null;
   const places = [...you, ...others].map((m) => `${m.userId === me ? "you" : readerName(m) || "a reader"} at ${formatPercent(m.progress)}`).join(", ");
   return (
     <Pressable

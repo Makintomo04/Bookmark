@@ -103,7 +103,7 @@ const BookEntryModal: FC = () => {
   const [searchAttempt, setSearchAttempt] = useState(0)
   const { results: searchResults, isSearching, searchFailed } = useBookSearch(query, { enabled: stage === "search", attempt: searchAttempt })
 
-  const { register, handleSubmit, setValue, watch, formState: { errors }, reset } = useForm<FieldValues>({ defaultValues })
+  const { register, handleSubmit, setValue, watch, formState: { errors, dirtyFields }, reset } = useForm<FieldValues>({ defaultValues })
   const [title, author, pages, coverImgSrc, workKey, hours, minutes] = watch(["title", "author", "pages", "coverImgSrc", "workKey", "hours", "minutes"])
   const isAudio = format === "AUDIOBOOK"
   const runningTime = (parseInt(hours) || 0) * 60 + (parseInt(minutes) || 0)
@@ -214,6 +214,8 @@ const BookEntryModal: FC = () => {
       author: data.author,
       pages: data.pages || undefined,
       ...formatPayload(format, runningTime),
+      // A length they typed is their own copy's; one left as search gave it is a guess (lib/progress.ts needsLength).
+      lengthConfirmed: isAudio || !!dirtyFields.pages || undefined,
       currentMinute: isAudio && shelf === "STARTED" ? data.currentMinute : undefined,
       coverImgSrc: data.coverImgSrc,
       genre: data.genre,

@@ -34,6 +34,12 @@ export async function readerContext(browser: Browser, testInfo: TestInfo) {
     extraHTTPHeaders: { "x-forwarded-for": ip },
   })
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL })
+  // Next's dev badge ("1 Issue") sits over the bottom left, where a phone-width sheet has its buttons. Readers never see it.
+  await context.addInitScript(() => {
+    const hide = () => document.head.append(Object.assign(document.createElement("style"), { textContent: "nextjs-portal { display: none !important }" }))
+    if (document.head) hide()
+    else document.addEventListener("DOMContentLoaded", hide)
+  })
   return context
 }
 
@@ -134,13 +140,21 @@ export async function copyInvite(page: Page) {
   return new URL(link).pathname
 }
 
-// From a circle page: "Update my progress" → page number → Save.
-export async function logProgress(page: Page, toPage: number) {
+// From a circle page: "Update my progress" → page number → Save. `ofPages` answers "How many pages does your copy
+// have?", which someone who joined without the book is asked with their first page.
+export async function logProgress(page: Page, toPage: number, { ofPages }: { ofPages?: number } = {}) {
   await page.getByRole("button", { name: /^Update my progress/ }).click()
   const dialog = page.getByRole("dialog")
   await dialog.locator("#current-page").fill(String(toPage))
+  if (ofPages) await dialog.getByLabel("Pages in your copy").fill(String(ofPages))
   await dialog.getByRole("button", { name: "Save progress" }).click()
   await expect(dialog).toBeHidden()
+}
+
+// Nothing on the page runs off the side of the screen.
+export async function expectNoSidewaysScroll(page: Page) {
+  const { content, screen } = await page.evaluate(() => ({ content: document.documentElement.scrollWidth, screen: document.documentElement.clientWidth }))
+  expect(content, `${page.url()} is ${content}px wide on a ${screen}px screen`).toBeLessThanOrEqual(screen)
 }
 
 // Serious and critical WCAG 2 A/AA problems fail the run; minor and moderate ones are logged.

@@ -21,6 +21,8 @@ interface ProgressTrackProps {
   onRemove?: (userId: string, username: string | null) => void
   // Opens the invite sheet; left out when there's no way to invite from here.
   onInvite?: () => void
+  // Your page doesn't count here until you say how long your copy is (LengthPrompt), so "You haven't started yet" would be wrong.
+  uncounted?: boolean
   // "Update my progress", under the summary.
   children?: ReactNode
 }
@@ -54,7 +56,7 @@ export function stackAvatars(members: Member[], width: number): Stack[] {
 
 // Everyone on one shared 0–100% line, with a sentence saying where you stand. The full list, with roles and
 // the host's Remove, opens underneath.
-const ProgressTrack: FC<ProgressTrackProps> = ({ members, schedule, status, onRemove, onInvite, children }) => {
+const ProgressTrack: FC<ProgressTrackProps> = ({ members, schedule, status, uncounted = false, onRemove, onInvite, children }) => {
   const checkpoints = schedule.filter((s) => typeof s.until === "number")
   const you = members.find((m) => m.isYou)
   const lineRef = useRef<HTMLDivElement>(null)
@@ -73,12 +75,13 @@ const ProgressTrack: FC<ProgressTrackProps> = ({ members, schedule, status, onRe
   const [everyone, setEveryone] = useState(false)
   const { shown, hidden } = everyone ? { shown: members, hidden: 0 } : trackRows(members)
 
-  const { summary } = circleStanding({
+  const { summary: standing } = circleStanding({
     status,
     myProgress: you?.progress ?? 0,
     members: members.map((m) => ({ progress: m.progress, isYou: m.isYou, name: m.isYou ? "You" : readerName(m) || null })),
   })
   // The first sentence is about you, so it's the one in full colour.
+  const summary = uncounted ? standing.replace(/^(You haven't started yet|Nobody's started yet)\./, "Your page isn't counted yet.") : standing
   const split = summary.indexOf(". ")
   const lead = split === -1 ? summary : summary.slice(0, split + 1)
   const rest = split === -1 ? "" : summary.slice(split + 2)

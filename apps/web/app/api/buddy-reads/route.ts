@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/apiAuth";
 import { rateLimit, tooManyRequestsMessage } from "@/lib/rateLimit";
 import { circleProgress, createBuddyReadSchema, nextUnlock, progressPercent } from "@/lib/buddyReads";
 import { blockedAmong, buddyReadError, canHostAnotherCircle, createCircle, hostingRefusal, isBlockedEitherWay, isObjectId, parseBody } from "@/lib/buddyReadsServer";
-import { progressSelect } from "@/lib/progress";
+import { circlePercent, needsLength, progressSelect } from "@/lib/progress";
 import { staffBadgeOf, staffBadgeSelect } from "@/lib/staffBadge";
 import { notSuspendedWhere } from "@/lib/privacy";
 
@@ -74,8 +74,9 @@ export async function GET(req: Request) {
       .map((m) => {
         const u = userById.get(m.userId)!;
         const book = bookById.get(m.bookId);
-        return { userId: u.id, username: u.username, displayName: u.displayName, image: u.image, favColour: u.favColour, staffBadge: staffBadgeOf(u), progress: circleProgress(book?.userId === u.id ? progressPercent(book) : 0, m.notifiedProgress) };
+        return { userId: u.id, username: u.username, displayName: u.displayName, image: u.image, favColour: u.favColour, staffBadge: staffBadgeOf(u), progress: circleProgress(book?.userId === u.id ? circlePercent(book) : 0, m.notifiedProgress) };
       });
+    const own = bookId ? bookById.get(bookId) : null;
     const myProgress = members.find((m) => m.userId === currentUser.id)?.progress ?? 0;
     return {
       id: buddyRead.id,
@@ -89,7 +90,11 @@ export async function GET(req: Request) {
       club: (buddyRead.clubId && clubById.get(buddyRead.clubId)) || null,
       myProgress,
       members,
-      ...(bookId && { nextUnlock: nextUnlock(comments.filter((c) => c.buddyReadId === buddyRead.id), { userId: currentUser.id, progress: myProgress }, hiddenWriters) }),
+      ...(bookId && {
+        nextUnlock: nextUnlock(comments.filter((c) => c.buddyReadId === buddyRead.id), { userId: currentUser.id, progress: myProgress }, hiddenWriters),
+        // Their place doesn't count here until they say how long their copy is, as the circle's own page asks.
+        lengthNeeded: needsLength(own) && progressPercent(own) > myProgress,
+      }),
     };
   });
 

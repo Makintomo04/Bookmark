@@ -23,6 +23,7 @@ import ProgressTrack from './ProgressTrack'
 import Discussion from './Discussion'
 import InvitePanel from './InvitePanel'
 import HandOverDialog from './HandOverDialog'
+import LengthPrompt from './LengthPrompt'
 import UpgradePrompt from '../plus/UpgradePrompt'
 import AuthorLink from '@/app/components/AuthorLink'
 
@@ -69,7 +70,7 @@ const BuddyReadView: FC<BuddyReadViewProps> = ({ id, initial }) => {
 
   // Saving progress in the book modal refreshes the shelf; pick that up straight away rather than at the next poll.
   const myBook = view ? ((books ?? []) as Book[]).find((b) => b.id === view.viewer.bookId) : undefined
-  const bookStamp = myBook ? `${myBook.status}:${myBook.currentPage}:${myBook.pages}:${myBook.currentMinute}:${myBook.audioMinutes}` : ""
+  const bookStamp = myBook ? `${myBook.status}:${myBook.currentPage}:${myBook.pages}:${myBook.currentMinute}:${myBook.audioMinutes}:${myBook.currentPercent}:${myBook.lengthConfirmedAt}` : ""
   const lastStamp = useRef(bookStamp)
   useEffect(() => {
     if (bookStamp && lastStamp.current && bookStamp !== lastStamp.current) mutate()
@@ -224,6 +225,7 @@ const BuddyReadView: FC<BuddyReadViewProps> = ({ id, initial }) => {
         members={members}
         schedule={buddyRead.schedule}
         status={status}
+        uncounted={!!viewer.lengthNeeded}
         onRemove={viewer.canModerate ? remove : undefined}
         onInvite={invitePanel ? () => setInviting(true) : undefined}
       >
@@ -231,6 +233,10 @@ const BuddyReadView: FC<BuddyReadViewProps> = ({ id, initial }) => {
           Update my progress
         </button>
       </ProgressTrack>
+
+      {viewer.lengthNeeded && !archived && (
+        <LengthPrompt bookId={viewer.bookId} place={viewer.lengthNeeded} onSaved={() => mutate()} onUsePercent={updateProgress} />
+      )}
 
       {firstVisit && (
         <p className="flex gap-2.5 text-sm text-muted-foreground">
@@ -249,7 +255,7 @@ const BuddyReadView: FC<BuddyReadViewProps> = ({ id, initial }) => {
           comments={comments}
           viewerProgress={viewer.progress}
           isHost={viewer.canModerate}
-          canPost={!archived && !viewer.clubMuted}
+          canPost={!archived && !viewer.clubMuted && !viewer.lengthNeeded}
           onChange={() => mutate()}
         />
       </div>

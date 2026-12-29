@@ -6,9 +6,10 @@ const PACE_MIN_DAYS = 7;
 const plural = (n: number, word: string) => `${n.toLocaleString("en-GB")} ${n === 1 ? word : `${word}s`}`;
 
 // "About 9 days left at your pace", or "" when there's too little to go on. `at` is the place to work it out
-// from: where the reader is, or where they've just moved the page to in the Update screen.
-export function paceText(book: Book, at = progressScale(book).current): string {
-  const { total, current } = progressScale(book);
+// from: where the reader is, or where they've just moved the page to in the Update screen; `total` is how long the
+// book is, or the length they've just given for their own copy there.
+export function paceText(book: Book, at = progressScale(book).current, total = progressScale(book).total): string {
+  const { current } = progressScale(book);
   const days = book.startedAt ? (Date.now() - new Date(book.startedAt).getTime()) / 86_400_000 : 0;
   if (book.status !== "STARTED" || !(total > 0) || current <= 0 || at <= 0 || at >= total || days < PACE_MIN_DAYS) return "";
   const left = Math.round((total - at) / (at / days));
