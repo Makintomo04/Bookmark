@@ -1,6 +1,7 @@
 import { useCallback } from "react"
 import useSWR, { useSWRConfig, type KeyedMutator, type MutatorOptions } from "swr"
 import { fetcher, swrOptions } from "@/lib/fetcher"
+import { accountState, useSignedIn } from "./useSignedIn"
 
 const KEY = `/api/books/`
 
@@ -9,8 +10,10 @@ const KEY = `/api/books/`
 // doesn't show the shelf never downloads it. mutate() refreshes the shelf either way.
 export default function useBooks ({ onlyWhen }: { onlyWhen?: boolean } = {}) {
   const lazy = onlyWhen !== undefined
+  const wanted = !lazy || onlyWhen
+  const signedIn = useSignedIn()
   const { data, error, isLoading } = useSWR(
-    lazy && !onlyWhen ? null : KEY,
+    wanted && signedIn ? KEY : null,
     fetcher,
     lazy ? { ...swrOptions, revalidateIfStale: false } : swrOptions,
   )
@@ -24,8 +27,7 @@ export default function useBooks ({ onlyWhen }: { onlyWhen?: boolean } = {}) {
 
   return {
     books: data,
-    isLoading,
-    isError: error,
+    ...(wanted ? accountState(signedIn, isLoading, error) : { isLoading, isError: error }),
     mutate
   }
 }

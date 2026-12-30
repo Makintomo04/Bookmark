@@ -4,7 +4,7 @@ import useSWR from 'swr'
 import { Grid3x3, LayoutGrid } from 'lucide-react'
 import type { Book } from '@prisma/client'
 import { cn } from '@/lib/utils'
-import { EMPTY_FILTER, SHELF_TITLE, isNarrowed, matchesFilter, shelfParams, sortBooks, type ShelfFilter, type ShelfKey } from '@/lib/shelfFilter'
+import { EMPTY_FILTER, SHELF_TITLE, isNarrowed, matchesFilter, shelfPageHref, shelfParams, sortBooks, type ShelfFilter, type ShelfKey } from '@/lib/shelfFilter'
 import useViewMode from '@/app/hooks/useViewMode'
 import BookCoverCard from '../cards/BookCoverCard'
 import BookCover from '../cards/BookCover'
@@ -13,7 +13,10 @@ import StarRating from '../StarRating'
 import GrowingList from '../books/GrowingList'
 import BookDetailsButton from '../books/BookDetailsButton'
 import ShelfToolbar from '../books/ShelfToolbar'
-import { coverOnlyGridClass } from '../books/shelf'
+import ShelfPreview from '../books/ShelfPreview'
+import { moveTab } from '../books/tabKeys'
+import { profileCoversClass } from '../books/shelf'
+import useMedia, { FROM_MD } from '@/app/hooks/useMedia'
 import { fetcher, swrOptions } from '@/lib/fetcher'
 import { publicShelfKey } from '@/lib/profileKey'
 
@@ -28,8 +31,9 @@ interface PublicShelvesProps {
 
 type Tab = Extract<ShelfKey, 'want' | 'finished'> | 'all'
 
-// The tab they last opened, as on your own profile's shelves (BookGrid uses the same key).
-const TAB_KEY = 'bookmark:shelf-tab'
+// The tab they last opened on someone else's profile. Kept apart from your own shelves' (BookGrid): being on Want to
+// read at home doesn't mean that's what you want to see of everyone else.
+const TAB_KEY = 'bookmark:their-shelf-tab'
 
 // A book as a row, read-only: cover, title, author and their rating. Opens the book's details.
 const CompactRow: FC<{ book: Book }> = ({ book }) => (
@@ -47,13 +51,16 @@ const CompactRow: FC<{ book: Book }> = ({ book }) => (
 
 // Someone else's shelves as tabs, as on your own profile (BookGrid's shelves slot): Want to read, Finished and
 // All, with the same search, sort and filters, and covers or a list. Only the shelves their profile shows are
-// here (lib/publicProfile.ts), so a shelf they keep to themselves, or an empty one, has no tab. Currently
+// here (lib/publicProfile.ts), so a shelf they keep to themselves, or an empty one, has no tab. Below md, where the
+// rest of the profile comes after, a shelf shows its first two rows (ShelfPreview). Currently
 // reading is above, in Reading now. The page carries the newest of each shelf; the rest (covers only, from
 // /api/users/<them>?books=shelf) loads once the viewer searches, filters, sorts or scrolls past them.
 const PublicShelves: FC<PublicShelvesProps> = ({ username, wantToRead: wantPreview, finished: finishedPreview, counts, accentColour }) => {
   const [tab, setTab] = useState<Tab | null>(null)
   const [filter, setFilter] = useState<ShelfFilter>(EMPTY_FILTER)
   const [wantAll, setWantAll] = useState(false)
+  const grows = useMedia(FROM_MD)
+  const [openAll, setOpenAll] = useState(false)
   const partial = wantPreview.length < counts.want || finishedPreview.length < counts.finished
   const { data: full } = useSWR<{ books: Book[] }>(wantAll && partial ? publicShelfKey(username) : null, fetcher, swrOptions)
   const wantToRead = useMemo(() => full ? full.books.filter((b) => b.status === 'NOT_STARTED') : wantPreview, [full, wantPreview])
@@ -75,13 +82,13 @@ const PublicShelves: FC<PublicShelvesProps> = ({ username, wantToRead: wantPrevi
   const byTab = useMemo(() => ({ want: wantToRead, finished, all: [...wantToRead, ...finished] }), [wantToRead, finished])
   // With one shelf, "All" is the same books again.
   const shown = (['want', 'finished', 'all'] as Tab[]).filter((key) => count[key] > 0 && (key !== 'all' || (counts.want > 0 && counts.finished > 0)))
-  // With no tab saved, the shelf with the most books (never "All"); the first of them on a tie.
-  const fullest = shown.filter((key) => key !== 'all').reduce<Tab | undefined>((best, key) => (!best || count[key] > count[best] ? key : best), undefined)
-  const current = tab && shown.includes(tab) ? tab : fullest
+  // With no tab saved, what they've read, or what they want to if that's all there is.
+  const current = tab && shown.includes(tab) ? tab : shown.includes('finished') ? 'finished' : shown[0]
   // Anything past the first screenful needs the whole shelf.
   const narrow = (next: ShelfFilter) => { setWantAll(true); setFilter(next) }
   const choose = (key: Tab) => {
     setTab(key)
+    setOpenAll(false)
     setWantAll(true)
     setFilter((f) => ({ ...f, shelf: key === 'all' ? null : key }))
     try { localStorage.setItem(TAB_KEY, key) } catch {}
@@ -93,6 +100,8 @@ const PublicShelves: FC<PublicShelvesProps> = ({ username, wantToRead: wantPrevi
   const matches = useMemo(() => (current ? sortBooks(byTab[current].filter((b) => matchesFilter(b, active)), active.sort) : []), [byTab, current, active])
   if (!current) return null
   const narrowed = isNarrowed(active)
+  const looking = narrowed && loading
+  const nothing = matches.length === 0 && !loading
 
   const viewToggle = (
     <div className="flex gap-1 rounded-full bg-neutral-200 p-1 dark:bg-neutral-700/60">
@@ -105,35 +114,42 @@ const PublicShelves: FC<PublicShelvesProps> = ({ username, wantToRead: wantPrevi
     </div>
   )
 
+  const listClass = mode === 'comfortable' ? profileCoversClass : "grid grid-cols-1 gap-3 lg:grid-cols-2"
+  const card = (book: Book) => mode === 'comfortable'
+    ? <BookCoverCard key={book.id} book={book} accentColour={accentColour} readOnly coversOnly />
+    : <CompactRow key={book.id} book={book} />
+
   return (
     <section aria-label="Shelves" className="w-full">
-      <div role="tablist" aria-label="Shelves" className="scrollbar-none mb-4 flex gap-1 overflow-x-auto border-b border-neutral-200 pb-2 dark:border-neutral-800">
+      <div role="tablist" aria-label="Shelves" onKeyDown={moveTab} className="scrollbar-none mb-4 flex gap-1 overflow-x-auto border-b border-neutral-200 pb-2 dark:border-neutral-800">
         {shown.map((key) => (
-          <button key={key} type="button" role="tab" aria-selected={key === current} onClick={() => choose(key)}
+          <button key={key} id={`shelf-tab-${key}`} type="button" role="tab" aria-selected={key === current} aria-controls="shelf-panel" tabIndex={key === current ? 0 : -1} onClick={() => choose(key)}
             className={cn(
-              "h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               key === current ? "bg-neutral-200 text-foreground dark:bg-neutral-800" : "text-muted-foreground hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-900",
             )}>
-            {key === 'all' ? "All" : SHELF_TITLE[key]} <span className="tabular-nums opacity-70">{count[key].toLocaleString('en-GB')}</span>
+            {key === 'all' ? "All" : SHELF_TITLE[key]} <span className="tabular-nums">{count[key].toLocaleString('en-GB')}</span>
           </button>
         ))}
       </div>
+      <div id="shelf-panel" role="tabpanel" aria-labelledby={`shelf-tab-${current}`}>
       <ShelfToolbar books={byTab[current]} filter={active} onChange={narrow} actions={viewToggle} />
+      {looking && <p className="text-sm text-muted-foreground" role="status">Looking through the whole shelf…</p>}
       {narrowed && !loading && (
         <h2 className="mb-5 text-lg font-semibold tabular-nums">
           {matches.length === 1 ? "1 book matches" : `${matches.length.toLocaleString('en-GB')} books match`}
         </h2>
       )}
-      {narrowed && loading
-        ? <p className="text-sm text-muted-foreground" role="status">Looking through the whole shelf…</p>
-        : (matches.length > 0 || loading)
-        ? <GrowingList items={matches} total={loading ? count[current] : undefined} onMore={() => setWantAll(true)} className={mode === 'comfortable' ? coverOnlyGridClass : "grid grid-cols-1 gap-3 lg:grid-cols-2"} resetKey={`${current}|${shelfParams(active)}|${mode}`}
-            render={(book) => mode === 'comfortable'
-              ? <BookCoverCard key={book.id} book={book} accentColour={accentColour} readOnly coversOnly />
-              : <CompactRow key={book.id} book={book} />} />
-        : <p className="rounded-lg border border-dashed border-neutral-300 px-4 py-3 text-sm text-muted-foreground dark:border-neutral-700">
-            Nothing on this shelf matches that. Try fewer words, or clear the filters.
-          </p>}
+      {!looking && !nothing && (grows || openAll || narrowed
+        ? <GrowingList items={matches} total={loading ? count[current] : undefined} onMore={() => setWantAll(true)} className={listClass} resetKey={`${current}|${shelfParams(active)}|${mode}`} render={card} />
+        : <ShelfPreview items={matches} render={card} className={listClass} count={count[current]}
+            href={current === 'all' ? null : shelfPageHref(username, current, { sort: active.sort })} onAll={() => { setOpenAll(true); setWantAll(true) }} />)}
+      {nothing && (
+        <p className="rounded-lg border border-dashed border-neutral-300 px-4 py-3 text-sm text-muted-foreground dark:border-neutral-700">
+          Nothing on this shelf matches that. Try fewer words, or clear the filters.
+        </p>
+      )}
+      </div>
     </section>
   )
 }

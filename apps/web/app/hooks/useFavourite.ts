@@ -1,8 +1,10 @@
 import useSWR from "swr";
 import { fetcher, swrOptions } from "@/lib/fetcher"
+import { accountState, useSignedIn } from "./useSignedIn"
 
 export default function useFavourite() {
-  const { data, error, isLoading, mutate } = useSWR(`/api/favourites`, fetcher, swrOptions);
+  const signedIn = useSignedIn()
+  const { data, error, isLoading, mutate } = useSWR(signedIn ? `/api/favourites` : null, fetcher, swrOptions);
 
   const hasFavourited = (id:string) => {
     if(data?.favouriteIds?.includes(id)){
@@ -16,8 +18,7 @@ export default function useFavourite() {
 
   return {
     favourites: data?.favouriteIds || [],
-    isLoading,
-    isError: error,
+    ...accountState(signedIn, isLoading, error),
     hasFavourited,
     mutate,
   };
