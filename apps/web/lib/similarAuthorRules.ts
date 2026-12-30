@@ -1,5 +1,6 @@
 import { authorNames, authorSlug, isLinkableAuthor } from "./authorNames"
 import { genresFromSubjects } from "./import/genre"
+import { MATURE_SUBJECTS } from "./matureBooks"
 
 // "Explore more from similar authors" on a book page: the ranking, with no database access, so tests can
 // load it. lib/similarAuthors.ts queries and re-exports these.
@@ -50,16 +51,15 @@ export interface GenreWork {
   popularity: number | null
 }
 
-// Explicit and dark books, as Open Library subjects (lib/genrePicks.ts keeps the same out of genre picks).
 // Stored subjects read "Dark romance" or "Fiction, erotica, general", so they're compared as keys.
-const MATURE_SUBJECTS = new Set(["dark_romance", "erotica", "erotic_literature", "erotic_fiction", "fiction_erotica_general", "sexual_abuse", "bdsm"])
 const subjectKey = (subject: string) => subject.trim().toLowerCase().replace(/[\s,]+/g, "_")
-export const isMature = (subjects: string[]) => subjects.some((s) => MATURE_SUBJECTS.has(subjectKey(s)))
+const isMatureSubject = (subject: string) => MATURE_SUBJECTS.includes(subjectKey(subject))
+export const isMature = (subjects: string[]) => subjects.some(isMatureSubject)
 
 // The book's subjects that point at a Bookmark genre ("Fantasy fiction", not "Fiction" or "Friendship").
 // Matching another work on these is what "same genre" means here.
 export const genreSubjects = (subjects: string[]) =>
-  subjects.slice(0, 25).filter((s) => genresFromSubjects([s]).length > 0 && !MATURE_SUBJECTS.has(subjectKey(s)))
+  subjects.slice(0, 25).filter((s) => genresFromSubjects([s]).length > 0 && !isMatureSubject(s))
 
 const leadAuthor = (credit: string) => authorNames(credit)[0] ?? null
 
