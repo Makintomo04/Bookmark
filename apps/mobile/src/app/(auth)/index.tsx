@@ -18,7 +18,7 @@ export default function Welcome() {
       {notice && <Notice tone="error" message={notice} />}
       <View style={styles.mark}>
         <Logo size={64} />
-        <Text variant="display" accessibilityRole="header" style={styles.headline}>{PITCH.headline}</Text>
+        <Text variant="display" accessibilityRole="header" style={styles.headline}>{PITCH.headlineLines.join("\n")}</Text>
       </View>
       <View style={styles.actions}>
         <Button title="Create an account" onPress={() => router.push("/register")} />
@@ -30,7 +30,6 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   mark: { flex: 1, alignItems: "center", justifyContent: "center", gap: 24, paddingHorizontal: 8 },
-  // Narrow enough that the headline breaks into three even lines rather than stranding "app." on its own.
-  headline: { textAlign: "center", maxWidth: 270 },
+  headline: { textAlign: "center" },
   actions: { gap: 12, paddingBottom: 8 },
 });

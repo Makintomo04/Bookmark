@@ -49,17 +49,22 @@ export const BookFallback: FC<BookFallbackProps> = ({ title, author, colour, var
 interface BookCoverProps {
   book: Pick<Book, 'title' | 'author' | 'coverImage' | 'cardColour'>
   sizes: string
-  variant?: 'grid' | 'thumb'
+  variant?: BookFallbackProps['variant']
+  // Loads ahead of the page: only for a cover in the first screen's main spot.
+  priority?: boolean
+  // Open Library takes seconds to answer, so a page with a few fixed covers can have ours resized and cached
+  // instead. Not for readers' books: there are too many different ones to pay to resize.
+  cached?: boolean
   className?: string
 }
 
-const BookCover: FC<BookCoverProps> = ({ book, sizes, variant = 'grid', className }) => {
+const BookCover: FC<BookCoverProps> = ({ book, sizes, variant = 'grid', priority, cached = false, className }) => {
   const [imageFailed, setImageFailed] = useState(false)
 
   return (
     <div className={cn("relative aspect-[2/3] w-full overflow-hidden rounded-md bg-neutral-200 dark:bg-neutral-800", className)}>
       {book.coverImage && !imageFailed ? (
-        <Image src={book.coverImage} alt="" fill sizes={sizes} unoptimized={isOpenLibraryCover(book.coverImage)} className="object-cover" onError={() => setImageFailed(true)} />
+        <Image src={book.coverImage} alt="" fill sizes={sizes} priority={priority} unoptimized={!cached && isOpenLibraryCover(book.coverImage)} className="object-cover" onError={() => setImageFailed(true)} />
       ) : (
         <BookFallback title={book.title} author={book.author} colour={book.cardColour} variant={variant} />
       )}
