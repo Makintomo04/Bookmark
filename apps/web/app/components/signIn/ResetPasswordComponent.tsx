@@ -1,10 +1,8 @@
 "use client"
 import { useState } from 'react'
 import { PasswordInput } from '../ui/password-input'
-import Image from 'next/image'
 import Link from 'next/link'
 import { Button } from '../ui/button'
-import { motion,AnimatePresence } from 'framer-motion'
 import { FieldValues, SubmitHandler, useForm } from 'react-hook-form'
 import { notify } from '@/lib/notify'
 import axios from 'axios'
@@ -13,6 +11,8 @@ import { mutate } from 'swr'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { PASSWORD_MAX, PASSWORD_MIN } from '@/lib/authSchemas'
 import { afterSignInPath } from '@/lib/callbackUrl'
+import AuthFrame, { authLinkClass } from '../auth/AuthFrame'
+import AuthNotice from '../auth/AuthNotice'
 
 const ResetPasswordComponent = () => {
   const router = useRouter()
@@ -50,50 +50,36 @@ const ResetPasswordComponent = () => {
   }
 
   return (
-    <AnimatePresence>
-    <motion.div
-    initial={{ opacity: 1,y:-50 }}
-    animate={{ opacity: 1,y:0 }}
-    transition={{ ease: "circIn" }}
-    className='w-full min-h-dvh sm:w-[500px] sm:min-h-0 rounded-none py-10 sm:p-6 bg-background sm:bg-popover sm:border sm:rounded-xl'>
-      <div className="flex justify-center items-center gap-3 mb-6">
-      <Link href="/" className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Image src='/logo.svg' width={40} height={40} alt='Bookmark home'/></Link>
-      </div>
-    <div className="w-full">
-    <h1 className="page-title mb-4 text-center">Set a new password</h1>
-  </div>
-  <div className="">
-    {!token || !email ? (
-      <p className='text-center text-sm'>This reset link is invalid or has expired. <Link href="/forgot-password" className='text-brand-text font-semibold hover:underline'>Request a new one</Link>.</p>
-    ) : (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 w-full" noValidate>
-      {serverError && (
-        <p role="alert" className="rounded-md bg-danger/10 text-danger text-sm px-3 py-2">
-          {serverError} {serverError.includes("invalid or has expired") && <Link href="/forgot-password" className="font-semibold underline">Request a new link</Link>}
-        </p>
+    <AuthFrame title="Set a new password" message={!token || !email}>
+      {!token || !email ? (
+        <p>This reset link is invalid or has expired. <Link href="/forgot-password" className={authLinkClass}>Request a new one</Link>.</p>
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-5" noValidate>
+          {serverError && (
+            <AuthNotice>
+              {serverError} {serverError.includes("invalid or has expired") && <Link href="/forgot-password" className="font-semibold underline">Request a new link</Link>}
+            </AuthNotice>
+          )}
+          {/* Lets password managers save the new password against the right account. */}
+          <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
+          <div className="flex flex-col gap-2">
+            <label htmlFor="password" className="text-sm font-medium">New password</label>
+            <PasswordInput
+              register={register}
+              errors={errors}
+              inputValidation={{
+                required:true,
+                message:"Choose a new password.",
+                minLength:{ value:PASSWORD_MIN, message:`Use at least ${PASSWORD_MIN} characters.` },
+                maxLength:{ value:PASSWORD_MAX, message:`Use ${PASSWORD_MAX} characters or fewer.` },
+              }}
+              name="password" id="password" autoComplete="new-password"/>
+            {!errors.password && <p className="text-sm text-muted-foreground">At least {PASSWORD_MIN} characters.</p>}
+          </div>
+          <Button type="submit" loading={isLoading}>{isLoading ? "Saving…" : "Save and sign in"}</Button>
+        </form>
       )}
-      {/* Lets password managers save the new password against the right account. */}
-      <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
-      <div className="flex flex-col gap-2">
-        <label htmlFor="password">New password</label>
-        <PasswordInput
-          register={register}
-          errors={errors}
-          inputValidation={{
-            required:true,
-            message:"Choose a new password.",
-            minLength:{ value:PASSWORD_MIN, message:`Use at least ${PASSWORD_MIN} characters.` },
-            maxLength:{ value:PASSWORD_MAX, message:`Use ${PASSWORD_MAX} characters or fewer.` },
-          }}
-          name="password" id="password" autoComplete="new-password" className="w-full"/>
-        {!errors.password && <p className='text-xs text-muted-foreground'>At least {PASSWORD_MIN} characters.</p>}
-      </div>
-      <Button loading={isLoading} className="rounded-md py-2">{isLoading ? "Saving…" : "Save and sign in"}</Button>
-    </form>
-    )}
-  </div>
-  </motion.div>
-  </AnimatePresence>
+    </AuthFrame>
   )
 }
 
