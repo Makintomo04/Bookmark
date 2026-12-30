@@ -43,7 +43,8 @@ const MIN_BOOK_CHARS = 3
 // Readers sit above the books, so only a few show until asked for the rest.
 const PEOPLE_SHOWN = 3
 
-const DiscoverSearch: FC<{ children?: React.ReactNode }> = ({ children }) => {
+// `heading` is the page's title, on the same line as the box where there's room, so the page opens on books.
+const DiscoverSearch: FC<{ heading: React.ReactNode, children?: React.ReactNode }> = ({ heading: title, children }) => {
   const { user } = useUser()
   const booksReadFor = useBooksReadFor()
   const signedIn = !!user?.id
@@ -282,24 +283,27 @@ const DiscoverSearch: FC<{ children?: React.ReactNode }> = ({ children }) => {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <div className="relative max-w-2xl">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} aria-hidden />
-          <input
-            ref={inputRef}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") rememberSearch() }}
-            placeholder="Search books, authors or readers"
-            aria-label="Search for books, authors or readers"
-            autoComplete="off"
-            className="h-12 w-full rounded-full border border-input bg-background pl-11 pr-11 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query && (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground">
-              <X size={16} aria-hidden />
-            </button>
-          )}
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-end lg:gap-8">
+          {title}
+          <div className="relative max-w-2xl">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} aria-hidden />
+            <input
+              ref={inputRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") rememberSearch() }}
+              placeholder="Search books, authors or readers"
+              aria-label="Search for books, authors or readers"
+              autoComplete="off"
+              className="h-12 w-full rounded-full border border-input bg-background pl-11 pr-11 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
+              <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground">
+                <X size={16} aria-hidden />
+              </button>
+            )}
+          </div>
         </div>
         {!isActive && history.entries.length > 0 && (
           <RecentSearches entries={history.entries} onOpen={openRecent} onOpenBook={openDetails} onRemove={history.remove} onClear={history.clear} />

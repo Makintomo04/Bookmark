@@ -27,7 +27,9 @@ export const metadata: Metadata = {
 }
 export default async function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative h-full">
+    // Its own layer (isolate), so a page can put colour behind itself and the header with -z-10, as Discover
+    // does, without the root layout's background covering it.
+    <div className="relative isolate h-full">
         <BookUpdateModal/>
         <BookEntryModal/>
         <BookEditModal/>

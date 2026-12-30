@@ -13,17 +13,19 @@ interface StarRatingProps {
   readOnly?: boolean
   label?: string
   size?: number
+  // White, for stars laid over a cover's colour, which the brand red can't be read against.
+  light?: boolean
   className?: string
 }
 
 // An empty outline in the control-border colour (3:1 in both themes), with the brand fill clipped over it.
 // The star spans 2 to 22 of the icon's 24, and the clip goes by area (starClip), so ¼ looks like a quarter.
-const StarIcon: FC<{ fill: number; size: number }> = ({ fill, size }) => (
+const StarIcon: FC<{ fill: number; size: number; light?: boolean }> = ({ fill, size, light }) => (
   <span className="relative block" style={{ width: size, height: size }}>
-    <Star size={size} className="absolute inset-0 text-input" />
+    <Star size={size} className={cn("absolute inset-0", light ? "text-white/60" : "text-input")} />
     {fill > 0 && (
       <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: fill >= 1 ? size : (size * (2 + 20 * starClip(fill))) / 24 }}>
-        <Star size={size} className="text-brand" fill="currentColor" />
+        <Star size={size} className={light ? "text-white" : "text-brand"} fill="currentColor" />
       </span>
     )}
   </span>
@@ -38,7 +40,7 @@ const pointerValue = (e: MouseEvent<HTMLElement>, n: number) => {
   return n - 1 + quarter * STEP
 }
 
-const StarRating: FC<StarRatingProps> = ({ value, onChange, disabled, readOnly, label = "Rating", size = 28, className }) => {
+const StarRating: FC<StarRatingProps> = ({ value, onChange, disabled, readOnly, label = "Rating", size = 28, light, className }) => {
   const [hovered, setHovered] = useState<number | null>(null)
   const current = value ?? 0
   const interactive = !readOnly && !disabled && !!onChange
@@ -80,7 +82,7 @@ const StarRating: FC<StarRatingProps> = ({ value, onChange, disabled, readOnly, 
         onClick={interactive ? (e) => set(pointerValue(e, n)) : undefined}
         className={cn(interactive && "p-1 cursor-pointer", !readOnly && !interactive && "p-1")}
       >
-        <StarIcon fill={fill} size={size} />
+        <StarIcon fill={fill} size={size} light={light} />
       </span>
     )
   })

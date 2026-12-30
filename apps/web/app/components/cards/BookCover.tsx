@@ -49,17 +49,19 @@ export const BookFallback: FC<BookFallbackProps> = ({ title, author, colour, var
 interface BookCoverProps {
   book: Pick<Book, 'title' | 'author' | 'coverImage' | 'cardColour'>
   sizes: string
+  // For a cover at the top of the page: fetched straight away, not when it scrolls near.
+  priority?: boolean
   variant?: 'grid' | 'thumb'
   className?: string
 }
 
-const BookCover: FC<BookCoverProps> = ({ book, sizes, variant = 'grid', className }) => {
+const BookCover: FC<BookCoverProps> = ({ book, sizes, priority, variant = 'grid', className }) => {
   const [imageFailed, setImageFailed] = useState(false)
 
   return (
     <div className={cn("relative aspect-[2/3] w-full overflow-hidden rounded-md bg-neutral-200 dark:bg-neutral-800", className)}>
       {book.coverImage && !imageFailed ? (
-        <Image src={book.coverImage} alt="" fill sizes={sizes} unoptimized={isOpenLibraryCover(book.coverImage)} className="object-cover" onError={() => setImageFailed(true)} />
+        <Image src={book.coverImage} alt="" fill sizes={sizes} priority={priority} unoptimized={isOpenLibraryCover(book.coverImage)} className="object-cover" onError={() => setImageFailed(true)} />
       ) : (
         <BookFallback title={book.title} author={book.author} colour={book.cardColour} variant={variant} />
       )}
