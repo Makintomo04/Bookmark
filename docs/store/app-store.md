@@ -10,12 +10,12 @@ Answers and copy for App Store Connect. The App Privacy answers here must match 
 **Subtitle** (30 max): Track books, read together
 
 **Promotional text** (170 max, can change without a new build):
-Your reading and your friends, in one app. Track every book, see your stats, and start a reading circle
-where comments wait until you've caught up.
+Log it once. Read it together. Track every book, see your stats, and start a reading circle where
+comments wait until you've caught up.
 
 **Description:**
 
-> Your reading and your friends, in one app.
+> Log it once. Read it together. Your stats and your friends, in one app.
 >
 > Track what you're reading, what you've finished and what's next. Log pages or audiobook minutes, rate in
 > quarter stars, write reviews, and keep notes as you go. Put a book down without guilt: did not finish and
@@ -26,7 +26,7 @@ where comments wait until you've caught up.
 > schedule if your group likes one.
 >
 > Every stat is free. Books and pages by year and month, how you rate, your favourite genres and authors,
-> your streak, and a Wrapped at the end of the year.
+> and your streak.
 >
 > Bring your history with you. Import from Goodreads or StoryGraph with your ratings, reviews and reading
 > dates, and export everything whenever you like.
