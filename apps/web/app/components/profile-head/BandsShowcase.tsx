@@ -15,21 +15,15 @@ const useFavouriteBooks = () => {
   return { loading: false, pending: false, books: books as Book[], favs: (favourites as string[]).slice().reverse().flatMap((id) => byId.get(id) ?? []) }
 }
 
-// Your favourites in your header's right column, above what you're reading: four to a row, in covers larger than
-// Up next's (BooksTop, from lg up).
-// With no favourites yet but books on your shelf, the same spot holds the heading and how to add one.
-// `half`: no margin of its own, where its container spaces it (beside your header below lg).
-export const ProfileFavourites: FC<{ half?: boolean }> = ({ half = false }) => {
+// Your favourites on your profile in bands: four to a row, beside your header from md up and after what's next on a
+// phone (ProfileHead). With none yet but books on your shelf, the same spot holds the heading and how to add one.
+export const ProfileFavourites: FC = () => {
   const { loading, pending, books, favs } = useFavouriteBooks()
-  if (loading) return pending ? <FavouritesRowSkeleton half={half} /> : null
-  return <FavouritesRow books={favs} href="/favourites" hintWhenEmpty={books.length > 0} half={half} />
+  if (loading) return pending ? <FavouritesRowSkeleton half /> : null
+  return <FavouritesRow books={favs} href="/favourites" hintWhenEmpty={books.length > 0} half />
 }
 
-// Your lists in bands, above the shelves, below lg (your favourites open the profile there: ProfileHead's `lead`).
-// `column`: your header's column from lg up, under your reviews: two across.
-const BandsShowcase: FC<{ username: string; column?: boolean }> = ({ username, column = false }) => {
-  if (column) return <ProfileLists username={username} isSelf half />
-  return <ProfileLists username={username} isSelf flush swipe />
-}
+// Your lists in bands, under your reviews.
+const BandsShowcase: FC<{ username: string }> = ({ username }) => <ProfileLists username={username} isSelf column />
 
 export default BandsShowcase

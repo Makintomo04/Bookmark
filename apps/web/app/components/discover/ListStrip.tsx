@@ -2,7 +2,7 @@ import { FC } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
-import { isOpenLibraryCover } from '@/utils/helpers'
+import { isOpenLibraryCover, openLibraryThumb } from '@/utils/helpers'
 import type { ListSummary } from '@/lib/lists'
 import { BookFallback } from '../cards/BookCover'
 import { ListMeta } from './ListCard'
@@ -20,7 +20,7 @@ const ListStrip: FC<{ list: ListSummary, lead?: boolean, className?: string }> =
           <BookFallback title={item.title} author={item.author} variant="thumb" />
           {item.coverUrl && (
             <Image
-              src={item.coverUrl}
+              src={lead ? item.coverUrl : openLibraryThumb(item.coverUrl)}
               alt=""
               fill
               sizes={lead ? "240px" : "120px"}

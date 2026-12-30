@@ -30,7 +30,8 @@ export function ColourPicker({ value, onChange }: { value: string; onChange: (co
             accessibilityLabel={SWATCH_NAMES[swatch] ?? swatch}
             accessibilityState={{ checked: value === swatch }}
             onPress={() => onChange(swatch)}
-            style={[styles.swatch, { backgroundColor: swatch, borderColor: value === swatch ? colors.foreground : "transparent" }]}
+            // The hairline shows the near-black swatch on the dark page and the pale ones on the light one.
+            style={[styles.swatch, { backgroundColor: swatch }, value === swatch ? { borderColor: colors.foreground, borderWidth: 3 } : { borderColor: `${colors.foreground}40` }]}
           >
             {value === swatch && <Check size={16} color="#ffffff" />}
           </Pressable>
@@ -153,7 +154,7 @@ export const usernameHint = (name: string, availability: Availability) =>
 
 const styles = StyleSheet.create({
   swatches: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  swatch: { width: 40, height: 40, borderRadius: 20, borderWidth: 3, alignItems: "center", justifyContent: "center" },
+  swatch: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   bannerButtons: { flexDirection: "row", alignItems: "center", gap: 8 },
   photoRow: { flexDirection: "row", alignItems: "center", gap: 16 },
   camera: { position: "absolute", right: -2, bottom: -2, width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },

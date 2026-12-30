@@ -11,9 +11,9 @@ import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { ApiError, api } from "@/lib/api";
 import { refreshAfterBookChange } from "@/lib/books";
+import type { CircleLinkInvite } from "@/lib/circles";
 import { useTheme } from "@/lib/theme";
 import { StaffSeal } from "@/components/profile/StaffSeal";
-import type { StaffBadgeKind } from "@bookmark/shared/staffBadge";
 import type { AskReason } from "@bookmark/shared/reminders";
 import { useRemindersPrompt } from "@/lib/earnMoment";
 
@@ -21,20 +21,10 @@ import { useRemindersPrompt } from "@/lib/earnMoment";
 // Members go straight to the circle, as on the web. A club's book is joined through its club, so its link
 // opens the club's invite instead.
 
-type Invite = {
-  buddyRead: { title: string; author: string; coverImage: string | null; cardColour: string | null };
-  host: { username: string | null; displayName?: string | null; staffBadge?: StaffBadgeKind | null } | null;
-  members: { username: string | null; image: string | null; favColour: string | null }[];
-  memberCount?: number;
-  full: boolean;
-  viewer: { isMember: boolean; buddyReadId: string | null; removed: boolean; removedMessage: string | null };
-  clubInviteCode?: string | null;
-};
-
 export default function JoinCircle() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const { colors } = useTheme();
-  const { data, error, isLoading } = useSWR<Invite>(`/api/buddy-reads/join?code=${encodeURIComponent(code ?? "")}`);
+  const { data, error, isLoading } = useSWR<CircleLinkInvite>(`/api/buddy-reads/join?code=${encodeURIComponent(code ?? "")}`);
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
 

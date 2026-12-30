@@ -34,6 +34,17 @@ export type CircleInvite = {
   buddyRead: { id: string; title: string; author: string; coverImage: string | null; cardColour: string | null; inviteCode: string };
 };
 
+// What an invite link opens (GET /api/buddy-reads/join), signed in or not.
+export type CircleLinkInvite = {
+  buddyRead: { title: string; author: string; coverImage: string | null; cardColour: string | null };
+  host: { username: string | null; displayName?: string | null; staffBadge?: StaffBadgeKind | null } | null;
+  members: { username: string | null; image: string | null; favColour: string | null }[];
+  memberCount?: number;
+  full: boolean;
+  viewer: { isMember: boolean; buddyReadId: string | null; removed: boolean; removedMessage: string | null };
+  clubInviteCode?: string | null;
+};
+
 export type CircleList = { buddyReads: CircleSummary[]; hosting: Hosting | null; invites: CircleInvite[] };
 
 export type CircleMember = {

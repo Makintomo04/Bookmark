@@ -38,7 +38,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {...props}
       />
       {/* The failed rule's own message (e.g. minLength) first; `message` is the fallback for a bare `required: true`. */}
-      {errors[id] && <p id={`${id}-error`} className="text-danger text-sm mt-1">{(errors[id]?.message as string) || (inputValidation?.message as string)}</p>}
+      {errors[id] && <p id={`${id}-error`} className="text-danger text-sm">{(errors[id]?.message as string) || (inputValidation?.message as string)}</p>}
       </>
     )
   }
