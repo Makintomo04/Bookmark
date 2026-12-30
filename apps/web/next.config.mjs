@@ -1,7 +1,28 @@
 import { withSentryConfig } from '@sentry/nextjs/config';
 
+// What a full Content-Security-Policy would allow. Report-Only: browsers log what it would block and block
+// nothing. It can't be enforced as it stands, since script-src leaves out the inline scripts on every page
+// (Next's own, UploadThing's and next-themes'), which need a nonce or hashes first (BOO-110).
+const reportOnlyPolicy = [
+  "default-src 'self'",
+  "script-src 'self'",
+  // React style attributes, next/image and the toast and dialog libraries all write inline styles.
+  "style-src 'self' 'unsafe-inline'",
+  // Any https host: a librarian's author photo can be on any of them (components/authors/AuthorPhoto.tsx).
+  "img-src 'self' data: blob: https:",
+  "font-src 'self'",
+  // Uploads go from the browser straight to UploadThing's storage; errors go to Sentry (lib/sentry.ts).
+  "connect-src 'self' https://uploadthing.com https://*.amazonaws.com https://*.sentry.io",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // No X-Powered-By: Next.js.
+  poweredByHeader: false,
   // packages/shared ships TypeScript source, so Next compiles it like the app's own files.
   transpilePackages: ['@bookmark/shared'],
   // Always defined, even when unset, so Next writes it into the code and builds without a DSN drop the
@@ -52,6 +73,14 @@ const nextConfig = {
         headers: [
           { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          // Device features the site never asks for. Sharing and copying (navigator.share, clipboard) stay on.
+          { key: 'Permissions-Policy', value: 'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()' },
+          // Not in `next dev`, which runs on eval and a websocket the policy has no reason to allow.
+          ...(process.env.NODE_ENV === 'production'
+            ? [{ key: 'Content-Security-Policy-Report-Only', value: reportOnlyPolicy }]
+            : []),
         ],
       },
     ];
