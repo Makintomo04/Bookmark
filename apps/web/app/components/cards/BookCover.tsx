@@ -49,7 +49,8 @@ export const BookFallback: FC<BookFallbackProps> = ({ title, author, colour, var
 interface BookCoverProps {
   book: Pick<Book, 'title' | 'author' | 'coverImage' | 'cardColour'>
   sizes: string
-  variant?: 'grid' | 'thumb'
+  // What a coverless book shows in place of its cover (BookFallback).
+  variant?: BookFallbackProps['variant']
   className?: string
 }
 

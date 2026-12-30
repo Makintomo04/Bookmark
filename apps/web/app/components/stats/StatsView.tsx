@@ -1,301 +1,302 @@
 import { FC, ReactNode } from 'react'
 import Link from 'next/link'
-import { BookOpen } from 'lucide-react'
-import type { ReadingStats } from '@/lib/stats'
+import type { BookSummary, ReadingStats, StatCovers, Tally } from '@/lib/stats'
 import { cn } from '@/lib/utils'
 import { formatPace } from '@/lib/goals'
+import { panelColours, type PanelColours } from '@/lib/bookCloth'
 import { ratingGlyphs } from '@bookmark/shared/rating'
 import { PACE_LABEL } from '@bookmark/shared/workTags'
-import { ColumnChart, Datum, RankedBars } from './Charts'
+import { buttonVariants } from '../ui/button'
+import { ColumnChart, Datum, YearTable, focusRing } from './Charts'
+import { CoverColumns, RecordShelf, TopPanel, type RecordBook } from './CoverStats'
+import YearInBooks from './YearInBooks'
 import { shelfParams, type ShelfFilter } from '@/lib/shelfFilter'
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const fmt = (n: number) => n.toLocaleString('en-GB')
 const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`
 // The reader's shelf filtered to the books behind a bar (app/(main)/shelf redirects to their profile).
 const shelfHref = (filter: Partial<ShelfFilter>) => `/shelf?${shelfParams(filter)}`
 
+const starName = (rating: number) => `${ratingGlyphs(rating)} ${rating <= 1 ? 'star' : 'stars'}`
+
+const NO_MONTHS = Array.from({ length: 12 }, () => ({ books: 0, pages: 0 }))
+
 interface StatsViewProps {
   stats: ReadingStats
-  // The year the month charts show.
+  // The year whose months are shown.
   year: number
-  // Builds the link for another year's month charts (keeps the page path).
+  // The books finished in each month of that year (lib/stats.ts getYearBooks).
+  yearBooks: BookSummary[][]
+  // The covers the ratings, top genre and top author are drawn with (getStatCovers).
+  covers: StatCovers
+  // Builds the link for another year's months (keeps the page path).
   yearHref: (year: number) => string
   // Wrapped years that can be linked from here.
   wrappedYears: number[]
-  // Under the Wrapped links: the Wrap cards (cover grid and stats) and the monthly summary card.
-  monthlyCards?: ReactNode
+  // The cards to share: the Wrap cards (cover grid and stats) and the monthly summary card.
+  shareCards?: ReactNode
 }
 
-const Section: FC<{ title: string; children: ReactNode; className?: string; action?: ReactNode }> = ({ title, children, className, action }) => (
-  <section className={cn('rounded-2xl border border-neutral-200 dark:border-neutral-800 p-5 sm:p-6', className)}>
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {action}
-    </div>
+const heading = 'font-display font-semibold text-balance'
+
+// One chart or list and its name, with no box round it.
+const Chart: FC<{ title: string; children: ReactNode; className?: string }> = ({ title, children, className }) => (
+  <section className={cn('min-w-0', className)}>
+    <h2 className={cn(heading, 'mb-6 text-xl')}>{title}</h2>
     {children}
   </section>
 )
 
-const Tile: FC<{ label: string; value: string; note?: string; noteHref?: string }> = ({ label, value, note, noteHref }) => (
-  <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4">
-    <p className="text-sm text-muted-foreground">{label}</p>
-    <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
-    {note && (noteHref
-      ? <Link href={noteHref} className="mt-1 block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">{note}</Link>
-      : <p className="mt-1 text-xs text-muted-foreground">{note}</p>)}
+// Number over name, the first one largest. The name keeps clear of the comma in "1,270", which hangs below its line.
+const Total: FC<{ label: string; value: string; lead?: boolean }> = ({ label, value, lead = false }) => (
+  <div className="flex flex-col-reverse">
+    <dt className="mt-5 text-muted-foreground sm:mt-6 sm:text-lg">{label}</dt>
+    <dd className={cn('-ml-[0.04em] font-display font-semibold tracking-[-0.03em] tabular-nums', lead ? 'text-[5.5rem] sm:text-[7rem]' : 'text-4xl sm:text-6xl', 'leading-[0.8] sm:leading-[0.8]')}>{value}</dd>
   </div>
 )
 
-const Quiet: FC<{ children: ReactNode }> = ({ children }) => <p className="text-sm text-muted-foreground">{children}</p>
+const Fact: FC<{ label: string; value: string; note?: string }> = ({ label, value, note }) => (
+  <div className="border-t border-border pt-3">
+    <dt className="text-sm text-muted-foreground">{label}</dt>
+    <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
+    {note && <dd className="mt-0.5 text-sm text-muted-foreground">{note}</dd>}
+  </div>
+)
+
+const Quiet: FC<{ children: ReactNode }> = ({ children }) => <p className="max-w-[45ch] text-sm text-muted-foreground">{children}</p>
 
 export const StatsEmpty: FC = () => (
-  <div className="rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 px-6 py-14 text-center">
-    <BookOpen aria-hidden className="mx-auto h-10 w-10 text-[color:var(--accent-text)]" />
-    <h2 className="mt-4 text-xl font-semibold">Nothing to count yet</h2>
-    <p className="mx-auto mt-2 max-w-md text-muted-foreground">
+  <div className="mt-12">
+    <h2 className={cn(heading, 'text-2xl')}>Nothing to count yet</h2>
+    <p className="mt-2 max-w-[60ch] text-muted-foreground">
       Finish a book and this page fills in: books and pages by year, your ratings, favourite genres and authors, and your streak.
       Already keep track somewhere else? Bring your history with you.
     </p>
-    <div className="mt-6 flex flex-wrap justify-center gap-3">
-      <Link href="/import" className="rounded-md bg-brand-fill px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-fill-hover">
-        Import from Goodreads or StoryGraph
-      </Link>
-      <Link href="/" className="rounded-md border border-neutral-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold transition hover:bg-neutral-100 dark:hover:bg-neutral-900">
-        Add a book
-      </Link>
+    <div className="mt-6 flex flex-wrap gap-3">
+      <Link href="/import" className={buttonVariants()}>Import from Goodreads or StoryGraph</Link>
+      <Link href="/" className={buttonVariants({ variant: 'outline' })}>Add a book</Link>
     </div>
   </div>
 )
 
 // A Plus goal's line under the yearly bar. Shown whenever one is set: stats are never gated.
 const GoalLine: FC<{ label: string; value: string; met: boolean }> = ({ label, value, met }) => (
-  <p className="mt-1.5 flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
+  <p className="mt-1.5 flex items-baseline justify-between gap-3 text-sm text-muted-foreground">
     <span>{label}</span>
-    <span className="tabular-nums">
+    <span className="text-right tabular-nums">
       {value}
       {met ? <span className="ml-2 font-semibold text-[color:var(--accent-text)]">Met</span> : null}
     </span>
   </p>
 )
 
-const StatsView: FC<StatsViewProps> = ({ stats, year, yearHref, wrappedYears, monthlyCards }) => {
-  const months = stats.months[year] ?? []
-  const monthBooks: Datum[] = months.map((m, i) => ({ label: MONTHS[i].slice(0, 3), short: MONTHS[i][0], value: m.books, detail: `${plural(m.books, 'book')} · ${plural(m.pages, 'page')}`, href: shelfHref({ year, month: i + 1, sort: 'finished' }) }))
-  const monthPages: Datum[] = months.map((m, i) => ({ label: MONTHS[i].slice(0, 3), short: MONTHS[i][0], value: m.pages, detail: plural(m.pages, 'page') }))
-  // The last ten years keep the year charts readable; older years are still in the year picker.
-  const recentYears = stats.years.slice(-10)
-  const yearBooks: Datum[] = recentYears.map((y) => ({ label: String(y.year), short: `’${String(y.year).slice(2)}`, value: y.books, detail: `${plural(y.books, 'book')} · ${plural(y.pages, 'page')}`, href: shelfHref({ year: y.year, sort: 'finished' }) }))
-  const yearPages: Datum[] = recentYears.map((y) => ({ label: String(y.year), short: `’${String(y.year).slice(2)}`, value: y.pages, detail: plural(y.pages, 'page') }))
-  const ratingData: Datum[] = stats.ratings.map((r) => ({ label: ratingGlyphs(r.rating), name: `${ratingGlyphs(r.rating)} ${r.rating === 1 ? 'star' : 'stars'}`, value: r.count, detail: plural(r.count, 'book'), href: shelfHref({ rating: r.rating }) }))
-  const decadeData: Datum[] = stats.decades.map((d) => ({ label: `${d.decade}s`, short: `’${String(d.decade).slice(2)}`, value: d.count, detail: plural(d.count, 'book') }))
+// A ranked list with a leader gets the panel. While every name has one book there is none to show off, and bars would
+// all be the same length, so it's a plain list.
+const hasLeader = (items: Tally[]) => (items[0]?.count ?? 0) > 1
+const TopList: FC<{ title: string; label: string; items: Tally[]; covers: StatCovers['genre']; colours?: PanelColours; hrefOf: (name: string) => string; empty: string }> = ({ title, label, items, covers, colours, hrefOf, empty }) =>
+  hasLeader(items) && colours
+    ? <TopPanel title={title} label={label} items={items} covers={covers} colours={colours} hrefOf={hrefOf} />
+    : (
+      <Chart title={title}>
+        {items.length ? (
+          <ol aria-label={label} className="grid gap-x-12 sm:grid-cols-2">
+            {items.map((t) => (
+              <li key={t.name} className="flex items-baseline justify-between gap-3 border-t border-border py-2.5 text-sm">
+                <Link href={hrefOf(t.name)} className={cn('truncate font-medium underline-offset-4 hover:underline', focusRing)}>{t.name}</Link>
+                <span className="shrink-0 tabular-nums text-muted-foreground">{plural(t.count, 'book')}</span>
+              </li>
+            ))}
+          </ol>
+        ) : <Quiet>{empty}</Quiet>}
+      </Chart>
+    )
+
+const StatsView: FC<StatsViewProps> = ({ stats, year, yearBooks, covers, yearHref, wrappedYears, shareCards }) => {
+  const months = stats.months[year] ?? NO_MONTHS
+  // The last ten years keep the table short; older years are still in the year picker.
+  const recentYears = stats.years.slice(-10).reverse().map((y) => ({ ...y, href: shelfHref({ year: y.year, sort: 'finished' }) }))
+  const ratingData: Datum[] = stats.ratings.map((r) => ({ label: ratingGlyphs(r.rating), name: starName(r.rating), value: r.count, detail: plural(r.count, 'book'), href: shelfHref({ rating: r.rating }) }))
+  const decadeData: Datum[] = stats.decades.map((d, i) => ({ label: `${d.decade}s`, short: stats.decades.length > 8 ? `’${String(d.decade).slice(2)}` : undefined, value: d.count, detail: plural(d.count, 'book'), gapBefore: i > 0 && d.decade - stats.decades[i - 1].decade > 10 }))
   const lengthData: Datum[] = stats.lengths.map((l) => ({ label: l.label, value: l.count, detail: plural(l.count, 'book') }))
   const listenData: Datum[] = stats.listenLengths.map((l) => ({ label: l.label, value: l.count, detail: plural(l.count, 'audiobook') }))
   const days = stats.daysToFinish
   const paces = stats.paces ?? []
   const paceData: Datum[] = paces.map((p) => ({ label: PACE_LABEL[p.pace], value: p.count, detail: plural(p.count, 'book') }))
   const anyPace = paces.some((p) => p.count > 0)
-
-  const yearPicker = stats.years.length > 1 && (
-    <nav aria-label="Year" className="flex flex-wrap gap-1">
-      {[...stats.years].reverse().map((y) => (
-        <Link
-          key={y.year}
-          href={yearHref(y.year)}
-          scroll={false}
-          aria-current={y.year === year ? 'page' : undefined}
-          className={cn(
-            'rounded-full px-3 py-1 text-sm tabular-nums transition',
-            y.year === year ? 'bg-foreground text-background font-semibold' : 'text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-900'
-          )}
-        >
-          {y.year}
-        </Link>
-      ))}
-    </nav>
-  )
+  const anyLength = stats.lengths.some((l) => l.count > 0)
+  const anyListen = stats.listenLengths.some((l) => l.count > 0)
+  // Three across when there are three and the decades still have room for their labels, otherwise two.
+  const shapeCharts = 2 + Number(anyListen) + Number(anyPace)
   const yearTotal = stats.years.find((y) => y.year === year)
+  const genreColours = panelColours(covers.genre)
+  const authorColours = panelColours(covers.author, genreColours?.colour)
+  // The rating given most, the higher one when two are level.
+  const usual = stats.ratings.reduce((best, r) => (r.count >= best.count ? r : best))
+  const records: RecordBook[] = [
+    ...(stats.longestBook ? [{ label: 'Longest book', value: plural(stats.longestBook.pages, 'page'), book: stats.longestBook }] : []),
+    ...(days ? [{ label: 'Quickest read', value: plural(days.fastest.days, 'day'), book: days.fastest.book }, { label: 'Slowest read', value: plural(days.slowest.days, 'day'), book: days.slowest.book }] : []),
+    ...(stats.mostReread ? [{ label: 'Most re-read', value: `${fmt(stats.mostReread.times)} times`, book: stats.mostReread.book }] : []),
+  ]
 
   return (
-    <div className="space-y-6">
-      {/* Books read leads; pages and hours are the same reading counted another way, so they sit beside it. */}
-      <section aria-label="Totals" className="grid gap-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-        <div>
-          <p className="text-sm text-muted-foreground">Books read</p>
-          <p className="mt-1 font-display text-6xl font-semibold tabular-nums leading-none">{fmt(stats.booksRead)}</p>
-          {stats.undatedFinishes > 0 && (
-            <Link href="/stats/undated" className="mt-3 inline-block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
-              {plural(stats.undatedFinishes, 'finish', 'finishes')} without a date
-            </Link>
+    <div className="mt-10 space-y-16">
+      <div className="space-y-12">
+        {/* Books read leads; pages and hours are the same reading counted another way, so they stand beside it. */}
+        <section aria-label="Totals">
+          <dl className="flex flex-wrap items-end gap-x-10 gap-y-6 lg:gap-x-16">
+            <Total label="Books read" value={fmt(stats.booksRead)} lead />
+            <Total label="Pages read" value={fmt(stats.pagesRead)} />
+            {stats.minutesListened > 0 && <Total label="Hours listened" value={fmt(Math.round(stats.minutesListened / 60))} />}
+          </dl>
+          {/* The year only places dated finishes, so say where the difference comes from (BOO-92). */}
+          {(stats.undatedFinishes > 0 || stats.undatedPages > 0) && (
+            <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+              {stats.undatedFinishes > 0 && (
+                <Link href="/stats/undated" className={cn('underline underline-offset-4 hover:text-foreground', focusRing)}>
+                  {plural(stats.undatedFinishes, 'finish', 'finishes')} without a date
+                </Link>
+              )}
+              {stats.undatedPages > 0 && <span className="tabular-nums">{plural(stats.undatedPages, 'page')} from undated finishes</span>}
+            </p>
           )}
-        </div>
-        <dl className="flex gap-8">
-          <div>
-            <dt className="text-sm text-muted-foreground">Pages read</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums">{fmt(stats.pagesRead)}</dd>
-            {/* The charts below only place dated finishes, so say where the difference comes from (BOO-92). */}
-            {stats.undatedPages > 0 && <dd className="mt-1 text-xs text-muted-foreground tabular-nums">{fmt(stats.undatedPages)} from undated finishes</dd>}
-          </div>
-          {stats.minutesListened > 0 && (
+        </section>
+
+        <section aria-labelledby="year-heading">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div>
-              <dt className="text-sm text-muted-foreground">Hours listened</dt>
-              <dd className="mt-1 text-2xl font-semibold tabular-nums">{fmt(Math.round(stats.minutesListened / 60))}</dd>
+              <h2 id="year-heading" className={cn(heading, 'text-2xl sm:text-3xl')}>Your {year} in books</h2>
+              {yearTotal && yearTotal.books > 0 && <p className="mt-1 text-muted-foreground tabular-nums">{plural(yearTotal.books, 'book')}, {plural(yearTotal.pages, 'page')}</p>}
+            </div>
+            {stats.years.length > 1 && (
+              <nav aria-label="Year" className="-mx-1 flex flex-wrap gap-1">
+                {[...stats.years].reverse().map((y) => (
+                  <Link
+                    key={y.year}
+                    href={yearHref(y.year)}
+                    scroll={false}
+                    aria-current={y.year === year ? 'page' : undefined}
+                    className={cn(
+                      'inline-flex h-11 items-center rounded-md px-3 text-sm font-medium tabular-nums pointer-fine:h-9 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                      y.year === year ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {y.year}
+                  </Link>
+                ))}
+              </nav>
+            )}
+          </div>
+          {yearTotal && yearTotal.books > 0
+            ? <YearInBooks year={year} books={yearBooks} counts={months} monthHref={(month) => shelfHref({ year, month, sort: 'finished' })} />
+            : <Quiet>No finished books dated {year} yet.</Quiet>}
+          {wrappedYears.length > 0 && (
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <p className="font-medium">Your year in books, wrapped up</p>
+              <div className="flex flex-wrap gap-2">
+                {wrappedYears.map((y) => (
+                  <Link key={y} href={`/wrapped/${y}`} className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'tabular-nums')}>{y} Wrapped</Link>
+                ))}
+              </div>
             </div>
           )}
-        </dl>
+        </section>
+
+        <section aria-label="Reading habits">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-6 lg:gap-x-6">
+            <Fact label="Average rating" value={stats.averageRating ? `${stats.averageRating} ★` : '–'} note={stats.ratedBooks ? `from ${plural(stats.ratedBooks, 'rating')}` : 'no ratings yet'} />
+            <Fact label="Average length" value={stats.averagePages ? fmt(stats.averagePages) : '–'} note="pages per book" />
+            <Fact label="Days to finish" value={days ? fmt(days.average) : '–'} note={days ? `on average, across ${plural(days.reads, 'dated read')}` : 'needs a start and a finish date'} />
+            <Fact label="Current streak" value={plural(stats.streak, 'day')} note={stats.streak ? 'in a row' : 'read a page to start one'} />
+            <Fact label="Re-reads" value={fmt(stats.rereads)} note={stats.rereadBooks ? `across ${plural(stats.rereadBooks, 'book')}` : 'none yet'} />
+            <Fact label="Did not finish" value={stats.dnfRate === null ? '–' : `${Math.round(stats.dnfRate * 100)}%`} note={stats.dnf ? `${plural(stats.dnf, 'book')} put down` : 'of the books you started'} />
+          </dl>
+        </section>
+      </div>
+
+      <div className={cn('grid', hasLeader(stats.genres) && hasLeader(stats.authors) ? 'gap-6 lg:grid-cols-2' : 'gap-12')}>
+        <TopList title="Top genres" label="Genres you read most" items={stats.genres} covers={covers.genre} colours={genreColours} hrefOf={(genre) => shelfHref({ shelf: 'finished', genre })} empty="Books you finish with a genre will be counted here." />
+        <TopList title="Top authors" label="Authors you read most" items={stats.authors} covers={covers.author} colours={authorColours} hrefOf={(author) => shelfHref({ shelf: 'finished', author })} empty="Your most-read authors will show up here." />
+      </div>
+
+      {records.length > 0 && (
+        <section aria-labelledby="records-heading">
+          <h2 id="records-heading" className={cn(heading, 'mb-8 text-2xl sm:text-3xl')}>Your record books</h2>
+          <RecordShelf records={records} />
+        </section>
+      )}
+
+      <section aria-labelledby="ratings-heading">
+        <h2 id="ratings-heading" className={cn(heading, 'text-2xl sm:text-3xl')}>How you rate</h2>
+        {stats.ratedBooks > 0 && <p className="mb-6 mt-1 text-muted-foreground tabular-nums">{starName(usual.rating)} most often: {fmt(usual.count)} of your {plural(stats.ratedBooks, 'rating')}</p>}
+        {stats.ratedBooks
+          ? <CoverColumns data={ratingData} books={Object.fromEntries(stats.ratings.map((r) => [ratingGlyphs(r.rating), covers.ratings[r.rating] ?? []]))} label="Books per star rating" />
+          : <div className="mt-3"><Quiet>Rate a book (quarter stars welcome) and your spread shows up here.</Quiet></div>}
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-6">
-        <Tile label="Average length" value={stats.averagePages ? `${fmt(stats.averagePages)}` : '–'} note="pages per book" />
-        <Tile label="Current streak" value={plural(stats.streak, 'day')} note={stats.streak ? 'in a row' : 'read a page to start one'} />
-        <Tile label="Re-reads" value={fmt(stats.rereads)} note={stats.rereadBooks ? `across ${plural(stats.rereadBooks, 'book')}` : 'none yet'} />
-        <Tile
-          label="Did not finish"
-          value={stats.dnfRate === null ? '–' : `${Math.round(stats.dnfRate * 100)}%`}
-          note={stats.dnf ? `${plural(stats.dnf, 'book')} put down` : 'of the books you started'}
-        />
-        <Tile label="Average rating" value={stats.averageRating ? `${stats.averageRating} ★` : '–'} note={stats.ratedBooks ? `from ${plural(stats.ratedBooks, 'rating')}` : 'no ratings yet'} />
-        <Tile
-          label="Longest book"
-          value={stats.longestBook ? fmt(stats.longestBook.pages) : '–'}
-          note={stats.longestBook ? stats.longestBook.title : undefined}
-        />
-      </div>
+      {shareCards && <div className="-mx-4 bg-neutral-100 px-4 py-8 dark:bg-popover sm:mx-0 sm:rounded-2xl sm:p-8">{shareCards}</div>}
 
-      {wrappedYears.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-[var(--accent)] bg-neutral-50 dark:bg-neutral-900 p-4 sm:px-6">
-          <p className="font-semibold">Your year in books, wrapped up</p>
-          <div className="flex flex-wrap gap-2">
-            {wrappedYears.map((y) => (
-              <Link key={y} href={`/wrapped/${y}`} className="rounded-full bg-foreground px-3 py-1 text-sm font-semibold tabular-nums text-background transition hover:opacity-90">
-                {y} Wrapped
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {monthlyCards}
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Section title="Books per year">
-          <ColumnChart data={yearBooks} label="Books finished per year" unit="books" />
-        </Section>
-        <Section title="Pages per year">
-          <ColumnChart data={yearPages} label="Pages read per year" unit="pages" />
-        </Section>
-      </div>
-
-      <Section
-        title={`${year}, month by month`}
-        action={yearPicker}
-      >
-        {yearTotal && yearTotal.books > 0 ? (
-          <div className="grid gap-8 lg:grid-cols-2">
-            <div>
-              <h3 className="mb-3 text-sm font-medium text-muted-foreground">Books · {fmt(yearTotal.books)}</h3>
-              <ColumnChart data={monthBooks} label={`Books finished each month of ${year}`} unit="books" />
-            </div>
-            <div>
-              <h3 className="mb-3 text-sm font-medium text-muted-foreground">Pages · {fmt(yearTotal.pages)}</h3>
-              <ColumnChart data={monthPages} label={`Pages read each month of ${year}`} unit="pages" />
-            </div>
-          </div>
-        ) : (
-          <Quiet>No finished books dated {year} yet.</Quiet>
-        )}
-      </Section>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Section title="How you rate" className="lg:col-span-1">
-          {stats.ratedBooks ? <ColumnChart data={ratingData} label="Books per star rating" unit="books" /> : <Quiet>Rate a book (quarter stars welcome) and your spread shows up here.</Quiet>}
-        </Section>
-        <Section title="Top genres">
-          {stats.genres.length ? <RankedBars data={stats.genres.map((g) => ({ label: g.name, value: g.count, detail: plural(g.count, 'book'), href: shelfHref({ shelf: 'finished', genre: g.name }) }))} label="Genres you read most" unit="books" /> : <Quiet>Books you finish with a genre will be counted here.</Quiet>}
-        </Section>
-        <Section title="Top authors">
-          {stats.authors.length ? <RankedBars data={stats.authors.map((a) => ({ label: a.name, value: a.count, detail: plural(a.count, 'book'), href: shelfHref({ shelf: 'finished', author: a.name }) }))} label="Authors you read most" unit="books" /> : <Quiet>Your most-read authors will show up here.</Quiet>}
-        </Section>
-      </div>
-
-      {(decadeData.length > 0 || stats.lengths.some((l) => l.count > 0) || anyPace || days || stats.mostReread) && (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Section title="How long">
-            {stats.lengths.some((l) => l.count > 0) ? <ColumnChart data={lengthData} label="Books finished by page count" unit="books" /> : <Quiet>Books with a page count will be sorted by length here.</Quiet>}
-            {stats.listenLengths.some((l) => l.count > 0) && (
-              <div className="mt-8">
-                <h3 className="mb-3 text-sm font-medium text-muted-foreground">Audiobooks</h3>
-                <ColumnChart data={listenData} label="Audiobooks finished by running time" unit="audiobooks" />
-              </div>
-            )}
-            {anyPace && (
-              <div className="mt-8">
-                <h3 className="mb-3 text-sm font-medium text-muted-foreground">Pace</h3>
-                <ColumnChart data={paceData} label="Books finished by the pace you tagged them" unit="books" />
-              </div>
-            )}
-          </Section>
-          <Section title="When they were written">
-            {decadeData.length ? <ColumnChart data={decadeData} label="Books finished by decade first published" unit="books" /> : <Quiet>Books we know the publication year of will be counted by decade here.</Quiet>}
-          </Section>
-          {(days || stats.mostReread) && (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-2 lg:grid-cols-4">
-              {days && <Tile label="Days to finish" value={fmt(days.average)} note={`on average, across ${plural(days.reads, 'dated read')}`} />}
-              {days && <Tile label="Quickest read" value={plural(days.fastest.days, 'day')} note={days.fastest.book.title} />}
-              {days && <Tile label="Slowest read" value={plural(days.slowest.days, 'day')} note={days.slowest.book.title} />}
-              {stats.mostReread && <Tile label="Most re-read" value={`${fmt(stats.mostReread.times)}×`} note={stats.mostReread.book.title} />}
-            </div>
+      <div className="grid gap-x-12 gap-y-14 lg:grid-cols-12">
+        <Chart title="Year by year" className="lg:col-span-7">
+          <YearTable years={recentYears} />
+        </Chart>
+        <Chart title="Reading goals" className="lg:col-span-5">
+          {stats.goals.length ? (
+            <ul className="space-y-6">
+              {stats.goals.map((g) => {
+                const percent = Math.min(100, Math.round((g.completed / g.target) * 100))
+                return (
+                  <li key={g.year}>
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="font-semibold tabular-nums">{g.year}</span>
+                      <span className="tabular-nums">
+                        {fmt(g.completed)} of {plural(g.target, 'book')}
+                        {g.met ? <span className="ml-2 font-semibold text-[color:var(--accent-text)]">Goal met</span> : null}
+                      </span>
+                    </div>
+                    <div
+                      role="progressbar"
+                      aria-label={`${g.year} goal`}
+                      aria-valuemin={0}
+                      aria-valuemax={g.target}
+                      aria-valuenow={Math.min(g.completed, g.target)}
+                      className="mb-3 mt-2 h-2 overflow-hidden rounded-[3px] bg-secondary"
+                    >
+                      <div className="h-full bg-[var(--accent)]" style={{ width: `${percent}%` }} />
+                    </div>
+                    {g.targetPages ? (
+                      <GoalLine label="Page goal" value={`${fmt(g.pages)} of ${plural(g.targetPages, 'page')}`} met={g.pages >= g.targetPages} />
+                    ) : null}
+                    {g.monthsCounted > 0 ? (
+                      <GoalLine
+                        label={g.paceIsCustom ? `${plural(g.pacePerMonth, 'book')} a month` : `Pace: ${formatPace(g.pacePerMonth)} a month`}
+                        value={`${g.monthsMet} of ${plural(g.monthsCounted, 'month')} on pace`}
+                        met={g.monthsMet === g.monthsCounted}
+                      />
+                    ) : null}
+                  </li>
+                )
+              })}
+            </ul>
+          ) : (
+            <Quiet>Set a yearly goal from your profile and each year&apos;s result is kept here.</Quiet>
           )}
+        </Chart>
+      </div>
+
+      {(decadeData.length > 0 || anyLength || anyListen || anyPace) && (
+        <div className={cn("grid gap-x-12 gap-y-14 border-t border-border pt-10", shapeCharts === 3 && decadeData.length <= 7 ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
+          <Chart title="How long">
+            {anyLength ? <ColumnChart data={lengthData} label="Books finished by page count" unit="books" /> : <Quiet>Books with a page count will be sorted by length here.</Quiet>}
+          </Chart>
+          <Chart title="When they were written">
+            {decadeData.length ? <ColumnChart data={decadeData} label="Books finished by decade first published" unit="books" /> : <Quiet>Books we know the publication year of will be counted by decade here.</Quiet>}
+          </Chart>
+          {anyListen && <Chart title="Audiobooks"><ColumnChart data={listenData} label="Audiobooks finished by running time" unit="audiobooks" /></Chart>}
+          {anyPace && <Chart title="Pace"><ColumnChart data={paceData} label="Books finished by the pace you tagged them" unit="books" /></Chart>}
         </div>
       )}
 
-      <Section title="Reading goals">
-        {stats.goals.length ? (
-          <ul className="space-y-4">
-            {stats.goals.map((g) => {
-              const percent = Math.min(100, Math.round((g.completed / g.target) * 100))
-              return (
-                <li key={g.year}>
-                  <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="font-semibold tabular-nums">{g.year}</span>
-                    <span className="tabular-nums text-muted-foreground">
-                      {fmt(g.completed)} of {plural(g.target, 'book')}
-                      {g.met ? <span className="ml-2 font-semibold text-[color:var(--accent-text)]">Goal met</span> : null}
-                    </span>
-                  </div>
-                  <div
-                    role="progressbar"
-                    aria-label={`${g.year} goal`}
-                    aria-valuemin={0}
-                    aria-valuemax={g.target}
-                    aria-valuenow={Math.min(g.completed, g.target)}
-                    className="mt-1 h-2 rounded-full bg-neutral-100 dark:bg-neutral-900"
-                  >
-                    <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${percent}%` }} />
-                  </div>
-                  {g.targetPages ? (
-                    <GoalLine label="Page goal" value={`${fmt(g.pages)} of ${plural(g.targetPages, 'page')}`} met={g.pages >= g.targetPages} />
-                  ) : null}
-                  {g.monthsCounted > 0 ? (
-                    <GoalLine
-                      label={g.paceIsCustom ? `${plural(g.pacePerMonth, 'book')} a month` : `Pace: ${formatPace(g.pacePerMonth)} a month`}
-                      value={`${g.monthsMet} of ${plural(g.monthsCounted, 'month')} on pace`}
-                      met={g.monthsMet === g.monthsCounted}
-                    />
-                  ) : null}
-                </li>
-              )
-            })}
-          </ul>
-        ) : (
-          <Quiet>Set a yearly goal from your profile and each year&apos;s result is kept here.</Quiet>
-        )}
-      </Section>
-
-      <p className="text-center text-xs text-muted-foreground">
-        Every stat on this page is free, and always will be. It&apos;s your reading.
-        {stats.timeZone !== 'UTC' ? ` Days and months follow ${stats.timeZone} time.` : ''}
-      </p>
+      {stats.timeZone !== 'UTC' && <p className="text-sm text-muted-foreground">Days and months follow {stats.timeZone} time.</p>}
     </div>
   )
 }
