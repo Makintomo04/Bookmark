@@ -61,6 +61,7 @@ const SeriesSection: FC<SeriesSectionProps> = ({ track, workId, position, signed
               book={{ title: entry.title, author: entry.author, coverImage: entry.coverUrl || "", cardColour: null }}
               sizes={compact ? "64px" : "112px"}
               variant="thumb"
+              small
               className={cn(isHere && "ring-2 ring-foreground ring-offset-2 ring-offset-background")}
             />
           )

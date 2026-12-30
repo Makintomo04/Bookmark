@@ -3,7 +3,7 @@ import { readerName } from '@/lib/profile'
 import Image from 'next/image'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
-import { isOpenLibraryCover } from '@/utils/helpers'
+import { isOpenLibraryCover, openLibraryThumb } from '@/utils/helpers'
 import type { ListSummary } from '@/lib/lists'
 import { Flag, Lock } from 'lucide-react'
 import PickBadge from './PickBadge'
@@ -27,7 +27,7 @@ export const CoverStack: FC<{ covers: ListSummary["items"] }> = ({ covers }) => 
       >
         {/* The book sits under the image, so a cover that's slow or fails to load still says something. */}
         <BookFallback title={cover.title} author={cover.author} variant="thumb" />
-        {cover.coverUrl && <Image src={cover.coverUrl} alt="" fill sizes="96px" unoptimized={isOpenLibraryCover(cover.coverUrl)} className="object-cover" />}
+        {cover.coverUrl && <Image src={openLibraryThumb(cover.coverUrl)} alt="" fill sizes="96px" unoptimized={isOpenLibraryCover(cover.coverUrl)} className="object-cover" />}
       </div>
     ))}
   </div>

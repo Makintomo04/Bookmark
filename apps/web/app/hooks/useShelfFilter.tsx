@@ -1,5 +1,5 @@
 "use client"
-import { FC, ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react'
+import { FC, MutableRefObject, ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { EMPTY_FILTER, parseShelfParams, shelfParams, type ShelfFilter, type ShelfKey } from '@/lib/shelfFilter'
 import { LAYOUT_PARAM } from '../components/profile-head/Band'
@@ -59,6 +59,9 @@ interface SharedShelfFilter {
   // The filter pills are open beside the search, though nothing is chosen yet.
   filtersOpen: boolean
   setFiltersOpen: (open: boolean) => void
+  // The id of the control that asked for the filters from further down the page (the shelf's menu): they open at the
+  // top, and putting them away goes back to it.
+  returnTo: MutableRefObject<string | null>
 }
 
 const ShelfFilterContext = createContext<SharedShelfFilter | null>(null)
@@ -68,7 +71,8 @@ const ShelfFilterContext = createContext<SharedShelfFilter | null>(null)
 export const ShelfFilterProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const { filter, setFilter } = useShelfFilterState()
   const [filtersOpen, setFiltersOpen] = useState(false)
-  return <ShelfFilterContext.Provider value={{ filter, setFilter, filtersOpen, setFiltersOpen }}>{children}</ShelfFilterContext.Provider>
+  const returnTo = useRef<string | null>(null)
+  return <ShelfFilterContext.Provider value={{ filter, setFilter, filtersOpen, setFiltersOpen, returnTo }}>{children}</ShelfFilterContext.Provider>
 }
 
 export const useSharedShelfFilter = () => useContext(ShelfFilterContext)

@@ -26,6 +26,9 @@ interface ProfileListsProps {
   // In bands: on a phone the lists are a row you swipe rather than a grid (with `half`, more than the two
   // it shows from sm up).
   swipe?: boolean
+  // In bands, once on the page at every width: a row you swipe on a phone, up to four in a grid from sm, and two
+  // across in the narrow left column from lg.
+  column?: boolean
 }
 
 // Lists shown before "See all": two when they share a row with favourites, four when they have a row to themselves.
@@ -34,14 +37,16 @@ const FULL_SHOWN = 4
 // Lists in the row you swipe on a phone.
 const SWIPE_SHOWN = 8
 
-const ProfileLists: FC<ProfileListsProps> = ({ username, isSelf, half = false, flush = false, swipe = false }) => {
+const ProfileLists: FC<ProfileListsProps> = ({ username, isSelf, half = false, flush: flushed = false, swipe: swiped = false, column = false }) => {
+  const flush = flushed || column
+  const swipe = swiped || column
   const { lists, isLoading, isError, mutate } = useOwnerLists(username)
   const { onOpen } = useListEditorModal()
   const { user } = useUser()
   // On a phone the swipe row drags with a mouse too, with arrows while there's more (useScrollRow).
   const scroller = useScrollRow<HTMLDivElement>()
 
-  if (isLoading) return <ListsSkeleton half={half} swipe={swipe} own={isSelf} className={half || flush ? undefined : "mt-12"} />
+  if (isLoading) return <ListsSkeleton half={half} swipe={swipe} column={column} own={isSelf} className={half || flush ? undefined : "mt-12"} />
   if (isError) {
     // Only the owner gets an error: on someone else's profile a missing section reads the same as none.
     return isSelf ? <div className="mt-12"><FetchErrorState error={isError} what="your lists" onRetry={() => mutate()} /></div> : null
@@ -49,11 +54,12 @@ const ProfileLists: FC<ProfileListsProps> = ({ username, isSelf, half = false, f
   // Someone else's profile with no public lists: nothing worth a section.
   if (lists.length === 0 && !isSelf) return null
 
-  const newList = (
-    <button type="button" onClick={() => onOpen(emptyList(false, user ? preferencesOf(user).defaultListVisibility : undefined))} className={cn(secondaryButtonClass, half && "px-2.5")} title={half ? "New list" : undefined}>
+  // In the empty section the button has the words; beside a heading in a narrow column it's an icon.
+  const newList = (icon: boolean) => (
+    <button type="button" onClick={() => onOpen(emptyList(false, user ? preferencesOf(user).defaultListVisibility : undefined))} className={cn(secondaryButtonClass, icon && half && "px-2.5", icon && column && "lg:px-2.5")} title={icon && (half || column) ? "New list" : undefined}>
       <Plus size={16} aria-hidden />
       {/* Half a column is too narrow for the words beside "See all": an icon, with the label for screen readers. */}
-      <span className={half ? "sr-only" : undefined}>New list</span>
+      <span className={icon && half ? "sr-only" : icon && column ? "lg:sr-only" : undefined}>New list</span>
     </button>
   )
 
@@ -61,28 +67,30 @@ const ProfileLists: FC<ProfileListsProps> = ({ username, isSelf, half = false, f
   const cap = half ? HALF_SHOWN : FULL_SHOWN
   const shown = lists.slice(0, swipe ? SWIPE_SHOWN : cap)
   // On a phone that swipes through eight, "See all" is only for the reader with more than that.
-  const seeAll = lists.length > cap
-    ? <span className={cn("whitespace-nowrap", swipe && lists.length <= SWIPE_SHOWN && "max-sm:hidden")}><SeeAllLink href={`/u/${encodeURIComponent(username)}/lists`} /></span>
+  const seeAll = lists.length > (column ? HALF_SHOWN : cap)
+    ? <span className={cn("whitespace-nowrap", swipe && lists.length <= SWIPE_SHOWN && "max-sm:hidden", column && lists.length <= FULL_SHOWN && "sm:max-lg:hidden")}><SeeAllLink href={`/u/${encodeURIComponent(username)}/lists`} /></span>
     : null
-  const action = isSelf && lists.length > 0 ? <div className="flex items-center gap-3 whitespace-nowrap">{seeAll}{newList}</div> : seeAll ?? undefined
+  const action = isSelf && lists.length > 0 ? <div className="flex items-center gap-3 whitespace-nowrap">{seeAll}{newList(true)}</div> : seeAll ?? undefined
 
   return (
     <div className={half || flush ? undefined : "mt-12"}>
       <ShelfSection id="profile-lists" title="Lists" count={lists.length} action={action}>
         {lists.length === 0 ? (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6">
+          <div className={cn("flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6", column && "lg:flex-col lg:items-start")}>
             <div>
               <p className="font-medium">Make your first list</p>
               <p className="mt-1 text-sm text-muted-foreground">Group books you&apos;d recommend: a genre you love, a theme, a reading challenge. Make it public and other readers can find you through it.</p>
             </div>
-            <div className="shrink-0">{newList}</div>
+            <div className="shrink-0">{newList(false)}</div>
           </div>
         ) : (
           <div className="relative">
           <div ref={swipe ? scroller.ref : undefined} className={cn(
-            half ? "grid grid-cols-2 gap-x-5 gap-y-8" : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8",
-            swipe && "scrollbar-none max-sm:relative max-sm:flex max-sm:overflow-x-auto max-sm:snap-x max-sm:-mx-4 max-sm:px-4 max-sm:pb-1 max-sm:[&>*]:w-[44%] max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start",
+            half ? "grid grid-cols-2 gap-x-5 gap-y-8" : column ? "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-5 gap-y-8" : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8",
+            // scroll-px keeps the page's 16px when a tile snaps, or the first one slides under the screen's edge.
+            swipe && "scrollbar-none max-sm:relative max-sm:flex max-sm:overflow-x-auto max-sm:snap-x max-sm:-mx-4 max-sm:px-4 max-sm:scroll-px-4 max-sm:pb-1 max-sm:[&>*]:w-[44%] max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start",
             swipe && (half ? "sm:[&>*:nth-child(n+3)]:hidden" : "sm:[&>*:nth-child(n+5)]:hidden"),
+            column && "lg:[&>*:nth-child(n+3)]:hidden",
           )}>
             {shown.map((list) => <ListCard key={list.id} list={list} hideOwner />)}
           </div>
