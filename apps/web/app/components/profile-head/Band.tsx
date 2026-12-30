@@ -6,20 +6,18 @@ import { cn } from '@/lib/utils'
 // the page as it was before, one column, kept behind ?layout=classic as a way back while bands beds in.
 export type ProfileLayout = 'bands' | 'classic'
 
-// The profile's sections, one under the other, each opened by a hairline instead of sitting in a box (BOO-97).
-// Empty sections wrap in empty:hidden, so a missing one leaves no stray rule.
-export const SECTIONS = "mt-10 flex flex-col gap-10 [&>*]:!mb-0 [&>*]:border-t [&>*]:border-neutral-200 dark:[&>*]:border-neutral-800 [&>*]:pt-10"
+// The profile's grid (ProfileSections), for your own and for other people's; the loading shapes use the same one.
+// From md the header and favourites share the first row, with everything else in one column under them.
+// Yours: from lg up what you're reading and what's next keep the full width, then your reviews, lists and authors
+// sit in a narrow column beside the shelf. Theirs: two columns from the top. Either way the last row takes up
+// whatever one column runs over the other by, so neither has gaps in it.
+const GRID = "md:grid md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:items-start md:gap-x-8 lg:grid-cols-12 lg:gap-x-16"
+export const OWN_GRID = `${GRID} lg:grid-rows-[repeat(9,auto)_1fr]`
+export const THEIR_GRID = `${GRID} lg:grid-rows-[auto_auto_1fr]`
+// Your favourites, beside your header from md up.
+export const BESIDE_HEADER = "mt-10 md:col-span-1 md:col-start-2 md:row-start-1 md:mt-11 lg:col-span-7 lg:col-start-6 lg:w-full lg:max-w-xl lg:justify-self-end"
 
-// The top of the profile, shared by ProfileHeader and its loading shape (ProfileSkeleton) so the two can't drift:
-// from lg up the header is the left third of a grid and the books sit in the other two thirds; from md to lg the header
-// and the favourites that open the profile (`lead`) are side by side; below that everything stacks.
-export const PROFILE_GRID = "lg:grid lg:grid-cols-12 lg:gap-16"
-export const PROFILE_PAIR = "md:grid md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:gap-8"
-export const PROFILE_IDENTITY = "min-w-0 sm:max-w-md lg:max-w-none lg:col-span-4 lg:flex lg:flex-col lg:self-start"
-export const PROFILE_LEAD = "mt-6 min-w-0 border-t border-neutral-200 pt-6 dark:border-neutral-800 md:mt-16 md:border-t-0 md:pt-0 lg:hidden"
-export const PROFILE_BOOKS = "mt-10 min-w-0 border-t border-neutral-200 pt-10 dark:border-neutral-800 lg:col-span-8 lg:self-start lg:mt-16 lg:border-t-0 lg:pt-0"
-
-// How many reviews show before "Show more" in bands, where from lg up they sit in the header's column.
+// How many reviews show before "Show more" in bands, where from lg up they sit in the narrow column.
 export const BANDS_REVIEWS = 3
 
 export const profileLayoutOf = (value: unknown): ProfileLayout => (value === 'classic' ? 'classic' : 'bands')

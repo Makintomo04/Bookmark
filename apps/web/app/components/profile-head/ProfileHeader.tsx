@@ -11,7 +11,6 @@ import type { StaffBadgeKind } from '@/lib/staffBadge'
 import { profileLinkLabel, readerName } from '@/lib/profile'
 import TierAvatar from './TierAvatar'
 import StaffSeal from './StaffSeal'
-import { PROFILE_BOOKS, PROFILE_GRID, PROFILE_IDENTITY, PROFILE_LEAD, PROFILE_PAIR } from './Band'
 import FollowListStat from './FollowListStat'
 
 // No "use client": the public profile renders this on the server. Only the owner's
@@ -52,22 +51,10 @@ interface ProfileHeaderProps {
   badge?: SupporterBadgeKind | null
   // "Bookmark team" or "Librarian" (lib/staffBadge.ts): a seal beside the name, as on their other pages.
   staffBadge?: StaffBadgeKind | null
-  // The profile in bands (Band.tsx). `besides` (what they're reading, what's next) sits beside the
-  // header from lg up, which becomes a column; `identityFooter` ends that column from lg up;
-  // `follows` puts the first authors they follow under the bio; `compact` keeps a banner shorter
-  // on a wide screen, so the first band starts higher.
-  besides?: ReactNode
-  // Below lg only: the books that open the profile (their favourites, BOO-99). Under the header on a phone, beside
-  // it from md, where the header alone would leave half the width empty. From lg up they're in `besides`.
-  lead?: ReactNode
-  // False keeps `lead` off a phone, for a caller that places it lower there (your own profile, where what you're
-  // reading comes first).
-  leadOnPhone?: boolean
-  identityFooter?: ReactNode
+  // The first authors they follow, under the bio.
   follows?: { name: string; slug: string }[]
   // Your own profile: with no followed authors, a line pointing you to some instead of nothing.
   followsPrompt?: boolean
-  compact?: boolean
 }
 
 // How many followed authors the line under the bio names before "and N more".
@@ -141,11 +128,25 @@ const ProfileLinks: FC<{ links: string[] }> = ({ links }) => (
   </ul>
 )
 
-const ProfileHeader: FC<ProfileHeaderProps> = ({ username, displayName, bio, links, image, banner, colour, stats, actions, share, children, onAvatarClick, booksRead, supporter, founding, badge, staffBadge, besides, lead, leadOnPhone = true, identityFooter, follows, followsPrompt = false, compact = false }) => {
-  const accent = colour || "#F13C3C"
-  // Every profile has a banner (BOO-99): their picture, or a strip of their colour mixed well into the page, so
-  // the covers stay the brightest thing on it. The avatar rides up over it and the name sits underneath.
+const DEFAULT_COLOUR = "#F13C3C"
+
+// Every profile has a banner (BOO-99): their picture, or a strip of their colour mixed well into the page, so
+// the covers stay the brightest thing on it. The avatar rides up over it and the name sits underneath. `compact`
+// keeps it shorter on a wide screen, so the books start higher.
+export const ProfileBanner: FC<{ banner?: string | null; colour?: string | null; compact?: boolean }> = ({ banner, colour, compact = false }) => {
+  const accent = colour || DEFAULT_COLOUR
   const upload = uploadedBanner(banner)
+  return (
+    <div className={cn("relative h-24 sm:h-44 overflow-hidden sm:rounded-2xl", compact && "lg:h-32", BLEED)} style={{ background: upload ? accent : bannerTintCss(accent) }}>
+      {upload && <Image src={upload} alt="" fill priority sizes="(min-width: 1280px) 1200px, 100vw" className="object-cover" />}
+    </div>
+  )
+}
+
+// Who they are: the photo over the banner, the name, handle, bio, links and counts, then the buttons. `children`
+// come last (your reading goal).
+export const ProfileIdentity: FC<Omit<ProfileHeaderProps, 'banner'>> = ({ username, displayName, bio, links, image, colour, stats, actions, share, children, onAvatarClick, booksRead, supporter, founding, badge, staffBadge, follows, followsPrompt = false }) => {
+  const accent = colour || DEFAULT_COLOUR
   const badgeKind: SupporterBadgeKind | null = badge ?? (supporter ? (founding ? "founding" : "supporter") : null)
   const name = readerName({ username, displayName })
   const split = name.lastIndexOf(" ") + 1
@@ -185,62 +186,43 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({ username, displayName, bio, lin
   )
 
   return (
-    <header>
-      <div className={cn("relative h-24 sm:h-44 overflow-hidden sm:rounded-2xl", compact && "lg:h-32", BLEED)} style={{ background: upload ? accent : bannerTintCss(accent) }}>
-        {upload && <Image src={upload} alt="" fill priority sizes="(min-width: 1280px) 1200px, 100vw" className="object-cover" />}
-      </div>
+    <header data-identity className="min-w-0 sm:max-w-md lg:max-w-none">
+      <div className="relative -mt-10 sm:-mt-14 w-fit">{avatarButton}</div>
+      <div className="mt-3">{nameBlock}</div>
 
-      {/* In bands (`besides`), from lg up this is the left third of a grid and the books sit in the other two
-          thirds. Below lg it's the header as ever, with the books under it. */}
-      <div data-top-grid className={cn(besides && PROFILE_GRID)}>
-      {/* From md to lg, the header and `lead` side by side. From lg up this wrapper always steps aside (contents), with
-          or without a lead, so the header's column is a cell of the grid above, not this wrapper. */}
-      <div className={cn("lg:contents", lead && PROFILE_PAIR)}>
-      <div data-identity className={besides ? PROFILE_IDENTITY : "min-w-0 sm:max-w-md lg:max-w-none"}>
-        <div className="relative -mt-10 sm:-mt-14 w-fit">{avatarButton}</div>
-        <div className="mt-3">{nameBlock}</div>
-
-        {bio && <p className="mt-4 max-w-xl text-sm text-foreground/80">{bio}</p>}
-        {links && links.length > 0 && <ProfileLinks links={links} />}
-        {/* One line of counts, the dots between them out of the way of screen readers. */}
-        {stats.length > 0 && (
-          <p className="mt-3 flex flex-wrap items-center gap-x-1.5">
-            {stats.map((stat, i) => (
-              <span key={stat.label} className="inline-flex items-center gap-x-1.5">
-                {i > 0 && <span aria-hidden className="text-sm text-muted-foreground">·</span>}
-                <Stat stat={stat} />
-              </span>
-            ))}
-          </p>
-        )}
-        {follows && follows.length > 0 && <FollowsLine authors={follows} />}
-        {follows && follows.length === 0 && followsPrompt && (
-          <Link href="/discover" className="mt-2 inline-flex items-center gap-0.5 text-sm text-muted-foreground hover:text-foreground">
-            Follow authors you love<ChevronRight size={14} aria-hidden />
-          </Link>
-        )}
-        {/* The first button takes the width (Edit profile, Follow); the share icon and the menu sit after it. */}
-        {(actions || share) && (
-          <div className="mt-5 flex min-w-0 items-center gap-2 [&>*:first-child]:flex-1">
-            {actions}{share}
-          </div>
-        )}
-
-        {children}
-        {besides && identityFooter && <div className="hidden lg:block">{identityFooter}</div>}
-      </div>
-      {lead && (
-        // Its heading starts level with the name, under the overlapping photo (mt-16), rather than floating between
-        // the two.
-        <div data-lead className={cn(PROFILE_LEAD, !leadOnPhone && "max-md:hidden")}>
-          {lead}
+      {bio && <p className="mt-4 max-w-xl text-sm text-foreground/80">{bio}</p>}
+      {links && links.length > 0 && <ProfileLinks links={links} />}
+      {/* One line of counts, told apart by the space between them. */}
+      {stats.length > 0 && (
+        <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+          {stats.map((stat) => <Stat key={stat.label} stat={stat} />)}
+        </p>
+      )}
+      {follows && follows.length > 0 && <FollowsLine authors={follows} />}
+      {follows && follows.length === 0 && followsPrompt && (
+        <Link href="/discover" className="mt-2 inline-flex items-center gap-0.5 text-sm text-muted-foreground hover:text-foreground">
+          Follow authors you love<ChevronRight size={14} aria-hidden />
+        </Link>
+      )}
+      {/* The first button takes the width (Edit profile, Follow); the share icon and the menu sit after it. */}
+      {(actions || share) && (
+        <div className="mt-5 flex min-w-0 items-center gap-2 [&>*:first-child]:flex-1">
+          {actions}{share}
         </div>
       )}
-      </div>
-      {besides && <div data-books className={PROFILE_BOOKS}>{besides}</div>}
-      </div>
+
+      {children}
     </header>
   )
 }
+
+// The banner and the header under it, on their own: the classic layout, where the rest of the page follows. The
+// profile itself places the two apart, with their books beside the header (ProfileHead, PublicProfile).
+const ProfileHeader: FC<ProfileHeaderProps> = ({ banner, ...identity }) => (
+  <div>
+    <ProfileBanner banner={banner} colour={identity.colour} />
+    <ProfileIdentity {...identity} />
+  </div>
+)
 
 export default ProfileHeader
