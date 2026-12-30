@@ -1,8 +1,8 @@
 "use client"
-import Image from 'next/image'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { buttonVariants } from '../ui/button'
+import AuthFrame, { authLinkClass } from '../auth/AuthFrame'
 
 // The app's custom scheme (apps/mobile app config), for phones where the universal link didn't open it.
 const APP_SCHEME = 'bookmark://'
@@ -15,21 +15,17 @@ const OpenInApp = () => {
   const appLink = `${APP_SCHEME}signin/link?token=${token}&email=${encodeURIComponent(email)}`
 
   return (
-    <div className='w-full min-h-dvh sm:w-[500px] sm:min-h-0 rounded-none py-10 sm:p-6 bg-background sm:bg-popover sm:border sm:rounded-xl'>
-      <div className="flex justify-center items-center gap-3 mb-6">
-        <Link href="/" className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Image src='/logo.svg' width={40} height={40} alt='Bookmark home'/></Link>
-      </div>
-      <h1 className="page-title mb-6 text-center">Sign in to the app</h1>
+    <AuthFrame title="Sign in to the app" message>
       {!valid ? (
-        <p className='text-center text-sm'>This sign-in link is incomplete. Ask for a new one in the app.</p>
+        <p>This sign-in link is incomplete. Ask for a new one in the app.</p>
       ) : (
-        <div className="flex flex-col gap-4 text-sm">
-          <p className="text-center">This link signs you in to the Bookmark app. Open it on the phone where you asked for it.</p>
-          <a href={appLink} className={buttonVariants({ className: 'rounded-md py-2' })}>Open Bookmark</a>
-          <p className="text-center text-muted-foreground">Signing in on the web instead? <Link href="/signin" className='text-brand-text font-semibold hover:underline'>Use the sign-in page</Link>.</p>
+        <div className="flex flex-col gap-5">
+          <p>This link signs you in to the Bookmark app. Open it on the phone where you asked for it.</p>
+          <a href={appLink} className={buttonVariants({ className: "sm:min-w-40 sm:self-start" })}>Open Bookmark</a>
+          <p className="text-sm text-muted-foreground">Signing in on the web instead? <Link href="/signin" className={authLinkClass}>Use the sign-in page</Link>.</p>
         </div>
       )}
-    </div>
+    </AuthFrame>
   )
 }
 

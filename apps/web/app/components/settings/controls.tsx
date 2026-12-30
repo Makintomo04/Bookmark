@@ -58,8 +58,8 @@ export const Toggle: FC<{ label: string; hint: string; checked: boolean; onChang
   </button>
 )
 
-// Favourite genres as toggling pills, shared by onboarding and Settings.
-export const GenreChips: FC<{ value: string[]; onChange: (value: string[]) => void; disabled: boolean; labelledBy: string }> = ({ value, onChange, disabled, labelledBy }) => (
+// Favourite genres as toggling pills, shared by onboarding (`large`, where they're the whole question) and Settings.
+export const GenreChips: FC<{ value: string[]; onChange: (value: string[]) => void; disabled: boolean; labelledBy: string; large?: boolean }> = ({ value, onChange, disabled, labelledBy, large }) => (
   <div role="group" aria-labelledby={labelledBy} className="flex flex-wrap gap-2">
     {GENRES.map((genre) => {
       const on = value.includes(genre.slug)
@@ -71,8 +71,9 @@ export const GenreChips: FC<{ value: string[]; onChange: (value: string[]) => vo
           disabled={disabled}
           onClick={() => onChange(on ? value.filter((g) => g !== genre.slug) : [...value, genre.slug])}
           className={cn(
-            "inline-flex h-8 items-center gap-1 rounded-full border px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
-            on ? "border-brand-fill bg-brand-fill text-white" : "border-neutral-300 bg-background hover:border-brand dark:border-neutral-700"
+            "inline-flex items-center gap-1 rounded-full border text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+            large ? "h-11 px-4 pointer-fine:h-10" : "h-8 px-3",
+            on ? "border-brand-fill bg-brand-fill text-white" : cn("bg-background hover:border-brand", large ? "border-input" : "border-neutral-300 dark:border-neutral-700")
           )}
         >
           {on && <Check size={14} aria-hidden />}

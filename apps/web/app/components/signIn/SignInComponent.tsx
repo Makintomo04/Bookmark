@@ -4,15 +4,15 @@ import { Input } from '../ui/input'
 import { PasswordInput } from '../ui/password-input'
 import { signIn } from 'next-auth/react'
 import useSWR, { mutate } from 'swr'
-import Image from 'next/image'
 import Link from 'next/link'
-import SignInWithOAuthButton, { appleSignInShown } from './SignInWithOAuthButton'
+import OAuthButtons from './SignInWithOAuthButton'
 import { Button } from '../ui/button'
 import { useRouter } from 'next/navigation'
-import { motion,AnimatePresence } from 'framer-motion'
 import { FieldValues, SubmitHandler, useForm } from 'react-hook-form'
 import { EMAIL_NOT_VERIFIED } from '@/lib/authSchemas'
 import CheckInboxNotice from './CheckInboxNotice'
+import AuthFrame, { authLinkClass } from '../auth/AuthFrame'
+import AuthNotice from '../auth/AuthNotice'
 import { afterSignInPath, safeCallbackPath, withCallback } from '@/lib/callbackUrl'
 import { fetcher } from '@/lib/fetcher'
 
@@ -40,16 +40,14 @@ const SuspendedNotice = ({ message }: { message: string }) => {
   const { data } = useSWR<{ email: string | null }>('/api/support', fetcher)
   const text = message.replace(supportLine, '')
   return (
-    <p role="alert" className="mb-4 rounded-md bg-danger/10 text-danger text-sm px-3 py-2">
+    <AuthNotice>
       {text}{' '}
       {data?.email
         ? <>If you think that&apos;s a mistake, email <a href={`mailto:${data.email}`} className="font-semibold underline">{data.email}</a>.</>
         : <>Email support if you think that&apos;s a mistake.</>}
-    </p>
+    </AuthNotice>
   )
 }
-
-const linkClass = 'text-brand-text font-semibold hover:underline hover:underline-offset-2 transition'
 
 const SignInComponent =  () => {
 
@@ -157,86 +155,56 @@ const SignInComponent =  () => {
     }
   }
 
-  let initial = {};
-  let animate = {};
-  let transition = {};
-  let exit = {};
-
-  if (typeof window !== "undefined") {
-
-    const isMobile = window.innerWidth < 640;
-
-  if (!isMobile) {
-
-      initial={ opacity: 1,y:-50 },
-      animate={ opacity: 1,y:0 },
-      transition={ ease: "circIn" },
-      exit={ opacity: 1,y:-50 }
-
-  }
-  }
-  return (
-    <AnimatePresence>
-    <motion.div
-    {...{initial,animate,transition,exit}}
-    className='w-full min-h-dvh sm:w-[500px] sm:min-h-0 rounded-none py-10 sm:p-6 bg-background sm:bg-popover sm:border sm:rounded-xl'>
-      <div className="flex justify-center items-center gap-3 mb-6">
-      <Link href="/" className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Image src='/logo.svg' width={40} height={40} alt='Bookmark home'/></Link>
-      </div>
-    <div className="w-full">
-    <h1 className="page-title mb-10 text-center">{linkSentTo ? "Check your inbox" : "Welcome back"}</h1>
-  </div>
-  {linkSentTo ? (
-    <div role="status" className="flex flex-col gap-4 text-sm">
-      <div className="rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-4 flex flex-col gap-2">
-        <p>We sent a sign-in link to <span className="font-semibold break-all">{linkSentTo}</span>.</p>
-        <p className="text-muted-foreground">It works once and expires in 1 hour. Can&apos;t find it? Check your spam folder. No account yet? The link creates one.</p>
-      </div>
-      <button type="button" onClick={() => setLinkSentTo(null)} className={`${linkClass} self-start`}>Use a different email</button>
-    </div>
-  ) : (
-  <div className="">
-    {justVerified && !unverifiedEmail && <p role="status" className="mb-4 rounded-md bg-green-100 dark:bg-green-950/40 text-green-800 dark:text-green-300 text-sm px-3 py-2">Email confirmed. Sign in to continue.</p>}
-    {unverifiedEmail && <div className="mb-4"><CheckInboxNotice email={unverifiedEmail} title="Confirm your email to sign in"/></div>}
-    {wrongPassword && (
-      <p role="alert" className="mb-4 rounded-md bg-danger/10 text-danger text-sm px-3 py-2">
-        That email and password don&apos;t match. <Link href="/forgot-password" className="font-semibold underline">Reset your password</Link>, or email yourself a sign-in link. That also works if you signed up with Google or GitHub.
-      </p>
-    )}
-    {suspension && <SuspendedNotice message={suspension}/>}
-    {authError && <p role="alert" className="mb-4 rounded-md bg-danger/10 text-danger text-sm px-3 py-2">{authError}</p>}
-    <form method="post" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 w-full">
-      <div className="flex flex-col gap-2">
-        <label htmlFor="email">Email</label>
-        <Input register={register} errors={errors} inputValidation={{required:true, message:"Enter your email."}} type="email" name="email" id="email" autoComplete="email" className="w-full" required/>
-      </div>
-      <div className="flex flex-col gap-2">
-        <div className="flex items-baseline justify-between">
-          <label htmlFor="password">Password</label>
-          <Link href="/forgot-password" className='text-sm text-brand-text hover:underline'>Forgot password?</Link>
+  if (linkSentTo) {
+    return (
+      <AuthFrame title="Check your inbox" message>
+        <div role="status" className="flex flex-col gap-3">
+          <p>We sent a sign-in link to <span className="font-semibold [overflow-wrap:anywhere]">{linkSentTo}</span>.</p>
+          <p className="text-sm text-muted-foreground">It works once and expires in 1 hour. Can&apos;t find it? Check your spam folder. No account yet? The link creates one.</p>
+          <button type="button" onClick={() => setLinkSentTo(null)} className={`${authLinkClass} min-h-11 self-start text-sm`}>Use a different email</button>
         </div>
-        <PasswordInput register={register} errors={errors} inputValidation={{required:true, message:"Enter your password."}} name="password" id="password" autoComplete="current-password" className="w-full" required/>
+      </AuthFrame>
+    )
+  }
+
+  return (
+    <AuthFrame
+      title="Welcome back"
+      lede={<><span className="inline-block">First time using Bookmark?</span> <Link href={withCallback("/register", callbackPath)} className={authLinkClass}>Create an account</Link></>}
+    >
+      <div className="flex flex-col gap-5">
+        {justVerified && !unverifiedEmail && <AuthNotice tone="success">Email confirmed. Sign in to continue.</AuthNotice>}
+        {unverifiedEmail && <CheckInboxNotice email={unverifiedEmail} title="Confirm your email to sign in"/>}
+        {wrongPassword && (
+          <AuthNotice>
+            That email and password don&apos;t match. <Link href="/forgot-password" className="font-semibold underline">Reset your password</Link>, or email yourself a sign-in link. That also works if you signed up with Google or GitHub.
+          </AuthNotice>
+        )}
+        {suspension && <SuspendedNotice message={suspension}/>}
+        {authError && <AuthNotice>{authError}</AuthNotice>}
+        <form method="post" onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="email" className="text-sm font-medium">Email</label>
+            <Input register={register} errors={errors} inputValidation={{required:true, message:"Enter your email."}} type="email" name="email" id="email" autoComplete="email" required/>
+          </div>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-baseline justify-between gap-3">
+              <label htmlFor="password" className="text-sm font-medium">Password</label>
+              <Link href="/forgot-password" className="rounded-sm text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Forgot password?</Link>
+            </div>
+            <PasswordInput register={register} errors={errors} inputValidation={{required:true, message:"Enter your password."}} name="password" id="password" autoComplete="current-password" required/>
+          </div>
+          <div className="mt-1 flex flex-col gap-2">
+            <Button type="submit" disabled={!mounted || sendingLink} loading={isSubmitting}>{isSubmitting ? "Signing in…" : "Sign in"}</Button>
+            {/* It uses the email field above, so it stays with it, before the rule. */}
+            <Button type="button" variant="outline" onClick={sendLink} disabled={!mounted || isSubmitting} loading={sendingLink}>
+              {sendingLink ? "Sending link…" : "Email me a sign-in link instead"}
+            </Button>
+          </div>
+        </form>
+        <OAuthButtons callbackPath={callbackPath}/>
       </div>
-      <Button type="submit" disabled={!mounted || sendingLink} loading={isSubmitting} className="rounded-md py-2 mt-2">{isSubmitting ? "Signing in…" : "Sign in"}</Button>
-      <Button type="button" variant="outline" onClick={sendLink} disabled={!mounted || isSubmitting} loading={sendingLink} className="rounded-md py-2 dark:border-neutral-100/50">
-        {sendingLink ? "Sending link…" : "Email me a sign-in link instead"}
-      </Button>
-    </form>
-    <div className="flex gap-3 items-center justify-center my-6 w-full">
-      <hr className='border-1 border-neutral-400/50 w-full'/>
-      <span className='text-sm font-semibold text-neutral-400'>OR</span>
-      <hr className='border-1 border-neutral-400/50 w-full'/>
-    </div>
-    <div className="flex gap-2 w-full">
-              <SignInWithOAuthButton provider="Google" callbackPath={callbackPath}/>
-              <SignInWithOAuthButton provider="Github" callbackPath={callbackPath}/>
-              {appleSignInShown && <SignInWithOAuthButton provider="Apple" callbackPath={callbackPath}/>}
-    </div>
-    <p className='text-sm mt-6'>First time using Bookmark? <Link href={withCallback("/register", callbackPath)} className={linkClass}>Create an account</Link></p>
-  </div>
-  )}
-  </motion.div>
-  </AnimatePresence>
+    </AuthFrame>
   )
 }
 

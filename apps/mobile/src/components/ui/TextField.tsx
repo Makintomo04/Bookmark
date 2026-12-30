@@ -51,6 +51,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
         <TextInput
           ref={ref}
           accessibilityLabel={label}
+          accessibilityHint={error ?? undefined}
           placeholderTextColor={colors.mutedForeground}
           secureTextEntry={secret && !shown}
           onFocus={(e) => { setFocused(true); onFocus?.(e); }}
@@ -60,8 +61,10 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
             {
               color: colors.foreground,
               fontFamily: fonts.sans,
-              // The web build: the border above is the focus edge, not the browser's own outline.
+              // The web build: the border above is the focus edge, not the browser's own outline
+              // (whose "auto" style ignores the width).
               outlineWidth: 0,
+              outlineStyle: "solid",
             },
             style,
           ]}
@@ -74,7 +77,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
         )}
       </View>
       {error ? (
-        <Text variant="small" style={{ color: colors.danger }}>{error}</Text>
+        <Text variant="small" accessibilityLiveRegion="polite" style={{ color: colors.danger }}>{error}</Text>
       ) : hint ? (
         <View style={styles.hint}>
           {hintTone === "good" && <Check size={12} color={hintColour} />}

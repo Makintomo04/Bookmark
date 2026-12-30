@@ -1,13 +1,12 @@
 "use client"
 import { useState } from 'react'
 import { Input } from '../ui/input'
-import Image from 'next/image'
 import Link from 'next/link'
 import { Button } from '../ui/button'
-import { motion,AnimatePresence } from 'framer-motion'
 import { FieldValues, SubmitHandler, useForm } from 'react-hook-form'
 import { notify, apiError } from '@/lib/notify'
 import axios from 'axios'
+import AuthFrame, { authLinkClass } from '../auth/AuthFrame'
 
 const ForgotPasswordComponent = () => {
   const [isLoading, setIsLoading] = useState(false)
@@ -34,37 +33,23 @@ const ForgotPasswordComponent = () => {
   }
 
   return (
-    <AnimatePresence>
-    <motion.div
-    initial={{ opacity: 1,y:-50 }}
-    animate={{ opacity: 1,y:0 }}
-    transition={{ ease: "circIn" }}
-    className='w-full min-h-dvh sm:w-[500px] sm:min-h-0 rounded-none py-10 sm:p-6 bg-background sm:bg-popover sm:border sm:rounded-xl'>
-      <div className="flex justify-center items-center gap-3 mb-6">
-      <Link href="/" className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Image src='/logo.svg' width={40} height={40} alt='Bookmark home'/></Link>
-      </div>
-    <div className="w-full">
-    <h1 className="page-title mb-4 text-center">Forgot your password?</h1>
-  </div>
-  <div className="">
-    {isSubmitted ? (
-      <div role="status" className='text-center text-sm flex flex-col gap-3'>
-        <p>If an account exists for that email, we&apos;ve sent you an email. Check your inbox.</p>
-      </div>
-    ) : (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 w-full">
-      <p className='text-sm text-neutral-600 dark:text-neutral-400 -mt-2'>Enter the email on your account and we&apos;ll send you a link to reset your password.</p>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="email">Email</label>
-        <Input register={register} errors={errors} inputValidation={{required:true, message:"Email Required"}} type="email" name="email" id="email" autoComplete="email" className="w-full" required/>
-      </div>
-      <Button loading={isLoading} className="rounded-md py-2">Send reset link</Button>
-    </form>
-    )}
-    <p className='text-sm mt-4 text-center'><Link href="/signin" className='text-brand-text font-semibold cursor-pointer hover:underline hover:underline-offset-2 transition'>Back to sign in</Link></p>
-  </div>
-  </motion.div>
-  </AnimatePresence>
+    <AuthFrame title="Forgot your password?" lede={!isSubmitted && <Link href="/signin" className={authLinkClass}>Back to sign in</Link>} message={isSubmitted}>
+      {isSubmitted ? (
+        <>
+          <p role="status">If an account exists for that email, we&apos;ve sent you an email. Check your inbox.</p>
+          <p className="mt-6"><Link href="/signin" className={authLinkClass}>Back to sign in</Link></p>
+        </>
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-5">
+          <p className="text-muted-foreground">Enter the email on your account and we&apos;ll send you a link to reset your password.</p>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="email" className="text-sm font-medium">Email</label>
+            <Input register={register} errors={errors} inputValidation={{required:true, message:"Enter your email."}} type="email" name="email" id="email" autoComplete="email" required/>
+          </div>
+          <Button type="submit" loading={isLoading}>Send reset link</Button>
+        </form>
+      )}
+    </AuthFrame>
   )
 }
 

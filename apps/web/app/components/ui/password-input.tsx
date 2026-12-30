@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 const PasswordInput = ({ className, ...props }: Omit<InputProps, "type">) => {
   const [visible, setVisible] = useState(false)
   return (
-    <div className="relative">
+    <div className="relative flex flex-col gap-2">
       <Input {...props} clearable={false} type={visible ? "text" : "password"} className={cn("pr-12 pointer-fine:pr-10", className)} />
       <button
         type="button"
