@@ -2,7 +2,7 @@ import { useColorScheme } from "react-native";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { brand, dark, hex, light, radius, type ThemeTokens } from "@bookmark/shared/tokens";
+import { brand, dark, hex, light, radius, stage, type ThemeTokens } from "@bookmark/shared/tokens";
 
 // The app's colours and type, from the same tokens as the web (packages/shared/src/tokens.ts), so the two
 // can't drift. Dark-first: dark until the reader picks Light or Match device in More → Appearance, the
@@ -46,10 +46,14 @@ export type Palette = (typeof palettes)["dark"];
 export const fonts = {
   display: "Literata_600SemiBold",
   displayItalic: "Literata_400Regular_Italic",
+  // The landing page's face, for the titles on the way in (welcome to onboarding). Inside the app it's Literata.
+  poster: "YoungSerif_400Regular",
   sans: "Inter_400Regular",
   sansMedium: "Inter_500Medium",
   sansSemibold: "Inter_600SemiBold",
 } as const;
+
+export { stage };
 
 export const radii = { sm: radius - 4, md: radius - 2, lg: radius, pill: 999 } as const;
 

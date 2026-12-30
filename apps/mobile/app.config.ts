@@ -25,8 +25,9 @@ const collected = (type: string) => ({
   NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAppFunctionality"],
 });
 
-// The same paths apps/web/lib/appLinks.ts tells iOS and Android to hand to the app.
-const LINK_PATHS = ["/open", "/circles", "/clubs", "/u", "/lists", "/quests", "/reset-password", "/verify-email"];
+// The same paths apps/web/lib/appLinks.ts tells iOS and Android to hand to the app. Android matches by
+// prefix, so the ending slash matters: "/u" alone would claim every address that starts with a u.
+const LINK_PATHS = ["/open/", "/circles/", "/clubs/", "/u/", "/lists/", "/reset-password", "/verify-email"];
 
 const config: ExpoConfig = {
   name: "Bookmark",

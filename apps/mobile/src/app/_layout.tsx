@@ -6,11 +6,13 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from "@expo-google-fonts/inter";
 import { Literata_400Regular_Italic, Literata_600SemiBold } from "@expo-google-fonts/literata";
+import { YoungSerif_400Regular } from "@expo-google-fonts/young-serif";
 import { SWRConfig } from "swr";
 import { fetcher } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { rememberAnswers, useOffline } from "@/lib/offline";
 import { setSentryUser, startSentry, wrapRoot } from "@/lib/sentry";
+import { useLinksBeforeSignIn } from "@/lib/startLink";
 import { useTheme } from "@/lib/theme";
 
 // The app's root: fonts, theme, data fetching, and which part of the app the reader can reach.
@@ -23,7 +25,7 @@ startSentry();
 SplashScreen.preventAutoHideAsync();
 
 function RootLayout() {
-  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Literata_600SemiBold, Literata_400Regular_Italic });
+  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Literata_600SemiBold, Literata_400Regular_Italic, YoungSerif_400Regular });
   const { status, user, restore } = useAuth();
   const { scheme, colors } = useTheme();
   // The shelves kept on the phone (lib/offline.ts), loaded with the account: screens open with them and fetch
@@ -33,6 +35,8 @@ function RootLayout() {
   useEffect(() => {
     void restore();
   }, [restore]);
+
+  useLinksBeforeSignIn();
 
   useEffect(() => {
     setSentryUser(user?.id);
