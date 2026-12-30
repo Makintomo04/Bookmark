@@ -11,6 +11,9 @@ export function Segmented<T extends string>({ options, value, onChange, disabled
   label?: string;
 }) {
   const { colors, radii, fonts } = useTheme();
+  // Equal shares, unless the longest would then run to two lines on a small phone: from about 12 letters among
+  // three ("Followers only"), or 9 among four.
+  const uneven = options.length * Math.max(...options.map((o) => o.label.length)) > 33;
   return (
     <View style={{ gap: 8 }}>
       {label && <Text variant="label">{label}</Text>}
@@ -24,7 +27,7 @@ export function Segmented<T extends string>({ options, value, onChange, disabled
               accessibilityState={{ checked: selected, disabled }}
               disabled={disabled}
               onPress={() => onChange(option.value)}
-              style={[styles.segment, { borderRadius: radii.sm }, selected && { backgroundColor: colors.background }]}
+              style={[styles.segment, { borderRadius: radii.sm }, uneven && { flexGrow: option.label.length + 4 }, selected && { backgroundColor: colors.background }]}
             >
               <Text style={{ fontFamily: selected ? fonts.sansSemibold : fonts.sans, fontSize: 14, color: selected ? colors.foreground : colors.mutedForeground, textAlign: "center" }}>
                 {option.label}

@@ -10,6 +10,8 @@ import { Text } from "./Text";
 type Variant = "primary" | "inverse" | "ink" | "secondary" | "outline" | "ghost";
 
 interface ButtonProps extends Omit<PressableProps, "children"> {
+  // Short enough for one line on a phone 360 wide: about 28 characters, fewer beside an icon or inside a card.
+  // What needs explaining goes in the text above. It still wraps, not cuts off, for a reader with large text.
   title: string;
   variant?: Variant;
   // `sm` is the compact pill for actions beside a heading or in a row (+ Add, Follow); it keeps a 44pt target.
