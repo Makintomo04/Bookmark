@@ -1,10 +1,11 @@
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTheme } from "@/lib/theme";
 import { Text } from "./Text";
 
 // An inline message: `error` for something that went wrong (plain words, danger colour), `info` for a
-// neutral status like "Check your inbox".
-export function Notice({ tone = "info", message }: { tone?: "error" | "info"; message: string }) {
+// neutral status like "Check your inbox". The message can carry a link to the way forward.
+export function Notice({ tone = "info", message }: { tone?: "error" | "info"; message: ReactNode }) {
   const { colors, radii } = useTheme();
   const isError = tone === "error";
   return (

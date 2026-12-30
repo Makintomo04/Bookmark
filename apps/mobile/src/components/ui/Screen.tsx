@@ -5,11 +5,14 @@ import { useTheme } from "@/lib/theme";
 
 // A screen's page ground, inside the safe area, scrolling and clear of the keyboard. Content is capped
 // at a readable width on tablets and the web build, with the 16px gutter phones get.
-export function Screen({ children, scroll = true, edges = ["top", "left", "right"] }: { children: ReactNode; scroll?: boolean; edges?: Edge[] }) {
+// Screens that swap their content in place (onboarding's steps) pass what they're showing as `page`, and start at the
+// top again when it changes.
+export function Screen({ children, scroll = true, edges = ["top", "left", "right"], page }: { children: ReactNode; scroll?: boolean; edges?: Edge[]; page?: string | number }) {
   const { colors } = useTheme();
   const scroller = useRef<ScrollViewInstance>(null);
   const offset = useRef(0);
   const keyboard = useAndroidKeyboard(scroller, offset);
+  useEffect(() => { scroller.current?.scrollTo({ y: 0, animated: false }); }, [page]);
   const body = <View style={[styles.content, !scroll && { paddingBottom: 24 + keyboard }]}>{children}</View>;
   return (
     <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.background }]}>

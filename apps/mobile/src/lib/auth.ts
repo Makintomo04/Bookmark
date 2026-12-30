@@ -8,6 +8,7 @@ import { clearOffline, loadOffline } from "@/lib/offline";
 import { endPurchases } from "@/lib/purchases";
 import { clearShareCards } from "@/lib/shareCards";
 import { currentPushToken } from "@/lib/push";
+import { clearStart, loadStart } from "@/lib/start";
 
 // Who's signed in. The root layout shows the sign-in screens, onboarding or the app from `status` and
 // `user.onboarded` (src/app/_layout.tsx).
@@ -79,6 +80,7 @@ export const useAuth = create<AuthState>()((set, get) => ({
   setPendingPath: (pendingPath) => set({ pendingPath }),
 
   async restore() {
+    await loadStart();
     if (!(await storedRefreshToken())) return set({ status: "signedOut", user: null });
     try {
       const user = sessionUserOf(await api.get<ApiUser>("/api/user"));
@@ -103,15 +105,23 @@ export const useAuth = create<AuthState>()((set, get) => ({
   },
 
   async completeSignIn(response) {
+    // An emailed link can sign in someone other than the reader who's here: sign them out properly first, so
+    // nothing of theirs is left on the phone.
+    const current = get().user;
+    if (current && current.id !== response.user.id) await get().signOut();
     await saveTokens(response);
     await rememberUser(response.user);
     await loadOffline(response.user.id);
+    useTypedEmail.setState({ email: "" });
     set({ status: "signedIn", user: response.user, notice: null });
   },
 
   async refreshUser() {
     if (get().status !== "signedIn") return;
-    const user = sessionUserOf(await api.get<ApiUser>("/api/user"));
+    const me = await api.get<ApiUser>("/api/user");
+    // The screens read the same answer, or the library opens on who they were before onboarding.
+    void mutate("/api/user", me, { revalidate: false });
+    const user = sessionUserOf(me);
     await rememberUser(user);
     set({ user });
   },
@@ -125,7 +135,9 @@ export const useAuth = create<AuthState>()((set, get) => ({
     await endPurchases();
     await clearTokens();
     await clearCache();
-    set({ status: "signedOut", user: null });
+    // A place still waiting for a shelf was theirs. Backing out of setup (a mistyped email) keeps it.
+    if (get().user?.onboarded) clearStart();
+    set({ status: "signedOut", user: null, pendingPath: null });
   },
 }));
 
@@ -137,6 +149,17 @@ setSessionEndedHandler((message) => {
 });
 
 // ---- Signing in -------------------------------------------------------------------------------
+
+// The email typed on any signed-out screen, so moving between them (sign in, create an account, a link
+// instead, a reset) never asks for it twice. In memory only, and dropped once someone's signed in.
+export const useTypedEmail = create<{ email: string; setEmail(email: string): void }>()((set) => ({
+  email: "",
+  setEmail: (email) => set({ email }),
+}));
+
+// What to tell the reader when a sign-in request fails: the server's words, or that it wasn't reached.
+export const signInProblem = (error: unknown) =>
+  error instanceof ApiError ? error.message : "We couldn't reach Bookmark. Check your connection and try again.";
 
 export const signInWithPassword = (email: string, password: string) =>
   postPublic<SignInResponse>("/api/mobile/auth/password", { email, password, platform });
@@ -151,6 +174,19 @@ export const signInWithGoogleToken = (idToken: string) => postPublic<SignInRespo
 export const signInWithAppleToken = (identityToken: string, nonce: string, fullName: string | null) =>
   postPublic<SignInResponse>("/api/mobile/auth/apple", { identityToken, nonce, fullName, platform });
 
-// Registration is the web's own route: it emails a confirmation link, and the account signs in once
-// that's followed.
-export const register = (email: string, password: string) => postPublic<{ resent?: boolean }>("/api/register", { email, password });
+// Registration is the web's own route: it emails a confirmation link, which signs the reader in when it
+// opens the app (src/app/verify-email.tsx).
+// `next` (an invite) rides in the link too, so it still leads there if they open it on another device.
+export const register = (email: string, password: string, next?: string | null) =>
+  postPublic<{ resent?: boolean }>("/api/register", { email, password, callbackUrl: next ?? undefined });
+
+export const confirmEmail = (email: string, token: string) =>
+  postPublic<SignInResponse>("/api/mobile/auth/verify-email", { email, token, platform });
+
+export const resendConfirmation = (email: string) => postPublic("/api/auth/resend-verification", { email });
+
+// Forgotten passwords: the web's own routes. The emailed link opens src/app/reset-password.tsx.
+export const requestPasswordReset = (email: string) => postPublic("/api/auth/forgot-password", { email });
+
+export const resetPassword = (email: string, token: string, password: string) =>
+  postPublic("/api/auth/reset-password", { email, token, password });

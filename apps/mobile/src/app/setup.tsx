@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Pressable, StyleSheet, View } from "react-native";
 import useSWR from "swr";
 import { BookOpen, ChevronRight, Compass, Target, Upload, UsersRound } from "lucide-react-native";
 import { bannerTint } from "@bookmark/shared/banners";
@@ -11,7 +11,9 @@ import type { ProfileVisibility } from "@bookmark/shared/enums";
 import { ColourPicker, PhotoPicker, usernameHint, useUsernameAvailability } from "@/components/profile/ProfileFields";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { ListGroup } from "@/components/ui/ListGroup";
 import { Notice } from "@/components/ui/Notice";
+import { Ribbon, ribbonReach } from "@/components/ui/Ribbon";
 import { Screen } from "@/components/ui/Screen";
 import { cardStyle } from "@/components/ui/Section";
 import { Segmented } from "@/components/ui/Segmented";
@@ -19,11 +21,14 @@ import { Text } from "@/components/ui/Text";
 import { TextField } from "@/components/ui/TextField";
 import { ApiError, api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useStart } from "@/lib/start";
 import { useTheme } from "@/lib/theme";
 
 // Onboarding, after the web's /new-user: 1. username, picture and colour; 2. favourite genres and who can
 // see the profile; 3. ways to start (a reading circle first, as on the landing page, then the first-book
 // picker for a reader who doesn't know what to read yet), and a yearly goal.
+// Someone who already has somewhere to be, a place to keep or an invite to answer (lib/start.ts), only gives a name
+// and says who can see them; the rest is in Settings when they want it.
 // Saving step 1 finishes onboarding on the server, but the app only moves on to the tabs when the reader
 // leaves step 3 (refreshUser), so steps 2 and 3 aren't skipped.
 
@@ -36,14 +41,16 @@ const GOAL_PRESETS = [12, 24, 52];
 export default function Setup() {
   const [step, setStep] = useState<Step>(1);
   const { data: me } = useSWR<Me>("/api/user");
+  const { colors } = useTheme();
+  const quick = useStart((s) => !!s.held || !!s.invite);
 
   return (
-    <Screen>
-      <Progress step={step} />
+    <Screen page={step}>
+      {quick ? <Ribbon height={RIBBON} style={{ marginBottom: 8 }} /> : <Progress step={step} />}
       {!me ? (
-        <ActivityIndicator />
+        <ActivityIndicator color={colors.mutedForeground} />
       ) : step === 1 ? (
-        <ProfileStep me={me} onDone={() => setStep(2)} />
+        <ProfileStep me={me} quick={quick} onDone={() => setStep(2)} />
       ) : step === 2 ? (
         <CommunityStep onDone={() => setStep(3)} />
       ) : (
@@ -53,22 +60,39 @@ export default function Setup() {
   );
 }
 
+// The ribbon keeps the reader's place: it pulls further out of the page with each step, as on the web on a phone, and
+// on the last one reaches across to the count.
+const RIBBON = 28;
 function Progress({ step }: { step: Step }) {
-  const { colors } = useTheme();
+  // The width beside the count, once it's laid out.
+  const [room, setRoom] = useState(0);
+  const pull = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const toValue = Math.max(0, ((room - ribbonReach(RIBBON)) * (step - 1)) / 2);
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (reduce) return pull.setValue(toValue);
+      Animated.timing(pull, { toValue, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    });
+  }, [step, room, pull]);
   return (
-    <View style={{ gap: 6, alignSelf: "stretch" }} accessibilityLabel={`Step ${step} of 3`}>
-      <View style={styles.bars}>
-        {[1, 2, 3].map((n) => <View key={n} style={[styles.bar, { backgroundColor: n <= step ? colors.brandFill : colors.muted }]} />)}
+    <View style={styles.progress} accessible accessibilityLabel={`Step ${step} of 3`}>
+      <View style={{ flex: 1 }} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
+        <Animated.View style={{ transform: [{ translateX: pull }] }}><Ribbon height={RIBBON} /></Animated.View>
       </View>
-      <Text variant="small">Step {step} of 3</Text>
+      <Text variant="muted" maxFontSizeMultiplier={1.5}>Step {step} of 3</Text>
     </View>
   );
 }
 
 // ---- 1. Profile -------------------------------------------------------------------------------
 
-function ProfileStep({ me, onDone }: { me: Me; onDone: () => void }) {
+function ProfileStep({ me, quick, onDone }: { me: Me; quick: boolean; onDone: () => void }) {
   const { colors, radii, fonts } = useTheme();
+  const refreshUser = useAuth((s) => s.refreshUser);
+  // Only the quick way in asks here; otherwise it's the next step's question.
+  const { data: settings } = useSWR<Settings>(quick ? "/api/user/privacy" : null);
+  const [chosen, setChosen] = useState<ProfileVisibility | null>(null);
+  const visibility = chosen ?? settings?.profileVisibility ?? "PUBLIC";
   const [username, setUsername] = useState(() => suggestUsername(me));
   const [displayName, setDisplayName] = useState("");
   const [colour, setColour] = useState(DEFAULT_COLOUR);
@@ -88,8 +112,13 @@ function ProfileStep({ me, onDone }: { me: Me; onDone: () => void }) {
     setSaving(true);
     setError(null);
     try {
+      // First, so nobody who asked to be private is public for a moment.
+      if (quick && chosen) await api.patch("/api/user/privacy", { profileVisibility: chosen });
       await api.post("/api/new-user", { username: name, displayName: normaliseDisplayName(displayName) || undefined, color: colour, imageSrc: image || undefined });
-      onDone();
+      if (!quick) return onDone();
+      // Straight into the app, which opens what they came for.
+      useStart.setState({ isNew: true });
+      await refreshUser();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Couldn't save your profile. Check your connection and try again.");
       setSaving(false);
@@ -99,8 +128,8 @@ function ProfileStep({ me, onDone }: { me: Me; onDone: () => void }) {
   return (
     <View style={styles.step}>
       <View style={styles.intro}>
-        <Text variant="display" accessibilityRole="header">Set up your profile</Text>
-        <Text variant="muted">This is how other readers see you. You can change it any time.</Text>
+        <Text variant="poster" accessibilityRole="header">{quick ? "What should we call\u00A0you?" : "Set up your profile"}</Text>
+        <Text variant="muted">{quick ? "It’s how other readers see you. Change it any time." : "This is how other readers see you. You can change it any time."}</Text>
       </View>
 
       {/* A live preview of the top of their profile: the strip every profile has until they upload a banner
@@ -132,6 +161,13 @@ function ProfileStep({ me, onDone }: { me: Me; onDone: () => void }) {
         hint={usernameHint(name, availability)}
         hintTone={availability === "taken" ? "danger" : availability === "available" ? "good" : "muted"}
       />
+      {quick ? (
+        <View style={{ gap: 6 }}>
+          <Segmented label="Who can see your profile" options={PROFILE_OPTIONS} value={visibility} onChange={setChosen} disabled={saving} />
+          <Text variant="small">{PROFILE_HINT[visibility]}</Text>
+        </View>
+      ) : (
+      <>
       <TextField
         label="Display name"
         labelNote="optional"
@@ -144,10 +180,26 @@ function ProfileStep({ me, onDone }: { me: Me; onDone: () => void }) {
       />
 
       <ColourPicker value={colour} onChange={setColour} />
+      </>
+      )}
 
       <View style={styles.foot}>
-        <Button title={saving ? "Saving…" : "Continue"} loading={saving} disabled={availability === "checking"} onPress={save} />
+        <Button title={saving ? "Saving…" : "Continue"} size="lg" loading={saving} disabled={availability === "checking"} onPress={save} />
+        <SignedInAs email={me.email} />
       </View>
+    </View>
+  );
+}
+
+// An emailed link makes an account for whatever address it was sent to, so a reader who mistyped theirs ends up
+// here. This shows which one they're using, and lets them leave before it has a username.
+function SignedInAs({ email }: { email: string | null }) {
+  const signOut = useAuth((s) => s.signOut);
+  const [leaving, setLeaving] = useState(false);
+  return (
+    <View style={styles.signedInAs}>
+      <Text variant="muted" style={{ flexShrink: 1 }}>{email ? `Signed in as ${email}` : "Not your account?"}</Text>
+      <Button title="Sign out" variant="ghost" loading={leaving} onPress={() => { setLeaving(true); void signOut(); }} />
     </View>
   );
 }
@@ -155,12 +207,13 @@ function ProfileStep({ me, onDone }: { me: Me; onDone: () => void }) {
 // ---- 2. Community -----------------------------------------------------------------------------
 
 function CommunityStep({ onDone }: { onDone: () => void }) {
+  const { colors } = useTheme();
   const { data } = useSWR<Settings>("/api/user/privacy");
   const [draft, setDraft] = useState<Settings | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { if (data && !draft) setDraft({ favGenres: data.favGenres, profileVisibility: data.profileVisibility }); }, [data, draft]);
-  if (!draft) return <ActivityIndicator />;
+  if (!draft) return <ActivityIndicator color={colors.mutedForeground} />;
 
   const toggle = (slug: string) =>
     setDraft({ ...draft, favGenres: draft.favGenres.includes(slug) ? draft.favGenres.filter((g) => g !== slug) : [...draft.favGenres, slug] });
@@ -180,7 +233,7 @@ function CommunityStep({ onDone }: { onDone: () => void }) {
   return (
     <View style={styles.step}>
       <View style={styles.intro}>
-        <Text variant="display" accessibilityRole="header">What do you like to read?</Text>
+        <Text variant="poster" accessibilityRole="header">What do you like to{"\u00A0"}read?</Text>
         <Text variant="muted">We{"’"}ll use this to suggest books to start your shelf. Everything else starts on sensible defaults you can change in Settings.</Text>
       </View>
       {error && <Notice tone="error" message={error} />}
@@ -198,7 +251,7 @@ function CommunityStep({ onDone }: { onDone: () => void }) {
         <Text variant="small">{PROFILE_HINT[draft.profileVisibility]}</Text>
       </View>
       <View style={styles.foot}>
-        <Button title={saving ? "Saving…" : "Continue"} loading={saving} onPress={save} />
+        <Button title={saving ? "Saving…" : "Continue"} size="lg" loading={saving} onPress={save} />
         <Pressable accessibilityRole="button" disabled={saving} onPress={onDone} hitSlop={8} style={styles.skip}>
           <Text variant="muted">Skip for now</Text>
         </Pressable>
@@ -215,62 +268,90 @@ function StartStep() {
   const username = useAuth((s) => s.user?.username);
   const { data: me } = useSWR<{ username: string | null; displayName?: string | null }>("/api/user");
   const [leaving, setLeaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  // Blank for a moment after step 1, until /api/user has the new username.
+  const name = me ? readerName(me) : username;
 
   // Onboarding is done: the root layout moves on to the app, which then opens where the reader chose.
   const finish = async (path?: string) => {
     setLeaving(true);
-    setPendingPath(path ?? null);
-    await refreshUser().catch(() => {});
+    setProblem(null);
+    if (path) setPendingPath(path);
+    try {
+      await refreshUser();
+    } catch {
+      setProblem("We couldn’t reach Bookmark. Check your connection and try again.");
+      setLeaving(false);
+    }
   };
 
   return (
     <View style={styles.step}>
       <View style={styles.intro}>
-        <Text variant="display" accessibilityRole="header">Welcome, {me ? readerName(me) : username}</Text>
+        <Text variant="poster" accessibilityRole="header">{name ? `Welcome, ${name}` : "Welcome"}</Text>
         <Text variant="muted">Your profile is ready. Here are a few ways to start.</Text>
       </View>
-      <Option recommended icon={UsersRound} title="Start a reading circle" description="Read one book with friends: pick it, share one link, and talk about it as you go." onPress={() => finish("/add-book?shelf=STARTED&startCircle=1")} />
-      <Option icon={Compass} title="Help me pick my first book" description="Popular books in the genres you picked, and what the Bookmark team and people you follow recommend." onPress={() => finish("/first-book")} />
-      <Option icon={BookOpen} title="Add the book you're reading" description="Search by title or author." onPress={() => finish("/add-book?shelf=STARTED")} />
-      <Option icon={Upload} title="Import from Goodreads or StoryGraph" description="Bring your shelves, ratings and dates in about a minute." onPress={() => finish("/import")} />
-      <GoalOption />
+      <CircleOption onPress={() => finish("/add-book?shelf=STARTED&startCircle=1")} />
+      <ListGroup>
+        <Option icon={Compass} title="Help me pick my first book" description="Popular books in the genres you picked, and what the Bookmark team and people you follow recommend." onPress={() => finish("/first-book")} />
+        <Option icon={BookOpen} title="Add the book you're reading" description="Search by title or author." onPress={() => finish("/add-book?shelf=STARTED")} />
+        <Option icon={Upload} title="Import from Goodreads or StoryGraph" description="Bring your shelves, ratings and dates in about a minute." onPress={() => finish("/import")} />
+        <GoalOption />
+      </ListGroup>
       <View style={styles.foot}>
-        <Button title="Go to my library" variant="outline" loading={leaving} onPress={() => finish()} />
+        {problem && <Notice tone="error" message={problem} />}
+        <Button title="Go to my library" size="lg" variant="outline" loading={leaving} onPress={() => finish()} />
       </View>
     </View>
   );
 }
 
-// `recommended` is the first way in, as on the landing page: a reading circle, marked with the brand's edge.
-function Option({ icon: Icon, title, description, onPress, recommended }: { icon: typeof BookOpen; title: string; description: string; onPress: () => void; recommended?: boolean }) {
-  const { colors, radii } = useTheme();
+// What the landing page promises, so it leads: a card of its own with the brand's edge, above the list of other ways in.
+function CircleOption({ onPress }: { onPress: () => void }) {
+  const { colors, radii, fonts } = useTheme();
+  const title = "Start a reading circle";
+  const description = "Read one book with friends: pick it, share one link, and talk about it as you go.";
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={recommended ? `${title}, recommended` : title}
+      accessibilityLabel={`${title}, recommended`}
       accessibilityHint={description}
       onPress={onPress}
-      style={({ pressed }) => [styles.option, cardStyle(colors, radii.lg, pressed, colors.muted), recommended && { borderColor: `${colors.brandFill}99` }]}
+      style={({ pressed }) => [styles.circle, cardStyle(colors, radii.lg, pressed, colors.muted), { borderColor: `${colors.brandFill}99` }]}
     >
-      <IconBadge><Icon size={20} strokeWidth={1.75} color={recommended ? colors.brandText : colors.foreground} /></IconBadge>
-      <View style={{ flex: 1, gap: 2 }}>
-        {recommended && <Text variant="small" style={{ color: colors.brandText }}>Recommended</Text>}
-        <Text variant="title" style={{ fontSize: 16, lineHeight: 22 }}>{title}</Text>
+      <UsersRound size={20} strokeWidth={1.75} color={colors.brandText} style={[styles.top, { marginTop: 4 }]} />
+      <View style={{ flex: 1, gap: 6 }}>
+        <Text style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28 }}>{title}</Text>
         <Text variant="muted">{description}</Text>
       </View>
-      <ChevronRight size={18} color={colors.mutedForeground} />
+      <ChevronRight size={16} color={colors.mutedForeground} />
     </Pressable>
   );
 }
 
-function IconBadge({ children }: { children: ReactNode }) {
-  const { colors } = useTheme();
-  return <View style={[styles.badge, { backgroundColor: colors.muted }]}>{children}</View>;
+function Option({ icon: Icon, title, description, onPress }: { icon: typeof BookOpen; title: string; description: string; onPress: () => void }) {
+  const { colors, fonts } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityHint={description}
+      onPress={onPress}
+      style={({ pressed }) => [styles.option, pressed && { backgroundColor: colors.muted }]}
+    >
+      <Icon size={20} strokeWidth={1.75} color={colors.mutedForeground} style={styles.top} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ fontFamily: fonts.sansMedium }}>{title}</Text>
+        <Text variant="muted">{description}</Text>
+      </View>
+      <ChevronRight size={16} color={colors.mutedForeground} />
+    </Pressable>
+  );
 }
 
 // Sets this year's goal in place.
 function GoalOption() {
-  const { colors, radii } = useTheme();
+  const { colors, fonts } = useTheme();
   const year = new Date().getFullYear();
   const [saved, setSaved] = useState<number | null>(null);
   const [saving, setSaving] = useState<number | null>(null);
@@ -296,15 +377,15 @@ function GoalOption() {
   };
 
   return (
-    <View style={[styles.option, cardStyle(colors, radii.lg), { flexDirection: "column", alignItems: "stretch" }]}>
-      <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
-        <IconBadge><Target size={20} strokeWidth={1.75} color={colors.foreground} /></IconBadge>
+    <View style={styles.goal}>
+      <View style={styles.goalHead}>
+        <Target size={20} strokeWidth={1.75} color={colors.mutedForeground} style={styles.top} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="title" style={{ fontSize: 16, lineHeight: 22 }}>Set a {year} reading goal</Text>
+          <Text style={{ fontFamily: fonts.sansMedium }}>Set a {year} reading goal</Text>
           <Text variant="muted" accessibilityLiveRegion="polite">{saved ? `${saved} books this year. Change it any time.` : "How many books this year?"}</Text>
         </View>
       </View>
-      <View style={styles.chips}>
+      <View style={[styles.chips, styles.goalInset]}>
         {GOAL_PRESETS.map((n) => <Chip key={n} label={saving === n ? "…" : String(n)} selected={saved === n} disabled={saving !== null} onPress={() => save(n)} />)}
         <View style={{ width: 110 }}>
           <TextField label="Other" value={custom} onChangeText={setCustom} keyboardType="number-pad" returnKeyType="done" selectTextOnFocus onSubmitEditing={() => save(parseInt(customRef.current, 10))} style={{ minHeight: 36 }} />
@@ -312,7 +393,7 @@ function GoalOption() {
         {/* A number pad on iOS has no return key, so Other has its own button. */}
         {custom.trim() !== "" && <Button title="Save" variant="outline" loading={saving === parseInt(custom, 10)} disabled={saving !== null} onPress={() => save(parseInt(customRef.current, 10))} />}
       </View>
-      {error && <Text variant="small" style={{ color: colors.danger }}>{error}</Text>}
+      {error && <Text variant="small" style={[styles.goalInset, { color: colors.danger }]}>{error}</Text>}
     </View>
   );
 }
@@ -323,14 +404,20 @@ const styles = StyleSheet.create({
   // The picture rises into the banner, as on a profile.
   previewPhoto: { marginTop: -36 },
   removePhoto: { position: "absolute", right: 0, top: -30 },
-  bars: { flexDirection: "row", gap: 6 },
-  bar: { flex: 1, height: 4, borderRadius: 2 },
+  progress: { flexDirection: "row", alignItems: "center", gap: 16, marginBottom: 8 },
   step: { flexGrow: 1, gap: 20 },
   intro: { gap: 6 },
   // The step's way on, at the foot of the screen when the step is short.
   foot: { marginTop: "auto", paddingTop: 8, gap: 8 },
   skip: { alignSelf: "center", paddingVertical: 8 },
+  signedInAs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "flex-end" },
-  option: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16 },
-  badge: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  circle: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 14, paddingVertical: 18 },
+  // Lined up with ListGroup's hairlines, which start past a 20pt icon.
+  option: { flexDirection: "row", alignItems: "center", gap: 14, padding: 14 },
+  goal: { padding: 14, gap: 12 },
+  goalHead: { flexDirection: "row", gap: 14 },
+  goalInset: { marginLeft: 34 },
+  // An icon beside two lines sits by the first.
+  top: { alignSelf: "flex-start", marginTop: 1 },
 });

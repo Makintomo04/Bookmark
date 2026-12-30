@@ -3,7 +3,7 @@ import { FC, useState } from 'react'
 import Image from 'next/image'
 import type { Book } from '@prisma/client'
 import { cn } from '@/lib/utils'
-import { isOpenLibraryCover } from '@/utils/helpers'
+import { isOpenLibraryCover, openLibraryThumb } from '@/utils/helpers'
 import { coverColour, readableInk, shade } from '@/lib/colour'
 
 interface BookFallbackProps {
@@ -52,15 +52,19 @@ interface BookCoverProps {
   // What a coverless book shows in place of its cover (BookFallback).
   variant?: BookFallbackProps['variant']
   className?: string
+  // The cover a page is about, on screen from the start: it loads first rather than lazily. One per page.
+  priority?: boolean
+  // Drawn at about 144px or less, where Open Library's medium copy is sharp enough at a third of the bytes.
+  small?: boolean
 }
 
-const BookCover: FC<BookCoverProps> = ({ book, sizes, variant = 'grid', className }) => {
+const BookCover: FC<BookCoverProps> = ({ book, sizes, variant = 'grid', className, priority, small }) => {
   const [imageFailed, setImageFailed] = useState(false)
 
   return (
     <div className={cn("relative aspect-[2/3] w-full overflow-hidden rounded-md bg-neutral-200 dark:bg-neutral-800", className)}>
       {book.coverImage && !imageFailed ? (
-        <Image src={book.coverImage} alt="" fill sizes={sizes} unoptimized={isOpenLibraryCover(book.coverImage)} className="object-cover" onError={() => setImageFailed(true)} />
+        <Image src={small ? openLibraryThumb(book.coverImage) : book.coverImage} alt="" fill sizes={sizes} priority={priority} unoptimized={isOpenLibraryCover(book.coverImage)} className="object-cover" onError={() => setImageFailed(true)} />
       ) : (
         <BookFallback title={book.title} author={book.author} colour={book.cardColour} variant={variant} />
       )}

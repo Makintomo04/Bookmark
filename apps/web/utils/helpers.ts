@@ -16,8 +16,8 @@ export function isOpenLibraryCover(url?: string | null) {
   return !!url && url.startsWith("https://covers.openlibrary.org/")
 }
 
-// Search results show covers at thumbnail size; Open Library's -M is a third of -L's bytes and
-// sharp enough there. The -L URL is still what gets saved with the book.
+// For covers drawn small (search results, rows, fanned stacks). Open Library's -M is 180px wide and a third of
+// -L's bytes: checked by eye on a 2x screen, it holds up to about 144px. The -L URL is still what gets saved.
 export function openLibraryThumb(url: string) {
   return isOpenLibraryCover(url) ? url.replace(/-L\.jpg$/, "-M.jpg") : url
 }
@@ -25,7 +25,7 @@ export function openLibraryThumb(url: string) {
 // Each Open Library cover redirects through archive.org before any bytes arrive, so opening those
 // connections while a search is still in flight takes a handshake or two off the first covers.
 // Browsers close an unused preconnect after about 10s, so the hints are re-added for later searches.
-const COVER_ORIGINS = ["https://covers.openlibrary.org", "https://archive.org"]
+export const COVER_ORIGINS = ["https://covers.openlibrary.org", "https://archive.org"]
 let coverLinks: HTMLLinkElement[] = []
 let coverLinksAddedAt = 0
 export function warmCoverConnections() {

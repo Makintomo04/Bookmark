@@ -12,6 +12,7 @@ import { Button } from '@/app/components/ui/button'
 import { ClearableInput } from '@/app/components/ui/clearable-input'
 import ColourSwatches from '@/app/components/profile/ColourSwatches'
 import CommunityStep from '@/app/components/new-user/CommunityStep'
+import AuthFrame, { StepsFrame } from '@/app/components/auth/AuthFrame'
 import useUser from '@/app/hooks/useUser'
 import useImageUpload from '@/app/hooks/useImageUpload'
 import useBookEntryModal from '@/app/hooks/useBookEntryModal'
@@ -30,20 +31,11 @@ import { DEFAULT_COLOUR, DISPLAY_NAME_MAX, displayNameProblem, normaliseDisplayN
 type ProfileForm = { username: string; displayName: string; color: string; imageSrc: string }
 type Availability = "idle" | "checking" | "available" | "taken"
 
-const fieldClass = "w-full h-10 rounded-md border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
+const fieldClass = "w-full h-11 pointer-fine:h-10 rounded-md border bg-background px-3 text-base pointer-fine:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
 const GOAL_PRESETS = [12, 24, 52]
 
 type Step = 1 | 2 | 3
-const STEPS: Step[] = [1, 2, 3]
-
-const Progress = ({ step }: { step: Step }) => (
-  <div className="mb-6 flex flex-col items-center gap-2">
-    <div className="flex w-32 gap-1.5" aria-hidden>
-      {STEPS.map((n) => <span key={n} className={cn("h-1 flex-1 rounded-full transition-colors", n <= step ? "bg-brand" : "bg-neutral-300 dark:bg-neutral-700")} />)}
-    </div>
-    <p className="text-xs text-muted-foreground">Step {step} of {STEPS.length}</p>
-  </div>
-)
+const STEPS = ["Your profile", "What you read", "Where to start"] as const
 
 const Page = () => {
   const { user, mutate, isError } = useUser()
@@ -150,32 +142,27 @@ const Page = () => {
     : availability === "taken"
       ? <p id="username-hint" role="alert" className="text-sm text-danger">That username is already taken.</p>
       : availability === "available"
-        ? <p id="username-hint" className="text-xs text-green-700 dark:text-green-400 flex items-center gap-1 break-all"><Check size={14} aria-hidden /> Available · your profile will be /u/{savedName}</p>
-        : <p id="username-hint" className="text-xs text-muted-foreground break-all">{availability === "checking" ? "Checking…" : `Your profile will be /u/${savedName || "…"}`}</p>
+        ? <p id="username-hint" className="text-sm text-green-700 dark:text-green-400 flex items-start gap-1 [overflow-wrap:anywhere]"><Check size={14} className="mt-[3px] shrink-0" aria-hidden /> <span className="min-w-0">Available · your profile will be <span className="inline-block max-w-full">/u/{savedName}</span></span></p>
+        : <p id="username-hint" className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{availability === "checking" ? "Checking…" : <>Your profile will be <span className="inline-block max-w-full">/u/{savedName || "…"}</span></>}</p>
 
   const profileStep = (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
-      <div className="text-center">
-        <h1 className="page-title">Set up your profile</h1>
-        <p className="mt-2 text-sm text-muted-foreground">This is how other readers see you. You can change it any time.</p>
-      </div>
-
       {/* Live preview of the profile header, which doubles as the photo picker. */}
-      <div className="overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800 bg-background">
+      <div className="overflow-hidden rounded-xl border bg-popover">
         {/* The strip every profile has until they upload a banner (BOO-99). */}
-        <div className="h-20 transition-colors" style={{ background: bannerTintCss(accent) }} />
-        <div className="flex items-end gap-3 px-4 pb-4">
+        <div className="h-20 transition-colors sm:h-24" style={{ background: bannerTintCss(accent) }} />
+        <div className="flex items-start gap-4 px-4 pb-4 sm:px-6 sm:pb-5">
           <button
             type="button"
             onClick={() => avatarInput.current?.click()}
             disabled={busy}
             aria-label={imageSrc ? "Change profile picture" : "Add a profile picture"}
-            className="group relative -mt-6 size-16 shrink-0 overflow-hidden rounded-full border-4 border-background grid place-items-center text-2xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="group relative -mt-8 size-20 shrink-0 overflow-hidden rounded-full border-4 border-popover grid place-items-center text-3xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             style={{ background: accent, color: readableInk(accent) }}
           >
-            {avatarSrc ? <Image src={avatarSrc} alt="" fill sizes="64px" unoptimized={!!avatar.preview} className="object-cover" /> : <span aria-hidden>{initial}</span>}
-            <span className={cn("absolute inset-0 grid place-items-center bg-black/45 text-white transition-opacity", avatar.isUploading ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100")}>
-              {avatar.isUploading ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Camera className="size-5" aria-hidden />}
+            {avatarSrc ? <Image src={avatarSrc} alt="" fill sizes="80px" unoptimized={!!avatar.preview} className="object-cover" /> : <span aria-hidden>{initial}</span>}
+            <span className={cn("absolute inset-0 grid place-items-center bg-neutral-950/50 text-white transition-opacity", avatar.isUploading ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100")}>
+              {avatar.isUploading ? <Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden /> : <Camera className="size-5" aria-hidden />}
             </span>
           </button>
           <input
@@ -187,22 +174,23 @@ const Page = () => {
             tabIndex={-1}
             onChange={(e) => { avatar.upload(e.target.files?.[0]); e.target.value = "" }}
           />
-          <div className="min-w-0 pb-0.5 leading-tight">
-            <p className="truncate font-semibold">{shownName || "your-name"}</p>
-            {shownName !== savedName && savedName && <p className="truncate text-xs text-muted-foreground">@{savedName}</p>}
-            <div className="flex gap-3 text-xs text-muted-foreground">
-              <button type="button" onClick={() => avatarInput.current?.click()} disabled={busy} className="font-medium text-foreground underline-offset-4 hover:underline disabled:opacity-60">
+          <div className="min-w-0 pt-2 leading-tight">
+            <p className="truncate font-display text-xl font-semibold">{shownName || "your-name"}</p>
+            {shownName !== savedName && savedName && <p className="truncate text-sm text-muted-foreground">@{savedName}</p>}
+            <div className="mt-1 flex gap-3 text-sm text-muted-foreground">
+              <button type="button" onClick={() => avatarInput.current?.click()} disabled={busy} className="-my-1.5 rounded-sm py-1.5 font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
                 {imageSrc ? "Change photo" : "Add a photo"}
               </button>
               {imageSrc ? (
-                <button type="button" onClick={() => setValue("imageSrc", "")} disabled={busy} className="underline-offset-4 hover:underline disabled:opacity-60">Remove</button>
+                <button type="button" onClick={() => setValue("imageSrc", "")} disabled={busy} className="-my-1.5 rounded-sm py-1.5 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">Remove</button>
               ) : <span>optional</span>}
             </div>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="flex min-w-0 flex-col gap-2">
         <label htmlFor="username" className="text-sm font-medium">Username</label>
         <ClearableInput
           id="username"
@@ -225,7 +213,7 @@ const Page = () => {
         {usernameHint}
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-2">
         <div className="flex items-baseline justify-between gap-3">
           <label htmlFor="displayName" className="text-sm font-medium">Display name <span className="font-normal text-muted-foreground">· optional</span></label>
           <span className={cn("text-xs tabular-nums", (displayName?.length ?? 0) > DISPLAY_NAME_MAX ? "text-danger" : "text-muted-foreground")} aria-live="polite">
@@ -244,18 +232,19 @@ const Page = () => {
         />
         {errors.displayName
           ? <p id="display-name-hint" role="alert" className="text-sm text-danger">{errors.displayName.message}</p>
-          : <p id="display-name-hint" className="text-xs text-muted-foreground">Heads your profile, with your username under it. Skip it to go by your username.</p>}
+          : <p id="display-name-hint" className="text-sm text-muted-foreground">Heads your profile, with your username under it. Skip it to go by your username.</p>}
+      </div>
       </div>
 
       <div className="flex flex-col gap-2">
         <span id="colour-label" className="text-sm font-medium">Your colour</span>
-        <p className="-mt-1 text-xs text-muted-foreground">Tints your banner and buttons, and fills your avatar until you add a photo.</p>
+        <p className="-mt-1 text-sm text-muted-foreground">Tints your banner and buttons, and fills your avatar until you add a photo.</p>
         <div className="mt-1">
           <ColourSwatches value={accent} onChange={(c) => setValue("color", c, { shouldDirty: true })} labelledBy="colour-label" disabled={saving} />
         </div>
       </div>
 
-      <Button type="submit" disabled={busy || availability === "checking"} loading={saving} className="mt-2 rounded-md py-2">
+      <Button type="submit" disabled={busy || availability === "checking"} loading={saving} className="mt-2 sm:min-w-40 sm:self-start">
         {saving ? "Saving…" : nextPath ? "Save and continue" : "Continue"}
       </Button>
     </form>
@@ -263,72 +252,78 @@ const Page = () => {
 
   const shelfStep = (
     <div className="flex flex-col gap-6">
-      <div className="text-center">
-        <h1 className="page-title break-words">Welcome, {shownName}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Your profile is ready. Here are a few ways to start.</p>
-      </div>
-      <div className="flex flex-col gap-3">
-        {/* What the landing page promises, so it comes first: pick the book, then the circle form opens with it. */}
-        <ShelfOption
-          icon={<Users size={20} aria-hidden />}
-          title="Start a reading circle"
-          description="Read one book with friends: pick it, share one link, and talk about it as you go."
-          onClick={() => { openBookEntry(undefined, { shelf: "STARTED", startCircle: true }); router.push(profileHref) }}
-        />
+      {/* What the landing page promises, so it leads: pick the book, then the circle form opens with it. */}
+      <button
+        type="button"
+        onClick={() => { openBookEntry(undefined, { shelf: "STARTED", startCircle: true }); router.push(profileHref) }}
+        className="group flex w-full items-center gap-4 rounded-xl border bg-popover p-5 text-left transition-colors hover:border-input active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6"
+      >
+        <Users size={24} strokeWidth={1.75} className="shrink-0 self-start text-brand-text" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-2xl font-semibold leading-7">Start a reading circle</span>
+          <span className="mt-2 block text-muted-foreground">Read one book with friends: pick it, share one link, and talk about it as you go.</span>
+        </span>
+        <ChevronRight size={20} className={chevronClass} aria-hidden />
+      </button>
+
+      <div className="divide-y border-y sm:border-x sm:border-x-transparent">
         {/* For a reader who doesn't know what to read yet (BOO-52). No AI: Ask the shelf is offered on that page, labelled. */}
         <ShelfOption
-          icon={<Compass size={20} aria-hidden />}
+          icon={<Compass size={20} strokeWidth={1.75} aria-hidden />}
           title="Help me pick my first book"
           description="Popular books in the genres you picked, and what the Bookmark team and people you follow recommend."
           onClick={() => router.push("/first-book")}
         />
         <ShelfOption
-          icon={<BookOpen size={20} aria-hidden />}
+          icon={<BookOpen size={20} strokeWidth={1.75} aria-hidden />}
           title="Add the book you're reading"
           description="Search by title or author."
           onClick={() => { openBookEntry(undefined, { shelf: "STARTED" }); router.push(profileHref) }}
         />
         <ShelfOption
-          icon={<Upload size={20} aria-hidden />}
+          icon={<Upload size={20} strokeWidth={1.75} aria-hidden />}
           title="Import from Goodreads or StoryGraph"
           description="Bring your shelves, ratings and dates in about a minute."
           onClick={() => router.push("/import")}
         />
         <GoalOption />
       </div>
-      <Button type="button" onClick={() => router.push(profileHref)} variant="outline" className="rounded-md py-2 dark:border-neutral-100/50">
+
+      <Button type="button" onClick={() => router.push(profileHref)} variant="outline" className="sm:self-start">
         Go to my profile
       </Button>
     </div>
   )
 
-  return (
-    <div className="min-h-dvh w-full overflow-x-hidden bg-background">
-        <div className="flex min-h-dvh w-full items-start justify-center sm:items-center sm:px-4 sm:py-10">
-          <div className="min-h-dvh w-full rounded-none bg-background p-6 pt-12 sm:min-h-0 sm:w-[560px] sm:rounded-xl sm:border sm:bg-popover sm:p-8">
-            <div className="mb-4 flex justify-center">
-              <Image src='/logo.svg' width={40} height={40} alt='Bookmark' />
-            </div>
-            {!nextPath && <Progress step={step} />}
-            {step === 1 ? profileStep : step === 2 ? <CommunityStep onDone={() => { setStep(3); window.scrollTo(0, 0) }} /> : shelfStep}
-          </div>
-        </div>
-    </div>
-  )
+  const profileHead = { title: "Set up your profile", lede: "This is how other readers see you. You can change it any time." }
+  // Back to the invite after this one screen, so there are no steps to count.
+  if (nextPath) return <AuthFrame {...profileHead} wide>{profileStep}</AuthFrame>
+
+  if (step === 1) return <StepsFrame steps={STEPS} step={1} {...profileHead}>{profileStep}</StepsFrame>
+  if (step === 2) {
+    return (
+      <StepsFrame steps={STEPS} step={2} title="What do you like to read?" lede="We'll use this to suggest books to start your shelf. Everything else starts on sensible defaults you can change in Settings.">
+        <CommunityStep onDone={() => { setStep(3); window.scrollTo(0, 0) }} />
+      </StepsFrame>
+    )
+  }
+  return <StepsFrame steps={STEPS} step={3} title={`Welcome, ${shownName}`} lede="Your profile is ready. Here are a few ways to start.">{shelfStep}</StepsFrame>
 }
+
+const chevronClass = "shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none group-hover:translate-x-0.5"
 
 const ShelfOption = ({ icon, title, description, onClick }: { icon: React.ReactNode; title: string; description: string; onClick: () => void }) => (
   <button
     type="button"
     onClick={onClick}
-    className="group flex w-full items-center gap-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-background p-4 text-left transition hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    className="group flex w-full items-center gap-4 py-4 text-left transition-colors hover:bg-popover active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6"
   >
-    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand/10 text-brand-text">{icon}</span>
+    <span className="flex w-6 shrink-0 justify-center self-start pt-0.5 text-muted-foreground">{icon}</span>
     <span className="min-w-0 flex-1">
       <span className="block font-medium">{title}</span>
       <span className="block text-sm text-muted-foreground">{description}</span>
     </span>
-    <ChevronRight size={18} className="shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" aria-hidden />
+    <ChevronRight size={20} className={chevronClass} aria-hidden />
   </button>
 )
 
@@ -362,9 +357,9 @@ const GoalOption = () => {
   }
 
   return (
-    <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-background p-4">
-      <div className="flex items-center gap-4">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand/10 text-brand-text"><Target size={20} aria-hidden /></span>
+    <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-6">
+      <div className="flex min-w-0 flex-1 gap-4">
+        <span className="flex w-6 shrink-0 justify-center pt-0.5 text-muted-foreground"><Target size={20} strokeWidth={1.75} aria-hidden /></span>
         <div className="min-w-0 flex-1">
           <p id="goal-label" className="font-medium">Set a {year} reading goal</p>
           <p className="text-sm text-muted-foreground" aria-live="polite">
@@ -372,7 +367,7 @@ const GoalOption = () => {
           </p>
         </div>
       </div>
-      <div role="group" aria-labelledby="goal-label" className="mt-3 flex flex-wrap items-center gap-2 pl-14">
+      <div role="group" aria-labelledby="goal-label" className="flex flex-wrap items-center gap-2 pl-10 sm:max-w-[60%] sm:justify-end sm:pl-0">
         {GOAL_PRESETS.map((n) => (
           <button
             key={n}
@@ -381,11 +376,11 @@ const GoalOption = () => {
             disabled={saving}
             aria-pressed={saved === n}
             className={cn(
-              "h-8 rounded-full border px-3 text-sm font-medium transition disabled:opacity-60",
-              saved === n ? "border-brand-fill bg-brand-fill text-white" : "border-neutral-300 dark:border-neutral-700 hover:border-brand"
+              "h-11 pointer-fine:h-8 rounded-full border px-4 pointer-fine:px-3 text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+              saved === n ? "border-brand-fill bg-brand-fill text-white" : "border-input hover:border-foreground active:bg-secondary"
             )}
           >
-            {saving && target === n ? <Loader2 size={14} className="animate-spin" aria-label="Saving" /> : n}
+            {saving && target === n ? <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-label="Saving" /> : n}
           </button>
         ))}
         <form
@@ -403,9 +398,9 @@ const GoalOption = () => {
             aria-label="Other goal"
             aria-invalid={!!rangeError}
             aria-describedby={rangeError ? "goal-error" : undefined}
-            className="h-8 w-20 rounded-full border border-neutral-300 dark:border-neutral-700 bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 pointer-fine:h-8 w-20 rounded-full border border-input bg-background px-3 text-base pointer-fine:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
-          {custom && <button type="submit" disabled={saving} className="h-8 rounded-full px-3 text-sm font-medium text-brand-text hover:underline">Set</button>}
+          {custom && <button type="submit" disabled={saving} className="h-11 pointer-fine:h-8 rounded-full px-3 text-sm font-medium text-brand-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Set</button>}
         </form>
         {rangeError && <p id="goal-error" role="alert" className="w-full text-sm text-danger">{rangeError}</p>}
       </div>

@@ -32,31 +32,26 @@ const CommunityStep: FC<{ onDone: () => void }> = ({ onDone }) => {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="text-center">
-        <h1 className="page-title">What do you like to read?</h1>
-        <p className="mt-2 text-sm text-muted-foreground">We&apos;ll use this to suggest books to start your shelf. Everything else starts on sensible defaults you can change in Settings.</p>
-      </div>
-
+    <div className="flex flex-col gap-8">
       <section aria-labelledby="genres-label" className="flex flex-col gap-2">
         <h2 id="genres-label" className="text-sm font-medium">Genres you love</h2>
-        <p className="-mt-1 text-xs text-muted-foreground">Pick as many as you like.</p>
-        <div className="mt-1">
-          <GenreChips labelledBy="genres-label" value={draft.favGenres} onChange={(v) => set("favGenres", v)} disabled={saving} />
+        <p className="-mt-1 text-sm text-muted-foreground">Pick as many as you like.</p>
+        <div className="mt-2">
+          <GenreChips large labelledBy="genres-label" value={draft.favGenres} onChange={(v) => set("favGenres", v)} disabled={saving} />
         </div>
       </section>
 
       <div className="flex flex-col gap-1.5">
         <Segmented id="onboarding-profile" label="Who can see your profile" options={PROFILE_OPTIONS} value={draft.profileVisibility} onChange={(v) => set("profileVisibility", v)} disabled={saving} />
-        <p className="text-xs text-muted-foreground">{PROFILE_HINT[draft.profileVisibility]}</p>
+        <p className="text-sm text-muted-foreground">{PROFILE_HINT[draft.profileVisibility]}</p>
       </div>
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" onClick={onDone} disabled={saving} variant="outline" className="rounded-md py-2 dark:border-neutral-100/50">
-          Skip
-        </Button>
-        <Button type="button" onClick={submit} loading={saving} className="rounded-md py-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button type="button" onClick={submit} loading={saving} className="sm:min-w-40">
           {saving ? "Saving…" : "Continue"}
+        </Button>
+        <Button type="button" onClick={onDone} disabled={saving} variant="ghost">
+          Skip
         </Button>
       </div>
     </div>

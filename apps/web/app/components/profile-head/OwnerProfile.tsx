@@ -7,9 +7,8 @@ import useBooks from '@/app/hooks/useBooks'
 import useUser from '@/app/hooks/useUser'
 import useSettings from '@/app/hooks/useSettings'
 import { notify } from '@/lib/notify'
-import ProfileHead, { OwnLinkRows } from './ProfileHead'
+import ProfileHead from './ProfileHead'
 import OwnReviews from './OwnReviews'
-import BandsShowcase from './BandsShowcase'
 import BookList from '../books/BookList'
 import FavouritesRow, { FavouritesRowSkeleton } from './FavouritesRow'
 import useFavourite from '@/app/hooks/useFavourite'
@@ -18,9 +17,9 @@ import ProfileLists from '../discover/ProfileLists'
 import GenrePicks from '../discover/GenrePicks'
 import { GENRE_PICKS_SHELF_LIMIT } from '@/lib/genres'
 import FollowRequests from './FollowRequests'
-import { BANDS_AUTHORS, OwnAuthors } from './ProfileAuthors'
+import { OwnAuthors } from './ProfileAuthors'
 import SeriesTracker from '../series/SeriesTracker'
-import { BANDS_REVIEWS, SECTIONS, type ProfileLayout } from './Band'
+import type { ProfileLayout } from './Band'
 import { ShelfFilterProvider } from '@/app/hooks/useShelfFilter'
 
 interface OwnerProfileProps {
@@ -71,25 +70,10 @@ const OwnListsPrompt: FC<{ username: string }> = ({ username }) => {
   return <ProfileLists username={username} isSelf />
 }
 
-// Your profile in bands, as the reader panel and designer settled it (docs/profile-layout-spike.html,
-// Iterations 2 and 3), calmed in BOO-97. Your header is a column from lg up with what you're reading and what's
-// next beside it, and the shelf search at the top; its results open right under it, in place of what you're
-// reading, and your shelves as tabs end that column. Then, each under a hairline rather than in a box: your
-// reviews, your favourites and lists, the authors you follow, and (below lg, where your header's column ends with them) your
-// achievements and stats. One filter serves the search, the results and the tabs.
-const OwnerBands: FC<{ username: string; readingCount: number }> = ({ username, readingCount }) => (
+// Your profile in bands: one filter serves the search beside what you're reading, its results and the shelves' tabs.
+const OwnerBands: FC<{ readingCount: number }> = ({ readingCount }) => (
   <ShelfFilterProvider>
     <ProfileHead layout="bands" readingCount={readingCount} />
-    <div className={SECTIONS}>
-      <FollowRequests />
-      {/* From lg up your reviews are in your header's column (ProfileHead). */}
-      <div className="lg:hidden empty:hidden"><OwnReviews first={BANDS_REVIEWS} /></div>
-      {/* From lg up your lists sit in your header's right column, under Up next (ProfileHead). */}
-      <div className="lg:hidden empty:hidden"><BandsShowcase username={username} /></div>
-      {/* From lg up the authors you follow end the books column, under your shelves (ProfileHead). */}
-      <div className="lg:hidden empty:hidden"><OwnAuthors cap={BANDS_AUTHORS} /></div>
-      <div className="lg:hidden"><OwnLinkRows /></div>
-    </div>
   </ShelfFilterProvider>
 )
 
@@ -115,7 +99,7 @@ const NewShelfPicks: FC = () => {
 // Your own profile: editable, so it stays client-side, but starts from server data.
 const OwnerProfile: FC<OwnerProfileProps> = ({ username, layout = 'bands', readingCount = 0, fallback }) => (
   <SWRConfig value={{ fallback }}>
-    {layout === 'bands' ? <OwnerBands username={username} readingCount={readingCount} /> : <>
+    {layout === 'bands' ? <OwnerBands readingCount={readingCount} /> : <>
     <ProfileHead layout="classic" />
     <div className="mt-6 sm:mt-8">
       <FollowRequests className="mb-10" />

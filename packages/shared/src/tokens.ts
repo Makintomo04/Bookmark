@@ -82,6 +82,17 @@ export const brand = {
   "fill-hover": "#C42727",
 } as const;
 
+// The staged screens before sign-up in the app (welcome, pick a book, your place): the rose ground, the ink that's
+// written on it, and a book's page edges. They look the same in light and dark.
+export const stage = {
+  rose: "#F9C6C6",
+  roseMuted: "#633039",
+  ink: "#141A22",
+  paper: "#FFFFFF",
+  pageEdge: "#F3EADB",
+  pageLine: "#D8CBB4",
+} as const;
+
 // Base corner radius in px (--radius: 0.5rem); md and sm are 2px and 4px less.
 export const radius = 8;
 
