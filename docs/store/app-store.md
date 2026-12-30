@@ -83,8 +83,8 @@ Book searches go to the server and Open Library to show results and aren't store
 
 ## Review notes
 
-> Sign in with email and password: review@<domain> / <password> (on the "Sign in" screen, not
-> "Create an account").
+> On the first screen, tap "I have an account", then sign in with email and password:
+> review@<domain> / <password>. ("Get started" is for new readers.)
 >
 > The account already has books on its shelves, a reading goal, a friend, and a reading circle for
 > Project Hail Mary. In the circle (Circles tab), one comment is visible and one says "Locked until 75%":
