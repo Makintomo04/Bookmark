@@ -188,7 +188,7 @@ const BuddyReadView: FC<BuddyReadViewProps> = ({ id, initial }) => {
               {club.name}
             </Link>
           )}
-          <h1 className="break-words font-serif text-2xl font-semibold leading-tight sm:text-3xl">{buddyRead.title}</h1>
+          <h1 className="break-words font-display text-2xl font-semibold leading-tight sm:text-3xl">{buddyRead.title}</h1>
           <p className="text-sm text-muted-foreground" suppressHydrationWarning>
             <AuthorLink author={buddyRead.author} />{meta && <> · {meta}</>}
           </p>

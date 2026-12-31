@@ -57,6 +57,9 @@ const config = {
         },
         // Error text and invalid field edges; `destructive` is the fill for the final irreversible confirm.
         danger: "hsl(var(--danger))",
+        // The layers: well is sunk into the page, card (below) sits on it, float hangs over it.
+        well: "hsl(var(--well))",
+        float: "hsl(var(--float))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -97,7 +100,11 @@ const config = {
         sm: "calc(var(--radius) - 4px)",
       },
       boxShadow: {
+        well: "var(--shadow-well)",
+        card: "var(--shadow-card)",
         float: "var(--shadow-float)",
+        book: "var(--shadow-book)",
+        "book-lg": "var(--shadow-book-lg)",
       },
       keyframes: {
         "accordion-down": {
