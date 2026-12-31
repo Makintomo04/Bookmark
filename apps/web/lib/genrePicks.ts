@@ -17,11 +17,14 @@ export interface GenrePicks {
   books: DiscoverBook[];
 }
 
+// The favourite genres the picks are drawn from.
+export const pickedGenres = (favGenres: string[]) => GENRES.filter((g) => favGenres.includes(g.slug)).slice(0, MAX_GENRES);
+
 // The genre picks: books other readers shelve most in the genres you said you love, minus
 // anything already on your shelf. A plain popularity list, not a judgement about you, so it's the same
 // for everyone with the same genres. Open Library results are cached for a day (lib/openLibrary.ts).
 export async function genrePicks(userId: string, favGenres: string[]): Promise<GenrePicks> {
-  const genres = GENRES.filter((g) => favGenres.includes(g.slug)).slice(0, MAX_GENRES);
+  const genres = pickedGenres(favGenres);
   if (genres.length === 0) return { genres: [], books: [] };
   // Explicit books are left out unless the reader picked Dark Romance, which says they want them.
   const exclude = favGenres.includes(MATURE_GENRE) ? [] : MATURE_SUBJECTS;

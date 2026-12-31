@@ -3,7 +3,8 @@ import { FC } from 'react'
 import useSettings from '@/app/hooks/useSettings'
 import { GenreChips, Toggle } from './controls'
 
-// The genres picked in onboarding, which choose the genre picks (discover/GenrePicks.tsx) and the order of Discover's tiles.
+// The genres picked in onboarding, which choose the genre picks (lib/genrePicks.ts: the books Discover opens on, and
+// a new shelf's suggestions) and the order of Discover's tiles.
 const GenreSettings: FC = () => {
   const { settings, save, pending } = useSettings()
   if (!settings) return null

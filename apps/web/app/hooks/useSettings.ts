@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import axios from "axios"
 import { notify } from "@/lib/notify"
 import { useSWRConfig } from "swr"
@@ -14,6 +15,7 @@ export type Settings = PrivacySettings & CommunityPreferences & { favGenres: str
 export default function useSettings() {
   const { user, mutate } = useUser()
   const { mutate: mutateAll } = useSWRConfig()
+  const router = useRouter()
   const [pending, setPending] = useState<keyof Settings | null>(null)
 
   const settings: Settings | null = user
@@ -32,7 +34,11 @@ export default function useSettings() {
         mutate({ ...user, ...res.data }, { revalidate: false })
         // Your own profile payload (counts, reviews) depends on these. Folding a section up doesn't.
         if (key !== "collapsedSections") mutateAll((k) => typeof k === "string" && k.startsWith("/api/users/") && !k.includes("/search"))
-        if (key === "favGenres") mutateAll("/api/discover/for-you")
+        if (key === "favGenres") {
+          mutateAll("/api/discover/for-you")
+          // Discover is drawn on the server from these, so going Back to it mustn't show the old ones.
+          router.refresh()
+        }
       })
       .catch(() => {
         mutate(user, { revalidate: false })

@@ -12,7 +12,7 @@ import BookCover from '../cards/BookCover'
 import AddToShelfButton from './AddToShelfButton'
 import CoverWash from './CoverWash'
 import Reviewer from './Reviewer'
-import { discoverHeadingClass, roundButtonClass } from './styles'
+import { roundButtonClass, tableClass, tableEdgeClass, tableHeadingClass } from './styles'
 import Words from './Words'
 
 interface TableBook {
@@ -22,10 +22,13 @@ interface TableBook {
 }
 
 interface FrontTableProps {
-  list: { id: string, title: string, description: string | null, itemCount: number }
-  // Who put it together, or what the team called it when they featured it.
+  title: string
+  // Where the books are from: the genres, who put the list together, or what the team called it when they featured it.
   byline: string
+  description?: string | null
   books: TableBook[]
+  // Beside the shelf button: the rest of the list, or the way to change the genres.
+  link: { href: string, label: string }
 }
 
 // The same for a cover and its colour behind the page, so one download does for both.
@@ -37,9 +40,10 @@ const SWIPE = 40
 // The curator's words, by how many there are (Words.tsx).
 const WORDS: [string, string, string] = ["text-[28px] leading-[1.2] lg:text-[32px]", "text-[23px] leading-[1.3] lg:text-[26px]", "text-lg leading-[1.45]"]
 
-// How Discover opens: one list's books on a bookshop's front table, the front one largest with what its
-// curator says about it under it. Tap a book further back to bring it forward, the front one for its details.
-const FrontTable: FC<FrontTableProps> = ({ list, byline, books }) => {
+// How Discover opens: books from the reader's genres, or one list's, on a bookshop's front table, the front one
+// largest with what its curator says about it (if anyone does) under it. Tap a book further back to bring it
+// forward, the front one for its details. FrontTableSkeleton.tsx holds its place, so keep the two the same height.
+const FrontTable: FC<FrontTableProps> = ({ title, byline, description, books, link }) => {
   const openDetails = useBookDetailsModal((s) => s.onOpen)
   const [{ front, previous }, setPlace] = useState({ front: 0, previous: 0 })
   const pressedAt = useRef<number | null>(null)
@@ -63,12 +67,12 @@ const FrontTable: FC<FrontTableProps> = ({ list, byline, books }) => {
     <section aria-labelledby="front-table-heading">
       <CoverWash books={(previous === front ? [front] : [previous, front]).map((i) => books[i].book)} sizes={COVER_SIZES} />
 
-      <h2 id="front-table-heading" className={cn(discoverHeadingClass, "text-[28px] leading-[1.15] sm:text-[34px]")}>{list.title}</h2>
+      <h2 id="front-table-heading" className={tableHeadingClass}>{title}</h2>
       <p className="mt-1.5 text-foreground/80">{byline}</p>
-      {list.description && <p className="mt-1 max-w-[72ch] text-sm text-foreground/80 text-pretty line-clamp-2">{list.description}</p>}
+      {description && <p className="mt-1 max-w-[72ch] text-sm text-foreground/80 text-pretty line-clamp-2">{description}</p>}
 
       <div
-        className="relative mt-6 h-[calc(var(--bw)*1.5)] touch-pan-y select-none [--bw:196px] [--gap:14px] md:[--bw:248px] md:[--gap:22px]"
+        className={cn(tableClass, "touch-pan-y select-none")}
         onPointerDown={(e) => { pressedAt.current = e.clientX; swiped.current = false }}
         onPointerUp={onPointerUp}
         onPointerLeave={() => { pressedAt.current = null }}
@@ -113,7 +117,7 @@ const FrontTable: FC<FrontTableProps> = ({ list, byline, books }) => {
         })}
       </div>
       {/* The table's edge, from one side of the screen to the other. */}
-      <div aria-hidden className="mx-[calc(50%-50vw)] h-2.5 bg-gradient-to-b from-neutral-200 to-neutral-300 shadow-[0_12px_24px_rgb(8_11_16/0.14)] dark:from-neutral-700 dark:to-neutral-800 dark:shadow-[0_12px_24px_rgb(8_11_16/0.3)]" />
+      <div aria-hidden className={tableEdgeClass} />
 
       <div className={cn("grid gap-6 pt-6 md:gap-8", reason ? "md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_auto]" : "md:grid-cols-[minmax(0,1fr)_auto]")}>
         {/* With the arrows, every note is laid in the one place, so nothing below
@@ -138,8 +142,8 @@ const FrontTable: FC<FrontTableProps> = ({ list, byline, books }) => {
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
             {/* Its own button per book, so one still being added doesn't show as busy on the next. */}
             <AddToShelfButton key={front} book={book} size="lg" />
-            <Link href={`/lists/${list.id}`} className="rounded-sm font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              {list.itemCount === 1 ? "See the list" : `See all ${list.itemCount} books`}
+            <Link href={link.href} className="rounded-sm font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              {link.label}
             </Link>
           </div>
         </div>
