@@ -9,20 +9,17 @@ import { cn } from '@/lib/utils'
 import type { GenrePicks as Picks } from '@/lib/genrePicks'
 import useRowPaging from '@/app/hooks/useRowPaging'
 import DiscoverBookCard from './DiscoverBookCard'
-import { discoverHeadingClass } from './styles'
 
 const arrowClass = "grid size-8 place-items-center rounded-full border border-neutral-300 dark:border-neutral-700 transition hover:bg-neutral-100 dark:hover:bg-neutral-900 disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 const changeClass = "inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-sm font-medium border border-neutral-300 dark:border-neutral-700 transition hover:bg-neutral-100 dark:hover:bg-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 // How far a mouse has to travel before a press becomes a drag, so a slightly shaky click still clicks.
 const DRAG_THRESHOLD = 5
 
-// The genre picks: popular books from the genres the reader picked in onboarding or Settings, in one row
-// that scrolls sideways (and drags with a mouse), covers sized like the shelf's (books/shelf.tsx
-// coverGridClass), with arrows for the rest. Shows nothing until it has books, so a reader without
-// favourite genres never sees an empty box.
-// On a new shelf it's a welcome ("Somewhere to start"); on Discover, one section among the others.
-// `onHide` adds "Hide these suggestions" under the row (the shelf passes it; Discover doesn't).
-const GenrePicks: FC<{ placement: 'shelf' | 'discover', className?: string, onHide?: () => void }> = ({ placement, className, onHide }) => {
+// The genre picks on a new shelf, as a welcome: popular books from the genres the reader picked in onboarding
+// or Settings, in one row that scrolls sideways (and drags with a mouse), covers sized like the shelf's
+// (books/shelf.tsx coverGridClass), with arrows for the rest. Shows nothing until it has books, so a reader
+// without favourite genres never sees an empty box. Discover opens on the same books (FrontTable.tsx).
+const GenrePicks: FC<{ className?: string, onHide: () => void }> = ({ className, onHide }) => {
   const { data } = useSWR<Picks>('/api/discover/for-you', fetcher, swrOptions)
   const rowRef = useRef<HTMLDivElement>(null)
   const { edges, measure, page } = useRowPaging(rowRef, data)
@@ -69,9 +66,9 @@ const GenrePicks: FC<{ placement: 'shelf' | 'discover', className?: string, onHi
     <section aria-labelledby="genre-picks-heading" className={className}>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h2 id="genre-picks-heading" className={placement === 'shelf' ? "text-lg font-semibold" : discoverHeadingClass}>{placement === 'shelf' ? 'Somewhere to start' : 'From the genres you picked'}</h2>
+          <h2 id="genre-picks-heading" className="text-lg font-semibold">Somewhere to start</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {placement === 'shelf' ? 'Popular with readers who love' : 'What readers shelve most in'} {joinLabels(data.genres.map((g) => g.label))}.
+            Popular with readers who love {joinLabels(data.genres.map((g) => g.label))}.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -119,15 +116,13 @@ const GenrePicks: FC<{ placement: 'shelf' | 'discover', className?: string, onHi
           </div>
         ))}
       </div>
-      {onHide && (
-        <button
-          type="button"
-          onClick={onHide}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-md text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <EyeOff size={14} aria-hidden />Hide these suggestions
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={onHide}
+        className="mt-3 inline-flex items-center gap-1.5 rounded-md text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <EyeOff size={14} aria-hidden />Hide these suggestions
+      </button>
     </section>
   )
 }

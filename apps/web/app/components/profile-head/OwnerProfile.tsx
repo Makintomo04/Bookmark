@@ -93,7 +93,7 @@ const NewShelfPicks: FC = () => {
     save("hideShelfPicks", true)
     notify.success("Suggestions hidden", { description: "They're still on Discover, and you can bring them back in Settings." })
   }
-  return <GenrePicks placement="shelf" className="mb-12" onHide={hide} />
+  return <GenrePicks className="mb-12" onHide={hide} />
 }
 
 // Your own profile: editable, so it stays client-side, but starts from server data.
