@@ -1,14 +1,12 @@
 "use client"
-import { FC, useState } from 'react'
+import { FC } from 'react'
 import Link from 'next/link'
 import useSWR from 'swr'
-import axios from 'axios'
 import { ArrowRight, BookOpen, Check, Compass, Feather, SlidersHorizontal } from 'lucide-react'
 import { fetcher, swrOptions } from '@/lib/fetcher'
-import { notify, apiError } from '@/lib/notify'
 import type { DiscoverBook } from '@/lib/openLibrary'
 import type { FirstBookPicks, StarterBook, StarterSection } from '@bookmark/shared/firstBook'
-import { refreshAfterBookChange } from '@/app/hooks/refreshAfterBookChange'
+import type { BlindDate as BlindDateData } from '@bookmark/shared/blindDate'
 import useBookDetailsModal from '@/app/hooks/useBookDetailsModal'
 import FetchErrorState from '../FetchErrorState'
 import { SkeletonLine } from '../ui/skeleton'
@@ -16,20 +14,53 @@ import { BookCardSkeleton } from '../discover/GenreBooks'
 import BookCover from '../cards/BookCover'
 import DiscoverBookCard from '../discover/DiscoverBookCard'
 import { AiLabel } from '../discover/AskShelf'
+import { discoverHeadingClass } from '../discover/styles'
 import { primaryButtonClass, secondaryButtonClass } from '../profile-head/ProfileHeader'
+import BlindDate, { BlindDateSkeleton } from './BlindDate'
+import useStartBook from './useStartBook'
 
 const gridClass = "grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
 
-// The picker's sections (packages/shared/src/firstBook.ts), then the two ways on when none of them is it:
-// Discover, and Ask the shelf, which is AI, so it's labelled and opt-in. Everything above it works without AI.
+// Coming back to the tab mustn't change what's in the paper while someone's choosing.
+const blindOptions = { ...swrOptions, revalidateOnFocus: false, revalidateOnReconnect: false }
+
+const COVERS_INTRO = "From what you've saved, the people you follow, the Bookmark team and the genres you picked. Tap a cover to read what it's about."
+
+// Four blind dates to open on, then the same places' books with their covers showing (packages/shared/src/firstBook.ts),
+// then the two ways on when none of them is it: Discover, and Ask the shelf, which is AI, so it's labelled and
+// opt-in. Everything above it works without AI. Without enough books to put in paper, it opens on the covers.
 const FirstBookPicker: FC<{ profileHref: string }> = ({ profileHref }) => {
+  const { data: blind, error: blindError } = useSWR<BlindDateData>('/api/first-book/blind', fetcher, blindOptions)
+  const blindBooks = blind?.books ?? []
+  const hasBlind = blindBooks.length > 0
+  const waiting = !blind && !blindError
+
+  return (
+    <div className="flex flex-col gap-14">
+      <div>
+        <h1 className="page-title">Help me pick a book</h1>
+        <p className="mt-1 max-w-2xl text-foreground/80">{hasBlind || waiting ? "Four blind dates. Pick one by its themes." : `A few places to start. ${COVERS_INTRO}`}</p>
+        {(hasBlind || waiting) && <div className="mt-5">{hasBlind ? <BlindDate books={blindBooks} /> : <BlindDateSkeleton />}</div>}
+      </div>
+      <Covers profileHref={profileHref} titled={hasBlind || waiting} />
+    </div>
+  )
+}
+
+const Covers: FC<{ profileHref: string, titled: boolean }> = ({ profileHref, titled }) => {
   const { data, error, mutate } = useSWR<FirstBookPicks>('/api/first-book', fetcher, swrOptions)
 
   if (error) return <FetchErrorState error={error} what="your suggestions" onRetry={() => mutate()} />
   if (!data) return <PickerSkeleton />
 
   return (
-    <>
+    <div className="flex flex-col gap-10">
+      {titled && data.sections.length > 0 && (
+        <div>
+          <h2 className={discoverHeadingClass}>Or pick with the covers showing</h2>
+          <p className="mt-1 max-w-2xl text-muted-foreground">{COVERS_INTRO}</p>
+        </div>
+      )}
       {data.sections.length === 0 && (
         <div className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6">
           <p className="font-medium">Nothing to suggest yet</p>
@@ -41,7 +72,7 @@ const FirstBookPicker: FC<{ profileHref: string }> = ({ profileHref }) => {
           )}
         </div>
       )}
-      {data.sections.map((section) => <Section key={section.source} section={section} />)}
+      {data.sections.map((section) => <Section key={section.source} section={section} under={titled} />)}
       {/* Genres skipped at sign-up: the popular row is the one most new readers can use, so say how to get it. */}
       {!data.hasGenres && data.sections.length > 0 && (
         <p className="-mt-4 text-sm text-muted-foreground">
@@ -52,24 +83,28 @@ const FirstBookPicker: FC<{ profileHref: string }> = ({ profileHref }) => {
       <div>
         <Link href={profileHref} className={secondaryButtonClass}>Go to my shelf</Link>
       </div>
-    </>
+    </div>
   )
 }
 
-const Section: FC<{ section: StarterSection }> = ({ section }) => (
-  <section aria-labelledby={`first-book-${section.source}`}>
-    <h2 id={`first-book-${section.source}`} className="text-lg font-semibold">{section.heading}</h2>
-    <p className="mt-1 text-sm text-muted-foreground">{section.blurb}</p>
-    <div className={`mt-4 ${gridClass}`}>
-      {section.books.map((book) => (
-        book.bookId
-          ? <SavedBookCard key={book.key} book={book} />
-          // The shelf button is AddToShelfButton: Want to read in one tap, or Reading from its menu.
-          : <DiscoverBookCard key={book.key} book={book as DiscoverBook} context={<Why book={book} />} />
-      ))}
-    </div>
-  </section>
-)
+// `under`: the sections sit under a heading of their own, below the blind dates.
+const Section: FC<{ section: StarterSection, under: boolean }> = ({ section, under }) => {
+  const Heading = under ? 'h3' : 'h2'
+  return (
+    <section aria-labelledby={`first-book-${section.source}`}>
+      <Heading id={`first-book-${section.source}`} className="text-lg font-semibold">{section.heading}</Heading>
+      <p className="mt-1 text-sm text-muted-foreground">{section.blurb}</p>
+      <div className={`mt-4 ${gridClass}`}>
+        {section.books.map((book) => (
+          book.bookId
+            ? <SavedBookCard key={book.key} book={book} />
+            // The shelf button is AddToShelfButton: Want to read in one tap, or Reading from its menu.
+            : <DiscoverBookCard key={book.key} book={book as DiscoverBook} context={<Why book={book} />} />
+        ))}
+      </div>
+    </section>
+  )
+}
 
 const Why: FC<{ book: StarterBook }> = ({ book }) => {
   if (!book.why && !book.quote) return null
@@ -81,34 +116,10 @@ const Why: FC<{ book: StarterBook }> = ({ book }) => {
   )
 }
 
-// A book already on Want to read: Start moves it to Reading in one tap, with Undo, as Up next does.
+// A book already on Want to read, with Start in place of the shelf button.
 const SavedBookCard: FC<{ book: StarterBook }> = ({ book }) => {
   const openDetails = useBookDetailsModal((s) => s.onOpen)
-  const [state, setState] = useState<'idle' | 'starting' | 'started'>('idle')
-  const id = book.bookId!
-
-  const start = async () => {
-    setState('starting')
-    try {
-      await axios.post("/api/book-progress", { id, action: "start" })
-    } catch (err) {
-      setState('idle')
-      return notify.error(apiError(err, `Couldn't start ${book.title}. Try again.`))
-    }
-    setState('started')
-    refreshAfterBookChange()
-    notify.success(`Started ${book.title}`, {
-      description: "It's on your Reading shelf.",
-      action: {
-        label: "Undo",
-        onClick: () => {
-          axios.post("/api/book-progress", { id, action: "wantToRead" })
-            .then(() => { setState('idle'); refreshAfterBookChange() })
-            .catch((err) => notify.error(apiError(err, "Couldn't undo that")))
-        },
-      },
-    })
-  }
+  const { state, start } = useStartBook(book.bookId, book.title)
 
   return (
     <div className="flex flex-col gap-2.5 w-full min-w-0">

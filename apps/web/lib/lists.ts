@@ -14,7 +14,8 @@ import type { ListFlagChange } from "./listStaffRules"
 import type { DiscoverBook } from "./openLibrary"
 import { withoutUploadedCovers } from "./uploads"
 import { workIdsWithPages } from "./workPages"
-import { LIST_DESCRIPTION_MAX, LIST_ITEMS_MAX, LIST_NOTE_MAX, LIST_TAGS_MAX, LIST_TITLE_MAX, OWN_LISTS_MAX, canSeeListOf, type Curator } from "./listRules"
+import { FRONT_TABLE_BOOKS } from "./frontTable"
+import { LIST_DESCRIPTION_MAX, LIST_ITEMS_MAX, LIST_NOTE_MAX, LIST_TAGS_MAX, LIST_TITLE_MAX, OWN_LISTS_MAX, canSeeListOf, type Curator, type Reason } from "./listRules"
 
 export * from "./listRules"
 export * from "./listStaffRules"
@@ -153,6 +154,26 @@ export async function findMyLists(viewer: { id: string }) {
 }
 
 export type ListSummary = Awaited<ReturnType<typeof findLists>>[number]
+
+// Discover's front table: a list's first books, each with the note its curator wrote and who that was (as
+// findList names them). Only for a list the viewer was already shown (findLists).
+export async function frontTableBooks(list: ListSummary): Promise<{ book: DiscoverBook, reason: Reason | null }[]> {
+  const items = await prisma.listItem.findMany({
+    where: { listId: list.id },
+    orderBy: { position: "asc" },
+    take: FRONT_TABLE_BOOKS,
+    select: { workKey: true, title: true, author: true, coverUrl: true, pages: true, note: true, noteAuthorId: true, list: { select: { ownerId: true } } },
+  })
+  const authorIds = Array.from(new Set(items.flatMap((i) => (i.note && i.noteAuthorId && i.noteAuthorId !== i.list.ownerId ? [i.noteAuthorId] : []))))
+  const authors = authorIds.length
+    ? await prisma.user.findMany({ where: { id: { in: authorIds } }, select: { id: true, ...ownerSelect, ...staffBadgeSelect } })
+    : []
+  const byId = new Map<string, Curator>(authors.map(({ id, ...author }) => [id, withSeal(author)]))
+  return items.map(({ note, noteAuthorId, list: _, ...book }) => ({
+    book,
+    reason: note ? { text: note, by: (noteAuthorId && byId.get(noteAuthorId)) || list.owner } : null,
+  }))
+}
 
 export async function findList(id: string, viewer: Viewer) {
   if (!/^[0-9a-f]{24}$/i.test(id)) return null

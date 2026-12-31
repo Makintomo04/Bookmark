@@ -8,6 +8,7 @@ import getCurrentUser from '@/app/actions/getCurrentUser'
 import { aiAvailable } from '@/lib/ai/client'
 import { allowanceStatus, usageAccountOf } from '@/lib/ai/usage'
 import { preferencesOf } from '@/lib/preferences'
+import { ASK_QUERY_MAX } from '@/lib/askShelf'
 
 export const metadata: Metadata = {
   title: "Ask the shelf",
@@ -17,8 +18,11 @@ export const metadata: Metadata = {
 // Reads the reader's allowance on every visit.
 export const dynamic = 'force-dynamic'
 
-const Page = async () => {
-  const viewer = await getCurrentUser()
+const Page = async ({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) => {
+  const [viewer, { q }] = await Promise.all([getCurrentUser(), searchParams])
+  // What was typed into "I'm in the mood for" on Discover (AskShelfPrompt).
+  const mood = typeof q === "string" ? q.trim().slice(0, ASK_QUERY_MAX) : ""
+  const here = mood ? `/discover/ask?q=${encodeURIComponent(mood)}` : "/discover/ask"
 
   return (
     <div className="mt-6 sm:mt-8">
@@ -41,11 +45,12 @@ const Page = async () => {
             available={aiAvailable()}
             enabled={preferencesOf(viewer).aiFeatures}
             initialStatus={await allowanceStatus(viewer.id, "askShelfSearches", { account: usageAccountOf(viewer) })}
+            initialQuery={mood}
           />
         ) : (
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6 max-w-2xl">
             <p className="min-w-0 flex-1 text-sm text-muted-foreground">Sign in to ask the shelf. Searches leave out the books you already have and put your friends&apos; favourites first.</p>
-            <Link href="/signin?callbackUrl=/discover/ask" className={primaryButtonClass}>Sign in</Link>
+            <Link href={`/signin?callbackUrl=${encodeURIComponent(here)}`} className={primaryButtonClass}>Sign in</Link>
           </div>
         )}
       </Container>

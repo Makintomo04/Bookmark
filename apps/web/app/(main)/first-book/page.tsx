@@ -16,14 +16,10 @@ const Page = async () => {
   if (!user) redirect('/signin?callbackUrl=/first-book')
 
   return (
-    <div className="mt-6 sm:mt-8">
-      <Container className="flex flex-col gap-10">
-        <div>
-          <h1 className="page-title">Help me pick a book</h1>
-          <p className="mt-1 max-w-2xl text-muted-foreground">
-            A few places to start, from what you&apos;ve saved, the people you follow, the Bookmark team and the genres you picked. Tap a cover to read what it&apos;s about.
-          </p>
-        </div>
+    // The page's own box: an opened book's colour is placed against it (CoverWash.tsx) and the ledge runs past the
+    // container to the screen's edges, so anything wider than the screen is clipped here.
+    <div className="relative overflow-x-clip pt-6 sm:pt-8">
+      <Container>
         <FirstBookPicker profileHref={user.username ? `/u/${encodeURIComponent(user.username)}` : '/'} />
       </Container>
     </div>

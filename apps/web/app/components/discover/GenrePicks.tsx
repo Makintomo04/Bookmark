@@ -1,5 +1,5 @@
 "use client"
-import { FC, PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { FC, PointerEvent, useRef, useState } from 'react'
 import Link from 'next/link'
 import useSWR from 'swr'
 import { ChevronLeft, ChevronRight, EyeOff, SlidersHorizontal } from 'lucide-react'
@@ -7,7 +7,9 @@ import { fetcher, swrOptions } from '@/lib/fetcher'
 import { joinLabels } from '@/lib/genres'
 import { cn } from '@/lib/utils'
 import type { GenrePicks as Picks } from '@/lib/genrePicks'
+import useRowPaging from '@/app/hooks/useRowPaging'
 import DiscoverBookCard from './DiscoverBookCard'
+import { discoverHeadingClass } from './styles'
 
 const arrowClass = "grid size-8 place-items-center rounded-full border border-neutral-300 dark:border-neutral-700 transition hover:bg-neutral-100 dark:hover:bg-neutral-900 disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 const changeClass = "inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-sm font-medium border border-neutral-300 dark:border-neutral-700 transition hover:bg-neutral-100 dark:hover:bg-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -23,25 +25,12 @@ const DRAG_THRESHOLD = 5
 const GenrePicks: FC<{ placement: 'shelf' | 'discover', className?: string, onHide?: () => void }> = ({ placement, className, onHide }) => {
   const { data } = useSWR<Picks>('/api/discover/for-you', fetcher, swrOptions)
   const rowRef = useRef<HTMLDivElement>(null)
-  const [edges, setEdges] = useState({ start: true, end: false })
+  const { edges, measure, page } = useRowPaging(rowRef, data)
   const drag = useRef<{ x: number, left: number, moved: boolean } | null>(null)
   const swallowClick = useRef(false)
   const [isDragging, setIsDragging] = useState(false)
 
-  const measure = useCallback(() => {
-    const row = rowRef.current
-    if (!row) return
-    setEdges({ start: row.scrollLeft <= 1, end: row.scrollLeft + row.clientWidth >= row.scrollWidth - 1 })
-  }, [])
-  useEffect(() => {
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [measure, data])
-
   if (!data || data.books.length === 0) return null
-  // A page at a time, less a sliver so the last cover seen stays in view.
-  const page = (direction: 1 | -1) => rowRef.current?.scrollBy({ left: direction * rowRef.current.clientWidth * 0.9, behavior: 'smooth' })
 
   // Mouse dragging; touch and trackpads already scroll the row natively. Snapping is off mid-drag so the
   // row follows the pointer, then it settles on the nearest cover.
@@ -80,7 +69,7 @@ const GenrePicks: FC<{ placement: 'shelf' | 'discover', className?: string, onHi
     <section aria-labelledby="genre-picks-heading" className={className}>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h2 id="genre-picks-heading" className="text-lg font-semibold">{placement === 'shelf' ? 'Somewhere to start' : 'From the genres you picked'}</h2>
+          <h2 id="genre-picks-heading" className={placement === 'shelf' ? "text-lg font-semibold" : discoverHeadingClass}>{placement === 'shelf' ? 'Somewhere to start' : 'From the genres you picked'}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {placement === 'shelf' ? 'Popular with readers who love' : 'What readers shelve most in'} {joinLabels(data.genres.map((g) => g.label))}.
           </p>

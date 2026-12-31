@@ -28,6 +28,8 @@ import {
 
 const base = "inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 const outline = "border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900"
+// size "icon": a round button that opens the shelves, where there's no room for the words.
+const round = "size-9 px-0"
 // size "lg": the one filled, 44px action at the head of a book's page, where everything else waits in the "…" menu.
 const large = "h-11 px-5 text-sm bg-foreground text-background hover:opacity-90"
 
@@ -53,8 +55,9 @@ const SHELVES = [
 type Shelf = (typeof SHELVES)[number]["status"]
 
 // Signed out it asks to join: in place through `onJoin` inside a dialog (book details), else the join sheet.
-const AddToShelfButton: FC<{ book: DiscoverBook, className?: string, size?: "sm" | "lg", onJoin?: (heading: string) => void }> = ({ book, className, size = "sm", onJoin }) => {
+const AddToShelfButton: FC<{ book: DiscoverBook, className?: string, size?: "sm" | "lg" | "icon", onJoin?: (heading: string) => void }> = ({ book, className, size = "sm", onJoin }) => {
   const lg = size === "lg"
+  const icon = size === "icon"
   const router = useRouter()
   const { user, isLoading: userLoading } = useUser()
   const { books, isError: shelfError, mutate } = useBooks()
@@ -66,15 +69,15 @@ const AddToShelfButton: FC<{ book: DiscoverBook, className?: string, size?: "sm"
   // Until we know who's looking and what's on their shelf, a quiet placeholder the button's size (BOO-92):
   // guessing "Want to read" and then flipping to "Finished" tells a reader the wrong thing about their own book.
   if (userLoading || (user?.id && books === undefined && !shelfError)) {
-    return <span aria-busy="true" aria-label="Checking your shelf" className={cn(base, "w-[118px] bg-neutral-100 dark:bg-neutral-900 motion-safe:animate-pulse", lg && "h-11 w-40", className)} />
+    return <span aria-busy="true" aria-label="Checking your shelf" className={cn(base, "w-[118px] bg-neutral-100 dark:bg-neutral-900 motion-safe:animate-pulse", lg && "h-11 w-40", icon && round, className)} />
   }
 
   // Signed out, it asks to join at this moment, naming the book, and brings them back here afterwards.
   if (!user?.id) {
     const heading = `Join to add ${book.title} to your shelf`
     return (
-      <button type="button" onClick={() => (onJoin ? onJoin(heading) : askToJoin(heading))} className={cn(base, lg ? large : outline, className)}>
-        <Plus size={lg ? 16 : 14} aria-hidden />Want to read
+      <button type="button" onClick={() => (onJoin ? onJoin(heading) : askToJoin(heading))} aria-label={icon ? `Add ${book.title} to Want to read` : undefined} className={cn(base, lg ? large : outline, icon && round, className)}>
+        <Plus size={size === "sm" ? 14 : 16} aria-hidden />{!icon && "Want to read"}
       </button>
     )
   }
@@ -99,10 +102,10 @@ const AddToShelfButton: FC<{ book: DiscoverBook, className?: string, size?: "sm"
         <DropdownMenuTrigger
           disabled={isAdding}
           aria-label={`${book.title} is on ${SHELF_LABELS[onShelf.status] ?? "your shelf"}. Change shelf`}
-          className={cn(base, "px-2.5 gap-1 whitespace-nowrap disabled:opacity-60", lg ? large : "text-muted-foreground bg-neutral-100 dark:bg-neutral-900 hover:text-foreground hover:bg-neutral-200 dark:hover:bg-neutral-800", className)}
+          className={cn(base, "px-2.5 gap-1 whitespace-nowrap disabled:opacity-60", lg ? large : "text-muted-foreground bg-neutral-100 dark:bg-neutral-900 hover:text-foreground hover:bg-neutral-200 dark:hover:bg-neutral-800", icon && cn(round, "text-foreground"), className)}
         >
-          {SHELF_LABELS[onShelf.status] ?? "On your shelf"}
-          {isAdding ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <ChevronDown size={14} aria-hidden />}
+          {!icon && (SHELF_LABELS[onShelf.status] ?? "On your shelf")}
+          {isAdding ? <Loader2 size={14} className="animate-spin" aria-hidden /> : icon ? <Check size={16} aria-hidden /> : <ChevronDown size={14} aria-hidden />}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-48">
           <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">Move to</DropdownMenuLabel>
@@ -160,6 +163,28 @@ const AddToShelfButton: FC<{ book: DiscoverBook, className?: string, size?: "sm"
     else bookEntryModal.onOpen(book, { shelf: status })
   }
 
+  const shelves = (
+    <DropdownMenuContent align="start" className="w-48">
+      <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">Add to</DropdownMenuLabel>
+      {SHELVES.map((s) => (
+        <DropdownMenuItem key={s.status} onSelect={() => chooseShelf(s.status)} className="cursor-pointer">
+          {s.label}
+        </DropdownMenuItem>
+      ))}
+    </DropdownMenuContent>
+  )
+
+  if (icon) {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger disabled={isAdding} aria-label={`Add ${book.title} to a shelf`} className={cn(base, outline, round, "shrink-0 disabled:opacity-60", className)}>
+          {isAdding ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Plus size={16} aria-hidden />}
+        </DropdownMenuTrigger>
+        {shelves}
+      </DropdownMenu>
+    )
+  }
+
   return (
     <div className={cn("inline-flex items-stretch rounded-full", lg ? "bg-foreground text-background" : "border border-neutral-300 dark:border-neutral-700", className)}>
       <button
@@ -180,14 +205,7 @@ const AddToShelfButton: FC<{ book: DiscoverBook, className?: string, size?: "sm"
         >
           <ChevronDown size={14} aria-hidden />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-48">
-          <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">Add to</DropdownMenuLabel>
-          {SHELVES.map((s) => (
-            <DropdownMenuItem key={s.status} onSelect={() => chooseShelf(s.status)} className="cursor-pointer">
-              {s.label}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
+        {shelves}
       </DropdownMenu>
     </div>
   )
