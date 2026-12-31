@@ -16,7 +16,7 @@ import { Text } from "@/components/ui/Text";
 import { TextField } from "@/components/ui/TextField";
 import { ApiError, api } from "@/lib/api";
 import type { BookPage } from "@/lib/bookPage";
-import { addBook } from "@/lib/discover";
+import { addBook, type QuickShelf, type ShelfCopy } from "@/lib/discover";
 import { useTheme } from "@/lib/theme";
 
 export type SheetKind = "menu" | "shelf" | "send" | "list" | "details" | "report";
@@ -37,10 +37,9 @@ export function BookSheet({ kind, page, onKind, onClose, onShelf, onStartCircle 
   page: BookPage;
   onKind: (kind: SheetKind) => void;
   onClose: () => void;
-  onShelf: (shelf: "STARTED" | "NOT_STARTED" | "NOT_INTERESTED") => void;
+  onShelf: (shelf: QuickShelf) => void;
   onStartCircle: () => void;
 }) {
-  const { book, copy } = page;
   const go = (then: () => void) => () => { onClose(); then(); };
   const body: Record<SheetKind, () => ReactNode> = {
     menu: () => (
@@ -50,26 +49,41 @@ export function BookSheet({ kind, page, onKind, onClose, onShelf, onStartCircle 
         <ListRow icon={UsersRound} label="Start a reading circle" onPress={go(onStartCircle)} />
       </ListGroup>
     ),
-    shelf: () => copy ? (
-      <ListGroup>
-        <ListRow label="Reading" chevron={false} onPress={go(() => onShelf("STARTED"))} />
-        <ListRow label="Will not read" chevron={false} onPress={go(() => onShelf("NOT_INTERESTED"))} />
-        <ListRow label="Already partway through? Set your page" onPress={go(() => router.push(`/book/${copy.bookId}`))} />
-      </ListGroup>
-    ) : (
-      <ListGroup>
-        <ListRow label="Want to read" chevron={false} onPress={go(() => onShelf("NOT_STARTED"))} />
-        <ListRow label="Reading" chevron={false} onPress={go(() => onShelf("STARTED"))} />
-        <ListRow label="Finished" accessibilityHint="Asks for your rating" onPress={go(() => addBook(book, "COMPLETED"))} />
-        <ListRow label="Audiobook, or partway through" onPress={go(() => addBook(book, "STARTED"))} />
-      </ListGroup>
-    ),
+    shelf: () => <Shelves book={page.book} copy={page.copy} onShelf={onShelf} onClose={onClose} />,
     send: () => <SendToFriend bookKey={page.key} />,
     list: () => <AddToList page={page} />,
     details: () => <Details page={page} />,
     report: () => <Report page={page} />,
   };
   return <Sheet title={TITLE[kind]} onClose={onClose}>{body[kind]()}</Sheet>;
+}
+
+interface ShelvesProps {
+  book: Parameters<typeof addBook>[0];
+  copy: ShelfCopy;
+  onShelf: (shelf: QuickShelf) => void;
+  onClose: () => void;
+}
+
+// The shelves behind the chevron on ShelfAction, for a screen that isn't the book's own page.
+export const ShelfSheet = (props: ShelvesProps) => <Sheet title={TITLE.shelf} onClose={props.onClose}><Shelves {...props} /></Sheet>;
+
+function Shelves({ book, copy, onShelf, onClose }: ShelvesProps) {
+  const go = (then: () => void) => () => { onClose(); then(); };
+  return copy ? (
+    <ListGroup>
+      <ListRow label="Reading" chevron={false} onPress={go(() => onShelf("STARTED"))} />
+      <ListRow label="Will not read" chevron={false} onPress={go(() => onShelf("NOT_INTERESTED"))} />
+      <ListRow label="Already partway through? Set your page" onPress={go(() => router.push(`/book/${copy.bookId}`))} />
+    </ListGroup>
+  ) : (
+    <ListGroup>
+      <ListRow label="Want to read" chevron={false} onPress={go(() => onShelf("NOT_STARTED"))} />
+      <ListRow label="Reading" chevron={false} onPress={go(() => onShelf("STARTED"))} />
+      <ListRow label="Finished" accessibilityHint="Asks for your rating" onPress={go(() => addBook(book, "COMPLETED"))} />
+      <ListRow label="Audiobook, or partway through" onPress={go(() => addBook(book, "STARTED"))} />
+    </ListGroup>
+  );
 }
 
 const messageOf = (e: unknown, fallback: string) => (e instanceof ApiError ? e.message : fallback);

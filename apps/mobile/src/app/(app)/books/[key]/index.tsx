@@ -4,7 +4,6 @@ import { Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router
 import useSWR from "swr";
 import { Ellipsis } from "lucide-react-native";
 import { authorNames, isLinkableAuthor } from "@bookmark/shared/authors";
-import type { EarnMoment } from "@bookmark/shared/earnMoment";
 import { seriesPlaceLabel } from "@bookmark/shared/series";
 import type { TagAggregate } from "@bookmark/shared/workTags";
 import { AuthorNames } from "@/components/authors/AuthorNames";
@@ -22,13 +21,11 @@ import { ListGroup, ListRow } from "@/components/ui/ListGroup";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
-import { ApiError, api } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { authorPath } from "@/lib/authors";
 import { bookCirclesKey, bookPageKey, bookReviewsKey, bookSimilarKey, bookTagsKey, openBookPage, type BookCircle, type BookPage, type BookReviews } from "@/lib/bookPage";
-import { copyCoverLater, refreshAfterBookChange, saveBook } from "@/lib/books";
-import { addBook } from "@/lib/discover";
-import { celebrate } from "@/lib/earnMoment";
+import { addBook, shelveBook, type QuickShelf } from "@/lib/discover";
 import { goBack } from "@/lib/navigation";
 import type { FoundBook } from "@/lib/useBookSearch";
 import { useTheme } from "@/lib/theme";
@@ -78,21 +75,12 @@ export default function BookPageScreen() {
     else if (page) addBook(page.book, "NOT_STARTED", true);
   };
 
-  const toShelf = async (shelf: "STARTED" | "NOT_STARTED" | "NOT_INTERESTED") => {
+  const toShelf = async (shelf: QuickShelf) => {
     if (!page || busy) return;
     setBusy(true);
     setSaveError(null);
     try {
-      if (copy) {
-        await saveBook({ id: copy.bookId, action: shelf === "NOT_INTERESTED" ? "notInterested" : "start" });
-      } else {
-        const saved = await api.post<{ id: string; earnMoment?: EarnMoment | null }>("/api/books", {
-          title: page.book.title, author: page.book.author, pages: page.book.pages ?? undefined, coverImgSrc: page.book.coverUrl ?? "", workKey: page.book.workKey ?? undefined, status: shelf,
-        });
-        await refreshAfterBookChange();
-        celebrate(saved.earnMoment);
-        copyCoverLater(saved.id);
-      }
+      await shelveBook(page.book, copy, shelf);
     } catch (e) {
       setSaveError(e instanceof ApiError ? e.message : "Couldn't save that. Check your connection and try again.");
     } finally {

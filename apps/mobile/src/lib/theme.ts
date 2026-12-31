@@ -48,6 +48,8 @@ export const fonts = {
   displayItalic: "Literata_400Regular_Italic",
   // The landing page's face, for the titles on the way in (welcome to onboarding). Inside the app it's Literata.
   poster: "YoungSerif_400Regular",
+  // Handwriting, only for the themes on a blind book's brown paper.
+  pen: "CoveredByYourGrace_400Regular",
   sans: "Inter_400Regular",
   sansMedium: "Inter_500Medium",
   sansSemibold: "Inter_600SemiBold",
