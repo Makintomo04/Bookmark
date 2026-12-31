@@ -8,6 +8,9 @@ import { bookHref } from '@/lib/workKey'
 import type { Mate } from '@/lib/placeSlider'
 import type { SharedCircle } from '@/lib/sharedCircles'
 import { discoverBookOf } from '@/lib/openLibrary'
+import type { LatelyExtras } from '@/lib/latelyExtras'
+import { extrasFor } from '@/lib/latelyTiles'
+import type { Opening } from '@/lib/openingLine'
 import useBooks from '@/app/hooks/useBooks'
 import useFavourite from '@/app/hooks/useFavourite'
 import useReadingCircles, { type CircleMark } from '@/app/hooks/useReadingCircles'
@@ -17,10 +20,11 @@ import { useToggleFavourite } from '../cards/BookActions'
 import ShelfMenuItems from '../books/ShelfMenuItems'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu'
 import { removeBookWithUndo } from '../books/removeBookWithUndo'
-import AddToShelfButton from '../discover/AddToShelfButton'
 import { BigTile, SmallTile, moreTilesClass, tileGridClass } from './BookTile'
 import PlaceSlider from './PlaceSlider'
 import SpotlightReview, { type SpotlightBook } from './SpotlightReview'
+import { AboutTile, CircleTile, FriendReviewTile, TileShelfButton, WantingTile } from './LatelyTiles'
+import Stars from './Stars'
 import UpdateSheet from './UpdateSheet'
 
 type StartAt = 'log' | 'rate'
@@ -153,29 +157,62 @@ interface LatelyProps {
   review: { book: SpotlightBook; href: string } | null
   // The reading circles you share with them, keyed by their book.
   shared: SharedCircle[]
+  // What their current book is about and has to do with you (lib/latelyExtras.ts); null when a review leads.
+  extras: LatelyExtras | null
+  // The last one they finished, if they've said when.
+  last: Opening['last']
 }
 
 // What someone else has been up to, on their profile: a review of theirs in the big tile and what they're reading in the
-// small ones, or with no review the book they're on in the big one. What they're reading, never how far they've got.
-export const Lately: FC<LatelyProps> = ({ name, books, finished, review, shared }) => {
+// small ones, or with no review the book they're on in the big one, and what it has to do with you wherever they've no
+// other book to show. What they're reading, never how far they've got, and nor is where a circle has got to said beside
+// their name, as it reads as theirs.
+export const Lately: FC<LatelyProps> = ({ name, books, finished, review, shared, extras, last }) => {
   const [all, setAll] = useState(false)
   const { circleOf, circlesFirst } = useReadingCircles(shared)
   const ordered = circlesFirst(books)
   const lead = review ? null : ordered[0]
   const others = review ? ordered : ordered.slice(1)
   if (!review && !lead) return null
-  const tile = (book: Book) => ({ book, circle: circleOf(book), reread: isRereading(book, finished) ? "They've read this book before" : undefined })
-  const add = (book: Book, size?: 'lg') => <AddToShelfButton book={discoverBookOf(book)} size={size} className={cn("relative z-10", !size && "border-[color:var(--tile-line)]")} />
+  const markOf = (book: Book) => { const circle = circleOf(book); return circle && { ...circle, label: '' } }
+  const tile = (book: Book) => ({ book, circle: markOf(book), reread: isRereading(book, finished) ? "They've read this book before" : undefined })
+  const add = (book: Book) => <TileShelfButton book={discoverBookOf(book)} />
   const small = others.slice(0, 2)
   const rest = others.slice(2)
+
+  const fill = lead && extras ? extrasFor(2 - small.length, {
+    circle: !!extras.circle,
+    next: !!extras.next,
+    review: !!extras.review,
+    // In a circle for it already, there's none to start.
+    wanting: extras.wanting.length > 0 && !circleOf(lead),
+    last: !!last && last.title !== lead.title,
+  }) : []
+  const beside = small.length + fill.length
+  const tall = beside === 1
+  const extra = (kind: (typeof fill)[number]) => {
+    if (!lead || !extras) return null
+    if (kind === 'circle') return <CircleTile key={kind} book={lead} circle={extras.circle!} tall={tall} />
+    if (kind === 'review') return <FriendReviewTile key={kind} book={lead} review={extras.review!} tall={tall} />
+    if (kind === 'wanting') return <WantingTile key={kind} book={lead} discover={discoverBookOf(lead)} wanting={extras.wanting} tall={tall} />
+    if (kind === 'next') {
+      const { series, book } = extras.next!
+      return <SmallTile key={kind} book={{ ...book, coverImage: book.coverUrl ?? "", cardColour: null }} over={`Next in ${series}`} pair={tall} wide><TileShelfButton book={book} /></SmallTile>
+    }
+    return <SmallTile key={kind} book={last!} over={<span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">Last finished{last!.rating ? <Stars value={last!.rating} size={13} /> : null}</span>} pair={tall} wide><TileShelfButton book={discoverBookOf(last!)} /></SmallTile>
+  }
+  const leadTile = lead && { ...tile(lead), circle: fill.includes('circle') ? undefined : markOf(lead), alone: beside === 0 }
   return (
     <>
-      <ul className={tileGridClass}>
-        {review ? <SpotlightReview name={name} book={review.book} href={review.href} alone={small.length === 0} />
-          : lead && <BigTile {...tile(lead)} alone={small.length === 0} over={<p className="mb-3 text-sm font-medium">{name} is reading</p>}>{add(lead, 'lg')}</BigTile>}
-        {small.map((book) => <SmallTile key={book.id} {...tile(book)} pair={small.length === 1}>{add(book)}</SmallTile>)}
+      <ul className={cn(tileGridClass, "cover-tiles dark")}>
+        {review ? <SpotlightReview name={name} book={review.book} href={review.href} alone={beside === 0} />
+          : leadTile && (extras?.about
+            ? <AboutTile {...leadTile} about={extras.about}>{add(leadTile.book)}</AboutTile>
+            : <BigTile {...leadTile}>{add(leadTile.book)}</BigTile>)}
+        {small.map((book) => <SmallTile key={book.id} {...tile(book)} pair={tall} wide={fill.length > 0}>{add(book)}</SmallTile>)}
+        {fill.map(extra)}
       </ul>
-      {all && rest.length > 0 && <ul className={moreTilesClass}>{rest.map((book) => <SmallTile key={book.id} {...tile(book)}>{add(book)}</SmallTile>)}</ul>}
+      {all && rest.length > 0 && <ul className={cn(moreTilesClass, "cover-tiles dark")}>{rest.map((book) => <SmallTile key={book.id} {...tile(book)}>{add(book)}</SmallTile>)}</ul>}
       {rest.length > 0 && <MoreButton hidden={rest.length} all={all} onAll={setAll} />}
     </>
   )

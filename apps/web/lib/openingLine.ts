@@ -99,12 +99,12 @@ export const headingFor = (name: string, rest: string) => {
 // As much of a review as the big tile has room for, ended at a sentence when there's one near the end, and otherwise
 // at a word.
 const QUOTE_MAX = 210;
-export function quoteOf(review: string): string {
+export function quoteOf(review: string, max = QUOTE_MAX): string {
   const said = review.trim().replace(/\s+/g, " ");
-  if (said.length <= QUOTE_MAX) return said;
-  const cut = said.slice(0, QUOTE_MAX);
+  if (said.length <= max) return said;
+  const cut = said.slice(0, max);
   const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
-  if (stop >= QUOTE_MAX * 0.5) return cut.slice(0, stop + 1);
+  if (stop >= max * 0.5) return cut.slice(0, stop + 1);
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.–-]+$/, "")}…`;
 }
 

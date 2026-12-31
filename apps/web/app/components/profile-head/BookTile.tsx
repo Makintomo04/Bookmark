@@ -21,7 +21,7 @@ export const tileGridClass = "grid grid-cols-2 gap-2.5 lg:auto-rows-[minmax(150p
 // Any past the first three, once asked for.
 export const moreTilesClass = "mt-2.5 grid grid-cols-2 gap-2.5 lg:mt-3 lg:auto-rows-[minmax(150px,auto)] lg:grid-cols-3 lg:gap-3 max-lg:[&>li:last-child:nth-child(odd)]:col-span-2"
 
-const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--tile-ink)]"
+export const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--tile-ink)]"
 // The outlined pill on a tile (Start, Want to read).
 export const tilePillClass = cn("relative z-10 inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[color:var(--tile-line)] px-[15px] text-[13px] font-medium transition hover:bg-[color:var(--tile-line)] disabled:cursor-default", focusRing)
 
@@ -51,7 +51,7 @@ export const StandingBook: FC<{ book: TileBook; percent?: number; className?: st
 }
 
 // The circle for this book and where it's got to, and whether they've read it before, after the author's name.
-const Marks: FC<{ title: string; circle?: CircleMark; reread?: string }> = ({ title, circle, reread }) => (
+export const Marks: FC<{ title: string; circle?: CircleMark; reread?: string }> = ({ title, circle, reread }) => (
   <>
     {circle && (
       <Link href={`/circles/${circle.id}`} aria-label={circle.label ? `Your reading circle for ${title}, ${circle.label}` : `Your reading circle for ${title}`}
@@ -75,7 +75,7 @@ interface TileProps {
   children?: ReactNode
 }
 
-const TitleLink: FC<{ book: TileBook; href?: string | null }> = ({ book, href }) => {
+export const TitleLink: FC<{ book: TileBook; href?: string | null }> = ({ book, href }) => {
   const openDetails = useBookDetailsModal((s) => s.onOpen)
   const className = cn("relative z-10 rounded-sm text-left underline-offset-4 hover:underline", focusRing)
   return href
@@ -110,23 +110,29 @@ export const BigTile: FC<BigTileProps> = ({ book, href, circle, reread, corner, 
 interface SmallTileProps extends TileProps {
   // The one beside the big tile when there are only two: across the page on a phone, and as tall as the big one from lg.
   pair?: boolean
+  // Across the page on a phone, like the tiles of words it's among (LatelyTiles), and its usual size from lg.
+  wide?: boolean
+  // A line above the title.
+  over?: ReactNode
 }
 
-export const SmallTile: FC<SmallTileProps> = ({ book, href, circle, reread, corner, children, pair = false }) => {
+export const SmallTile: FC<SmallTileProps> = ({ book, href, circle, reread, corner, children, pair = false, wide = false, over }) => {
   const openDetails = useBookDetailsModal((s) => s.onOpen)
   return (
     <li className={cn(
       "book-tile group/tile relative grid min-w-0 gap-3 rounded-xl p-3.5",
       // The cover over the words where two share a phone's width, and beside them with the room for it.
       pair ? "col-span-2 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-4 gap-y-2 lg:col-span-1 lg:row-span-2 lg:grid-cols-1 lg:grid-rows-[auto_auto_1fr] lg:gap-y-3 lg:p-5"
+        : wide ? "col-span-2 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-4 gap-y-2 lg:col-span-1 lg:p-[18px]"
         : "grid-cols-1 grid-rows-[auto_1fr_auto] md:grid-cols-[auto_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-4 md:gap-y-2",
     )}>
       <TileBack book={book} />
       <button type="button" tabIndex={-1} aria-hidden onClick={() => openDetails(discoverBookOf({ ...book, workKey: book.workKey ?? null }))}
-        className={cn("relative z-10 block w-[76px] self-start transition-transform duration-300 group-hover/tile:-translate-y-1 motion-reduce:transition-none md:w-20", pair ? "row-span-2 lg:row-span-1 lg:w-[104px]" : "md:row-span-2")}>
+        className={cn("relative z-10 block w-[76px] self-start transition-transform duration-300 group-hover/tile:-translate-y-1 motion-reduce:transition-none md:w-20", pair ? "row-span-2 lg:row-span-1 lg:w-[104px]" : wide ? "row-span-2" : "md:row-span-2")}>
         <BookCover book={book} variant="thumb" sizes="104px" small className="rounded shadow-[0_8px_18px_rgba(0,0,0,.35)]" />
       </button>
       <div className={cn("relative min-w-0", corner && "md:pr-7", corner && pair && "max-md:pr-7")}>
+        {over && <div className="mb-1.5 text-[13px] leading-[1.35]">{over}</div>}
         <h3 title={book.title} className="line-clamp-2 text-[15px] font-medium leading-[1.3] [overflow-wrap:anywhere] md:text-base md:leading-[1.3]"><TitleLink book={book} href={href} /></h3>
         <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
           <AuthorLink author={book.author} className="relative z-10 max-w-full truncate" linkClassName="hover:text-current" /><Marks title={book.title} circle={circle} reread={reread} />

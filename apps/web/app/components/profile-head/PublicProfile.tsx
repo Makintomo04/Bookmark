@@ -31,6 +31,7 @@ import { reviewedBooks } from '@/lib/reviewedBooks'
 import { headingFor, pickSpotlight, type Opening } from '@/lib/openingLine'
 import ProfileLinkRows from './ProfileLinkRows'
 import type { SharedCircle } from '@/lib/sharedCircles'
+import type { LatelyExtras } from '@/lib/latelyExtras'
 import ProfileLists from '../discover/ProfileLists'
 
 interface PublicProfileProps {
@@ -48,6 +49,8 @@ interface PublicProfileProps {
   goalMet?: boolean
   // The reading circles the viewer shares with them (lib/sharedCircles.ts), pinned first on their reading cards.
   sharedCircles?: SharedCircle[]
+  // What the book they're on is about, and has to do with the viewer (lib/latelyExtras.ts).
+  extras?: LatelyExtras | null
   // They have lists this viewer can see. Lists load in the browser, so the server says whether there are any.
   hasLists?: boolean
   // The viewer has just joined from this profile (?joined=1, JoinToFollow): welcome them and offer Follow.
@@ -61,7 +64,7 @@ const BANDS_AUTHORS = 8
 // and the profile's reading lists are client islands. The payload is already filtered for
 // this viewer (lib/publicProfile.ts): hidden shelves, reviews and counts never arrive. It carries the newest
 // of each shelf and of their reviews, and the counts; the rest loads when the viewer asks for it.
-const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, faces, layout = 'bands', opening, goalMet = false, sharedCircles = [], hasLists = true, justJoined = false }) => {
+const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, faces, layout = 'bands', opening, goalMet = false, sharedCircles = [], extras = null, hasLists = true, justJoined = false }) => {
   const bands = layout === 'bands'
   const name = readerName(profile)
   const { reviewCount, shelfCounts } = profile
@@ -133,7 +136,7 @@ const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, faces, layout 
         node: (
           <section aria-labelledby="public-lately">
             <h2 id="public-lately" className={cn(headingClass(), "mb-5")}>Lately</h2>
-            <Lately name={name} books={reading} finished={finished} shared={sharedCircles} review={spotlight && { book: spotlight, href: `${userHref}/reviews/${spotlight.id}` }} />
+            <Lately name={name} books={reading} finished={finished} shared={sharedCircles} extras={extras} last={opening.last} review={spotlight && { book: spotlight, href: `${userHref}/reviews/${spotlight.id}` }} />
           </section>
         ),
       }] : []),

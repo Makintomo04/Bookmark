@@ -17,10 +17,12 @@ import { profileLayoutOf } from '@/app/components/profile-head/Band'
 import { ownCircles, sharedCircles } from '@/lib/sharedCircles'
 import { findLists } from '@/lib/lists'
 import { ownCirclesKey, publicProfileKey } from '@/lib/profileKey'
-import { shelfReviewCount } from '@/lib/reviewedBooks'
+import { reviewedBooks, shelfReviewCount } from '@/lib/reviewedBooks'
 import { preloadShelf } from '@/lib/preloadShelf'
-import { openingOf } from '@/lib/openingLine'
+import { openingOf, pickSpotlight } from '@/lib/openingLine'
+import { latelyExtras } from '@/lib/latelyExtras'
 import { goalMet } from '@/lib/publicGoal'
+import { reportError } from '@/lib/reportError'
 
 interface PageProps {
   params: Promise<{ username: string }>
@@ -121,14 +123,21 @@ export default async function Page(props: PageProps) {
   } else {
     // A circle the viewer shares with them leads the opening line and their reading tiles.
     const shared = viewer && layout === 'bands' ? await sharedCircles(viewer.id, data.userId) : []
+    // Previews of their shelves and reviews, with the counts: the rest loads when the viewer asks for it.
+    const preview = serializeProfile(profilePreview(data.profile))
+    const opening = openingOf(data.profile.books, { first: shared.map((c) => c.bookId), hidden: !data.profile.readingShown })
+    // More about the book in their big tile, unless a review of theirs has it (PublicProfile picks the same one).
+    const lead = layout === 'bands' && !pickSpotlight(reviewedBooks(preview.books)) ? opening.reading[0] : null
+    // The page is still their profile without it.
+    const extras = lead ? await latelyExtras({ lead, reader: { id: data.userId, username: data.profile.username }, viewerId: viewer?.id ?? null, shared }).catch((e) => { reportError(e); return null }) : null
     content = (
       <PublicProfile
-        // Previews of their shelves and reviews, with the counts: the rest loads when the viewer asks for it.
-        profile={serializeProfile(profilePreview(data.profile))}
+        profile={preview}
         faces={faces}
         layout={layout}
         sharedCircles={shared}
-        opening={openingOf(data.profile.books, { first: shared.map((c) => c.bookId), hidden: !data.profile.readingShown })}
+        extras={extras}
+        opening={opening}
         // Only that they've met it, and only if they show it and what they've finished.
         goalMet={layout === 'bands' && data.privacy.showGoal && data.profile.finishedShown && await goalMet(data.userId)}
         hasLists={(await findLists({ owner: data.profile.username, limit: 1 }, viewer)).length > 0}
