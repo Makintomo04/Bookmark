@@ -20,6 +20,8 @@ import { GENRES, favouritesFirst, joinLabels } from '@/lib/genres'
 import { genrePicks, pickedGenres, type GenrePicks } from '@/lib/genrePicks'
 import { findLists, frontTableBooks, ListSummary } from '@/lib/lists'
 import { FRONT_TABLE_MIN } from '@/lib/frontTable'
+import { picksLayout, type PickSpan } from '@/lib/picksLayout'
+import { cn } from '@/lib/utils'
 import { ASK_QUERY_MAX } from '@/lib/askShelf'
 import { readerName } from '@/lib/profile'
 import { zoneOf } from '@/lib/jobs/common'
@@ -32,8 +34,12 @@ export const metadata: Metadata = {
 
 const COMMUNITY_SHOWN = 9
 
-// One large list and four beside it, then rows of four.
+// One large list and four beside it, then two rows of four. With fewer, they widen to fill the rows (lib/picksLayout.ts).
 const PICKS_SHOWN = 13
+
+const TABLET_SPAN = { 1: "", 2: "sm:col-span-2" }
+const WIDE_SPAN = { 3: "lg:col-span-3", 4: "lg:col-span-4", 6: "lg:col-span-6", 8: "lg:col-span-8", 12: "lg:col-span-12" }
+const spanClass = ({ tablet, wide }: PickSpan) => cn(TABLET_SPAN[tablet], WIDE_SPAN[wide])
 
 // Who the front table's list is from, or what the team called it when they featured it.
 const bylineOf = (list: ListSummary) =>
@@ -77,16 +83,19 @@ const GenreTable = async ({ picks, list }: { picks: Promise<GenrePicks | null>, 
 const BookmarkPicks = ({ lists, featured }: { lists: ListSummary[], featured?: ListSummary }) => {
   const [lead, ...more] = lists.slice(0, PICKS_SHOWN)
   if (!lead) return null
+  const layout = picksLayout(more.length + 1)
   return (
     <section aria-labelledby="picks-heading">
       <h2 id="picks-heading" className={discoverHeadingClass}>Bookmark Picks</h2>
       {/* The team can feature a reader's list too. */}
       <p className="mt-1 text-sm text-muted-foreground">Lists put together {lead.isPick ? "" : "or chosen "}by the Bookmark team.</p>
       {/* On phones the rest scroll sideways under the large one; with room, they fill in around it. */}
-      <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <ListStrip list={lead} lead label={lead.id === featured?.id ? lead.featuredLabel : null} className="sm:col-span-2 lg:row-span-2" />
+      <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-12">
+        <ListStrip list={lead} lead label={lead.id === featured?.id ? lead.featuredLabel : null} className={cn(spanClass(layout.lead), layout.lead.rows === 2 && "lg:row-span-2", layout.pair && "self-start")} />
         <div className="scrollbar-none -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-1 scroll-px-4 sm:contents">
-          {more.map((list) => <ListStrip key={list.id} list={list} className="w-56 shrink-0 snap-start sm:w-auto" />)}
+          {more.map((list, i) => (
+            <ListStrip key={list.id} list={list} lead={layout.pair} className={cn("shrink-0 snap-start sm:w-auto", layout.pair ? "w-full self-start" : "w-56", spanClass(layout.rest[i]))} />
+          ))}
         </div>
       </div>
     </section>
