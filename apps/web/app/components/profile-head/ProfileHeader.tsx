@@ -2,19 +2,23 @@ import { FC, ReactNode } from 'react'
 import { BLEED } from '../Container'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ChevronRight, Crown, Link2 } from 'lucide-react'
+import { Crown, Link2, UserPlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { FollowListKind } from '@/lib/follows'
-import { bannerTintCss, uploadedBanner } from '@/lib/banners'
+import type { FollowFace, FollowListKind } from '@/lib/follows'
+import { uploadedBanner } from '@/lib/banners'
+import type { Opening } from '@/lib/openingLine'
 import type { SupporterBadgeKind } from '@/lib/supporter'
 import type { StaffBadgeKind } from '@/lib/staffBadge'
 import { profileLinkLabel, readerName } from '@/lib/profile'
-import TierAvatar from './TierAvatar'
+import MemberAvatar from '../buddy-reads/MemberAvatar'
+import { IDENTITY_GRID, IDENTITY_TOP } from './Band'
+import OpeningLine from './OpeningLine'
+import ProfilePhoto from './ProfilePhoto'
 import StaffSeal from './StaffSeal'
 import FollowListStat from './FollowListStat'
 
 // No "use client": the public profile renders this on the server. Only the owner's
-// view, itself a client component, passes onAvatarClick.
+// view, itself a client component, passes onAvatarClick and onAddPhoto.
 
 export interface ProfileStat {
   // null shows the label alone (the owner's view of counts they've hidden).
@@ -23,17 +27,23 @@ export interface ProfileStat {
   href?: string
   // Opens this profile's follower or following list.
   followList?: { username: string; kind: FollowListKind }
+  // The newest few of them, before the count (lib/follows.ts followFaces).
+  faces?: FollowFace[]
 }
 
 interface ProfileHeaderProps {
   username: string
-  // Heads the profile when set, with @username under it; otherwise the username heads it.
+  // Who the opening line names when set; otherwise it's the username. The handle is under the photo either way.
   displayName?: string | null
+  // What the opening line is about (lib/openingLine.ts).
+  opening: Opening
+  // Your own profile.
+  own?: boolean
   bio?: string | null
   // Their links (TikTok, a newsletter…), as chips under the bio.
   links?: string[]
   image?: string | null
-  // Their uploaded picture, if any. Anything else (empty, an old "preset:<id>") gets the strip of their colour.
+  // Their uploaded picture, if any. Anything else (empty, an old "preset:<id>") is no banner at all.
   banner?: string | null
   colour?: string | null
   stats: ProfileStat[]
@@ -42,6 +52,9 @@ interface ProfileHeaderProps {
   share?: ReactNode
   children?: ReactNode
   onAvatarClick?: () => void
+  // Your own, with no picture yet.
+  onAddPhoto?: () => void
+  // For the photo's frame only (ProfilePhoto): the header never says how many books someone has read.
   booksRead: number
   // A Bookmark Plus account: says so, in words, after the handle.
   supporter?: boolean
@@ -53,8 +66,6 @@ interface ProfileHeaderProps {
   staffBadge?: StaffBadgeKind | null
   // The first authors they follow, under the bio.
   follows?: { name: string; slug: string }[]
-  // Your own profile: with no followed authors, a line pointing you to some instead of nothing.
-  followsPrompt?: boolean
 }
 
 // How many followed authors the line under the bio names before "and N more".
@@ -67,7 +78,7 @@ const FollowsLine: FC<{ authors: { name: string; slug: string }[] }> = ({ author
   const rest = authors.length - named.length
   const linkClass = "text-foreground hover:underline underline-offset-2"
   return (
-    <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+    <p className="max-w-xl text-sm text-muted-foreground">
       Follows{" "}
       {named.map((a, i) => (
         <span key={a.slug}>
@@ -75,7 +86,7 @@ const FollowsLine: FC<{ authors: { name: string; slug: string }[] }> = ({ author
           <Link href={`/authors/${encodeURIComponent(a.slug)}`} className={linkClass}>{a.name}</Link>
         </span>
       ))}
-      {rest > 0 && <> and <a href="#profile-authors" className={linkClass}>{rest} more</a></>}
+      {rest > 0 && <> <span className="whitespace-nowrap">and <a href="#profile-authors" className={linkClass}>{rest} more</a></span></>}
     </p>
   )
 }
@@ -103,12 +114,19 @@ export const primaryButtonClass = "inline-flex items-center justify-center gap-2
 export const secondaryButtonClass = "inline-flex items-center justify-center gap-2 h-11 pointer-fine:h-9 px-4 rounded-md text-sm font-medium border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
 
 const Stat: FC<{ stat: ProfileStat }> = ({ stat }) => {
+  const faces = stat.faces ?? []
   const content = (
     <>
-      {stat.value !== null && <><span className="font-medium text-foreground tabular-nums">{stat.value}</span> </>}{stat.label}
+      {/* Three on a phone, so followers and following stay on one line. */}
+      {faces.length > 0 && (
+        <span aria-hidden className="flex shrink-0 -space-x-[7px]">
+          {faces.map((face, i) => <MemberAvatar key={i} {...face} size={26} className={cn("rounded-full ring-2 ring-background", i > 2 && "max-sm:hidden")} />)}
+        </span>
+      )}
+      <span>{stat.value !== null && <><span className="font-medium text-foreground tabular-nums">{stat.value}</span> </>}{stat.label}</span>
     </>
   )
-  const className = "text-sm text-muted-foreground whitespace-nowrap"
+  const className = "inline-flex min-h-8 items-center gap-2 whitespace-nowrap rounded-full text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
   if (stat.href) return <Link href={stat.href} className={cn(className, "hover:text-foreground transition")}>{content}</Link>
   if (stat.followList) return <FollowListStat {...stat.followList} className={cn(className, "hover:text-foreground transition")}>{content}</FollowListStat>
   return <span className={className}>{content}</span>
@@ -117,10 +135,10 @@ const Stat: FC<{ stat: ProfileStat }> = ({ stat }) => {
 // A reader's links, labelled by where they go. They lead off Bookmark, so they open in a new tab and
 // carry no endorsement (nofollow ugc); `me` lets sites that check it verify the profile.
 const ProfileLinks: FC<{ links: string[] }> = ({ links }) => (
-  <ul aria-label="Links" className="mt-3 flex flex-wrap gap-2">
+  <ul aria-label="Links" className="flex flex-wrap gap-2">
     {links.map((link) => (
       <li key={link}>
-        <a href={link} target="_blank" rel="me nofollow ugc noopener noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-neutral-100 px-3 text-sm font-medium text-foreground transition hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-neutral-800 dark:hover:bg-neutral-700">
+        <a href={link} target="_blank" rel="me nofollow ugc noopener noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground/10 px-3 text-sm font-medium text-foreground transition hover:bg-foreground/[.16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Link2 size={14} aria-hidden /> {profileLinkLabel(link)}
         </a>
       </li>
@@ -128,100 +146,86 @@ const ProfileLinks: FC<{ links: string[] }> = ({ links }) => (
   </ul>
 )
 
-const DEFAULT_COLOUR = "#F13C3C"
+// How far the header rides up over an uploaded banner at each width, and how far the sentence then sits down from the
+// top of the photo, clear of the picture's brightest part.
+const OVER_BANNER = "-mt-[74px] md:-mt-[134px] lg:-mt-[198px]"
+const UNDER_PICTURE = "md:pt-7 lg:pt-10"
 
-// Every profile has a banner (BOO-99): their picture, or a strip of their colour mixed well into the page, so
-// the covers stay the brightest thing on it. The avatar rides up over it and the name sits underneath. `compact`
-// keeps it shorter on a wide screen, so the books start higher.
-export const ProfileBanner: FC<{ banner?: string | null; colour?: string | null; compact?: boolean }> = ({ banner, colour, compact = false }) => {
-  const accent = colour || DEFAULT_COLOUR
+// Their uploaded picture, fading into the page from halfway down (BOO-118). Profiles without one have no banner at
+// all: the opening line and the light behind it (ProfileGlow) are the top of the page.
+export const ProfileBanner: FC<{ banner?: string | null }> = ({ banner }) => {
   const upload = uploadedBanner(banner)
-  return (
-    <div className={cn("relative h-24 sm:h-44 overflow-hidden sm:rounded-2xl", compact && "lg:h-32", BLEED)} style={{ background: upload ? accent : bannerTintCss(accent) }}>
-      {upload && <Image src={upload} alt="" fill priority sizes="(min-width: 1280px) 1200px, 100vw" className="object-cover" />}
+  return upload && (
+    <div className={cn("profile-banner-fade relative h-[236px] overflow-hidden sm:rounded-t-2xl md:h-[310px] lg:h-[400px]", BLEED)}>
+      <Image src={upload} alt="" fill priority sizes="(min-width: 1280px) 1200px, 100vw" className="object-cover" />
     </div>
   )
 }
 
-// Who they are: the photo over the banner, the name, handle, bio, links and counts, then the buttons. `children`
-// come last (your reading goal).
-export const ProfileIdentity: FC<Omit<ProfileHeaderProps, 'banner'>> = ({ username, displayName, bio, links, image, colour, stats, actions, share, children, onAvatarClick, booksRead, supporter, founding, badge, staffBadge, follows, followsPrompt = false }) => {
-  const accent = colour || DEFAULT_COLOUR
+// A bio up to this long sits beside the photo on a phone, set larger; past it, it has the page's width under the
+// sentence.
+const SHORT_BIO = 70
+
+// Who they are (BOO-118): a big photo on the left with their handle under it, and beside it the opening line, their
+// bio, links, who follows whom, and the buttons. On a phone the photo comes first, with the handle and a short bio
+// beside it. `children` come last.
+export const ProfileIdentity: FC<ProfileHeaderProps> = ({ username, displayName, opening, own = false, bio, links, image, banner, colour, stats, actions, share, children, onAvatarClick, onAddPhoto, booksRead, supporter, founding, badge, staffBadge, follows }) => {
   const badgeKind: SupporterBadgeKind | null = badge ?? (supporter ? (founding ? "founding" : "supporter") : null)
   const name = readerName({ username, displayName })
-  const split = name.lastIndexOf(" ") + 1
-  const leadingWords = name.slice(0, split)
-  const lastWord = name.slice(split)
-  // A rounded square for a Plus supporter (the badge beside the handle says so too), a circle for everyone else,
-  // in the full frame from before BOO-97: an edge of the page lifts it off the banner, then a band of their tier's
-  // metal.
-  const plus = !!badgeKind
-  const avatar = (
-    <TierAvatar image={image} username={username} colour={accent} alt={`${name}'s avatar`} booksRead={booksRead} square={plus} className="size-20 sm:size-28" />
-  )
-  const avatarButton = onAvatarClick ? (
-    <button type="button" onClick={onAvatarClick} aria-label="View profile picture" className={cn("block shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", plus ? "rounded-[32px]" : "rounded-full")}>
-      {avatar}
-    </button>
-  ) : avatar
-  const nameBlock = (
-    <div className="min-w-0">
-      <h1 className="page-title break-words">
-        {/* The seal is held to the name's last word, or a line break can fall before it and leave it alone on the
-            next line. A very long last word (a 30-letter username) is left free to break instead. */}
-        {staffBadge && lastWord.length <= 14 ? (
-          <>{leadingWords}<span className="whitespace-nowrap">{lastWord}<StaffSeal kind={staffBadge} name={name} size={22} className="ml-2 align-[-2px]" /></span></>
-        ) : (
-          <>{name}{staffBadge && <StaffSeal kind={staffBadge} name={name} size={22} className="ml-2 align-[-2px]" />}</>
-        )}
-      </h1>
-      {/* Under the name: the handle (it's the /u/ address and how friends find them) and the Plus badge. */}
-      {(displayName || badgeKind) && (
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          {displayName && <span className="break-all">@{username}</span>}
-          {badgeKind && <SupporterBadge kind={badgeKind} />}
-        </p>
-      )}
-    </div>
-  )
+  const over = !!uploadedBanner(banner)
+  const short = !!bio && bio.length <= SHORT_BIO
+  // Someone nobody follows yet, and who follows nobody, has no counts to show: yours offers people to find instead.
+  // Counts you've hidden (null) still link to the lists.
+  const counts = stats.filter((stat) => stat.value !== 0)
 
   return (
-    <header data-identity className="min-w-0 sm:max-w-md lg:max-w-none">
-      <div className="relative -mt-10 sm:-mt-14 w-fit">{avatarButton}</div>
-      <div className="mt-3">{nameBlock}</div>
-
-      {bio && <p className="mt-4 max-w-xl text-sm text-foreground/80">{bio}</p>}
-      {links && links.length > 0 && <ProfileLinks links={links} />}
-      {/* One line of counts, told apart by the space between them. */}
-      {stats.length > 0 && (
-        <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-          {stats.map((stat) => <Stat key={stat.label} stat={stat} />)}
-        </p>
-      )}
-      {follows && follows.length > 0 && <FollowsLine authors={follows} />}
-      {follows && follows.length === 0 && followsPrompt && (
-        <Link href="/discover" className="mt-2 inline-flex items-center gap-0.5 text-sm text-muted-foreground hover:text-foreground">
-          Follow authors you love<ChevronRight size={14} aria-hidden />
-        </Link>
-      )}
-      {/* The first button takes the width (Edit profile, Follow); the share icon and the menu sit after it. */}
-      {(actions || share) && (
-        <div className="mt-5 flex min-w-0 items-center gap-2 [&>*:first-child]:flex-1">
-          {actions}{share}
+    <header data-identity className={cn("relative", IDENTITY_GRID, over ? OVER_BANNER : IDENTITY_TOP)}>
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-4 md:grid-cols-1 md:content-start md:gap-[18px]">
+        <ProfilePhoto image={image} name={name} colour={colour} booksRead={booksRead} square={!!badgeKind} onOpen={onAvatarClick} onAdd={onAddPhoto} />
+        <div className="min-w-0">
+          {/* The handle is the /u/ address and how friends find them; the seal and the Plus badge go with it. */}
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-muted-foreground">
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              {staffBadge && <StaffSeal kind={staffBadge} name={name} size={20} className="shrink-0" />}
+              <span className={cn("min-w-0 break-all", username.length > 20 ? "text-[12.5px] md:text-sm" : "text-sm")}>@{username}</span>
+            </span>
+            {badgeKind && <SupporterBadge kind={badgeKind} />}
+          </p>
+          {short && <p className="mt-2 font-display text-lg leading-[1.35] [overflow-wrap:anywhere] md:hidden">{bio}</p>}
         </div>
-      )}
+      </div>
 
-      {children}
+      <div className={cn("grid min-w-0 content-start gap-[18px] md:self-center lg:gap-5", over && UNDER_PICTURE)}>
+        <OpeningLine name={name} opening={opening} own={own} />
+        {bio && (
+          <p className={cn("max-w-[680px] font-display [overflow-wrap:anywhere] [text-wrap:pretty]", short ? "hidden text-xl leading-[1.4] md:block lg:text-2xl" : "text-[17px] leading-normal lg:text-[19px]")}>{bio}</p>
+        )}
+        {links && links.length > 0 && <ProfileLinks links={links} />}
+        {follows && follows.length > 0 && <FollowsLine authors={follows} />}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3.5 lg:gap-x-7 lg:pt-1">
+          {counts.length > 0
+            ? <p className="flex flex-wrap items-center gap-x-4 gap-y-1 lg:gap-x-6">{counts.map((stat) => <Stat key={stat.label} stat={stat} />)}</p>
+            : own && (
+              <Link href="/discover?find=people" className={cn(secondaryButtonClass, "rounded-full")}><UserPlus size={15} aria-hidden />Find friends</Link>
+            )}
+          {/* The first button takes the width on a phone (Edit profile, Follow); the menu and the share icon come after. */}
+          {(actions || share) && (
+            <div className="flex min-w-[min(100%,200px)] flex-1 items-center gap-2 md:flex-none [&>*:first-child]:flex-1 md:[&>*:first-child]:w-52 md:[&>*:first-child]:flex-none">
+              {actions}{share}
+            </div>
+          )}
+        </div>
+        {children}
+      </div>
     </header>
   )
 }
 
-// The banner and the header under it, on their own: the classic layout, where the rest of the page follows. The
-// profile itself places the two apart, with their books beside the header (ProfileHead, PublicProfile).
-const ProfileHeader: FC<ProfileHeaderProps> = ({ banner, ...identity }) => (
+// The banner, if they uploaded one, and the header over it.
+const ProfileHeader: FC<ProfileHeaderProps> = (props) => (
   <div>
-    <ProfileBanner banner={banner} colour={identity.colour} />
-    <ProfileIdentity {...identity} />
+    <ProfileBanner banner={props.banner} />
+    <ProfileIdentity {...props} />
   </div>
 )
 

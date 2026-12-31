@@ -1,11 +1,11 @@
-// Profile banners after BOO-99: every profile has one, an uploaded picture or a strip of the reader's colour.
+// Profile banners: an uploaded picture, or on the phone app a strip of the reader's colour (BOO-99, BOO-118).
 // Old pattern values ("preset:<id>") stay storable, since they're in the database and older app builds still send
-// them, but they read as no upload and get the strip.
+// them, but they read as no upload.
 //
 //   node --import ./scripts/test/register.mjs --test scripts/test/banners.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BANNER_TINT, bannerTint, bannerTintCss, isStorableBanner, uploadedBanner } from "@/lib/banners";
+import { BANNER_TINT, bannerTint, isStorableBanner, uploadedBanner } from "@/lib/banners";
 import { mixColour } from "@/lib/colour";
 
 const PICTURE = "https://utfs.io/f/abc.jpg";
@@ -27,6 +27,4 @@ test("the strip is the reader's colour mixed into the page, as CSS color-mix doe
   assert.equal(bannerTint("#D92D2D", "#ffffff"), mixColour("#ffffff", "#D92D2D", BANNER_TINT));
   // A bad colour leaves the page colour alone rather than drawing garbage.
   assert.equal(bannerTint("not a colour", "#141a21"), "#141a21");
-  // The web's CSS uses the same share of the colour.
-  assert.match(bannerTintCss("#D92D2D"), new RegExp(`#D92D2D ${BANNER_TINT * 100}%`));
 })

@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 import type { Book } from '@prisma/client'
 import { cn } from '@/lib/utils'
 import { Status } from '@/lib/bookStatus'
+import { headingClass } from '../profile-head/SectionHeading'
 
 const time = (date: Date | string | null) => (date ? new Date(date).getTime() : 0)
 const normalize = (s: string) => s.trim().toLowerCase()
@@ -65,13 +66,14 @@ export const SeeAllLink: FC<{ href?: string; onClick?: () => void }> = ({ href, 
 // A titled section of a profile or shelf page. Given `collapsed` and `onToggle` (your own profile, from
 // useCollapsedSections) the heading folds the body away and the chevron says so; the count stays, so a
 // folded shelf still says what's in it. The action ("See all", select all) belongs to the body and goes
-// with it.
-export const ShelfSection: FC<{ id: string; title: string; count: number; action?: ReactNode; collapsed?: boolean; onToggle?: () => void; children: ReactNode }> = ({ id, title, count, action, collapsed, onToggle, children }) => {
+// with it. `display`: the title in the display serif, as the sections of a profile have it (SectionHeading).
+export const ShelfSection: FC<{ id: string; title: string; count: number; action?: ReactNode; collapsed?: boolean; onToggle?: () => void; display?: boolean; children: ReactNode }> = ({ id, title, count, action, collapsed, onToggle, display = false, children }) => {
   const collapsible = collapsed !== undefined && !!onToggle
   const heading = (
     <>
-      {title}
-      <span className="text-sm font-normal text-muted-foreground tabular-nums">{count}</span>
+      {display ? <span className={headingClass(true)}>{title}</span> : title}
+      {/* On a profile, nothing is no number to put beside a title. */}
+      {!(display && count === 0) && <span className={cn("font-normal text-muted-foreground tabular-nums", display ? "text-[15px]" : "text-sm")}>{count}</span>}
     </>
   )
   return (

@@ -1,8 +1,9 @@
 import { FC } from 'react'
 import { Book } from '@prisma/client'
 import type { SerializedPreview } from '@/lib/publicProfile'
+import type { FollowFaces } from '@/lib/follows'
 import { readerName } from '@/lib/profile'
-import ProfileHeader, { ProfileBanner, ProfileIdentity, type ProfileStat } from './ProfileHeader'
+import ProfileHeader, { type ProfileStat } from './ProfileHeader'
 import ProfileSections from './ProfileSections'
 import FollowButton from './FollowButton'
 import JoinToFollow from './JoinToFollow'
@@ -18,11 +19,18 @@ import ProfileShowcase from './ProfileShowcase'
 import { shelfPageHref } from '@/lib/shelfFilter'
 import ProfileAuthors from './ProfileAuthors'
 import PublicShelves from './PublicShelves'
-import { BANDS_REVIEWS, THEIR_GRID, type ProfileLayout } from './Band'
-import ContinueReading from './ContinueReading'
+import { BANDS_REVIEWS, FULL, LOW_MAIN, LOW_SIDE, PROFILE_GRID, SIDE, WIDE, type ProfileLayout } from './Band'
+import { Lately } from './ContinueReading'
+import { ProfileGlow } from './CoverWash'
+import FavouritesShelf from './FavouritesShelf'
+import { WantList } from './NextLists'
+import { TheirYear } from './YearSoFar'
+import { headingClass } from './SectionHeading'
+import { uploadedBanner } from '@/lib/banners'
+import { reviewedBooks } from '@/lib/reviewedBooks'
+import { headingFor, pickSpotlight, type Opening } from '@/lib/openingLine'
 import ProfileLinkRows from './ProfileLinkRows'
 import type { SharedCircle } from '@/lib/sharedCircles'
-import FavouritesRow from './FavouritesRow'
 import ProfileLists from '../discover/ProfileLists'
 
 interface PublicProfileProps {
@@ -31,7 +39,13 @@ interface PublicProfileProps {
   // null when signed out.
   // followsYou: they follow the viewer, so the button can say "Follow back" or "Friends" (lib/followRules.ts).
   viewer: { isFollowing: boolean; requested: boolean; needsApproval: boolean; followsYou: boolean } | null
+  // The newest few of who follows them and who they follow; null when they hide the counts (lib/follows.ts).
+  faces?: FollowFaces | null
   layout?: ProfileLayout
+  // What their opening line says (lib/openingLine.ts), worked out from every book this viewer may see.
+  opening: Opening
+  // They've met this year's goal, and show it (lib/publicGoal.ts).
+  goalMet?: boolean
   // The reading circles the viewer shares with them (lib/sharedCircles.ts), pinned first on their reading cards.
   sharedCircles?: SharedCircle[]
   // They have lists this viewer can see. Lists load in the browser, so the server says whether there are any.
@@ -47,7 +61,7 @@ const BANDS_AUTHORS = 8
 // and the profile's reading lists are client islands. The payload is already filtered for
 // this viewer (lib/publicProfile.ts): hidden shelves, reviews and counts never arrive. It carries the newest
 // of each shelf and of their reviews, and the counts; the rest loads when the viewer asks for it.
-const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, layout = 'bands', sharedCircles = [], hasLists = true, justJoined = false }) => {
+const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, faces, layout = 'bands', opening, goalMet = false, sharedCircles = [], hasLists = true, justJoined = false }) => {
   const bands = layout === 'bands'
   const name = readerName(profile)
   const { reviewCount, shelfCounts } = profile
@@ -61,9 +75,6 @@ const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, layout = 'band
   ) : (
     <PublicShelves username={profile.username} wantToRead={wantToRead} finished={finished} counts={shelfCounts} accentColour={profile.favColour} />
   )
-  // Re-reads sit under Currently reading but still count as read.
-  const completedCount = profile.booksRead
-
   // Signed out, the same Follow button, which asks them to join (JoinToFollow).
   const actions = viewer ? (
     <>
@@ -74,14 +85,17 @@ const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, layout = 'band
 
   // Counts come as null when the reader hides them (calm social).
   const followStats: ProfileStat[] = profile.followerCount === null || profile.followingCount === null ? [] : [
-    { value: profile.followerCount, label: profile.followerCount === 1 ? "follower" : "followers", followList: { username: profile.username, kind: "followers" } },
-    { value: profile.followingCount, label: "following", followList: { username: profile.username, kind: "following" } },
+    { value: profile.followerCount, label: profile.followerCount === 1 ? "follower" : "followers", followList: { username: profile.username, kind: "followers" }, faces: faces?.followers },
+    { value: profile.followingCount, label: "following", followList: { username: profile.username, kind: "following" }, faces: faces?.following },
   ]
 
   const header = {
     username: profile.username,
     displayName: profile.displayName,
-    booksRead: completedCount,
+    opening,
+    banner: profile.banner,
+    follows: profile.followedAuthors,
+    booksRead: profile.booksRead,
     bio: profile.bio,
     links: profile.profileLinks,
     image: profile.image,
@@ -92,71 +106,76 @@ const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, layout = 'band
     staffBadge: profile.staffBadge,
     share: <ShareProfileButton username={profile.username} />,
     actions,
-    stats: [
-      ...(profile.finishedShown === false ? [] : [{ value: completedCount, label: completedCount === 1 ? "book read" : "books read" }]),
-      // Only reviews this viewer may read arrive, so none (or all hidden) leaves the stat out.
-      ...followStats,
-    ],
+    // Never how many they've read, which isn't what a profile is for (BOO-118); their shelf has it.
+    stats: followStats,
     children: viewer && justJoined && !viewer.isFollowing ? <WelcomeBack username={profile.username} name={name} /> : null,
   }
+
+  const glow = <ProfileGlow book={opening.reading[0] ?? opening.waiting[0] ?? opening.last} quiet={!!uploadedBanner(profile.banner)} />
 
   if (bands) {
     const userHref = `/u/${encodeURIComponent(profile.username)}`
     const hasFavourites = favourites.length > 0
-    const top = hasFavourites || reading.length > 0
-    // Two columns from lg up, each as long as it needs to be: who they are, then their reviews, lists and authors; and
-    // beside it their favourites, as they say most about who this reader is, what they're reading (a circle you share
-    // first) and their shelves. With neither favourites nor anything on the go, the shelves start at the top.
-    // From md their favourites are beside the header; on a phone they come straight after it.
+    const hasWant = wantToRead.length > 0
+    // The review that leads (Lately), if one of their newest is worth leading with. It isn't listed again below.
+    const spotlight = pickSpotlight(reviewedBooks(profile.books))
+    const lately = !!spotlight || reading.length > 0
+    const moreReviews = reviewCount - (spotlight ? 1 : 0)
+    // With nothing but the link to their achievements to go beside it, the shelf has the page's width.
+    const beside = moreReviews > 0 || hasLists || profile.followedAuthors.length > 0
+    // On a phone their favourites come straight after the header, as they say most about who this reader is. Wider,
+    // what they've been up to has the page's width first, then their favourites beside what they want to read.
     const sections = [
-      { key: "identity", className: cn("md:row-start-1 lg:col-span-4", !hasFavourites && "md:max-lg:col-span-2"), node: <ProfileIdentity {...header} /> },
-      ...(top ? [{
-        key: "top",
-        className: "md:max-lg:contents lg:col-span-8 lg:col-start-5 lg:row-start-1 lg:row-end-3 lg:mt-11",
+      { key: "identity", className: "lg:col-span-12", node: <ProfileHeader {...header} /> },
+      ...(lately ? [{
+        key: "lately",
+        className: FULL,
         node: (
-          <>
-            {hasFavourites && (
-              <div className="mt-10 min-w-0 md:col-start-2 md:row-start-1 md:mt-11 lg:mt-0">
-                <FavouritesRow books={favourites} href={`${userHref}/favourites`} readOnly half />
-              </div>
-            )}
-            {reading.length > 0 && (
-              <section aria-labelledby="public-now" className="mt-10 min-w-0 md:col-span-2 md:row-start-2 lg:first:mt-0">
-                <h2 id="public-now" className="mb-4 flex min-h-10 items-center gap-2 text-lg font-semibold">
-                  Reading now <span className="text-sm font-normal text-muted-foreground tabular-nums">{reading.length}</span>
-                </h2>
-                <ContinueReading books={reading} finished={finished} accentColour={profile.favColour} readOnly oneLineOnPhone shared={sharedCircles} />
-              </section>
-            )}
-          </>
+          <section aria-labelledby="public-lately">
+            <h2 id="public-lately" className={cn(headingClass(), "mb-5")}>Lately</h2>
+            <Lately name={name} books={reading} finished={finished} shared={sharedCircles} review={spotlight && { book: spotlight, href: `${userHref}/reviews/${spotlight.id}` }} />
+          </section>
         ),
       }] : []),
-      { key: "shelf", className: cn("mt-10 md:col-span-2 md:row-start-4 lg:col-span-8 lg:col-start-5", top ? "lg:row-start-3" : "lg:row-start-1 lg:row-end-4 lg:mt-11"), node: shelves },
+      // Either of these alone has the whole row.
+      ...(hasFavourites ? [{ key: "favourites", className: hasWant ? WIDE : FULL, node: <FavouritesShelf books={favourites} href={`${userHref}/favourites`} long={!hasWant} /> }] : []),
+      ...(hasWant ? [{ key: "want", className: hasFavourites ? SIDE : FULL, node: <WantList books={wantToRead} count={shelfCounts.want} href={shelfPageHref(profile.username, "want")} wide={!hasFavourites} /> }] : []),
+      ...(profile.year.count > 0 ? [{ key: "year", className: FULL, node: <TheirYear name={name} year={profile.year} goalMet={goalMet} href={shelfPageHref(profile.username, "finished")} /> }] : []),
       {
         key: "more",
-        className: "mt-10 flex flex-col gap-10 md:col-span-2 md:row-start-3 lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:row-end-4",
+        className: cn(beside ? LOW_SIDE : FULL, "flex flex-col gap-12 lg:gap-14"),
         node: (
           <>
-            {reviewCount > 0 && <ProfileReviews books={profile.books} total={reviewCount} accentColour={profile.favColour} first={BANDS_REVIEWS} href={`${userHref}/reviews`} />}
+            {moreReviews > 0 && <ProfileReviews books={profile.books.filter((b) => b.id !== spotlight?.id)} title={spotlight ? "More reviews" : "Reviews"} total={moreReviews} accentColour={profile.favColour} first={BANDS_REVIEWS} href={`${userHref}/reviews`} display />}
             {hasLists && <div className="min-w-0 empty:hidden"><ProfileLists username={profile.username} isSelf={false} column /></div>}
             <div className="empty:hidden"><ProfileAuthors authors={profile.followedAuthors} cap={BANDS_AUTHORS} /></div>
-            <ProfileLinkRows rows={[{ label: "Achievements", href: achievementsHref, count: profile.achievements.length }]} />
+            <ProfileLinkRows rows={[{ label: "Achievements", href: achievementsHref, count: profile.achievements.length || undefined }]} />
           </>
         ),
       },
+      // Someone who is only reading so far has everything in the tiles above.
+      ...(reading.length > 0 && shelfCounts.finished + shelfCounts.want === 0 ? [] : [{
+        key: "shelf",
+        className: beside ? LOW_MAIN : FULL,
+        node: <><h2 className={cn(headingClass(), "mb-5")}>{headingFor(name, "shelf")}</h2>{shelves}</>,
+      }]),
     ]
     return (
-      <div className="w-full">
-        <ProfileBanner banner={profile.banner} colour={profile.favColour} compact />
-        <ProfileSections sections={sections} order={["identity", "top", "shelf", "more"]} mdOrder={["identity", "top", "more", "shelf"]}
-          className={THEIR_GRID} />
-      </div>
+      <>
+        {glow}
+        <div className="relative w-full">
+          <ProfileSections sections={sections} order={["identity", "favourites", "lately", "want", "year", "shelf", "more"]} mdOrder={["identity", "lately", "favourites", "want", "year", ...(beside ? ["more", "shelf"] : ["shelf", "more"])]}
+            className={PROFILE_GRID} />
+        </div>
+      </>
     )
   }
 
   return (
-    <div className="w-full">
-      <ProfileHeader {...header} banner={profile.banner} />
+    <>
+    {glow}
+    <div className="relative w-full">
+      <ProfileHeader {...header} />
       <div className="mt-8">
         <ProfileShowcase username={profile.username} favourites={profile.favourites as unknown as Book[]} />
         {reading.length === 0 && shelfCounts.finished === 0 && shelfCounts.want === 0 ? (
@@ -182,6 +201,7 @@ const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, layout = 'band
         <div className="mt-12"><ProfileAuthors authors={profile.followedAuthors} /></div>
       </div>
     </div>
+    </>
   )
 }
 

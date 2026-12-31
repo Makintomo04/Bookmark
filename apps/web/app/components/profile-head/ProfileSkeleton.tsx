@@ -1,12 +1,11 @@
 import { FC, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { BLEED } from '../Container'
 import { Skeleton, SkeletonLine } from '../ui/skeleton'
 import { coverGridClass, coverOnlyGridClass, profileCoversClass } from '../books/shelf'
-import { BESIDE_HEADER, OWN_GRID, THEIR_GRID } from './Band'
+import { FULL, IDENTITY_GRID, IDENTITY_TOP, LOW_MAIN, LOW_SIDE, PHOTO_SIZE, PROFILE_GRID, SIDE, WIDE } from './Band'
 
 // Loading shapes for a profile. Each is built from the same wrappers, spacing and sizes as the section it stands
-// in for (ProfileHeader, FavouritesRow, ContinueReading, UpNext, ProfileReviews, ProfileLists, the shelves), so when
+// in for (ProfileHeader, FavouritesShelf, ContinueReading, UpNext, ProfileReviews, ProfileLists, the shelves), so when
 // the content lands nothing jumps. The profile's grids are shared with the page (Band.tsx). Move a section on the
 // profile and move its shape here too.
 // No hooks, so any loading state can use them.
@@ -33,39 +32,55 @@ export const FavouritesSkeleton: FC = () => (
   </div>
 )
 
-// The cards for what they're reading (ContinueReading), laid out by how many there are: one large, two side by side
-// from sm up, three or more as rows (yours three across on a wide screen). Your own have where you are and its bar at the foot, level with the cover's
-// bottom edge. Someone else's (`readOnly`) are bare: a larger cover, title and author, and only the first on a phone.
-// With more than show at once there's a line under them for "Show 2 more" (yours, where it isn't by the heading) or a "Show all" button (theirs).
-export const ReadingNowSkeleton: FC<{ count?: number; readOnly?: boolean }> = ({ count = 2, readOnly = false }) => {
-  const row = count > 2
-  const large = readOnly && !row
-  const cover = readOnly ? (row ? "w-12 sm:w-16" : "w-12 sm:w-24 lg:w-28") : count === 1 ? "w-24" : "w-20"
-  return (
-    <div aria-hidden>
-      <div className={cn("grid grid-cols-1 gap-2", count === 2 && "sm:grid-cols-2 sm:gap-x-3",
-        !readOnly && (count === 1 ? "lg:grid-cols-2" : "md:grid-cols-2 md:gap-3"), !readOnly && row && "xl:grid-cols-3")}>
-        {Array.from({ length: Math.min(count, 3) }, (_, i) => (
-          <div key={i} className={cn("flex gap-4 rounded-lg bg-neutral-100 p-4 dark:bg-neutral-900", row && "p-3", readOnly && "max-sm:p-3", i >= (readOnly ? 1 : 2) && "max-sm:hidden")}>
-            <Skeleton className={cn("aspect-[2/3] shrink-0 self-start", ON_CARD, cover)} />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <SkeletonLine className={cn("h-[22px]", large && "sm:h-[25px]")} bar={cn("h-4 w-3/5", ON_CARD)} />
-              <SkeletonLine className={cn("mt-0.5 h-5", large && "sm:mt-1 sm:h-6")} bar={cn("h-3.5 w-2/5", ON_CARD)} />
-              {!readOnly && (
-                <div className="mt-auto pb-1 pt-3">
-                  <SkeletonLine className="h-7" bar={cn("h-3 w-1/2", ON_CARD)} />
-                  <Skeleton className={cn("mt-1.5 h-1 w-full rounded-full", ON_CARD)} />
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-      {!readOnly && row && <SkeletonLine className={cn("mt-3 h-5", count === 3 ? "sm:hidden" : "md:hidden")} bar="h-3.5 w-24" />}
-      {readOnly && count > 1 && <Skeleton className="mt-3 h-8 w-20 rounded-full sm:hidden" />}
+// A section's big heading on a profile (SectionHeading).
+const BigHeading: FC<{ className?: string; narrow?: boolean; margin?: string }> = ({ className = "w-40", narrow = false, margin = "mb-5" }) => (
+  <div className={cn("flex min-h-10 items-center", margin)}><Skeleton className={cn("h-7", !narrow && "lg:h-9", className)} /></div>
+)
+
+// The tiles at the top of a profile (BookTile): one big, two small beside it from lg up and under it before that.
+// `heading`: with nothing on the go there's a title over them.
+export const TilesSkeleton: FC<{ count?: number; heading?: boolean }> = ({ count = 3, heading = false }) => (
+  <div aria-hidden>
+    {heading && <BigHeading className="w-64 max-w-full" />}
+    <div className="grid grid-cols-2 gap-2.5 lg:auto-rows-[minmax(150px,auto)] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-3">
+      <Skeleton className={cn("col-span-2 h-[466px] rounded-xl md:h-[312px] lg:row-span-2", count > 1 && "lg:col-span-1")} />
+      {count > 1 && <Skeleton className={cn("rounded-xl", count === 2 ? "col-span-2 h-[142px] lg:col-span-1 lg:row-span-2 lg:h-auto" : "h-[242px] md:h-[148px] lg:h-auto")} />}
+      {count > 2 && <Skeleton className="h-[242px] rounded-xl md:h-[148px] lg:h-auto" />}
     </div>
-  )
-}
+  </div>
+)
+
+// Covers standing on the favourites' shelf: four across at every width, close enough to be on one shelf.
+export const ledgeGridClass = "grid grid-cols-4 items-end gap-2 px-2 sm:gap-4 sm:px-4 lg:gap-5 lg:px-5"
+
+export const FavouritesShelfSkeleton: FC = () => (
+  <div aria-hidden>
+    <BigHeading />
+    <div className="shelf-ledge"><div className={ledgeGridClass}>{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="aspect-[2/3] rounded-b-none rounded-t-sm" />)}</div></div>
+  </div>
+)
+
+// The list beside the favourites (NextLists): a small cover, two lines and a button.
+export const NextListSkeleton: FC<{ rows?: number }> = ({ rows = 4 }) => (
+  <div aria-hidden className="grid gap-x-8 gap-y-[11px] sm:max-lg:grid-cols-2">
+    {Array.from({ length: rows }, (_, i) => (
+      <div key={i} className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 sm:grid-cols-[44px_minmax(0,1fr)_auto]">
+        <Skeleton className="aspect-[2/3]" />
+        <div><SkeletonLine className="h-5" bar="h-3.5 w-4/5" /><SkeletonLine className="h-5" bar="h-3 w-3/5" /></div>
+        <Skeleton className="h-8 w-[70px] rounded-full" />
+      </div>
+    ))}
+  </div>
+)
+
+// Their year (YearSoFar): its heading, then a line of covers.
+export const YearSkeleton: FC = () => (
+  <div aria-hidden>
+    <BigHeading className="w-56" margin="mb-3" />
+    <Skeleton className="h-[52px] w-full max-w-lg lg:h-[76px]" />
+    <SkeletonLine className="mt-2 h-9" bar="h-3.5 w-32" />
+  </div>
+)
 
 // Up next: a cover, up to two lines of title, why it's there and Start. A row you swipe on a phone and six across from
 // sm; from lg up four, each a small cover with its words beside it.
@@ -178,7 +193,7 @@ export const ShelfPageSkeleton: FC<{ own?: boolean }> = ({ own = false }) => (
   </div>
 )
 
-// The shelves as tabs. `own`: your profile, where the search is at the top of the page, so the tab row also holds the
+// The shelves as tabs. `own`: your profile, where from sm up the search is just above, so the tab row also holds the
 // rest: search on a phone, one menu, and Add a book. Someone else's: the tab row,
 // then the toolbar.
 export const ShelvesSkeleton: FC<{ own?: boolean; label?: string }> = ({ own = false, label = "Loading shelves" }) => {
@@ -249,7 +264,7 @@ const LinkRowsSkeleton: FC<{ count: number }> = ({ count }) => (
   </div>
 )
 
-// The goal on your own profile (ReadingGoalWidget's "bar"): a line and its thin bar.
+// The goal on your own profile in the classic layout (ReadingGoalWidget's "bar"): a line and its thin bar.
 export const GoalBarSkeleton: FC = () => (
   <div aria-hidden className="mt-5">
     <SkeletonLine className="h-[31px]" bar="h-3.5 w-3/5" />
@@ -257,59 +272,41 @@ export const GoalBarSkeleton: FC = () => (
   </div>
 )
 
-// The whole profile: the banner, then the same grid as the page (Band.tsx), so each part lands where its shape was.
-// Yours (`own`) has the goal and, across the page, what you're reading and what's next, which come before your
-// favourites on a phone; someone else's opens on their favourites. Then the narrow column (reviews, lists, the rows
-// further in) beside the shelves, which come before it on a phone (ProfileHead, PublicProfile).
-export const ProfileSkeleton: FC<{ own?: boolean }> = ({ own = false }) => {
-  const narrow = "mt-10 md:col-span-2 lg:col-span-4 lg:col-start-1"
-  const shelves = own ? "mt-10 md:col-span-2 md:row-start-[9] lg:col-span-8 lg:col-start-5 lg:row-start-6 lg:row-end-[11]"
-    : "mt-10 md:col-span-2 md:row-start-4 lg:col-span-8 lg:col-start-5 lg:row-start-3"
-  return (
-    <div className="w-full" aria-busy="true" aria-label="Loading profile">
-      <Skeleton className={cn("h-24 rounded-none sm:h-44 sm:rounded-2xl lg:h-32", BLEED)} />
-      <div className={own ? OWN_GRID : THEIR_GRID}>
-        <div className={cn("min-w-0 sm:max-w-md md:col-start-1 md:row-start-1", own ? "lg:col-span-5 lg:max-w-sm" : "lg:col-span-4 lg:max-w-none")}>
-          {/* On the page's colour, so the banner doesn't show through as it pulses. */}
-          <div className="relative -mt-10 w-fit rounded-full bg-background p-1 sm:-mt-14"><Skeleton className="size-[72px] rounded-full sm:size-[104px]" /></div>
-          <SkeletonLine className="mt-3 h-9 sm:h-[42px]" bar="h-7 w-48 max-w-full sm:h-8" />
-          <SkeletonLine className="mt-1 h-5" bar="h-3.5 w-28" />
-          <SkeletonLine className="mt-3 h-5" bar="h-3.5 w-64 max-w-full" />
-          <div className="mt-5 flex items-center gap-2">
-            <Skeleton className="h-11 flex-1 pointer-fine:h-9" />
-            {!own && <Skeleton className="h-11 w-[38px] pointer-fine:h-9" />}
-            <Skeleton className="size-11 rounded-full pointer-fine:size-9" />
-          </div>
-          {own && <GoalBarSkeleton />}
+// The whole profile: the photo and the opening line, then the same grid as the page (Band.tsx), so each part lands where
+// its shape was. On a phone someone else's opens on their favourites, and yours on what you're reading and what's next
+// (ProfileHead, PublicProfile).
+export const ProfileSkeleton: FC<{ own?: boolean }> = ({ own = false }) => (
+  <div className="w-full" aria-busy="true" aria-label="Loading profile">
+    <div className={cn(IDENTITY_GRID, IDENTITY_TOP)}>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 md:grid-cols-1 md:content-start md:gap-[18px]">
+        <Skeleton className={cn("rounded-full", PHOTO_SIZE)} />
+        <SkeletonLine className="h-5" bar="h-3.5 w-28" />
+      </div>
+      <div className="grid min-w-0 content-start gap-[18px] md:self-center lg:gap-5">
+        <div>
+          {["w-full", "w-11/12", "w-3/5 md:hidden"].map((w) => <SkeletonLine key={w} className={cn("h-11 md:h-[51px] lg:h-[72px]", w.includes("md:hidden") && "md:hidden")} bar={cn("h-8 md:h-9 lg:h-12", w)} />)}
+          <SkeletonLine className="mt-3 h-6 lg:mt-5" bar="h-3.5 w-48" />
         </div>
-        {own ? (
-          <>
-            <div className="mt-8 md:col-span-2 md:row-start-2 lg:col-span-12">
-              <div className="mb-4 flex min-h-10 items-center justify-between gap-4 lg:mb-3">
-                <Skeleton className="h-6 w-36 sm:w-44" />
-                <div className="flex items-center gap-2"><Skeleton className="hidden h-9 w-48 rounded-full sm:block lg:w-64" /><Skeleton className="h-11 w-20 rounded-full pointer-fine:h-9 lg:w-32" /></div>
-              </div>
-              <ReadingNowSkeleton />
-            </div>
-            <div className="mt-8 md:col-span-2 md:row-start-3 lg:col-span-12"><SkeletonLine className="mb-4 h-7 lg:mb-3" bar="h-5 w-20" /><UpNextSkeleton /></div>
-            <div className={BESIDE_HEADER}><FavouritesSkeleton /></div>
-            <hr className="mt-10 hidden border-neutral-200 dark:border-neutral-800 lg:col-span-12 lg:row-start-4 lg:block" />
-          </>
-        ) : (
-          <div className="md:max-lg:contents lg:col-span-8 lg:col-start-5 lg:row-start-1 lg:row-end-3 lg:mt-11">
-            <div className="mt-10 min-w-0 md:col-start-2 md:row-start-1 md:mt-11 lg:mt-0"><FavouritesSkeleton /></div>
-            <div className="mt-10 min-w-0 md:col-span-2 md:row-start-2"><Heading margin="mb-4" /><ReadingNowSkeleton readOnly /></div>
-          </div>
-        )}
-        <div className={shelves}><ShelvesSkeleton own={own} /></div>
-        <div className={cn("flex flex-col gap-10", narrow, own ? "md:row-start-5 lg:row-start-6 lg:row-end-[11]" : "md:row-start-3 lg:row-start-2 lg:row-end-4")}>
-          <ReviewsSkeleton />
-          <ListsSkeleton column swipe own={own} />
-          <LinkRowsSkeleton count={own ? 2 : 1} />
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-11 flex-1 pointer-fine:h-9 md:w-52 md:flex-none" />
+          {!own && <Skeleton className="h-11 w-[38px] pointer-fine:h-9" />}
+          <Skeleton className="size-11 rounded-full pointer-fine:size-9" />
         </div>
       </div>
     </div>
-  )
-}
+    <div className={cn("flex flex-col", PROFILE_GRID)}>
+      <div className={cn(FULL, "w-full", !own && "max-md:order-2")}><TilesSkeleton /></div>
+      <div className={cn(WIDE, "w-full", own ? "max-md:order-2" : "max-md:order-1")}><FavouritesShelfSkeleton /></div>
+      <div className={cn(SIDE, "w-full", own ? "max-md:order-1" : "max-md:order-3")}><BigHeading className="w-32" narrow={!own} /><NextListSkeleton /></div>
+      <div className={cn(FULL, "w-full max-lg:order-4")}><YearSkeleton /></div>
+      <div className={cn(LOW_SIDE, "flex w-full flex-col gap-12 lg:gap-14", own ? "max-md:order-6 md:max-lg:order-5" : "max-md:order-6 md:max-lg:order-5")}>
+        <ReviewsSkeleton />
+        <ListsSkeleton column own={own} />
+        <LinkRowsSkeleton count={own ? 2 : 1} />
+      </div>
+      <div className={cn(LOW_MAIN, "w-full max-md:order-5 md:max-lg:order-6")}><BigHeading /><ShelvesSkeleton own={own} /></div>
+    </div>
+  </div>
+)
 
 export default ProfileSkeleton

@@ -15,7 +15,7 @@ import { Skeleton, SkeletonLine } from '../ui/skeleton'
 import { cn } from '@/lib/utils'
 import { toHex } from '@/lib/colour'
 import { BIO_MAX, DEFAULT_COLOUR, DISPLAY_NAME_MAX, PROFILE_LINKS_MAX, displayNameProblem, normaliseDisplayName, normaliseProfileLink, normaliseUsername, usernameProblem } from '@/lib/profile'
-import { bannerTintCss, uploadedBanner } from '@/lib/banners'
+import { uploadedBanner } from '@/lib/banners'
 import { supporterOf } from '@/lib/supporter'
 import useImageUpload from '@/app/hooks/useImageUpload'
 import useUser from '@/app/hooks/useUser'
@@ -39,17 +39,16 @@ const linkRows = (links: string[] = []) => [...links, ...Array(PROFILE_LINKS_MAX
 const fieldClass = "w-full rounded-md border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
 const overlayButtonClass = "inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-medium bg-black/60 text-white backdrop-blur-sm hover:bg-black/75 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60"
 
-// The form while your account loads: the banner with your photo over its foot, then the name, username and bio fields.
+// The form while your account loads: the place for a banner, your photo, then the name, username and bio fields.
 // A step stronger than the usual skeleton, which barely shows on a dialog's background.
 const ON_DIALOG = "bg-neutral-200 dark:bg-neutral-700"
 const FormSkeleton: FC = () => (
   <div className="w-full px-6 self-start flex flex-col gap-8 pb-2" aria-busy="true" aria-label="Loading your profile">
     <div>
-      <Skeleton className={cn("h-32 rounded-xl sm:h-40", ON_DIALOG)} />
-      <div className="-mt-10 flex items-end gap-3 px-4 sm:-mt-12">
-        {/* On the page's colour, so the banner doesn't show through as it pulses. */}
-        <div className="relative size-20 shrink-0 rounded-full bg-background p-1 sm:size-24"><Skeleton className={cn("size-full rounded-full", ON_DIALOG)} /></div>
-        <SkeletonLine className="h-5 pb-1" bar={cn("h-3 w-44", ON_DIALOG)} />
+      <Skeleton className={cn("h-[58px] rounded-xl", ON_DIALOG)} />
+      <div className="mt-4 flex items-center gap-3">
+        <Skeleton className={cn("size-20 shrink-0 rounded-full sm:size-24", ON_DIALOG)} />
+        <SkeletonLine className="h-5" bar={cn("h-3 w-44", ON_DIALOG)} />
       </div>
     </div>
     <div className="flex flex-col gap-6">
@@ -112,7 +111,8 @@ const EditProfileModal: FC = () => {
   const avatarSrc = avatar.preview || imageSrc
   // The photo's shape, as on the profile: a rounded square for a Plus supporter, a circle for everyone else.
   const squareAvatar = !!user && supporterOf(user).supporter
-  // An uploaded picture (or one mid-upload); without one, the strip of your colour the profile shows (BOO-99).
+  // An uploaded picture (or one mid-upload). Without one a profile has no banner (BOO-118), so there's only a place to
+  // add one.
   const hasBannerPhoto = !!uploadedBanner(bannerSrc)
   const bannerShown = banner.preview || uploadedBanner(bannerSrc)
 
@@ -165,16 +165,23 @@ const EditProfileModal: FC = () => {
 
   const preview = (
     <div>
-      <div className="relative h-32 sm:h-40 overflow-hidden rounded-xl transition-colors" style={{ background: bannerShown ? accent : bannerTintCss(accent) }}>
+      <div className={cn("relative overflow-hidden rounded-xl", bannerShown ? "h-32 bg-neutral-200 dark:bg-neutral-800 sm:h-40" : "border border-dashed border-neutral-300 dark:border-neutral-700")}>
         {bannerShown && <Image src={bannerShown} alt="" fill sizes="(min-width: 768px) 800px, 100vw" unoptimized={!!banner.preview} className={cn("object-cover", banner.isUploading && "opacity-60")} />}
         {banner.isUploading && (
           <div className="absolute inset-0 grid place-items-center">
             <Loader2 className="size-6 animate-spin text-white drop-shadow" aria-hidden />
           </div>
         )}
-        <div className="absolute right-3 top-3 flex gap-2">
+        {!bannerShown && (
+          <button type="button" onClick={() => bannerInput.current?.click()} disabled={isBusy}
+            className="flex min-h-14 w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-60 dark:hover:bg-neutral-900">
+            <ImagePlus size={18} aria-hidden className="shrink-0 text-muted-foreground" />
+            <span className="min-w-0"><span className="block text-sm font-medium">Upload a banner</span><span className="block text-xs text-muted-foreground">A picture behind the top of your profile. Optional.</span></span>
+          </button>
+        )}
+        <div className={cn("absolute right-3 top-3 gap-2", bannerShown ? "flex" : "hidden")}>
           <button type="button" onClick={() => bannerInput.current?.click()} disabled={isBusy} className={overlayButtonClass}>
-            <ImagePlus size={14} aria-hidden />{hasBannerPhoto ? "Change banner" : "Upload a banner"}
+            <ImagePlus size={14} aria-hidden />Change banner
           </button>
           {hasBannerPhoto && !banner.isUploading && (
             <button type="button" onClick={() => setField("bannerSrc", "")} disabled={isBusy} aria-label="Remove banner" className={cn(overlayButtonClass, "px-2")}>
@@ -185,7 +192,7 @@ const EditProfileModal: FC = () => {
         {fileInput(bannerInput, banner.upload, "Upload banner image")}
       </div>
 
-      <div className="px-4 -mt-10 sm:-mt-12 flex items-end gap-3">
+      <div className={cn("flex gap-3", bannerShown ? "-mt-10 items-end px-4 sm:-mt-12" : "mt-4 items-center")}>
         <button
           type="button"
           onClick={() => avatarInput.current?.click()}
@@ -205,7 +212,7 @@ const EditProfileModal: FC = () => {
           </span>
         </button>
         {fileInput(avatarInput, avatar.upload, "Upload profile picture")}
-        <div className="pb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground", bannerShown && "pb-1")}>
           <button type="button" onClick={() => avatarInput.current?.click()} disabled={isBusy} className="font-medium text-foreground underline-offset-4 hover:underline disabled:opacity-60">
             {imageSrc ? "Change photo" : "Add photo"}
           </button>
@@ -308,7 +315,7 @@ const EditProfileModal: FC = () => {
 
       <div className="flex flex-col gap-2">
         <span id="colour-label" className="text-sm font-medium">Colour</span>
-        <p className="text-xs text-muted-foreground -mt-1">Tints your banner and buttons, and fills your avatar until you add a photo.</p>
+        <p className="text-xs text-muted-foreground -mt-1">Fills your photo until you add one, and colours your stats and your place in reading circles.</p>
         <div className="mt-1">
           <ColourSwatches value={accent} onChange={(c) => setField("color", c)} labelledBy="colour-label" disabled={isSaving} />
         </div>

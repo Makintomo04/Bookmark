@@ -68,7 +68,7 @@ const PrivacySettings: FC<{ disabled?: boolean }> = ({ disabled = false }) => {
         />
         <Toggle
           label="Show my reading goal on my profile"
-          hint="Anyone who can see your profile sees how many books you've read towards this year's goal, and how far ahead you are. It never says you're behind."
+          hint="Once you've met this year's goal, your profile says so. It never says how far off you are."
           checked={settings.showGoal}
           onChange={(v) => save("showGoal", v)}
           disabled={busy}

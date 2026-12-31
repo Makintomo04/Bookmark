@@ -3,7 +3,7 @@
 //   node --import ./scripts/test/register.mjs --test scripts/test/profilePreview.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PROFILE_REVIEWS, PROFILE_SHELF_PREVIEW, profilePreview } from "@/lib/profilePreview";
+import { PROFILE_REVIEWS, PROFILE_SHELF_PREVIEW, PROFILE_YEAR, profilePreview } from "@/lib/profilePreview";
 import type { PublicProfileData } from "@/lib/publicProfile";
 
 type Book = PublicProfileData["books"][number];
@@ -51,4 +51,16 @@ test("a small profile comes through whole", () => {
   const preview = profilePreview(profile(books));
   assert.equal(preview.books.length, 2);
   assert.equal(preview.books[0].review, "Loved it");
+});
+
+test("tells their year in covers, oldest first, and counts the ones there's no room for", () => {
+  const now = new Date(2026, 11, 31);
+  const finishes = Array.from({ length: 30 }, (_, i) => book({ completedAt: new Date(2026, 0, 2 + i), rating: 4, review: "Text that stays off a cover" }));
+  const others = [book({ completedAt: new Date(2025, 5, 1) }), book({ completedAt: null }), book({ status: "STARTED", startedAt: new Date(2026, 5, 1) })];
+  const { year } = profilePreview(profile([...finishes, ...others].reverse()), now);
+  assert.equal(year.of, 2026);
+  assert.equal(year.count, 30);
+  assert.deepEqual(year.books.map((b) => b.id), finishes.slice(-PROFILE_YEAR).map((b) => b.id));
+  // Only what a cover needs.
+  assert.ok(year.books.every((b) => b.rating === 4 && !("review" in b) && !("completedAt" in b)));
 });

@@ -72,7 +72,7 @@ interface ShelfToolbarProps {
   onChange: (filter: ShelfFilter) => void
   // Select and the view toggle, at the end of the row.
   actions?: ReactNode
-  // Your profile in bands: the search box is at the top of the page (ShelfSearch), so this row is sort and
+  // Your profile in bands: the search box is just above it (ShelfSearch), so this row is sort and
   // filters only, with the filters showing.
   searchless?: boolean
 }

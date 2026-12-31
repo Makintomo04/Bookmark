@@ -4,6 +4,9 @@ import getCurrentUser from "@/app/actions/getCurrentUser";
 import prisma from "@/lib/db";
 import { NextResponse } from "next/server";
 import { staffBadgeOf, staffBadgeSelect, type StaffBadgeKind } from "@/lib/staffBadge";
+import { blockedUserIds, canView, type PrivacySettings, type Relation } from "@/lib/privacy";
+import { inviteFaces } from "@/lib/clubs";
+import { isSuspended } from "@/lib/suspension";
 
 export type FollowListKind = "followers" | "following";
 
@@ -20,6 +23,35 @@ export interface FollowListUser {
 }
 
 export const FOLLOW_PAGE_SIZE = 30;
+
+export type FollowFace = Pick<FollowListUser, "username" | "image" | "favColour">;
+export type FollowFaces = Record<FollowListKind, FollowFace[]>;
+
+// How many faces stand beside each count on a profile, and how many of the newest are read to find them.
+const FOLLOW_FACES = 4;
+const FACES_READ = 16;
+
+const faceSelect = { id: true, username: true, image: true, favColour: true, profileVisibility: true, suspendedAt: true, suspendedUntil: true };
+
+// The newest few of a profile's followers and of who they follow, for the faces beside its counts. Hidden with the
+// counts, and from their reader too when they've turned those off. On your own profile that's anyone; on someone
+// else's it's the rule every row of faces follows (lib/clubs.ts inviteFaces): public profiles only, never someone the
+// viewer has blocked or is blocked by, or who is suspended. The counts still count everyone.
+export async function followFaces({ userId, relation, privacy }: { userId: string; relation: Relation; privacy: PrivacySettings }, viewerId: string | null | undefined): Promise<FollowFaces | null> {
+  if (privacy.hideFollowCounts || !canView(relation, privacy, "followCounts")) return null;
+  const newest = { orderBy: [{ createdAt: "desc" as const }, { id: "desc" as const }], take: FACES_READ };
+  const [followers, following, blocked] = await Promise.all([
+    prisma.follow.findMany({ where: { followingId: userId }, select: { follower: { select: faceSelect } }, ...newest }),
+    prisma.follow.findMany({ where: { followerId: userId }, select: { following: { select: faceSelect } }, ...newest }),
+    viewerId && !relation.isSelf ? blockedUserIds(viewerId) : [],
+  ]);
+  const faces = (people: (typeof followers)[number]["follower"][]): FollowFace[] => {
+    const members = people.map((p) => ({ ...p, userId: p.id, suspended: isSuspended(p) }));
+    const shown = relation.isSelf ? members.filter((m) => !m.suspended) : inviteFaces(members, { hostId: userId, viewerId, blocked: new Set(blocked) });
+    return shown.slice(0, FOLLOW_FACES).map(({ username, image, favColour }) => ({ username: username ?? "", image, favColour }));
+  };
+  return { followers: faces(followers.map((f) => f.follower)), following: faces(following.map((f) => f.following)) };
+}
 
 const userSelect = { id: true, username: true, displayName: true, image: true, favColour: true, bio: true, ...booksReadCount, ...staffBadgeSelect };
 
