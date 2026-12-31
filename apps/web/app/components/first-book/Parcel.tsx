@@ -23,6 +23,7 @@ const TIES = [
   { x: 170, y: 190, lean: -0.8, sheet: "40% 100%", press: 20 },
   { x: 162, y: 201, lean: -2.2, sheet: "80% 65%", press: -4 },
 ]
+type Tie = (typeof TIES)[number]
 
 // A torn edge down the middle, the same line for both halves. Shut, the right half is a whole sheet under the
 // left, so the join never shows.
@@ -44,8 +45,9 @@ const WAX = "M-3 -19C5 -22 15 -17 18 -9C23 -3 20 7 16 12C12 20 2 21 -5 19C-14 20
 // The logo's own shape (public/logo.svg), stood upright.
 const MARK = "M2 0h18a2 2 0 0 1 2 2l-5 9 5 9a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z"
 
-const TwineAndSeal: FC<{ tie: (typeof TIES)[number], id: string }> = ({ tie: { x, y, press }, id }) => (
-  <svg viewBox="0 0 200 300" className="absolute inset-0 size-full">
+// Drawn from where the twine crosses, on the same 200 across as the paper.
+const Bow: FC<{ tie: Tie, id: string }> = ({ tie: { x, press }, id }) => (
+  <svg viewBox="0 0 200 1" className="absolute left-0 top-full w-full overflow-visible">
     <defs>
       <radialGradient id={id} cx=".34" cy=".28" r=".85">
         <stop offset="0" stopColor="var(--wax-lit)" />
@@ -53,9 +55,8 @@ const TwineAndSeal: FC<{ tie: (typeof TIES)[number], id: string }> = ({ tie: { x
         <stop offset="1" stopColor="var(--wax-deep)" />
       </radialGradient>
     </defs>
-    <Twine d={`M${x} 0Q${x - 1.5} ${y / 2} ${x} ${y}T${x} 300`} />
-    <Twine d={`M0 ${y + 2}Q${x / 2} ${y - 1.5} ${x} ${y}T200 ${y + 1}`} />
-    <g transform={`translate(${x} ${y})`}>
+    <Twine d={`M0 2Q${x / 2} -1.5 ${x} 0T200 1`} />
+    <g transform={`translate(${x} 0)`}>
       <Twine d="M0 0C-12 -20 -44 -34 -46 -20C-48 -8 -20 -2 0 0" />
       <Twine d="M0 0C2 -22 14 -46 24 -38C32 -30 12 -8 0 0" />
       <Twine d="M0 0C-8 14 -26 20 -22 44C-20 52 -27 56 -30 61" />
@@ -72,6 +73,28 @@ const TwineAndSeal: FC<{ tie: (typeof TIES)[number], id: string }> = ({ tie: { x
     </g>
   </svg>
 )
+
+// Themes this long may take a second line. A list with a couple of them is written smaller, or it runs the length of
+// the paper, and a single word is too, or it breaks.
+const isLong = (theme: string) => theme.length >= 12
+
+const Writing: FC<{ themes: string[], tie: Tie, className?: string }> = ({ themes, tie, className }) => {
+  const small = themes.filter(isLong).length > 1
+  return (
+    <ul
+      aria-label="Themes"
+      className={cn(pen.className, "origin-top-left", small ? "text-[length:calc(var(--bw)*.11)]" : "text-[length:calc(var(--bw)*.135)]", "leading-[1.2]", className)}
+      // As wide as the paper up to the string, so a long theme takes a second line instead of running under it.
+      style={{ width: `${tie.x / 2 - 11}%`, rotate: `${tie.lean}deg` }}
+    >
+      {themes.map((theme) => (
+        <li key={theme} className="relative break-words pl-[.62em] before:absolute before:left-0 before:content-['–']">
+          {!small && isLong(theme) && !theme.includes(" ") ? <span className="text-[.88em]">{theme}</span> : theme}
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 interface ParcelProps {
   book: StarterBook
@@ -100,16 +123,7 @@ const Parcel: FC<ParcelProps> = ({ book, themes, place, open, sizes, id }) => {
       )}
       style={{ clipPath: side === 'left' ? LEFT : open ? RIGHT : undefined, backgroundImage: `${EDGES}, url(/blind-date/kraft.webp)`, backgroundSize: "auto, auto, 150% auto", backgroundPosition: `0 0, 0 0, ${tie.sheet}` }}
     >
-      <ul
-        aria-label="Themes"
-        className={cn(pen.className, "absolute left-[9%] top-[7%] origin-top-left text-[length:calc(var(--bw)*.135)] leading-[1.2]")}
-        // As wide as the paper up to the string, so a long theme takes a second line instead of running under it.
-        style={{ width: `${tie.x / 2 - 11}%`, rotate: `${tie.lean}deg` }}
-      >
-        {themes.map((theme) => (
-          <li key={theme} className="relative break-words pl-[.62em] before:absolute before:left-0 before:content-['–']">{theme}</li>
-        ))}
-      </ul>
+      <Writing themes={themes} tie={tie} className="absolute left-[9%] top-[7%]" />
       {!!book.pages && <p className="absolute bottom-[6.5%] left-[9%] text-sm font-semibold">{book.pages} pages</p>}
     </div>
   )
@@ -121,7 +135,14 @@ const Parcel: FC<ParcelProps> = ({ book, themes, place, open, sizes, id }) => {
       {half('right')}
       {half('left')}
       <div aria-hidden className={cn("absolute inset-0 motion-safe:[transition:transform_.35s_ease-in,opacity_.35s_ease-in]", open && "translate-y-[14%] opacity-0")}>
-        <TwineAndSeal tie={tie} id={id} />
+        <svg viewBox="0 0 200 300" className="absolute inset-0 size-full">
+          <Twine d={`M${tie.x} 0Q${tie.x - 1.5} ${tie.y / 2} ${tie.x} ${tie.y}T${tie.x} 300`} />
+        </svg>
+        {/* The writing again, unseen, so the bow is tied in its own place or clear of a longer list. */}
+        <div className="absolute inset-x-0 top-0 pb-[15.5%] pt-[10.5%]" style={{ minHeight: `${tie.y / 3}%` }}>
+          <Writing themes={themes} tie={tie} className="invisible" />
+          <Bow tie={tie} id={id} />
+        </div>
       </div>
     </div>
   )
