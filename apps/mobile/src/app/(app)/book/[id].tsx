@@ -352,7 +352,7 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
         ) : (
           <View style={{ gap: 4, alignItems: "flex-start" }}>
             <Text variant="muted">{onMinutes ? "Starts from the beginning." : "Starts from the first page."}</Text>
-            <Button variant="ghost" title={onMinutes || percentMode ? "Already partway through? Set how far you are" : "Already partway through? Set your page"} onPress={() => setShowStartPage(true)} />
+            <Button variant="ghost" title={onMinutes || percentMode ? "Partway through? Set how far you are" : "Partway through? Set your page"} onPress={() => setShowStartPage(true)} />
           </View>
         )
       )}
@@ -395,15 +395,15 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
           {pace ? <Text variant="small">{pace}</Text> : null}
           {/* Kindle books often end in acknowledgements and a preview of the next book, from about 97%. */}
           {(value === max || (percentMode && value >= NEARLY_FINISHED_PERCENT)) && !finished && (
-            <Button
-              variant="ghost"
-              title={value < max ? "Nearly there: the rest may be extras. Mark it as finished?" : onMinutes || percentMode ? "That's the end. Mark it as finished?" : "That's the last page. Mark it as finished?"}
-              onPress={toggleFinished}
-            />
+            <View style={{ alignItems: "flex-start" }}>
+              <Text variant="muted">{value < max ? "Nearly there: the rest may be extras." : onMinutes || percentMode ? "That's the end." : "That's the last page."}</Text>
+              <Button title="Mark it as finished" variant="ghost" onPress={toggleFinished} />
+            </View>
           )}
           {!hasPageCount && (
             <View style={{ alignItems: "flex-start" }}>
-              <Button title="Add a page count to count its pages in your stats" variant="ghost" onPress={() => router.push(`/book/edit/${book.id}`)} />
+              <Text variant="muted">Its pages aren{"\u2019"}t in your stats yet.</Text>
+              <Button title="Add a page count" variant="ghost" onPress={() => router.push(`/book/edit/${book.id}`)} />
             </View>
           )}
         </View>

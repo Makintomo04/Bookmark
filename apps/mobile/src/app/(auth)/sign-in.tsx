@@ -143,6 +143,5 @@ const styles = StyleSheet.create({
   // Inside the message, at its size. With a colour of its own (above): Android leaves the underline off words
   // the sentence's own colour.
   link: { fontSize: 14, lineHeight: 20, textDecorationLine: "underline" },
-  // Pinned to the foot of the screen when the form is short.
-  footer: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4, marginTop: "auto", paddingTop: 16 },
+  footer: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4 },
 });

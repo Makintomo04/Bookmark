@@ -111,7 +111,7 @@ function Keeping({ held }: { held: HeldPlace }) {
         ) : (
           <>
             <Button title="Invite a friend to read it" size="lg" variant="inverse" onPress={() => router.replace(`/circles/new?bookId=${state.bookId}`)} />
-            {isNew && <Button title="Import from Goodreads or StoryGraph" size="lg" variant="outline" onPress={() => router.replace("/import")} />}
+            {isNew && <Button title="Import Goodreads or StoryGraph" size="lg" variant="outline" onPress={() => router.replace("/import")} />}
           </>
         )}
         {state.at !== "saving" && <QuietLink title="Go to my library" onPress={() => goBack()} />}

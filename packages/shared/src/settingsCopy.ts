@@ -27,7 +27,7 @@ export const REVIEW_COMMENT_HINT: Record<ReviewCommentAudience, string> = {
 };
 export const INVITE_OPTIONS: Option<BuddyReadInviteAudience>[] = [
   { value: "EVERYONE", label: "Anyone" },
-  { value: "FOLLOWING", label: "People I follow" },
+  { value: "FOLLOWING", label: "Following" },
   { value: "FRIENDS", label: "Friends" },
   { value: "NOBODY", label: "No one" },
 ];
