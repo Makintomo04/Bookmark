@@ -8,6 +8,9 @@ import { bookHref } from "@/lib/workKey";
 import { hasPage } from "@/lib/workPages";
 import { workIdForOpenLibraryKey } from "@/lib/catalog/prismaStore";
 import { sharedBookWhere } from "@/lib/privacy";
+import { uploadersOf } from "@/lib/uploads";
+import { isShareableCover } from "@/lib/uploadedImages";
+import { compareWaiting } from "@/lib/staffQueueRules";
 import { can, roleOf } from "@/lib/roles";
 import { trackRecords, type TrackRecord } from "@/lib/staffTrackRecord";
 import { notifyAdminsOfEscalation, notifyEscalationResolved, notifyReviewRestored, refreshStaffReportNotices } from "@/lib/staffNotify";
@@ -52,16 +55,39 @@ export interface ReportTrail {
   note: string | null;
 }
 
+// A book to draw beside a report: components/cards/BookCover takes it as it is.
+export interface EntryCover {
+  title: string;
+  author: string;
+  // Empty without one.
+  coverImage: string;
+  cardColour: string | null;
+}
+
 export interface QueueEntry {
   kind: ReportKind;
   // What was reported: the list, comment or work id, or for a review the reviewer's copy (Book) id.
   itemId: string;
   title: string;
+  // The book it's about; for a list, its first three. Never a cover a reader uploaded (lib/uploads.ts).
+  covers: EntryCover[];
+  // The book's own title, where `title` says more ("Review of …").
+  bookTitle: string | null;
+  // Where it is: a review's stars, a comment's place in the book, how many books a list has.
+  rating: number | null;
+  place: string | null;
+  bookCount: number | null;
   excerpt: string | null;
   // Where to see it on the site.
   path: string | null;
   authorId: string | null;
   authorUsername: string | null;
+  authorImage: string | null;
+  authorColour: string | null;
+  // When they joined.
+  authorSince: string | null;
+  // A reader asking for their hand-typed book to be added, rather than a mistake in one.
+  isRequest: boolean;
   // Already taken down (a hidden list, a deleted comment, a hidden review).
   removed: boolean;
   // A review that's still there and hidden, so it can be put back up.
@@ -207,7 +233,19 @@ export async function escalatedItemIds(): Promise<Record<ReportKind, string[]>> 
 
 const LIMIT = 200;
 
-export async function reportQueue(view: ReportView = "open"): Promise<QueueEntry[]> {
+const shownPerson = { id: true, username: true, image: true, favColour: true, createdAt: true } as const;
+type ShownPerson = { username: string | null; image: string | null; favColour: string | null; createdAt: Date };
+const authorOf = (id: string, person: ShownPerson | undefined) => ({
+  authorId: id, authorUsername: person?.username ?? null, authorImage: person?.image ?? null, authorColour: person?.favColour ?? null,
+  authorSince: person?.createdAt.toISOString() ?? null,
+});
+
+// Where a comment is in its book: "p. 212", its chapter, or how far through.
+const commentPlace = (c: { pageLabel: string | null; chapterLabel: string | null; position: number }) =>
+  c.pageLabel ? `p. ${c.pageLabel}` : c.chapterLabel ?? `${Math.round(c.position)}%`;
+
+// `take` is how many reports to read of each kind, for the overview's last few closed.
+export async function reportQueue(view: ReportView = "open", { take: limit = LIMIT }: { take?: number } = {}): Promise<QueueEntry[]> {
   const escalatedIds = view === "closed" ? null : await escalatedItemIds();
   // Open: waiting, minus anything escalated. Escalated: every waiting report of an escalated item, uncapped.
   const where = (kind: ReportKind): object => {
@@ -217,22 +255,30 @@ export async function reportQueue(view: ReportView = "open"): Promise<QueueEntry
     if (view === "escalated") return { ...openReportWhere, [field]: { in: ids } };
     return ids.length ? { ...openReportWhere, [field]: { notIn: ids } } : openReportWhere;
   };
-  const take = view === "escalated" ? undefined : LIMIT;
+  const take = view === "escalated" ? undefined : limit;
+  // The end each list is read from, so a cut-off never drops the reports it starts with.
+  const orderBy = view === "closed" ? { resolvedAt: "desc" as const } : { createdAt: "asc" as const };
   const [lists, comments, reviews, books] = await Promise.all([
     prisma.listReport.findMany({
-      where: where("list"), orderBy: { createdAt: "desc" }, take,
-      select: { reason: true, createdAt: true, ...TRAIL, list: { select: { id: true, title: true, description: true, hidden: true, owner: { select: { id: true, username: true } } } } },
+      where: where("list"), orderBy, take,
+      select: { reason: true, createdAt: true, ...TRAIL, list: { select: {
+        id: true, title: true, description: true, hidden: true, owner: { select: shownPerson }, _count: { select: { items: true } },
+        items: { orderBy: { position: "asc" }, take: 3, select: { title: true, author: true, coverUrl: true } },
+      } } },
     }),
     prisma.buddyReadCommentReport.findMany({
-      where: where("comment"), orderBy: { createdAt: "desc" }, take,
-      select: { reason: true, createdAt: true, ...TRAIL, comment: { select: { id: true, body: true, deletedAt: true, userId: true, buddyReadId: true } } },
+      where: where("comment"), orderBy, take,
+      select: { reason: true, createdAt: true, ...TRAIL, comment: { select: {
+        id: true, body: true, deletedAt: true, userId: true, position: true, pageLabel: true, chapterLabel: true,
+        buddyRead: { select: { title: true, author: true, coverImage: true, cardColour: true } },
+      } } },
     }),
     prisma.reviewReport.findMany({
-      where: where("review"), orderBy: { createdAt: "desc" }, take,
+      where: where("review"), orderBy, take,
       select: { bookId: true, reviewerId: true, reason: true, note: true, excerpt: true, createdAt: true, ...TRAIL },
     }),
     prisma.bookReport.findMany({
-      where: where("book"), orderBy: { createdAt: "desc" }, take,
+      where: where("book"), orderBy, take,
       select: { reason: true, note: true, createdAt: true, ...TRAIL, workId: true, editionId: true },
     }),
   ]);
@@ -252,18 +298,14 @@ export async function reportQueue(view: ReportView = "open"): Promise<QueueEntry
       ...comments.map((c) => c.comment.userId), ...reviews.map((r) => r.reviewerId), ...hiders,
       ...all.flatMap((r) => [r.escalatedById, r.resolvedById]).filter((id): id is string => !!id),
     ])) } },
-    select: { id: true, username: true, role: true, isStaff: true },
+    select: { ...shownPerson, role: true, isStaff: true },
   });
+  const personOf = new Map(people.map((u) => [u.id, u]));
   const usernameOf = new Map(people.map((u) => [u.id, u.username]));
   const adminIds = new Set(people.filter((u) => can(u, "users.suspend")).map((u) => u.id));
   const records = await trackRecords([
     ...lists.map((l) => l.list.owner.id), ...comments.map((c) => c.comment.userId), ...reviews.map((r) => r.reviewerId),
   ]);
-  const works = await prisma.work.findMany({
-    where: { id: { in: Array.from(new Set(books.map((b) => b.workId))) } },
-    select: { id: true, title: true, authors: true, openLibraryKey: true },
-  });
-  const workOf = new Map(works.map((w) => [w.id, w]));
   const editions = await prisma.edition.findMany({
     where: { id: { in: Array.from(new Set(books.map((b) => b.editionId).filter((id): id is string => !!id))) } },
     select: { id: true, format: true, isbn13: true, isbn10: true, publishedYear: true, publisher: true },
@@ -272,16 +314,33 @@ export async function reportQueue(view: ReportView = "open"): Promise<QueueEntry
   // The reviewers' copies as they are now: the live text (it may have been edited), and whether it's hidden.
   const reviewedCopies = await prisma.book.findMany({
     where: { id: { in: Array.from(new Set(reviews.map((r) => r.bookId))) } },
-    select: { id: true, title: true, workKey: true, workId: true, review: true, reviewHiddenAt: true, ratingHiddenAt: true },
+    select: {
+      id: true, title: true, author: true, coverImage: true, cardColour: true, workKey: true, workId: true,
+      review: true, rating: true, reviewHiddenAt: true, ratingHiddenAt: true,
+    },
   });
   const copyOf = new Map(reviewedCopies.map((b) => [b.id, b]));
+  const works = await prisma.work.findMany({
+    where: { id: { in: Array.from(new Set([...books.map((b) => b.workId), ...reviewedCopies.map((b) => b.workId).filter((id): id is string => !!id)])) } },
+    select: { id: true, title: true, authors: true, coverUrl: true },
+  });
+  const workOf = new Map(works.map((w) => [w.id, w]));
+  // A cover a reader uploaded is for their own copy, so the console shows the catalogue's, or the book's card.
+  const uploaders = await uploadersOf([...reviewedCopies.map((b) => b.coverImage), ...comments.map((c) => c.comment.buddyRead.coverImage), ...lists.flatMap((l) => l.list.items.map((i) => i.coverUrl))]);
+  const cover = (book: { title: string; author: string; coverImage?: string | null; cardColour?: string | null }, fallback?: string | null): EntryCover => ({
+    title: book.title, author: book.author, cardColour: book.cardColour ?? null,
+    coverImage: (isShareableCover(book.coverImage, uploaders, null) ? book.coverImage : fallback) ?? "",
+  });
+  const plain = { covers: [], bookTitle: null, rating: null, place: null, bookCount: null, isRequest: false, restorable: false, editions: [] };
 
   const entries: QueueEntry[] = [];
   groupBy(lists, (r) => r.list.id).forEach((rows) => {
     const list = rows[0].list;
     entries.push({
+      ...plain,
       kind: "list", itemId: list.id, title: list.title, excerpt: list.description, path: `/lists/${list.id}`,
-      authorId: list.owner.id, authorUsername: list.owner.username, removed: list.hidden, restorable: false, editions: [],
+      ...authorOf(list.owner.id, list.owner), removed: list.hidden,
+      covers: list.items.map((i) => cover({ ...i, coverImage: i.coverUrl })), bookCount: list._count.items,
       trackRecord: records.get(list.owner.id) ?? null,
       ...summarise(rows, usernameOf, adminIds, listHides.get(list.id)),
     });
@@ -289,10 +348,12 @@ export async function reportQueue(view: ReportView = "open"): Promise<QueueEntry
   groupBy(comments, (r) => r.comment.id).forEach((rows) => {
     const comment = rows[0].comment;
     entries.push({
-      // No link: circles are members-only. The card shows the comment in its thread instead (commentThread).
-      kind: "comment", itemId: comment.id, title: "Reading-circle comment", excerpt: comment.deletedAt ? null : comment.body,
-      path: null, authorId: comment.userId, authorUsername: usernameOf.get(comment.userId) ?? null,
-      removed: !!comment.deletedAt, restorable: false, editions: [], trackRecord: records.get(comment.userId) ?? null,
+      ...plain,
+      // No link: circles are members-only. The console shows the comment in its thread instead (commentThread).
+      kind: "comment", itemId: comment.id, title: `Comment on ${comment.buddyRead.title}`, excerpt: comment.deletedAt ? null : comment.body,
+      path: null, ...authorOf(comment.userId, personOf.get(comment.userId)),
+      covers: [cover(comment.buddyRead)], bookTitle: comment.buddyRead.title, place: commentPlace(comment),
+      removed: !!comment.deletedAt, trackRecord: records.get(comment.userId) ?? null,
       ...summarise(rows, usernameOf, adminIds, commentHides.get(comment.id)),
     });
   });
@@ -301,11 +362,13 @@ export async function reportQueue(view: ReportView = "open"): Promise<QueueEntry
     const reviewerId = rows[0].reviewerId;
     const href = copy ? bookHref({ workKey: copy.workKey, pageWorkId: copy.workId, title: copy.title }) : null;
     entries.push({
+      ...plain,
       kind: "review", itemId: bookId, title: copy ? `Review of ${copy.title}` : "A review whose book is no longer on the shelf",
       // As it reads now; once hidden (or gone), as it read when first reported.
-      excerpt: copy?.review && !copy.reviewHiddenAt ? copy.review : rows[rows.length - 1].excerpt,
-      path: href ? `${href}#reviews-heading` : null, authorId: reviewerId, authorUsername: usernameOf.get(reviewerId) ?? null,
-      removed: !copy || !!copy.reviewHiddenAt, restorable: !!copy && !!(copy.reviewHiddenAt || copy.ratingHiddenAt), editions: [],
+      excerpt: copy?.review && !copy.reviewHiddenAt ? copy.review : rows.reduce((first, r) => (r.createdAt < first.createdAt ? r : first)).excerpt,
+      path: href ? `${href}#reviews-heading` : null, ...authorOf(reviewerId, personOf.get(reviewerId)),
+      covers: copy ? [cover(copy, copy.workId ? workOf.get(copy.workId)?.coverUrl : null)] : [], bookTitle: copy?.title ?? null, rating: copy?.rating ?? null,
+      removed: !copy || !!copy.reviewHiddenAt, restorable: !!copy && !!(copy.reviewHiddenAt || copy.ratingHiddenAt),
       trackRecord: records.get(reviewerId) ?? null,
       ...summarise(rows, usernameOf, adminIds, reviewHides.get(bookId)),
     });
@@ -313,16 +376,20 @@ export async function reportQueue(view: ReportView = "open"): Promise<QueueEntry
   groupBy(books, (r) => r.workId).forEach((rows, workId) => {
     const work = workOf.get(workId);
     entries.push({
+      ...plain,
       kind: "book", itemId: workId, title: work ? `${work.title}${work.authors[0] ? ` by ${work.authors[0]}` : ""}` : "A book no longer in the catalogue",
-      excerpt: null, path: `/staff/catalogue?work=${workId}`, authorId: null, authorUsername: null, removed: false, restorable: false, trackRecord: null,
+      excerpt: null, path: `/staff/catalogue?work=${workId}`, removed: false, trackRecord: null,
+      authorId: null, authorUsername: null, authorImage: null, authorColour: null, authorSince: null,
+      covers: work ? [{ title: work.title, author: work.authors[0] ?? "", coverImage: work.coverUrl ?? "", cardColour: null }] : [], bookTitle: work?.title ?? null,
+      isRequest: rows.every((r) => r.reason === "catalogue"),
       editions: Array.from(new Set(rows.map((r) => (r.editionId ? editionOf.get(r.editionId) : null)).filter((l): l is string => !!l))),
       ...summarise(rows.map((r) => ({ ...r, reason: BOOK_REPORT_REASONS[r.reason as BookReportReason] ?? r.reason })), usernameOf, adminIds),
     });
   });
-  // Closed: the latest decisions first. Waiting: the most reported, then the newest.
+  // Closed: the latest decisions first. Waiting: the oldest first, after anything many readers have reported.
   return entries.sort((a, b) => view === "closed"
     ? (b.resolution?.at ?? "").localeCompare(a.resolution?.at ?? "")
-    : b.reportCount - a.reportCount || b.lastReportedAt.localeCompare(a.lastReportedAt));
+    : compareWaiting({ ...a, since: a.firstReportedAt }, { ...b, since: b.firstReportedAt }));
 }
 
 const statusFor: Record<ReportAction, ReportStatus> = { dismiss: "DISMISSED", hide: "ACTIONED", hide_rating: "ACTIONED", resolve: "ACTIONED", escalate: "ESCALATED" };

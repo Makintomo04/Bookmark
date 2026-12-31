@@ -11,7 +11,7 @@ const Page = async (props: { searchParams: Promise<{ q?: string, appeals?: strin
     <StaffUsers
       viewerId={user.id}
       initialQuery={searchParams.q ?? ''}
-      // The Overview's "Appeals waiting" tile links here with ?appeals=open. Admins only; the API checks too.
+      // An appeal on the Overview links here with ?appeals=open. Admins only; the API checks too.
       initialAppeals={searchParams.appeals === 'open' && can(user, 'users.suspend')}
       canSuspend={can(user, 'users.suspend')}
       canGrant={can(user, 'plus.grant')}
