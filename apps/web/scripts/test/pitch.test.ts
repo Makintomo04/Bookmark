@@ -18,8 +18,9 @@ const files = [
 ];
 const read = (f: string) => readFileSync(join(root, f), "utf8");
 
-test("the headline is the one-app promise", () => {
-  assert.equal(PITCH.headline, "Your reading and your friends, in one app.");
+test("the pitch is the one-app promise", () => {
+  assert.equal(PITCH.headline, "Log it once. Read it together.");
+  assert.match(PITCH.answer, /in one app/);
 });
 
 test("the web and mobile welcome screens use the shared pitch", () => {

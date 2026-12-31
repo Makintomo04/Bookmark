@@ -16,7 +16,7 @@ export const GENRES: Genre[] = [
   { slug: "sci-fi", label: "Sci-Fi", subject: "science_fiction", colour: "#1864AB" },
   { slug: "romance", label: "Romance", subject: "romance", colour: "#C2255C", notSubjects: ["classic_literature", "classics", "classic_fiction", "detective_and_mystery_stories", "mystery"] },
   // Its own genre so readers who want it can say so: the genre picks keep it (and other explicit books)
-  // out of everyone else's suggestions (lib/genrePicks.ts MATURE_SUBJECTS).
+  // out of everyone else's suggestions (apps/web/lib/matureBooks.ts).
   { slug: "dark-romance", label: "Dark Romance", subject: "dark_romance", colour: "#5C1A33" },
   { slug: "mystery-thriller", label: "Mystery & Thriller", subject: "mystery_and_detective_stories", colour: "#343A40" },
   { slug: "horror", label: "Horror", subject: "horror", colour: "#8A1C1C" },

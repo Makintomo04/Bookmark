@@ -1,0 +1,1646 @@
+/* Hallmark · redesign: full · genre: editorial · theme: custom, the bookmark ribbon · surface: ink and paper in turn, one look in both themes · display: Young Serif · body: Inter · job: sign up, the action under the headline · hero: centred on the ribbon's line, over a shelf · nav: the site's own · footer: the site's own · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: R, the opening once carried 35 words; cut to one line and a slip of paper */
+/* Hallmark · reworded "Your reading and your friends, in one app." to "Log it once. Read it together." and "And the friends you read with" to "The friends you read with" · the owner's choice; the three import steps are folded into the sections they describe */
+/* Hallmark · dropped "Your year, wrapped" · the owner's choice: Wrapped is a surprise for readers, not something to sell */
+/* Hallmark · waived 30a: the app's own comment reactions are emoji · 48: tokens sit on .page, a CSS module can't use :root · 62: the hidden states wait for LandingMotion.tsx to add its attributes · 24b: spacing set by eye on the approved rough */
+/* The logged-out landing page (Landing.tsx). It looks the same in the light and dark themes, so it has its own tokens rather than the app's; SiteFrame.tsx puts the header and footer on the same ink. Sections alternate --ink and --pale, so two in a row never share a ground: keep that when adding or removing one. */
+.page {
+  --ink: #141A22;
+  --ink-lip: #232D3A;
+  --ink-text: #E4E8EF;
+  --ink-muted: #A9B4C4;
+  --pale: #F6F1E7;
+  --pale-text: #141A22;
+  --pale-muted: #5A5146;
+  --pale-line: #D3C8B4;
+  --red: #D92D2D;
+  --red-edge: #B82323;
+  --white: #FFFFFF;
+  --device: #3D4A5B;
+  --highlight: #FFDF7E;
+  --sam: #2066B5;
+  --priya: #187440;
+  --cover-shadow: rgb(0 0 0 / .45);
+  --pale-shadow: rgb(90 81 70 / .3);
+  --cover-edge: rgb(255 255 255 / .14);
+  /* The light and the crease down a cover's bound side. */
+  --binding: linear-gradient(90deg, rgb(255 255 255 / .16), rgb(255 255 255 / 0) 1.4%, rgb(0 0 0 / .26) 4.6%, rgb(255 255 255 / .09) 6%, rgb(255 255 255 / 0) 9%);
+  --display: var(--font-landing), Georgia, serif;
+  --tight: -.022em;
+  --round: 28px;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --focus: var(--white);
+  /* The same line as the logo (Container.tsx). */
+  --gutter: max(48px, (100% - 1104px) / 2);
+  /* The line the ribbon hangs on, and what the opening is centred on. */
+  --line: 50%;
+  --ribbon: 48px;
+  --peek: 80px;
+  --book: clamp(230px, 35svh, 430px);
+  overflow-x: clip;
+  background: var(--ink);
+  color: var(--ink-text);
+  font-size: 17px;
+  line-height: 1.55;
+  font-synthesis: none;
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page h1,
+.page h2,
+.page h3 {
+  min-width: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: var(--tight);
+  overflow-wrap: break-word;
+}
+
+.page h2 {
+  font-size: clamp(32px, 4vw, 54px);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.page h3 {
+  font-size: 25px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.page h3 + p {
+  margin-top: 8px;
+}
+
+.page p {
+  text-wrap: pretty;
+}
+
+.page a:focus-visible,
+.page summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 12px;
+  background: var(--red);
+  color: var(--white);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.button:hover,
+.button:active {
+  background: var(--red-edge);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 30%;
+  color: var(--white);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.avatar svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sam {
+  background: var(--sam);
+}
+
+.priya {
+  background: var(--priya);
+}
+
+/* The opening. Everything in it sits on the ribbon's line, down to the book it hangs from. */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 56px - var(--peek));
+}
+
+.say {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(14px, 4.4svh, 56px);
+  padding-inline: var(--gutter);
+  text-align: center;
+}
+
+.say > * {
+  max-width: 100%;
+}
+
+.measure {
+  width: 100%;
+  container-type: inline-size;
+}
+
+/* One line on a laptop, two where the screen is tall or narrow. 13.2 and 7.7 are the headline's width in ems, as one line and as its longer line: measure again if the words change. */
+.page .headline {
+  font-size: min(100cqw / 13.2, 84px);
+  line-height: 1.04;
+}
+
+.pitch {
+  margin-top: 16px;
+  padding-bottom: 28px;
+  color: var(--ink-muted);
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.pitch b {
+  color: var(--ink-text);
+  font-weight: 600;
+}
+
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.action small {
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.shelf {
+  position: relative;
+  height: var(--book);
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.side {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.left {
+  right: calc(100% - var(--line) + var(--book) / 3 + 12px);
+  flex-direction: row-reverse;
+}
+
+.right {
+  left: calc(var(--line) + var(--book) / 3 + 12px);
+}
+
+.lead {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--line) - var(--book) / 3);
+}
+
+.book {
+  position: relative;
+  flex: none;
+  height: calc(var(--book) * var(--height));
+  aspect-ratio: 2 / 3;
+  border-radius: 2px 5px 5px 2px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px var(--cover-shadow);
+  animation: rise .8s var(--ease) both;
+  animation-delay: calc(var(--place) * 60ms);
+}
+
+.book::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--binding);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .side .book {
+    transition: translate .35s var(--ease);
+  }
+  .side .book:hover {
+    translate: 0 -14px;
+  }
+}
+
+/* The slip of paper: tonight's reading, tucked into the book. */
+.slip {
+  width: min(206px, var(--book) * .666 - 4px);
+  margin: auto 0 -18px;
+  padding: 14px 15px 30px;
+  border-radius: 4px 4px 0 0;
+  background: var(--white);
+  color: var(--pale-text);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: left;
+  animation: tuck .7s .55s var(--ease) both;
+}
+
+.slip strong {
+  display: block;
+  font-family: var(--display);
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: var(--tight);
+}
+
+.slip div span {
+  display: block;
+  margin-top: 3px;
+  color: var(--pale-muted);
+}
+
+.slip p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 2px solid var(--pale-line);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.slip .avatar {
+  width: 28px;
+  height: 28px;
+}
+
+.slip .avatar svg {
+  width: 15px;
+  height: 15px;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(102%);
+  }
+}
+
+@keyframes tuck {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+}
+
+/* Reading circles. LandingMotion.tsx holds the whole frame still where it fits the screen. */
+.circle {
+  --focus: var(--ink);
+  --tip: 50%;
+  position: relative;
+  padding-bottom: 40px;
+  overflow: clip;
+  background: var(--pale);
+  color: var(--pale-text);
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .circle {
+    --tip: 66px;
+  }
+}
+
+.circle::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 10px;
+  background: var(--ink-lip);
+}
+
+.track {
+  position: absolute;
+  left: var(--line);
+  top: 10px;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(var(--pale-line) calc(100% - 120px), transparent);
+}
+
+.ribbon {
+  position: absolute;
+  left: calc(var(--line) - var(--ribbon) / 2);
+  top: 0;
+  width: var(--ribbon);
+  height: 100%;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 20px), 0 100%);
+  transform: translateY(calc(-100% + var(--tip)));
+  will-change: transform;
+  animation: drop .7s .75s var(--ease) both;
+  background: linear-gradient(90deg, var(--red-edge) 0 2px, var(--red) 2px 5px, var(--red-edge) 5px 6px, var(--red) 6px calc(100% - 6px), var(--red-edge) calc(100% - 6px) calc(100% - 5px), var(--red) calc(100% - 5px) calc(100% - 2px), var(--red-edge) calc(100% - 2px));
+}
+
+@keyframes drop {
+  from {
+    translate: 0 -70px;
+  }
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
+  align-content: center;
+  gap: 40px 140px;
+  padding: 84px var(--gutter) 72px;
+}
+
+.circle[data-held] .run {
+  height: 150svh;
+}
+
+.circle[data-held] .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding-block: 24px 14px;
+}
+
+.stage p {
+  color: var(--pale-muted);
+}
+
+.friends {
+  grid-area: 1 / 1;
+}
+
+.friends p {
+  margin-top: 16px;
+}
+
+.waiting {
+  display: flex;
+  grid-area: 1 / 2;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+}
+
+.progress {
+  grid-area: 2 / 1;
+  align-self: center;
+}
+
+.sams {
+  grid-area: 2 / 2;
+  align-self: center;
+}
+
+.once {
+  grid-area: 3 / 1;
+}
+
+.ahead {
+  grid-area: 3 / 2;
+  align-self: start;
+  padding-top: 6px;
+}
+
+.stage .example {
+  margin-top: 14px;
+  color: var(--pale-text);
+  font-weight: 500;
+}
+
+.example span {
+  font-family: var(--display);
+  font-weight: 400;
+}
+
+.label,
+.place {
+  display: block;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.place {
+  margin-top: 12px;
+  font-variant-numeric: lining-nums;
+}
+
+.place > span {
+  white-space: nowrap;
+}
+
+/* Only the figures that change: tabular spacing also widens the hyphen in "12-day". */
+.place > span > span {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.percent {
+  display: block;
+  margin-left: -.04em;
+  font-family: var(--display);
+  font-size: clamp(96px, 11.5vw, 164px);
+  font-weight: 400;
+  line-height: .9;
+  letter-spacing: -.03em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.comment {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.comment > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment small {
+  display: block;
+  color: var(--pale-muted);
+  font-size: 15px;
+}
+
+.comment b {
+  color: var(--pale-text);
+  font-weight: 600;
+}
+
+.comment q {
+  display: block;
+  quotes: none;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.sams q {
+  margin-top: 4px;
+  font-family: var(--display);
+  font-size: clamp(27px, 2.9vw, 42px);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -.018em;
+  text-wrap: balance;
+}
+
+.ahead {
+  color: var(--pale-muted);
+}
+
+.reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin-top: 10px;
+  padding: 0 11px;
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--pale-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.swap {
+  display: grid;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+  transition: opacity .25s ease-out, transform .5s var(--ease);
+}
+
+.shut {
+  align-self: center;
+  color: var(--pale-muted);
+  opacity: 0;
+}
+
+.sams .avatar > * {
+  grid-area: 1 / 1;
+  transition: opacity .2s;
+}
+
+.sams .avatar svg {
+  opacity: 0;
+}
+
+.sams[data-locked] .open {
+  opacity: 0;
+  transform: translateX(-14px);
+}
+
+.sams[data-locked] .shut,
+.sams[data-locked] .avatar svg {
+  opacity: 1;
+}
+
+.sams[data-locked] .avatar span {
+  opacity: 0;
+}
+
+/* One link, any edition. The red line sits 36% down all three copies. */
+.editions {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 640px) minmax(0, 400px);
+  align-items: start;
+  justify-content: space-between;
+  padding: 112px var(--gutter) 0;
+  background: var(--ink);
+  color: var(--ink-text);
+}
+
+.editions p {
+  color: var(--ink-muted);
+}
+
+.words p {
+  margin-top: 16px;
+}
+
+.trio {
+  padding: 26px 0 72px;
+}
+
+.copies,
+.names {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+}
+
+.copies {
+  position: relative;
+}
+
+.copies::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  right: -18px;
+  top: 36%;
+  height: 2px;
+  background: var(--pale);
+}
+
+.copy {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  container-type: inline-size;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 7px 7px 3px;
+  overflow: hidden;
+}
+
+.kindle {
+  border: 5cqw solid var(--device);
+  border-radius: 7cqw;
+  background: var(--white);
+}
+
+.kindle b {
+  position: absolute;
+  left: 9cqw;
+  top: 12cqw;
+  color: var(--pale-text);
+  font-family: var(--display);
+  font-size: 13cqw;
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.editions .kindle p {
+  position: absolute;
+  inset: 54cqw 9cqw 0;
+  color: var(--pale-text);
+  font-size: 9cqw;
+  line-height: 1.4;
+  mask: linear-gradient(var(--ink) 45%, transparent 92%);
+}
+
+.audio {
+  border-radius: 9cqw;
+  background: var(--device);
+}
+
+.audio svg {
+  position: absolute;
+  left: 10cqw;
+  bottom: 13cqw;
+  width: 80cqw;
+  height: 22cqw;
+  stroke: var(--ink-muted);
+}
+
+.audio .heard {
+  stroke: var(--red);
+}
+
+.marker {
+  position: absolute;
+  top: -16px;
+  right: 12%;
+  width: 13cqw;
+  height: calc(36% + 16px);
+  overflow: hidden;
+}
+
+.marker i {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 5cqw), 0 100%);
+  background: linear-gradient(90deg, var(--red-edge) 0 1px, var(--red) 1px calc(100% - 1px), var(--red-edge) calc(100% - 1px));
+  transition: transform .8s var(--ease);
+  transition-delay: calc(var(--place) * 140ms + .1s);
+}
+
+.page[data-motion] .editions:not([data-seen]) .marker i {
+  transform: translateY(-101%);
+}
+
+.names {
+  margin-top: 16px;
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.names b {
+  display: block;
+  color: var(--ink-text);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.editions .count {
+  max-width: 54ch;
+  margin-top: 30px;
+}
+
+.count b {
+  color: var(--ink-text);
+  font-weight: 600;
+}
+
+.piece {
+  padding: 30px;
+  border-radius: var(--round);
+  background: var(--white);
+  color: var(--pale-text);
+}
+
+.feed {
+  position: relative;
+  z-index: 2;
+  margin: 32px 0 -120px;
+}
+
+.feed p {
+  color: var(--pale-muted);
+}
+
+.feed ul {
+  display: grid;
+  gap: 14px;
+  margin: 20px 0 22px;
+}
+
+.feed li {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 14px;
+  line-height: 1.3;
+}
+
+.feed .avatar {
+  width: 42px;
+  height: 42px;
+  font-size: 17px;
+}
+
+.feed li b {
+  display: block;
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.thumb {
+  display: block;
+  border-radius: 3px;
+}
+
+/* The year. Each month is a pile of its books. */
+.year {
+  --focus: var(--ink);
+  padding: 188px var(--gutter) 0;
+  background: var(--pale);
+  color: var(--pale-text);
+}
+
+.plot {
+  position: relative;
+  padding-top: 44px;
+}
+
+.own {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 46%;
+}
+
+.own h2 {
+  max-width: 9.5em;
+}
+
+.own p {
+  max-width: 40ch;
+  margin-top: 16px;
+  color: var(--pale-muted);
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.month {
+  min-width: 0;
+}
+
+.pile {
+  display: flex;
+  flex-direction: column;
+}
+
+.pile > * {
+  flex: none;
+  border-radius: 2px 4px 4px 2px;
+  box-shadow: 0 -1px 0 var(--cover-edge), 0 -8px 18px var(--pale-shadow);
+  transition: transform .7s var(--ease), opacity .3s;
+  transition-delay: calc(var(--month) * 45ms + var(--place) * 60ms);
+}
+
+.pile > * + * {
+  margin-top: -72%;
+}
+
+.page[data-motion] .year > :not([data-seen]) .pile > * {
+  opacity: 0;
+  transform: translateY(-46px);
+}
+
+.tab {
+  display: block;
+  margin-top: 10px;
+  padding: 5px 0 6px;
+  border-radius: 8px;
+  color: var(--pale-muted);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.tab b {
+  display: block;
+  color: var(--pale-text);
+  font-weight: 600;
+}
+
+.peak .tab,
+.peak .tab b {
+  background: var(--red);
+  color: var(--white);
+}
+
+.goal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--ribbon);
+  margin-top: 26px;
+}
+
+.goal::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--pale-line);
+}
+
+.filled {
+  position: relative;
+  width: 77.5%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.filled i {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 50%, 100% 100%, 0 100%);
+  background: var(--red);
+  transition: transform 1.1s .45s var(--ease);
+}
+
+.page[data-motion] .year > :not([data-seen]) .filled i {
+  transform: translateX(-101%);
+}
+
+.filled b {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  color: var(--white);
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: var(--tight);
+  white-space: nowrap;
+  transform: translateY(-50%);
+  transition: color .15s .5s;
+}
+
+/* Dark until the red is under it: white on the pale ground can't be read. */
+.page[data-motion] .year > :not([data-seen]) .filled b {
+  color: var(--pale-text);
+}
+
+.target {
+  position: absolute;
+  right: 0;
+  padding-left: 14px;
+  background: var(--pale);
+  color: var(--pale-muted);
+  font-weight: 500;
+}
+
+.after {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.after > :first-child {
+  padding-bottom: 76px;
+}
+
+.sums {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 26px 56px;
+  padding-top: 48px;
+  color: var(--pale-muted);
+  font-weight: 500;
+}
+
+.sums b {
+  display: block;
+  color: var(--pale-text);
+  font-family: var(--display);
+  font-size: clamp(44px, 5vw, 68px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: var(--tight);
+}
+
+.sums li:last-child {
+  grid-column: 1 / -1;
+}
+
+.sums li:last-child b {
+  font-size: clamp(34px, 3.3vw, 46px);
+}
+
+.facts {
+  display: grid;
+  gap: 20px;
+  margin: 34px 0 32px;
+  padding-right: 40px;
+}
+
+.facts p {
+  color: var(--pale-muted);
+}
+
+/* A page with its place kept. It hangs over the edge into the next section. */
+.note {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 36px;
+  margin: 56px 0 -110px;
+  padding: 80px 36px 36px;
+}
+
+.note::before {
+  content: "";
+  position: absolute;
+  top: -16px;
+  right: 44px;
+  width: 38px;
+  height: 74px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 15px), 0 100%);
+  background: linear-gradient(90deg, var(--red-edge) 0 1px, var(--red) 1px calc(100% - 1px), var(--red-edge) calc(100% - 1px));
+}
+
+/* 8.5 is the width in ems of the quote's longest line, so it fills the card at any size. */
+.note > :first-child {
+  container-type: inline-size;
+}
+
+.note blockquote {
+  font-family: var(--display);
+  font-size: min(100cqw / 8.5, 56px);
+  line-height: 1.2;
+  letter-spacing: -.018em;
+  text-wrap: balance;
+}
+
+.note p {
+  color: var(--pale-muted);
+}
+
+.note mark {
+  margin: 0 -.08em;
+  padding: 0 .08em;
+  background: linear-gradient(var(--highlight), var(--highlight)) 0 58% / 100% 82% no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: inherit;
+  transition: background-size 1.2s .3s cubic-bezier(.4, 0, .2, 1);
+}
+
+.page[data-motion] .note:not([data-seen]) mark {
+  background-size: 0% 82%;
+}
+
+.mine {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.mine > :first-child {
+  flex: none;
+  width: 64px;
+}
+
+.note .mine p {
+  color: var(--pale-text);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.mine small {
+  display: block;
+  color: var(--pale-muted);
+  font-size: 15px;
+}
+
+/* Two short lists, one shared book, one shelf. */
+.join {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 72px;
+  padding: 222px var(--gutter) 128px;
+  background: var(--ink);
+  color: var(--ink-text);
+}
+
+.page .join h2,
+.page .close h2 {
+  font-size: clamp(40px, 5.6vw, 76px);
+  line-height: 1.02;
+}
+
+.join h2 + h3 {
+  margin-top: 26px;
+}
+
+.join p {
+  color: var(--ink-muted);
+}
+
+.import {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  font-weight: 600;
+  text-decoration: underline var(--red) 2px;
+  text-underline-offset: 5px;
+}
+
+.import:hover {
+  text-decoration-thickness: 4px;
+}
+
+.merge {
+  position: relative;
+}
+
+.apps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.join .apps p {
+  color: var(--ink-text);
+  font-family: var(--display);
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.entries {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.entries > * {
+  width: calc(50% - 5px);
+  max-width: 112px;
+  border-radius: 2px 5px 5px 2px;
+}
+
+.one {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 44px;
+  padding: 0 16px;
+  border-bottom: 10px solid var(--device);
+}
+
+.one > * {
+  grid-row: 1;
+  border-radius: 2px 6px 0 0;
+  box-shadow: 0 10px 26px var(--cover-shadow);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.one > [data-duplicate] {
+  visibility: hidden;
+}
+
+.join .tally {
+  margin-top: 16px;
+  font-weight: 500;
+}
+
+.tally b {
+  color: var(--ink-text);
+  font-weight: 600;
+}
+
+.ask {
+  --focus: var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  align-items: start;
+  gap: 56px;
+  padding: 120px var(--gutter);
+  background: var(--pale);
+  color: var(--pale-text);
+}
+
+.ask details {
+  border-top: 2px solid var(--pale-line);
+}
+
+.ask details:last-child {
+  border-bottom: 2px solid var(--pale-line);
+}
+
+.ask summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 64px;
+  padding: 10px 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ask summary::-webkit-details-marker {
+  display: none;
+}
+
+.ask summary svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  transition: transform .3s var(--ease);
+}
+
+.ask details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.ask details p {
+  max-width: 62ch;
+  padding-bottom: 24px;
+  color: var(--pale-muted);
+}
+
+/* The end of the ribbon. */
+.close {
+  --cut: clamp(48px, 9vw, 150px);
+  padding: 110px var(--gutter) calc(var(--cut) + 90px);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--cut)), 0 100%);
+  background: linear-gradient(90deg, var(--red-edge) 0 .5%, var(--red) .5% 1.1%, var(--red-edge) 1.1% 1.35%, var(--red) 1.35% 98.65%, var(--red-edge) 98.65% 98.9%, var(--red) 98.9% 99.5%, var(--red-edge) 99.5%);
+  color: var(--white);
+  text-align: center;
+}
+
+.close h2 {
+  max-width: 12em;
+  margin-inline: auto;
+}
+
+.close p {
+  max-width: 44ch;
+  margin: 22px auto 32px;
+  font-size: 19px;
+}
+
+.close .button {
+  background: var(--white);
+  color: var(--pale-text);
+}
+
+.close .button:hover,
+.close .button:active {
+  background: var(--pale);
+}
+
+@media (min-width: 801px) and (min-height: 1000px) {
+  .page {
+    --book: min(34svh, 430px);
+  }
+  .page .headline {
+    font-size: min(100cqw / 7.7, 98px);
+  }
+  .headline span {
+    display: block;
+  }
+}
+
+@media (min-width: 801px) and (max-height: 800px) {
+  .page {
+    --peek: 66px;
+  }
+  .pitch {
+    margin-top: 12px;
+    padding-bottom: 18px;
+    font-size: 18px;
+  }
+  .action {
+    flex-direction: row;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 18px;
+  }
+  .action small {
+    max-width: 24ch;
+    text-align: left;
+  }
+  .slip {
+    padding: 11px 12px 27px;
+    font-size: 13.5px;
+  }
+  .slip strong {
+    font-size: 18px;
+  }
+  .slip p {
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  .slip .avatar {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1160px) {
+  .place {
+    font-size: 16px;
+  }
+  .stage {
+    column-gap: 104px;
+  }
+  .editions {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    gap: 44px;
+  }
+  .copies,
+  .names {
+    gap: 16px;
+  }
+  .plot {
+    padding-top: 84px;
+  }
+  .own {
+    width: 44%;
+  }
+  .piece {
+    padding: 26px;
+  }
+  .note {
+    padding: 76px 28px 28px;
+  }
+  .facts {
+    padding-right: 12px;
+  }
+  .sums {
+    gap: 24px 36px;
+  }
+  .join {
+    gap: 44px;
+  }
+}
+
+@media (max-width: 800px) {
+  .page {
+    --round: 22px;
+    --line: calc(var(--gutter) + 24px);
+    --ribbon: 32px;
+    --peek: 66px;
+    --book: clamp(190px, 100svh - 560px, 400px);
+  }
+  .page h2 {
+    font-size: 33px;
+  }
+  .page h3 {
+    font-size: 23px;
+  }
+  .piece {
+    padding: 24px;
+  }
+  .say {
+    align-items: stretch;
+    margin-top: 24px;
+    text-align: left;
+  }
+  .page .headline {
+    font-size: min(100cqw / 7.7, 78px);
+  }
+  .headline span {
+    display: block;
+  }
+  .pitch {
+    margin: 0;
+    padding: 12px 0 22px;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .pitch b {
+    display: block;
+    font-size: clamp(15px, 4.2vw, 16px);
+  }
+  .action {
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .action small {
+    text-align: center;
+  }
+  .lead {
+    left: var(--gutter);
+  }
+  .left {
+    display: none;
+  }
+  .right {
+    left: calc(var(--gutter) + var(--book) * 2 / 3 + 10px);
+  }
+  .slip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 13px;
+    width: 100%;
+    padding: 13px 14px 26px;
+    border-radius: 6px 6px 6px 0;
+  }
+  .slip strong {
+    font-size: 20px;
+  }
+  .slip p {
+    flex: 1 1 108px;
+    gap: 8px;
+    margin: 0;
+    padding: 0 0 0 12px;
+    border-top: 0;
+    border-left: 2px solid var(--pale-line);
+    font-size: 14px;
+  }
+  .slip .avatar {
+    width: 24px;
+    height: 24px;
+  }
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 30px;
+    padding: 92px var(--gutter) 40px calc(var(--gutter) + 60px);
+  }
+  .stage > * {
+    grid-area: auto;
+  }
+  .progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    column-gap: 14px;
+  }
+  .label {
+    flex: 0 0 100%;
+  }
+  .percent {
+    font-size: 76px;
+  }
+  .place {
+    flex: 0 1 auto;
+    max-width: 100%;
+    margin: 6px 0;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .place > span {
+    display: block;
+    width: fit-content;
+  }
+  .avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 17px;
+  }
+  .comment {
+    align-items: flex-start;
+    gap: 13px;
+  }
+  .comment q {
+    font-size: 19px;
+  }
+  .sams q {
+    font-size: 27px;
+  }
+  .ahead {
+    align-items: center;
+    padding: 0;
+  }
+  .shut {
+    align-self: start;
+    padding-top: 7px;
+  }
+  .editions {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 84px;
+  }
+  .beside {
+    display: contents;
+  }
+  .words {
+    order: 1;
+  }
+  .trio {
+    order: 2;
+    padding: 44px 0 0;
+  }
+  .feed {
+    order: 3;
+    margin-top: 36px;
+  }
+  .copies,
+  .names {
+    gap: 12px;
+  }
+  .copies::before {
+    left: calc(var(--gutter) * -1);
+    right: calc(var(--gutter) * -1);
+  }
+  .kindle b {
+    font-size: 13.5cqw;
+  }
+  .editions .kindle p {
+    inset: 56cqw 6cqw 0;
+    font-size: 11cqw;
+    line-height: 1.32;
+  }
+  .names {
+    font-size: 14px;
+  }
+  .names b {
+    font-size: 15px;
+  }
+  .year {
+    padding-top: 172px;
+  }
+  .plot {
+    padding: 0;
+  }
+  .own {
+    position: static;
+    width: auto;
+    margin-bottom: 26px;
+  }
+  .months {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 18px 8px;
+  }
+  .tab {
+    font-size: 14px;
+  }
+  .goal {
+    --ribbon: 48px;
+    margin-top: 24px;
+  }
+  .filled b {
+    left: 14px;
+  }
+  .target {
+    padding-left: 8px;
+    font-size: 14px;
+  }
+  .after {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sums {
+    gap: 22px 36px;
+    padding-top: 34px;
+  }
+  .facts {
+    margin: 28px 0;
+    padding: 0;
+  }
+  .after .button {
+    width: 100%;
+  }
+  .after > :first-child {
+    padding-bottom: 0;
+  }
+  .note {
+    gap: 28px;
+    margin: 28px 0 -72px;
+    padding: 72px 24px 26px;
+  }
+  .note::before {
+    right: 28px;
+  }
+  .join {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding-block: 152px 84px;
+  }
+  .one {
+    gap: 10px;
+    margin-top: 34px;
+    padding: 0 8px;
+  }
+  .apps {
+    gap: 18px;
+  }
+  .join .apps p {
+    font-size: 17px;
+  }
+  .ask {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 84px;
+  }
+  .ask summary {
+    font-size: 17px;
+  }
+  .close {
+    padding-block: 80px calc(var(--cut) + 68px);
+  }
+}
+
+@media (max-width: 639px) {
+  .page {
+    --gutter: 16px;
+  }
+}
+
+@media (min-width: 561px) and (max-width: 800px) {
+  .action {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+  }
+  .action small {
+    max-width: 34ch;
+    text-align: left;
+  }
+  .slip {
+    width: min(420px, 100%);
+  }
+  .months {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .after .button {
+    width: auto;
+  }
+  .merge {
+    max-width: 460px;
+  }
+}
+
+@media (max-width: 359px) {
+  .page h2 {
+    font-size: 28px;
+  }
+  .sams q {
+    font-size: 23px;
+  }
+  .filled b {
+    font-size: 17px;
+  }
+  .slip {
+    column-gap: 10px;
+    padding-inline: 11px;
+  }
+  .slip strong {
+    font-size: 18px;
+  }
+  .slip div span {
+    font-size: 14px;
+  }
+  .slip p {
+    gap: 7px;
+    padding-left: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book,
+  .slip,
+  .ribbon {
+    animation: none;
+  }
+  .swap > *,
+  .sams .avatar > *,
+  .pile > *,
+  .filled i,
+  .filled b,
+  .marker i,
+  .note mark,
+  .ask summary svg {
+    transition: none;
+  }
+}

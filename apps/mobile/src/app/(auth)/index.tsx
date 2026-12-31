@@ -21,8 +21,8 @@ import { useTheme } from "@/lib/theme";
 // instead (Invited). If the app has just signed itself out (a suspension), it says why.
 const ORDER = [5, 0, 1, 2, 4, 3, 6, 9, 8, 7];
 const MARKED = 1;
-// Breaks before "in one app", not in the middle of it.
-const HEADLINE = PITCH.headline.replace(" one app", "\u00A0one\u00A0app");
+// A line for each sentence.
+const HEADLINE = PITCH.headlineLines.join("\n");
 const GONE = "That invite link isn’t valid any more. Ask whoever sent it for a new one.";
 
 export default function Welcome() {

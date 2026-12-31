@@ -231,7 +231,7 @@ function StatsEmpty({ accent }: { accent: string }) {
         Finish a book and this page fills in: books and pages by year, your ratings, favourite genres and authors, and your streak.
         Already keep track somewhere else? Bring your history with you.
       </Text>
-      <Button title="Import from Goodreads or StoryGraph" onPress={() => router.push("/import" as never)} />
+      <Button title="Import Goodreads or StoryGraph" onPress={() => router.push("/import" as never)} />
       <Button title="Add a book" variant="outline" onPress={() => router.push("/add-book")} />
     </View>
   );

@@ -1,6 +1,7 @@
 import prisma from "@/lib/db";
 import { GENRES } from "@/lib/genres";
 import { subjectBooks, type DiscoverBook } from "@/lib/openLibrary";
+import { BLOCKED_WORKS, MATURE_GENRE, MATURE_SUBJECTS } from "@/lib/matureBooks";
 import { sameBook } from "@/lib/workKey";
 import { withCatalogueFixesOrAsIs } from "@/lib/curatedBooks";
 
@@ -10,19 +11,6 @@ import { withCatalogueFixesOrAsIs } from "@/lib/curatedBooks";
 const MAX_GENRES = 4;
 const PER_GENRE = 24;
 export const GENRE_PICKS_LIMIT = 12;
-
-// Open Library subjects for explicit or dark books. Nobody gets these in suggestions they didn't ask for:
-// they're left out unless the reader picked Dark Romance, which says they want them. Search, genre pages
-// and Ask the shelf still show everything.
-const MATURE_SUBJECTS = ["dark_romance", "erotica", "erotic_literature", "erotic_fiction", "fiction_erotica_general", "sexual_abuse", "bdsm"];
-const OPTS_IN_TO_MATURE = "dark-romance";
-
-// Works the subject filter misses, by Open Library work key. Add one whenever a suggestion turns out wrong.
-const BLOCKED_WORKS = new Set([
-  "OL27245843W", // Twisted Hate (Ana Huang): explicit, but untagged unlike the rest of its series
-  "OL17864836W", // Cadáver exquisito (Tender Is the Flesh): graphic, and the work's title is in Spanish
-  "OL10263W", // Le petit prince: the work's title is in French, so it reads as a foreign edition
-]);
 
 export interface GenrePicks {
   genres: { slug: string; label: string }[];
@@ -35,7 +23,8 @@ export interface GenrePicks {
 export async function genrePicks(userId: string, favGenres: string[]): Promise<GenrePicks> {
   const genres = GENRES.filter((g) => favGenres.includes(g.slug)).slice(0, MAX_GENRES);
   if (genres.length === 0) return { genres: [], books: [] };
-  const exclude = favGenres.includes(OPTS_IN_TO_MATURE) ? [] : MATURE_SUBJECTS;
+  // Explicit books are left out unless the reader picked Dark Romance, which says they want them.
+  const exclude = favGenres.includes(MATURE_GENRE) ? [] : MATURE_SUBJECTS;
 
   const [results, shelf] = await Promise.all([
     Promise.all(genres.map((g) => subjectBooks(g.subject, 0, PER_GENRE, exclude).catch(() => [] as DiscoverBook[]))),
