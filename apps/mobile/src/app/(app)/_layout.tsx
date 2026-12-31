@@ -1,9 +1,11 @@
-import { useEffect } from "react";
-import { Stack, router } from "expo-router";
+import { useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { Stack, router, usePathname } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import { useOfflineSync } from "@/lib/books";
 import { startPurchases } from "@/lib/purchases";
 import { syncPushPermission, usePushNavigation, usePushPermissionSync } from "@/lib/push";
+import { setInvite, useStart } from "@/lib/start";
 import { useTheme } from "@/lib/theme";
 import { EarnCelebration } from "@/components/achievements/EarnCelebration";
 import { RemindersSheet } from "@/components/reminders/RemindersSheet";
@@ -30,6 +32,27 @@ export default function AppLayout() {
   // Progress logged offline goes once the connection is back (BOO-105).
   useOfflineSync();
 
+  // What they did before they had an account (lib/start.ts): the place they marked goes on their shelf, and the
+  // invite they came by opens over it.
+  const invite = useStart((s) => s.invite);
+  useEffect(() => {
+    if (useStart.getState().held) router.push("/kept");
+  }, []);
+  useEffect(() => {
+    if (!invite) return;
+    setInvite(null);
+    router.push(invite as never);
+  }, [invite]);
+
+  // Those open over the library, which stays out of sight until they have. `covered` lifts by itself either way.
+  const [covered, setCovered] = useState(() => !!useStart.getState().held || !!useStart.getState().invite);
+  const arrived = usePathname() !== "/";
+  useEffect(() => {
+    if (!covered) return;
+    const lift = setTimeout(() => setCovered(false), arrived ? 400 : 1500);
+    return () => clearTimeout(lift);
+  }, [covered, arrived]);
+
   // Arriving from onboarding with somewhere to go (a book to add, a circle to start).
   const pendingPath = useAuth((s) => s.pendingPath);
   useEffect(() => {
@@ -51,6 +74,7 @@ export default function AppLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="kept" options={{ headerShown: false, animation: "fade" }} />
         <Stack.Screen name="book/[id]" options={{ title: "" }} />
         <Stack.Screen name="books/[key]/index" options={{ title: "" }} />
         <Stack.Screen name="books/[key]/reviews" options={{ title: "Reviews" }} />
@@ -83,6 +107,7 @@ export default function AppLayout() {
         <Stack.Screen name="clubs/new" options={{ title: "Start a club", presentation: "modal" }} />
         <Stack.Screen name="clubs/join/[code]" options={{ title: "Club" }} />
       </Stack>
+      {covered && <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]} />}
       {/* Medals and tier-ups as they're earned, over whichever screen saved them. */}
       <EarnCelebration />
       {/* After a first finished book, once: the reminders on offer. */}

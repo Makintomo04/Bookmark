@@ -8,6 +8,7 @@ import { GENRES } from '@/lib/genres'
 import { apiError, notify } from '@/lib/notify'
 import { cn } from '@/lib/utils'
 import { isUpgradeRequired } from '@/lib/entitlements'
+import { takeAsked } from '@/lib/askHandoff'
 import { preferencesOf } from '@/lib/preferences'
 import { MOOD_LABEL, SPICE_LABEL, SPICE_MAX, WARNING_LEVEL_LABEL, spiceRangeText } from '@/lib/workTags'
 import { ASK_QUERY_MAX, type AskResult, type AskShelfResponse, type FriendSignal, type ShelfIntent } from '@/lib/askShelf'
@@ -154,6 +155,8 @@ interface AskShelfProps {
   // The reader has AI features on (preferencesOf(user).aiFeatures).
   enabled: boolean
   initialStatus: AllowanceStatus
+  // What the reader typed into Discover's "I'm in the mood for", from the link.
+  initialQuery?: string
 }
 
 type Outcome = AskShelfResponse & { query: string }
@@ -214,10 +217,10 @@ const TurnOnAi: FC<{ onEnabled: () => void }> = ({ onEnabled }) => {
   )
 }
 
-const AskShelf: FC<AskShelfProps> = ({ available, enabled: initiallyEnabled, initialStatus }) => {
+const AskShelf: FC<AskShelfProps> = ({ available, enabled: initiallyEnabled, initialStatus, initialQuery = "" }) => {
   const { user } = useUser()
   const { onOpen } = useListEditorModal()
-  const [query, setQuery] = useState("")
+  const [query, setQuery] = useState(initialQuery)
   const [status, setStatus] = useState(initialStatus)
   const [isSearching, setIsSearching] = useState(false)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
@@ -234,11 +237,16 @@ const AskShelf: FC<AskShelfProps> = ({ available, enabled: initiallyEnabled, ini
     if (!userId) return
     const searches = readRecent(userId)
     setRecent(searches)
-    if (searches[0]) {
-      setOutcome(searches[0])
-      setQuery(searches[0].query)
+    // Come from Discover with a mood: a search already made is shown again, a new one runs if they asked for
+    // it in this tab. Anything else (a link, AI switched off) leaves it in the box.
+    const last = initialQuery ? searches.find((s) => sameQuery(s.query, initialQuery)) : searches[0]
+    if (last) {
+      setOutcome(last)
+      setQuery(last.query)
+    } else if (initialQuery && available && enabled && status.left !== 0 && takeAsked(initialQuery)) {
+      search(initialQuery)
     }
-  }, [userId])
+  }, [userId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const showRecent = (search: Outcome) => {
     setOutcome(search)

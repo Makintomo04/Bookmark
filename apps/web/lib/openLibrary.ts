@@ -326,14 +326,14 @@ const toWork = (doc: SearchDoc): OpenLibraryWork | null => {
 }
 
 // Several works in one request (`key:/works/A OR key:/works/B`): title, authors, cover, year and subjects.
-// Throws on failure so callers can tell it from "not found".
-export async function worksByKeys(workKeys: string[]): Promise<Map<string, OpenLibraryWork>> {
+// Throws on failure so callers can tell it from "not found". `revalidate` keeps the answer that many seconds.
+export async function worksByKeys(workKeys: string[], revalidate?: number): Promise<Map<string, OpenLibraryWork>> {
   const found = new Map<string, OpenLibraryWork>()
   const keys = Array.from(new Set(workKeys.map((k) => normaliseWorkKey(k)).filter((k): k is string => !!k))).slice(0, WORKS_PER_REQUEST)
   if (!keys.length) return found
   const q = keys.map((k) => `key:/works/${k}`).join(" OR ")
   const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&fields=${WORK_FIELDS}&limit=${keys.length}`
-  const res = await fetch(url, { signal: AbortSignal.timeout(8000) })
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000), ...(revalidate && { next: { revalidate } }) })
   if (!res.ok) throw new Error(`Open Library work lookup failed: ${res.status}`)
   const data = await res.json()
   for (const doc of (data?.docs || []) as SearchDoc[]) {

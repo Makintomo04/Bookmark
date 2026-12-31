@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
+import { preconnect } from 'react-dom'
 import Container from '@/app/components/Container'
 import BookCover from '@/app/components/cards/BookCover'
 import BookCrumbs from '@/app/components/books/BookCrumbs'
@@ -29,6 +30,7 @@ import { similarAuthors } from '@/lib/similarAuthors'
 import { ratingSummaryForWork, reviewsForWork } from '@/lib/workReviews'
 import { bookHref, bookKeyOfSlug, bookSlug } from '@/lib/workKey'
 import { publishedFact } from '@bookmark/shared/releases'
+import { COVER_ORIGINS } from '@/utils/helpers'
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -88,6 +90,8 @@ const Page = async (props: PageProps) => {
   const slug = slugOf(params.slug)
   const bookKey = bookKeyOfSlug(slug)
   if (!bookKey) notFound()
+  // Most covers still come from Open Library: connect while the book is looked up, before its cover is known.
+  COVER_ORIGINS.forEach((origin) => preconnect(origin))
   const data = await bookPageData(bookKey)
   if (!data) notFound()
   if (slug !== bookSlug(data.key, data.book.title)) redirect(bookHref(data.book)!)
@@ -119,6 +123,7 @@ const Page = async (props: PageProps) => {
             <BookCover
               book={{ title: book.title, author: book.author, coverImage: book.coverUrl || "", cardColour: null }}
               sizes="(min-width: 768px) 220px, 160px"
+              priority
               className="w-[160px] md:w-full shadow-sm"
             />
             {/* Where to buy it, under the cover from md up. On a phone the cover sits above the title, so it

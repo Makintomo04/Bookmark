@@ -2,7 +2,8 @@ import { FC } from 'react'
 import { Book } from '@prisma/client'
 import type { SerializedPreview } from '@/lib/publicProfile'
 import { readerName } from '@/lib/profile'
-import ProfileHeader, { type ProfileStat } from './ProfileHeader'
+import ProfileHeader, { ProfileBanner, ProfileIdentity, type ProfileStat } from './ProfileHeader'
+import ProfileSections from './ProfileSections'
 import FollowButton from './FollowButton'
 import JoinToFollow from './JoinToFollow'
 import WelcomeBack from './WelcomeBack'
@@ -17,7 +18,7 @@ import ProfileShowcase from './ProfileShowcase'
 import { shelfPageHref } from '@/lib/shelfFilter'
 import ProfileAuthors from './ProfileAuthors'
 import PublicShelves from './PublicShelves'
-import { BANDS_REVIEWS, SECTIONS, type ProfileLayout } from './Band'
+import { BANDS_REVIEWS, THEIR_GRID, type ProfileLayout } from './Band'
 import ContinueReading from './ContinueReading'
 import ProfileLinkRows from './ProfileLinkRows'
 import type { SharedCircle } from '@/lib/sharedCircles'
@@ -60,29 +61,8 @@ const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, layout = 'band
   ) : (
     <PublicShelves username={profile.username} wantToRead={wantToRead} finished={finished} counts={shelfCounts} accentColour={profile.favColour} />
   )
-  // In bands, beside the header from lg up (under it below lg): their favourites first, as they say most about
-  // who this reader is, then what they're reading (a circle you share first), their lists, and their shelves to
-  // end the column. Below lg the favourites open the profile from the header instead (`lead`), so they're still
-  // first.
-  const besides = (
-    <div className="flex flex-col gap-10">
-      {favourites.length > 0 && <div className="hidden lg:block"><FavouritesRow books={favourites} href={`/u/${encodeURIComponent(profile.username)}/favourites`} readOnly half /></div>}
-      {reading.length > 0 && (
-        <section aria-labelledby="public-now">
-          <h2 id="public-now" className="mb-4 flex min-h-10 items-baseline gap-2 text-lg font-semibold">
-            Reading now <span className="text-sm font-normal text-muted-foreground tabular-nums">{reading.length}</span>
-          </h2>
-          <ContinueReading books={reading} finished={finished} accentColour={profile.favColour} readOnly oneLineOnPhone shared={sharedCircles} />
-        </section>
-      )}
-      {hasLists && <div className="empty:hidden"><ProfileLists username={profile.username} isSelf={false} flush swipe /></div>}
-      <div className="border-t border-neutral-200 pt-10 first:border-t-0 first:pt-0 dark:border-neutral-800">{shelves}</div>
-    </div>
-  )
   // Re-reads sit under Currently reading but still count as read.
   const completedCount = profile.booksRead
-  const achievementCount = profile.achievements.length
-  const linkRows = [{ label: "Achievements", href: achievementsHref, count: achievementCount }]
 
   // Signed out, the same Follow button, which asks them to join (JoinToFollow).
   const actions = viewer ? (
@@ -98,51 +78,85 @@ const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, layout = 'band
     { value: profile.followingCount, label: "following", followList: { username: profile.username, kind: "following" } },
   ]
 
+  const header = {
+    username: profile.username,
+    displayName: profile.displayName,
+    booksRead: completedCount,
+    bio: profile.bio,
+    links: profile.profileLinks,
+    image: profile.image,
+    colour: profile.favColour,
+    supporter: profile.supporter,
+    founding: profile.founding,
+    badge: profile.badge,
+    staffBadge: profile.staffBadge,
+    share: <ShareProfileButton username={profile.username} />,
+    actions,
+    stats: [
+      ...(profile.finishedShown === false ? [] : [{ value: completedCount, label: completedCount === 1 ? "book read" : "books read" }]),
+      // Only reviews this viewer may read arrive, so none (or all hidden) leaves the stat out.
+      ...followStats,
+    ],
+    children: viewer && justJoined && !viewer.isFollowing ? <WelcomeBack username={profile.username} name={name} /> : null,
+  }
+
+  if (bands) {
+    const userHref = `/u/${encodeURIComponent(profile.username)}`
+    const hasFavourites = favourites.length > 0
+    const top = hasFavourites || reading.length > 0
+    // Two columns from lg up, each as long as it needs to be: who they are, then their reviews, lists and authors; and
+    // beside it their favourites, as they say most about who this reader is, what they're reading (a circle you share
+    // first) and their shelves. With neither favourites nor anything on the go, the shelves start at the top.
+    // From md their favourites are beside the header; on a phone they come straight after it.
+    const sections = [
+      { key: "identity", className: cn("md:row-start-1 lg:col-span-4", !hasFavourites && "md:max-lg:col-span-2"), node: <ProfileIdentity {...header} /> },
+      ...(top ? [{
+        key: "top",
+        className: "md:max-lg:contents lg:col-span-8 lg:col-start-5 lg:row-start-1 lg:row-end-3 lg:mt-11",
+        node: (
+          <>
+            {hasFavourites && (
+              <div className="mt-10 min-w-0 md:col-start-2 md:row-start-1 md:mt-11 lg:mt-0">
+                <FavouritesRow books={favourites} href={`${userHref}/favourites`} readOnly half />
+              </div>
+            )}
+            {reading.length > 0 && (
+              <section aria-labelledby="public-now" className="mt-10 min-w-0 md:col-span-2 md:row-start-2 lg:first:mt-0">
+                <h2 id="public-now" className="mb-4 flex min-h-10 items-center gap-2 text-lg font-semibold">
+                  Reading now <span className="text-sm font-normal text-muted-foreground tabular-nums">{reading.length}</span>
+                </h2>
+                <ContinueReading books={reading} finished={finished} accentColour={profile.favColour} readOnly oneLineOnPhone shared={sharedCircles} />
+              </section>
+            )}
+          </>
+        ),
+      }] : []),
+      { key: "shelf", className: cn("mt-10 md:col-span-2 md:row-start-4 lg:col-span-8 lg:col-start-5", top ? "lg:row-start-3" : "lg:row-start-1 lg:row-end-4 lg:mt-11"), node: shelves },
+      {
+        key: "more",
+        className: "mt-10 flex flex-col gap-10 md:col-span-2 md:row-start-3 lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:row-end-4",
+        node: (
+          <>
+            {reviewCount > 0 && <ProfileReviews books={profile.books} total={reviewCount} accentColour={profile.favColour} first={BANDS_REVIEWS} href={`${userHref}/reviews`} />}
+            {hasLists && <div className="min-w-0 empty:hidden"><ProfileLists username={profile.username} isSelf={false} column /></div>}
+            <div className="empty:hidden"><ProfileAuthors authors={profile.followedAuthors} cap={BANDS_AUTHORS} /></div>
+            <ProfileLinkRows rows={[{ label: "Achievements", href: achievementsHref, count: profile.achievements.length }]} />
+          </>
+        ),
+      },
+    ]
+    return (
+      <div className="w-full">
+        <ProfileBanner banner={profile.banner} colour={profile.favColour} compact />
+        <ProfileSections sections={sections} order={["identity", "top", "shelf", "more"]} mdOrder={["identity", "top", "more", "shelf"]}
+          className={THEIR_GRID} />
+      </div>
+    )
+  }
+
   return (
     <div className="w-full">
-      <ProfileHeader
-        username={profile.username}
-        displayName={profile.displayName}
-        booksRead={completedCount}
-        bio={profile.bio}
-        links={profile.profileLinks}
-        image={profile.image}
-        banner={profile.banner}
-        colour={profile.favColour}
-        supporter={profile.supporter}
-        founding={profile.founding}
-        badge={profile.badge}
-        staffBadge={profile.staffBadge}
-        compact={bands}
-        besides={bands ? besides : undefined}
-        // Below lg their favourites open the profile: beside the header from md, under it on a phone.
-        lead={bands && favourites.length > 0 ? <FavouritesRow books={favourites} href={`/u/${encodeURIComponent(profile.username)}/favourites`} readOnly half /> : undefined}
-        // From lg up the column ends with their reviews, then the way to their achievements; below lg both are further down.
-        identityFooter={bands ? (
-          <div className="mt-10 flex flex-col gap-8">
-            {reviewCount > 0 && <ProfileReviews books={profile.books} total={reviewCount} accentColour={profile.favColour} first={BANDS_REVIEWS} href={`/u/${encodeURIComponent(profile.username)}/reviews`} />}
-            <ProfileLinkRows rows={linkRows} />
-          </div>
-        ) : undefined}
-        share={<ShareProfileButton username={profile.username} />}
-        actions={actions}
-        stats={[
-          ...(profile.finishedShown === false ? [] : [{ value: completedCount, label: completedCount === 1 ? "book read" : "books read" }]),
-          // Only reviews this viewer may read arrive, so none (or all hidden) leaves the stat out.
-          ...followStats,
-        ]}
-      >
-        {viewer && justJoined && !viewer.isFollowing && <WelcomeBack username={profile.username} name={name} />}
-      </ProfileHeader>
-      {bands ? (
-        // In bands, what they're reading, favourites, lists and shelves sit beside the header (besides, above); then,
-        // each under a hairline: below lg their reviews, the authors they follow, and below lg the way to their achievements.
-        <div className={SECTIONS}>
-          {reviewCount > 0 && <div className="lg:hidden"><ProfileReviews books={profile.books} total={reviewCount} accentColour={profile.favColour} first={BANDS_REVIEWS} href={`/u/${encodeURIComponent(profile.username)}/reviews`} /></div>}
-          <div className="empty:hidden"><ProfileAuthors authors={profile.followedAuthors} cap={BANDS_AUTHORS} /></div>
-          <div className="lg:hidden"><ProfileLinkRows className="!border-t-0" rows={linkRows} /></div>
-        </div>
-      ) : (
+      <ProfileHeader {...header} banner={profile.banner} />
       <div className="mt-8">
         <ProfileShowcase username={profile.username} favourites={profile.favourites as unknown as Book[]} />
         {reading.length === 0 && shelfCounts.finished === 0 && shelfCounts.want === 0 ? (
@@ -167,7 +181,6 @@ const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, layout = 'band
         )}
         <div className="mt-12"><ProfileAuthors authors={profile.followedAuthors} /></div>
       </div>
-      )}
     </div>
   )
 }

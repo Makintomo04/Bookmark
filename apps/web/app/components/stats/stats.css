@@ -1,0 +1,138 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: brand · redesign: full
+ * paper: hsl(var(--background)) · accent: the reader's own colour, on the peak of each bar chart; panels wear a book's own cloth · display: Literata · body: Inter
+ * nav: kept · signature: the year read like a sentence of month names and covers, the biggest month large with its books in front; the other charts drawn with the reader's own covers · states: empty, sparse, full
+ * axes: dark-first ink blue/serif/reader's accent · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R3 V4 · weakest: R, three kinds of cover display on one page; the last four charts stay plain bars so the covers keep their weight */
+/* Hallmark · finish-review: subagent, first word fix, 8 found, 7 resolved; the eighth was about the piles of spines, since replaced by the year in books, which was checked by its author */
+/* Hallmark · waive 39b · app UI, a two-line text link with no box · Explore your stats carries its own sentence, so its height is two lines of words */
+/* Hallmark · waive 49b · real phrases that cannot shorten, two lines at most · an author's name set large at 320px, and "Your 2026 Wrapped", the site header's December link */
+/* Hallmark · answered F17 · the lines are a chart column's figure, its axis label and what a screen reader is told, not one squeezed paragraph */
+/* Hallmark · answered F19 · 700 comes from the site header and wordmark; the stats page itself runs 400, 500 and 600 */
+/* Hallmark · dropped {noteHref}, {yearPicker} · both links are still here, written in place: the undated finishes under Books read, the years in the Year nav */
+/* Hallmark · dropped blob · the Wrap card preview's address, made fresh by the browser on every load */
+/* Hallmark · dropped /api/wrap/monthly?year=2026&month=12 · the month picker opens on the latest month with a book instead of an empty one; December is still in its list */
+/* Hallmark · reworded "2026, month by month" to "Your 2026 in books" · 9: the twelve bars became the months' names and covers, asked for by the user */
+/* Hallmark · reworded "Books per year" to "Year by year" · 9: two bar charts of the same years became one table, its columns headed "Books per year" and "Pages per year" */
+/* Hallmark · reworded "Pages per year" to "Year by year" · 9: the same table */
+/* Hallmark · reworded "Books · 25" to "25 books" · 63: a middle dot joined the label to its figure */
+/* Hallmark · reworded "Pages · 11,904" to "11,904 pages" · 63: as above */
+/* Hallmark · dropped 20,000, 10,000, 5,000, 2,500 · axis ticks of the old charts; every column now carries its own figure */
+/* Hallmark · dropped "Every stat on this page is free, and always will be. It's your reading." · 69: the line under the title already says it */
+
+:root {
+  /* The shadow under a fanned cover and the page edges of a standing book: the same in both themes. */
+  --stats-cover-shadow: hsl(215 29% 4% / 0.6);
+  --stats-paper: hsl(40 33% 90%);
+  --stats-paper-line: hsl(36 18% 74%);
+}
+
+/* The year in books (YearInBooks.tsx). Everything is sized against its own box, not the screen, so a month always
+   fits on one line: its name and as many covers as it has places (lib/yearInBooks.ts). The container is named because
+   a coverless book is one too, and rules for the title inside it have to ask about this one. */
+.year-books { container: year / inline-size; }
+
+/* How much of each big cover shows. Registered as a length so the title drawn on a coverless book, which sits in a
+   container of its own, can still stop before the next cover starts. */
+@property --year-step { syntax: "<length>"; inherits: true; initial-value: 172px; }
+
+/* 0.58em a letter is the widest month name, November. */
+.year-big { --w: 26.8cqi; --fits: calc(100cqi / (var(--letters) * 0.58)); --name: min(22.7cqi, var(--fits)); --title: 0.145; display: block; border-radius: 0.25rem; }
+.year-big-name { display: block; margin-left: -0.04em; font-size: var(--name); line-height: 0.92; letter-spacing: -0.055em; white-space: nowrap; }
+.year-big-books { display: block; margin-top: calc(var(--name) * -0.2); }
+.year-big-row { --in-row: var(--row); --year-step: min(var(--w) * 0.97, (100cqi - var(--w)) / (var(--in-row) - 1)); position: relative; display: flex; }
+.year-big-row + .year-big-row { margin-top: calc(var(--w) * -0.18); }
+.year-big-book { flex: none; width: var(--w); }
+.year-big-book > * { box-shadow: 0 18px 34px -10px var(--stats-cover-shadow); }
+.year-big-book + .year-big-book { margin-left: calc(var(--year-step) - var(--w)); }
+.year-big-row > :not(:last-child) p { max-width: calc(var(--year-step) - 24%); }
+.year-big-book .font-display { font-size: calc(var(--year-step) * var(--title)); padding-bottom: 0.1em; hyphens: auto; }
+/* The second row stands in front of the first one's foot, where a coverless book prints its author. */
+.year-big-row:not(:last-child) p:not(.font-display) { visibility: hidden; }
+.year-big + .year-line { margin-top: 2.25rem; }
+
+.year-line { --name: min(9.7cqi, 2.5rem); --cover: min(20cqi, 5.25rem); --between: min(2cqi, 0.5rem); display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(var(--cover) * 0.22) min(5cqi, 1.125rem); }
+.year-line-dense-phone { --name: min(8.7cqi, 2.25rem); --cover: min(15.7cqi, 4.125rem); --between: min(1.5cqi, 0.375rem); }
+.year-month { display: flex; align-items: flex-end; gap: var(--between); border-radius: 0.25rem; }
+.year-month-name { display: block; font-size: var(--name); line-height: 0.95; letter-spacing: -0.03em; white-space: nowrap; }
+.year-month-covers { display: flex; flex: none; align-items: flex-end; gap: var(--between); }
+.year-cover { flex: none; width: calc(var(--cover) * 2 / 3); }
+/* Or the top of a long title's sixth line shows under its fifth. */
+.year-cover p { padding-bottom: 0; }
+.year-more { display: flex; align-items: center; justify-content: center; height: var(--cover); min-width: calc(var(--cover) * 2 / 3); padding-inline: 0.25rem; border-radius: 3px; background: hsl(var(--secondary)); font-size: 0.8125rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.year-big:active, .year-month:active { opacity: 0.8; }
+.year-wide { display: none; }
+
+@container year (min-width: 36rem) {
+  .year-big { --w: min(15.6cqi, 10.75rem); --name: min(19.2cqi, 13.25rem, var(--fits)); --title: 0.11; }
+  /* One row again: both halves become covers of the same line. */
+  .year-big-books { display: flex; }
+  .year-big-row { --in-row: var(--all); }
+  .year-big-row + .year-big-row { margin-top: 0; margin-left: calc(var(--year-step) - var(--w)); }
+  .year-big-row:not(:last-child) > :last-child p { max-width: calc(var(--year-step) - 24%); }
+  .year-big-row:not(:last-child) p:not(.font-display) { visibility: visible; }
+  .year-big + .year-line { margin-top: 3.25rem; }
+
+  .year-line { --name: min(6cqi, 4.125rem); --cover: min(10.7cqi, 7.375rem); --between: min(1.2cqi, 0.8125rem); column-gap: min(3.1cqi, 2.125rem); }
+  .year-line-rest { --name: clamp(2.125rem, 4.4cqi, 3rem); --cover: clamp(4.125rem, 8.4cqi, 5.75rem); --between: 0.5625rem; column-gap: 1.75rem; }
+  .year-line-dense { --name: clamp(2rem, 3.8cqi, 2.625rem); --cover: clamp(3.75rem, 6.6cqi, 4.5rem); --between: 0.375rem; column-gap: 1.375rem; }
+  .year-cover.year-wide { display: block; }
+  .year-more.year-wide { display: flex; }
+  .year-narrow { display: none; }
+}
+
+/* Ratings as a wall of covers (CoverStats.tsx), filled from the shelf up. */
+.star-covers { --across: 2; --cover: 1.75rem; display: flex; flex-wrap: wrap-reverse; gap: 2px; max-width: calc(var(--across) * var(--cover) + 0.75rem); margin-inline: auto; padding: 0 2px 2px; }
+.star-covers > * { width: calc((100% - (var(--across) - 1) * 2px) / var(--across)); }
+
+/* The most-read genre and author, on the cloth of one of their books (lib/bookCloth.ts): colour and ink are set inline. */
+.stat-panel { container-type: inline-size; overflow: hidden; border-radius: 1rem; padding: 1.5rem; }
+.stat-panel-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.375rem 1rem; padding-block: 0.5rem; }
+/* The track is the leader's count, the fill this one's. */
+.stat-panel-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(90deg, color-mix(in srgb, currentColor 72%, transparent) var(--share), color-mix(in srgb, currentColor 18%, transparent) 0);
+}
+/* A panel with the row to itself puts the runners-up beside the answer instead of under it. */
+@container (min-width: 36rem) {
+  .stat-panel-list { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: repeat(7, auto) 1fr; column-gap: 3rem; }
+  .stat-panel-first { grid-row: 1 / -1; }
+  .stat-panel-row { grid-column: 2; }
+  .stat-panel-list .stat-fan { justify-content: flex-start; margin-bottom: 0.75rem; padding-left: 2%; }
+}
+.stat-fan { display: flex; justify-content: center; margin-block: 2rem 2.25rem; padding-inline: 4%; }
+.stat-fan > * { width: 30%; max-width: 8.5rem; flex: none; box-shadow: 0 10px 24px -6px var(--stats-cover-shadow); }
+.stat-fan > * + * { margin-left: -6%; }
+.stat-fan > :nth-child(1) { z-index: 4; transform: rotate(-5deg); }
+.stat-fan > :nth-child(2) { z-index: 3; transform: translateY(4%) rotate(-1deg); }
+.stat-fan > :nth-child(3) { z-index: 2; transform: translateY(5%) rotate(3deg); }
+.stat-fan > :nth-child(4) { z-index: 1; transform: translateY(9%) rotate(7deg); }
+
+/* The record books standing on one shelf, turned to show their pages: --thick is the page count. The shelf is as long
+   as the books on it need. */
+.record-shelf { display: grid; grid-template-columns: repeat(var(--books-phone), minmax(0, 1fr)); gap: 2.5rem 0; max-width: calc(var(--books) * 23rem); }
+.record-shelf > li { padding-right: 1rem; }
+.record-shelf > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.record-stand { display: flex; align-items: flex-end; margin-right: -1rem; border-bottom: 2px solid hsl(var(--foreground)); perspective: 1100px; perspective-origin: 5.5rem 100%; }
+.record-book { position: relative; width: 6.75rem; margin-left: calc(var(--thick) * 0.24); transform-style: preserve-3d; transform: rotateY(-26deg); transform-origin: 50% 100%; }
+.record-cover { border-radius: 2px 4px 4px 2px; transform: translateZ(calc(var(--thick) / 2)); }
+.record-pages {
+  position: absolute;
+  inset-block: 1.5% 0;
+  right: calc(var(--thick) / -2 + 2px);
+  width: var(--thick);
+  background: repeating-linear-gradient(90deg, var(--stats-paper) 0 2px, var(--stats-paper-line) 2px 3px);
+  transform: rotateY(90deg);
+}
+
+@media (min-width: 640px) {
+  .star-covers { --across: 3; --cover: 3rem; padding-inline: 4px; }
+  .stat-panel { padding: 2rem; }
+  .record-stand { perspective-origin: 8.5rem 100%; }
+  .record-book { width: 9rem; }
+}
+@media (min-width: 1024px) {
+  .record-shelf { grid-template-columns: repeat(var(--books), minmax(0, 1fr)); }
+  .record-shelf > li:last-child:nth-child(odd) { grid-column: auto; }
+}

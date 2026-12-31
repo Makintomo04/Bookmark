@@ -29,17 +29,19 @@ const ShelfSearch: FC = () => {
 
   if (!shared) return null
   const { filter, setFilter, filtersOpen, setFiltersOpen } = shared
-  // Opens the search in the shelves' sticky row, further down, and takes you there.
+  // Opens the search in the shelves' sticky row, further down, and takes you there, ready to type even if it was
+  // already open.
   const toPhoneSearch = () => {
     const toggle = document.getElementById('shelf-search-toggle')
     toggle?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     if (toggle?.getAttribute('aria-expanded') !== 'true') toggle?.click()
+    else document.getElementById('shelf-search-input')?.focus({ preventScroll: true })
   }
 
   return (
     <>
       <div className="hidden sm:flex items-center gap-1">
-        <label className="relative w-64">
+        <label className="relative w-48 lg:w-64">
           <span className="sr-only">Search your shelf</span>
           <Search size={15} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input ref={input} type="search" value={filter.q} onChange={(e) => setFilter({ ...filter, q: e.target.value })} placeholder="Search your shelf"
@@ -53,7 +55,7 @@ const ShelfSearch: FC = () => {
           <SlidersHorizontal size={16} aria-hidden />
         </button>
       </div>
-      <button type="button" onClick={toPhoneSearch} aria-label="Search your shelf" className={cn(iconButton, "sm:hidden")}>
+      <button type="button" onClick={toPhoneSearch} aria-label="Search your shelf" className={cn(iconButton, "relative after:absolute after:-inset-1 sm:hidden")}>
         <Search size={17} aria-hidden />
       </button>
     </>

@@ -3,7 +3,7 @@ import { readerName } from '@/lib/profile'
 import Image from 'next/image'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
-import { isOpenLibraryCover } from '@/utils/helpers'
+import { isOpenLibraryCover, openLibraryThumb } from '@/utils/helpers'
 import type { ListSummary } from '@/lib/lists'
 import { Flag, Lock } from 'lucide-react'
 import PickBadge from './PickBadge'
@@ -27,10 +27,28 @@ export const CoverStack: FC<{ covers: ListSummary["items"] }> = ({ covers }) => 
       >
         {/* The book sits under the image, so a cover that's slow or fails to load still says something. */}
         <BookFallback title={cover.title} author={cover.author} variant="thumb" />
-        {cover.coverUrl && <Image src={cover.coverUrl} alt="" fill sizes="96px" unoptimized={isOpenLibraryCover(cover.coverUrl)} className="object-cover" />}
+        {cover.coverUrl && <Image src={openLibraryThumb(cover.coverUrl)} alt="" fill sizes="96px" unoptimized={isOpenLibraryCover(cover.coverUrl)} className="object-cover" />}
       </div>
     ))}
   </div>
+)
+
+// Who made it and how many books, under a list's title.
+export const ListMeta: FC<{ list: ListSummary, hideOwner?: boolean }> = ({ list, hideOwner }) => (
+  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+    {list.isPick ? <PickBadge /> : !hideOwner && (
+      <>
+        <span className="truncate">by {readerName(list.owner)}</span>
+        {/* The card is a link, so the seal only marks the role. */}
+        {list.owner.staffBadge && <StaffSeal kind={list.owner.staffBadge} size={16} pressable={false} className="-ml-0.5" />}
+      </>
+    )}
+    {(list.isPick || !hideOwner) && <span aria-hidden>·</span>}
+    {list.chosenAt && !list.isPick && <><ChoiceBadge /><span aria-hidden>·</span></>}
+    <span className="whitespace-nowrap">{plural(list.itemCount, "book")}</span>
+    {list.visibility === "PRIVATE" && <span className="inline-flex items-center gap-1 whitespace-nowrap"><Lock size={12} aria-hidden />Private</span>}
+    {list.reportCount > 0 && <span className="inline-flex items-center gap-1 whitespace-nowrap text-danger"><Flag size={12} aria-hidden />{plural(list.reportCount, "report")}</span>}
+  </p>
 )
 
 // hideOwner: on a profile, every list is the profile owner's, so the byline is noise.
@@ -39,20 +57,7 @@ const ListCard: FC<{ list: ListSummary, className?: string, hideOwner?: boolean 
     <CoverStack covers={list.items} />
     <div className="min-w-0">
       <p className="font-semibold leading-snug line-clamp-2 group-hover:underline underline-offset-4">{list.title}</p>
-      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-        {list.isPick ? <PickBadge /> : !hideOwner && (
-          <>
-            <span className="truncate">by {readerName(list.owner)}</span>
-            {/* The card is a link, so the seal only marks the role. */}
-            {list.owner.staffBadge && <StaffSeal kind={list.owner.staffBadge} size={16} pressable={false} className="-ml-0.5" />}
-          </>
-        )}
-        {(list.isPick || !hideOwner) && <span aria-hidden>·</span>}
-        {list.chosenAt && !list.isPick && <><ChoiceBadge /><span aria-hidden>·</span></>}
-        <span className="whitespace-nowrap">{plural(list.itemCount, "book")}</span>
-        {list.visibility === "PRIVATE" && <span className="inline-flex items-center gap-1 whitespace-nowrap"><Lock size={12} aria-hidden />Private</span>}
-        {list.reportCount > 0 && <span className="inline-flex items-center gap-1 whitespace-nowrap text-danger"><Flag size={12} aria-hidden />{plural(list.reportCount, "report")}</span>}
-      </p>
+      <ListMeta list={list} hideOwner={hideOwner} />
     </div>
   </Link>
 )

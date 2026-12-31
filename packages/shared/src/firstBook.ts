@@ -61,14 +61,15 @@ const authorOf = (b: { author: string }) => b.author.trim().toLowerCase();
 
 // The sections, each without books already shown above it or already on the shelf, and (past Want to read,
 // which is the reader's own choice) one book per author across the lot. Empty sections are left out.
-export function starterSections(input: StarterInput): StarterSection[] {
+// `limits` is how many each may hold: the blind books (blindDate.ts) choose from more than the covers shown.
+export function starterSections(input: StarterInput, limits: Record<StarterSource, number> = STARTER_LIMITS): StarterSection[] {
   const shown: StarterBook[] = [];
   const authors = new Set<string>();
   const sections: StarterSection[] = [];
   for (const source of ORDER) {
     const books: StarterBook[] = [];
     for (const book of input[source]) {
-      if (books.length >= STARTER_LIMITS[source]) break;
+      if (books.length >= limits[source]) break;
       if (shown.some((b) => sameBook(b, book))) continue;
       if (source !== "wantToRead") {
         if (authors.has(authorOf(book)) || input.shelf.some((s) => sameBook(s, book))) continue;

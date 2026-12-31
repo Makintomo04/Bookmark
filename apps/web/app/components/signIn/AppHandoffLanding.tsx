@@ -1,10 +1,10 @@
 "use client"
 import { useEffect, useRef, useState } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import { mutate } from 'swr'
 import { afterSignInPath, safeCallbackPath } from '@/lib/callbackUrl'
+import AuthFrame, { authLinkClass } from '../auth/AuthFrame'
 
 // Where the app's "open the web signed in" link lands (lib/appHandoff.ts). The one-time token is in the
 // fragment, so it never reached the server with the page; it's read, wiped from the address bar, and spent
@@ -37,16 +37,12 @@ const AppHandoffLanding = () => {
   }, [])
 
   return (
-    <div className='w-full min-h-dvh sm:w-[500px] sm:min-h-0 rounded-none py-10 sm:p-6 bg-background sm:bg-popover sm:border sm:rounded-xl'>
-      <div className="flex justify-center items-center gap-3 mb-6">
-        <Link href="/" className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Image src='/logo.svg' width={40} height={40} alt='Bookmark home'/></Link>
-      </div>
-      <h1 className="page-title mb-6 text-center">{error ? "Couldn't sign you in" : "Signing you in…"}</h1>
-      <p className='text-center text-sm' role={error ? 'alert' : 'status'}>
+    <AuthFrame title={error ? "Couldn't sign you in" : "Signing you in…"} message>
+      <p role={error ? 'alert' : 'status'}>
         {error ?? "One moment, carrying on from the app."}
-        {error && <> Or <Link href="/signin" className='text-brand-text font-semibold hover:underline'>sign in here</Link>.</>}
+        {error && <> Or <Link href="/signin" className={authLinkClass}>sign in here</Link>.</>}
       </p>
-    </div>
+    </AuthFrame>
   )
 }
 

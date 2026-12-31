@@ -39,9 +39,12 @@ interface ContinueReadingProps {
   // Someone else's profile: the reading circles you share with them (lib/sharedCircles.ts), keyed by their
   // book. Your own come from /api/buddy-reads.
   shared?: { bookId: string; circleId: string; at: number | null }[]
+  // Your own: whether every book is showing, kept by the heading, which has the button from md up (MoreReading).
+  all?: boolean
+  onAll?: (all: boolean) => void
 }
 
-// Books shown before "Show N more": three rows on a wide screen; on a phone two, so what's next stays within a
+// Books shown before "Show N more": three, one row on a wide screen; on a phone two, so what's next stays within a
 // scroll.
 const SHOWN_WIDE = 3
 const SHOWN_PHONE = 2
@@ -95,15 +98,15 @@ const ContinueCard: FC<{ book: Book; readOnly: boolean; size: Size; circle?: Cir
   const details = () => openDetails(discoverBookOf(book))
   // Nothing logged yet says so in words, rather than "0%" over an empty bar, which reads as broken (BOO-100).
   const notStarted = progress === 0
-  // Where you are, the bar, and (on your own books) a quiet Update at the end of the line. Update is text until
-  // you point at it: the cover is the loudest thing on the card, not the controls. It overhangs by its padding
+  // Where you are, the bar, and (on your own books) Update at the end of the line, in the text colour as it's what
+  // you come here to do, but plain text until you point at it: the cover is the loudest thing on the card. It overhangs by its padding
   // (-mr-2), so its word ends on the bar's right edge, the same edge as the icons above.
   const place = (
     <>
       <span className="flex min-h-7 items-center justify-between gap-2 text-xs tabular-nums text-muted-foreground">
         <span className="min-w-0 truncate">{notStarted ? "Not started" : position}</span>
         {!readOnly && (
-          <span className="-mr-2 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2 font-medium transition group-hover/update:bg-neutral-200 group-hover/update:text-foreground dark:group-hover/update:bg-neutral-800">
+          <span className="-mr-2 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2 font-medium text-foreground transition group-hover/update:bg-neutral-200 dark:group-hover/update:bg-neutral-800">
             <Pencil size={12} aria-hidden />Update<span className="sr-only"> progress for {book.title}</span>
           </span>
         )}
@@ -212,13 +215,24 @@ const ContinueCard: FC<{ book: Book; readOnly: boolean; size: Size; circle?: Cir
   )
 }
 
+// "Show 2 more" beside the heading from md up, so opening the rest doesn't cost a line above what's next. Narrower,
+// where there's no room for it, it's under the cards instead.
+export const MoreReading: FC<{ count: number; all: boolean; onAll: (all: boolean) => void }> = ({ count, all, onAll }) => count > SHOWN_WIDE ? (
+  <button type="button" onClick={() => onAll(!all)} aria-expanded={all}
+    className="hidden items-center gap-1 rounded-md text-sm font-normal text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex">
+    {all ? <>Show less<ChevronUp size={15} aria-hidden /></> : <>Show {count - SHOWN_WIDE} more<ChevronDown size={15} aria-hidden /></>}
+  </button>
+) : null
+
 // What you're reading, at the top of your profile in bands, each with a labelled Update. One book gets a large
-// card, two sit side by side, and three or more are rows, and past three the rest wait behind "Show more". A book
+// card, two sit side by side, and three share a row on a wide screen; past three the rest wait behind "Show more". A book
 // you're reading with a circle comes first, saying where the circle is. Someone else's profile shows the same
 // without Update; on a phone, as bare tiles (cover, title, author), the first with "Show all" for the rest.
 // Circles shown are your own, or on someone else's page the ones you share with them.
-const ContinueReading: FC<ContinueReadingProps> = ({ books, finished = [], readOnly = false, oneLineOnPhone = false, shared = [] }) => {
-  const [all, setAll] = useState(false)
+const ContinueReading: FC<ContinueReadingProps> = ({ books, finished = [], readOnly = false, oneLineOnPhone = false, shared = [], all: allOutside, onAll }) => {
+  const [allHere, setAllHere] = useState(false)
+  const all = allOutside ?? allHere
+  const setAll = onAll ?? setAllHere
   // The Update sheet, kept here rather than in a card: finishing a book takes its card off the list, and the
   // sheet still has a rating and what's next to show. From sm up it opens as a modal.
   const [sheet, setSheet] = useState<{ book: Book; startAt: 'log' | 'rate' } | null>(null)
@@ -255,7 +269,9 @@ const ContinueReading: FC<ContinueReadingProps> = ({ books, finished = [], readO
 
   const cards = (
     // grid-cols-1 (minmax(0, 1fr)), so a long position line truncates instead of widening the column past the screen.
-    <ul className={cn("grid grid-cols-1 gap-2", size === 'card' && "sm:grid-cols-2 sm:gap-x-3")}>
+    <ul className={cn("grid grid-cols-1 gap-2", size === 'card' && "sm:grid-cols-2 sm:gap-x-3",
+      // Your own has the page's full width: one book takes half of it, and three or more sit side by side.
+      !readOnly && (size === 'large' ? "lg:grid-cols-2" : "md:grid-cols-2 md:gap-3"), !readOnly && size === 'row' && "xl:grid-cols-3")}>
       {ordered.map((book, i) => (
         <ContinueCard key={book.id} book={book} readOnly={readOnly} size={size} circle={circleOf(book)} reread={isRereading(book, finished)} bare={readOnly} onUpdate={openSheet}
           className={cn(!all && i >= SHOWN_PHONE && "max-sm:hidden", !all && i >= SHOWN_WIDE && "sm:hidden")} />
@@ -265,7 +281,7 @@ const ContinueReading: FC<ContinueReadingProps> = ({ books, finished = [], readO
   // Show more, then Show less to fold them away again. From sm up it's only there when more than three are on
   // the go, as that's all a wide screen hides.
   const more = ordered.length > SHOWN_PHONE && (
-    <button type="button" onClick={() => setAll((a) => !a)} aria-expanded={all} className={cn("mt-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground", hidden <= 0 && "sm:hidden")}>
+    <button type="button" onClick={() => setAll(!all)} aria-expanded={all} className={cn("mt-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground", hidden <= 0 ? "sm:hidden" : onAll && "md:hidden")}>
       {all ? <>Show less<ChevronUp size={15} aria-hidden /></>
         : <>Show <span className="sm:hidden">{ordered.length - SHOWN_PHONE}</span><span className="hidden sm:inline">{hidden}</span> more<ChevronDown size={15} aria-hidden /></>}
     </button>
