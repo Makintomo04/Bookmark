@@ -154,7 +154,7 @@ const Page = () => {
             onClick={() => avatarInput.current?.click()}
             disabled={busy}
             aria-label={imageSrc ? "Change profile picture" : "Add a profile picture"}
-            className="group relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full font-display text-5xl font-semibold transition-colors sm:size-28 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="group relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full text-5xl font-semibold transition-colors sm:size-28 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             style={{ background: accent, color: readableInk(accent) }}
           >
             {avatarSrc ? <Image src={avatarSrc} alt="" fill sizes="112px" unoptimized={!!avatar.preview} className="object-cover" /> : <span aria-hidden>{initial}</span>}
