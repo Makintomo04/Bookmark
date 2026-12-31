@@ -22,7 +22,7 @@ import {
 } from '@bookmark/shared/wrapCards'
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-const button = 'inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+const button = 'inline-flex h-11 items-center gap-2 rounded-md px-3.5 pointer-fine:h-9 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 type Period = { year: number; month: number | null; label: string; empty: boolean }
 
@@ -50,8 +50,8 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
           title={o.hint}
           onClick={() => onChange(o.key)}
           className={cn(
-            'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            o.key === value ? 'border-foreground bg-foreground text-background' : 'border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900'
+            'inline-flex h-11 items-center gap-1.5 rounded-full border px-3 text-sm pointer-fine:h-8 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            o.key === value ? 'border-foreground bg-foreground text-background' : 'border-input hover:bg-background'
           )}
         >
           {o.label}
@@ -171,19 +171,19 @@ const WrapCardMaker: FC<{ canPickDesigns: boolean; today: { year: number; month:
   const { width, height } = CARD_SIZES[size]
 
   return (
-    <section aria-labelledby="wrap-cards" className="rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 sm:p-6">
-      <h2 id="wrap-cards" className="font-semibold">Wrap cards</h2>
-      <p className="text-sm text-muted-foreground">Every cover you finished, or your numbers, sized for TikTok, Reels and Instagram.</p>
+    <section aria-labelledby="wrap-cards">
+      <h2 id="wrap-cards" className="font-display text-2xl font-semibold sm:text-3xl">Wrap cards</h2>
+      <p className="mt-1 text-muted-foreground">Every cover you finished, or your numbers, sized for TikTok, Reels and Instagram.</p>
 
-      <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
-        <div className="flex min-w-0 flex-col gap-4">
+      <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
+        <div className="flex min-w-0 flex-col gap-6">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="wrap-period" className="text-sm font-medium">Period</label>
             <select
               id="wrap-period"
               value={picked}
               onChange={(e) => setPicked(Number(e.target.value))}
-              className="h-9 w-full max-w-xs rounded-md border border-neutral-300 dark:border-neutral-700 bg-background px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-11 w-full max-w-xs pointer-fine:h-9 rounded-md border border-input bg-background px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {/* Only periods with books to draw (BOO-92): a list of empty months buries the few that have them.
                   The one already picked stays, so the select always shows its value. */}
@@ -224,18 +224,18 @@ const WrapCardMaker: FC<{ canPickDesigns: boolean; today: { year: number; month:
               href={preview.kind === 'ready' ? preview.url : undefined}
               download={file}
               aria-disabled={preview.kind !== 'ready'}
-              className={cn(button, 'bg-foreground text-background hover:opacity-90', preview.kind !== 'ready' && 'pointer-events-none opacity-50')}
+              className={cn(button, 'bg-foreground text-background hover:opacity-90 active:opacity-80 aria-disabled:pointer-events-none aria-disabled:opacity-50')}
             >
               <Download size={15} aria-hidden /> Download
             </a>
-            <a href={path} target="_blank" rel="noreferrer" aria-label={`Open the ${label} card`} className={cn(button, 'border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900')}>
+            <a href={path} target="_blank" rel="noreferrer" aria-label={`Open the ${label} card`} className={cn(button, 'border border-input hover:bg-background')}>
               <ExternalLink size={15} aria-hidden /> Open
             </a>
           </div>
         </div>
 
         <div
-          className="relative mx-auto w-full max-w-[320px] overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900"
+          className="relative mx-auto w-full max-w-[240px] sm:max-w-[320px] overflow-hidden rounded-xl bg-background"
           style={{ aspectRatio: `${width} / ${height}` }}
           aria-live="polite"
           aria-busy={preview.kind === 'loading'}

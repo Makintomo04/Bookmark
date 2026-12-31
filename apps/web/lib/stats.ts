@@ -14,6 +14,7 @@ import { PACES, type Mood } from "@bookmark/shared/workTags";
 import { cardPeriodKeys } from "@bookmark/shared/wrapCards";
 import { averageRating, latestRatingByBook } from "@bookmark/shared/rating";
 import type { DateRange, ExplorerFinish, ExplorerFormat } from "@bookmark/shared/statsExplorer";
+import { MOST_STAR_COVERS, PANEL_COVERS } from "@/lib/coverStats";
 export type { BookSummary, Tally, PeriodCount, GoalResult, ReadingStats, WrappedMedal, WrappedData, WrapCardData };
 
 export { isWrappedSeason };
@@ -176,6 +177,11 @@ function tally(values: (string | null | undefined)[], limit = TOP): Tally[] {
     .slice(0, limit);
 }
 
+// Each finished book's latest rating, and the half-star column it counts in.
+const ratingByBook = (completed: Finish[]) =>
+  latestRatingByBook([...completed].sort((a, b) => (a.at?.getTime() ?? 0) - (b.at?.getTime() ?? 0)).map((f) => ({ bookId: f.book.id, rating: f.rating })));
+const starStep = (rating: number) => Math.max(0.5, Math.floor(rating * 2) / 2);
+
 function distinctBooks(finishes: Finish[]): BookSummary[] {
   const seen = new Map<string, BookSummary>();
   for (const f of finishes) seen.set(f.book.id, f.book);
@@ -282,9 +288,8 @@ export async function getReadingStats(userId: string): Promise<ReadingStats> {
   // Ratings follow the one rule the explorer and the cards use (@bookmark/shared/rating latestRatingByBook):
   // each finished book once, with its latest rating. The chart has a column per half star, so a quarter
   // counts with the half below it (4¾ under 4½), and ¼ under ½.
-  const rated = Array.from(latestRatingByBook([...completed].sort((a, b) => (a.at?.getTime() ?? 0) - (b.at?.getTime() ?? 0)).map((f) => ({ bookId: f.book.id, rating: f.rating }))).values());
-  const bucket = (rating: number) => Math.max(0.5, Math.floor(rating * 2) / 2);
-  const ratings = STAR_STEPS.map((rating) => ({ rating, count: rated.filter((r) => bucket(r) === rating).length }));
+  const rated = Array.from(ratingByBook(completed).values());
+  const ratings = STAR_STEPS.map((rating) => ({ rating, count: rated.filter((r) => starStep(r) === rating).length }));
 
   const finishesInYear = (year: number) => completed.filter((f) => f.year === year).length;
 
@@ -342,6 +347,54 @@ export async function getReadingStats(userId: string): Promise<ReadingStats> {
     streak,
     paces,
     ...shelfShape(completed),
+  };
+}
+
+// The books behind each month of `year`, in the order finished, for the year on /stats (lib/yearInBooks.ts). The same
+// dated finishes getReadingStats counts, re-reads included, from the same loaded library: no extra query.
+export async function getYearBooks(userId: string, year: number): Promise<BookSummary[][]> {
+  const { finishes } = await readingData(userId);
+  const months: BookSummary[][] = Array.from({ length: 12 }, () => []);
+  finishes
+    .filter((f) => f.outcome === "COMPLETED" && f.year === year && f.month !== null)
+    .sort((a, b) => a.at!.getTime() - b.at!.getTime())
+    .forEach((f) => months[f.month!].push(f.book));
+  return months;
+}
+
+export interface StatCovers {
+  // By half-star column (0.5 to 5), up to MOST_STAR_COVERS each.
+  ratings: Record<number, BookSummary[]>;
+  // The most-read genre's and author's books, up to PANEL_COVERS each.
+  genre: BookSummary[];
+  author: BookSummary[];
+}
+
+// The covers /stats draws its charts from, out of the same loaded library: no extra query. Best rated first, then
+// latest finished; a book with no cover image goes last, so a drawn one only fills a gap.
+export async function getStatCovers(userId: string): Promise<StatCovers> {
+  const { finishes } = await readingData(userId);
+  const completed = finishes.filter((f) => f.outcome === "COMPLETED");
+  const rating = ratingByBook(completed);
+  const latest = new Map<string, number>();
+  for (const f of completed) latest.set(f.book.id, Math.max(latest.get(f.book.id) ?? 0, f.at?.getTime() ?? 0));
+  const books = distinctBooks(completed).sort((a, b) =>
+    Number(!!b.coverImage) - Number(!!a.coverImage) || (rating.get(b.id) ?? 0) - (rating.get(a.id) ?? 0) || latest.get(b.id)! - latest.get(a.id)!);
+
+  const ratings: StatCovers["ratings"] = {};
+  for (const b of books) {
+    const stars = rating.get(b.id);
+    if (stars === undefined) continue;
+    const column = (ratings[starStep(stars)] ??= []);
+    if (column.length < MOST_STAR_COVERS) column.push(b);
+  }
+  const same = (a: string | null | undefined, b: string | undefined) => !!b && a?.trim().toLocaleLowerCase() === b.toLocaleLowerCase();
+  const [genre] = tally(books.map((b) => b.genre), 1);
+  const [author] = tally(books.map((b) => b.author), 1);
+  return {
+    ratings,
+    genre: books.filter((b) => same(b.genre, genre?.name)).slice(0, PANEL_COVERS),
+    author: books.filter((b) => same(b.author, author?.name)).slice(0, PANEL_COVERS),
   };
 }
 

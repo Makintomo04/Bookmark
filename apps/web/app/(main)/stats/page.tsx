@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import Container from '@/app/components/Container'
 import getCurrentUser from '@/app/actions/getCurrentUser'
-import { getCardPeriods, getReadingStats, wrappedYearsFor } from '@/lib/stats'
+import { getCardPeriods, getReadingStats, getStatCovers, getYearBooks, wrappedYearsFor } from '@/lib/stats'
 import StatsView, { StatsEmpty } from '@/app/components/stats/StatsView'
 import { ACCENT_SCOPE, accentVars, readerAccent } from '@/app/components/stats/accent'
 import MonthlyWrapCards from '@/app/components/wrapped/MonthlyWrapCards'
@@ -31,16 +31,31 @@ const Page = async (props: PageProps) => {
   const asked = Number(searchParams.year)
   const year = stats.years.some((y) => y.year === asked) ? asked : thisYear
   const isEmpty = stats.booksRead === 0 && stats.dnf === 0
+  const [yearBooks, covers] = await Promise.all([getYearBooks(user.id, year), getStatCovers(user.id)])
 
   const wrappedYears = wrappedYearsFor(stats)
 
   return (
     <div className={`mt-8 sm:mt-12 ${ACCENT_SCOPE}`} style={accentVars(readerAccent(user.favColour))}>
       <Container>
-        <h1 className="page-title">Your reading stats</h1>
-        <p className="mt-2 text-muted-foreground">Every stat on this page is free, and always will be. It&apos;s your data.</p>
-        <ExploreLink isPlus={entitlementsOf(user).statsExplorer} />
-        {isEmpty ? <StatsEmpty /> : <StatsView stats={stats} year={year} yearHref={(y) => `/stats?year=${y}`} wrappedYears={wrappedYears} monthlyCards={<><WrapCardMaker canPickDesigns={entitlementsOf(user).customWrapDesigns} today={cardToday(user.timeZone)} filled={cardPeriods} /><MonthlyWrapCards /></>} />}
+        <div className="flex flex-col gap-x-12 gap-y-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h1 className="page-title">Your reading stats</h1>
+            <p className="mt-2 text-muted-foreground">Every stat on this page is free, and always will be. It&apos;s your data.</p>
+          </div>
+          <ExploreLink isPlus={entitlementsOf(user).statsExplorer} />
+        </div>
+        {isEmpty ? <StatsEmpty /> : (
+          <StatsView
+            stats={stats}
+            year={year}
+            yearBooks={yearBooks}
+            covers={covers}
+            yearHref={(y) => `/stats?year=${y}`}
+            wrappedYears={wrappedYears}
+            shareCards={<><WrapCardMaker canPickDesigns={entitlementsOf(user).customWrapDesigns} today={cardToday(user.timeZone)} filled={cardPeriods} /><MonthlyWrapCards filled={cardPeriods} /></>}
+          />
+        )}
       </Container>
     </div>
   )
