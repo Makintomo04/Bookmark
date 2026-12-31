@@ -1,5 +1,5 @@
 // The staff reports queue's rules (lib/staffReportRules.ts): who may act on an escalated report, what a
-// closed card says, when a review can go back up (and who may put it back), the badge count, edition labels and the overview's
+// closed report says, when a review can go back up (and who may put it back), the badge count, edition labels and the overview's
 // activity windows. No database.
 //
 //   node --import ./scripts/test/register.mjs --test scripts/test/staffReports.test.ts
@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   activityWindows, adminTookDown, canPutBack, editionLabel, isReportView, mayActOnReport, mayReverseTakedown, reportOutcome, stillTakenDown,
-  takedownLockReason, timeAgo, trackRecordLine, waitingCount,
+  takedownLockReason, trackRecordLine, waitingCount,
 } from "@/lib/staffReportRules";
 
 const reader = { role: "READER" };
@@ -33,9 +33,11 @@ test("an escalated report is the admins': a librarian can't dismiss or hide it, 
   assert.equal(mayActOnReport({ isStaff: true }, "ESCALATED", "dismiss"), true);
 });
 
-test("a closed card says what was decided", () => {
-  assert.equal(reportOutcome("list", "DISMISSED"), "Dismissed");
-  assert.equal(reportOutcome("book", "DISMISSED"), "Dismissed");
+test("a closed report says what was decided", () => {
+  assert.equal(reportOutcome("list", "DISMISSED"), "Left up");
+  assert.equal(reportOutcome("book", "DISMISSED"), "Left as it was");
+  // Already down when it was looked at: nobody left it up.
+  assert.equal(reportOutcome("review", "DISMISSED", true), "Closed");
   assert.equal(reportOutcome("review", "ACTIONED"), "Taken down");
   assert.equal(reportOutcome("comment", "ACTIONED"), "Taken down");
   assert.equal(reportOutcome("book", "ACTIONED"), "Fixed");
@@ -90,17 +92,17 @@ test("a take-down that was reversed no longer counts against the author", () => 
   assert.equal(stillTakenDown("comment", { actioned: false }), false);
 });
 
-test("an author's track record leaves out the item on the card", () => {
+test("an author's track record leaves out the item being looked at", () => {
   const now = new Date("2026-10-29T12:00:00Z");
   const clean = { reported: 1, takenDown: 0, suspensions: 0, lastSuspendedAt: null };
-  assert.equal(trackRecordLine(clean, { actioned: false }, "sam", now), "First report about @sam");
-  assert.equal(trackRecordLine({ ...clean, takenDown: 1 }, { actioned: true }, "sam", now), "First report about @sam");
-  assert.equal(trackRecordLine({ reported: 4, takenDown: 1, suspensions: 1, lastSuspendedAt: "2026-09-12T10:00:00Z" }, { actioned: false }, "sam", now),
-    "Reported 3 times before (1 upheld) · suspended once (12 Sep)");
-  assert.equal(trackRecordLine({ reported: 2, takenDown: 0, suspensions: 2, lastSuspendedAt: "2025-03-01T10:00:00Z" }, { actioned: false }, null, now),
-    "Reported once before · suspended twice (1 Mar 2025)");
-  assert.equal(trackRecordLine({ ...clean, suspensions: 1, lastSuspendedAt: "2026-01-05T00:00:00Z" }, { actioned: false }, "sam", now),
-    "First report about @sam · suspended once (5 Jan)");
+  assert.equal(trackRecordLine(clean, { actioned: false }, now), "First report about them.");
+  assert.equal(trackRecordLine({ ...clean, takenDown: 1 }, { actioned: true }, now), "First report about them.");
+  assert.equal(trackRecordLine({ reported: 4, takenDown: 1, suspensions: 1, lastSuspendedAt: "2026-09-12T10:00:00Z" }, { actioned: false }, now),
+    "Reported 3 times before (1 upheld). Suspended once, 12 Sep.");
+  assert.equal(trackRecordLine({ reported: 2, takenDown: 0, suspensions: 2, lastSuspendedAt: "2025-03-01T10:00:00Z" }, { actioned: false }, now),
+    "Reported once before. Suspended twice, last on 1 Mar 2025.");
+  assert.equal(trackRecordLine({ ...clean, suspensions: 1, lastSuspendedAt: "2026-01-05T00:00:00Z" }, { actioned: false }, now),
+    "First report about them. Suspended once, 5 Jan.");
 });
 
 test("the badge counts escalated items only for those who can act on them", () => {
@@ -118,14 +120,6 @@ test("a reported edition reads as format, publisher, ISBN and year, with whateve
   assert.equal(editionLabel({ format: "PAPERBACK", isbn13: "9780441013593", isbn10: "0441013597", publishedYear: 2005, publisher: "Ace" }), "Paperback · Ace · ISBN 9780441013593 · 2005");
   assert.equal(editionLabel({ format: "AUDIOBOOK", isbn10: "0441013597" }), "Audiobook · ISBN 0441013597");
   assert.equal(editionLabel({}), "An edition with no details");
-});
-
-test("times read as minutes, hours and days ago", () => {
-  const now = new Date("2026-10-29T12:00:00Z");
-  assert.equal(timeAgo("2026-10-29T11:59:40Z", now), "just now");
-  assert.equal(timeAgo("2026-10-29T11:45:00Z", now), "15m ago");
-  assert.equal(timeAgo("2026-10-29T10:00:00Z", now), "2h ago");
-  assert.equal(timeAgo("2026-10-26T12:00:00Z", now), "3d ago");
 });
 
 test("today starts at midnight UTC and the week on Monday", () => {

@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import Container from '@/app/components/Container'
 import getCurrentUser from '@/app/actions/getCurrentUser'
-import StaffNav from '@/app/components/staff/StaffNav'
+import StaffShell from '@/app/components/staff/StaffShell'
 import { can, isStaffRole, ROLE_LABELS, roleOf } from '@/lib/roles'
 
 export const metadata: Metadata = {
@@ -27,16 +27,9 @@ const StaffLayout = async ({ children }: { children: React.ReactNode }) => {
   ].filter((t): t is { href: string, label: string } => !!t)
 
   return (
-    <div className="mt-8 sm:mt-12">
+    <div className="mt-4 sm:mt-7">
       <Container>
-        <div className="mx-auto max-w-4xl">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h1 className="page-title">Staff</h1>
-            <p className="text-sm text-muted-foreground">Signed in as {ROLE_LABELS[roleOf(user)].toLowerCase()}</p>
-          </div>
-          <StaffNav tabs={tabs} />
-          <div className="mt-6">{children}</div>
-        </div>
+        <StaffShell tabs={tabs} role={ROLE_LABELS[roleOf(user)].toLowerCase()}>{children}</StaffShell>
       </Container>
     </div>
   )

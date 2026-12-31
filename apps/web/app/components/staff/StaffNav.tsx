@@ -5,31 +5,38 @@ import { cn } from '@/lib/utils'
 import { useStaffCounts } from './staffCounts'
 import CountBadge from './CountBadge'
 
-const StaffNav = ({ tabs }: { tabs: { href: string, label: string }[] }) => {
+export interface StaffTab { href: string, label: string }
+
+const StaffNav = ({ tabs, role }: { tabs: StaffTab[], role: string }) => {
   const pathname = usePathname()
   const hasReports = tabs.some((t) => t.href === '/staff/reports')
-  // What's waiting, on the Reports tab.
+  // What's waiting: reports on the Reports tab, and for admins the appeals to decide on the Readers tab.
   const { data: counts } = useStaffCounts(hasReports)
+  const waiting: Record<string, number | undefined> = { '/staff/reports': counts?.waiting, '/staff/users': counts?.appeals }
   return (
-    <nav aria-label="Staff sections" className="mt-6 -mx-4 px-4 overflow-x-auto overflow-y-hidden border-b border-neutral-200 dark:border-neutral-800">
-      <ul className="flex gap-1">
-        {tabs.map(({ href, label }) => {
-          // The overview is /staff itself, which every other tab starts with.
-          const active = href === '/staff' ? pathname === href : !!pathname?.startsWith(href)
-          const count = href === '/staff/reports' ? counts?.waiting ?? 0 : 0
-          return (
-            <li key={href}>
-              <Link href={href} aria-current={active ? 'page' : undefined}
-                className={cn('inline-flex h-11 pointer-fine:h-10 items-center gap-1.5 px-3 text-sm font-medium border-b-2 -mb-px transition whitespace-nowrap',
-                  active ? 'border-brand text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
-                {label}
-                {count > 0 && <CountBadge count={count} label={`${count} waiting`} />}
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </nav>
+    <div className="-mx-4 flex items-center border-b border-border sm:mx-0">
+      {/* Relative, so a badge's hidden label scrolls with its tab and can't widen the page. */}
+      <nav aria-label="Staff sections" className="scrollbar-none relative min-w-0 flex-1 overflow-x-auto overflow-y-hidden px-4 sm:px-0">
+        <ul className="-ml-3 flex">
+          {tabs.map(({ href, label }) => {
+            // The overview is /staff itself, which every other tab starts with.
+            const active = href === '/staff' ? pathname === href : !!pathname?.startsWith(href)
+            const count = waiting[href] ?? 0
+            return (
+              <li key={href}>
+                <Link href={href} aria-current={active ? 'page' : undefined}
+                  className={cn('inline-flex h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                    active ? 'border-brand text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
+                  {label}
+                  {count > 0 && <CountBadge count={count} label={`${count} waiting`} />}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
+      <p className="whitespace-nowrap pl-4 text-sm text-muted-foreground max-sm:hidden">Signed in as {role}</p>
+    </div>
   )
 }
 

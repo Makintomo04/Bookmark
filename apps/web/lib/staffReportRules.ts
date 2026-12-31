@@ -46,9 +46,10 @@ export function mayActOnReport(user: Staff | null | undefined, status: ReportSta
   return action !== "escalate" && can(user, "users.suspend");
 }
 
-// A closed card's decision, in the console's words.
-export function reportOutcome(kind: ReportKind, status: ReportStatus): string | null {
-  if (status === "DISMISSED") return "Dismissed";
+// A closed report's decision, in the console's words. `removed`: it's down anyway (hidden before the report
+// was looked at, or deleted by its author), so nobody left it up.
+export function reportOutcome(kind: ReportKind, status: ReportStatus, removed = false): string | null {
+  if (status === "DISMISSED") return kind === "book" ? "Left as it was" : removed ? "Closed" : "Left up";
   if (status === "ACTIONED") return kind === "book" ? "Fixed" : "Taken down";
   return null;
 }
@@ -101,26 +102,25 @@ export function stillTakenDown(kind: "review" | "list" | "comment", item: { acti
   return item.actioned;
 }
 
-// The author's record on a report card: "Reported 3 times before (1 upheld) · suspended once (12 Sep)",
-// or "First report about @x". This item counts as neither reported before nor (if it's been actioned) taken down before.
+// The author's record beside a report, after their name: "Reported 3 times before (1 upheld). Suspended once, 12 Sep."
+// or "First report about them." This item counts as neither reported before nor (if it's been actioned) taken down before.
 export function trackRecordLine(
   record: { reported: number; takenDown: number; suspensions: number; lastSuspendedAt: string | null },
   item: { actioned: boolean },
-  username: string | null,
   now = new Date(),
 ): string {
   const before = Math.max(0, record.reported - 1);
   const takenDown = Math.max(0, record.takenDown - (item.actioned ? 1 : 0));
   const parts = [before
-    ? `Reported ${times(before)} before${takenDown ? ` (${takenDown} upheld)` : ""}`
-    : `First report about ${username ? `@${username}` : "them"}`];
+    ? `Reported ${times(before)} before${takenDown ? ` (${takenDown} upheld)` : ""}.`
+    : "First report about them."];
   if (record.suspensions) {
     const last = record.lastSuspendedAt ? new Date(record.lastSuspendedAt) : null;
     // Spelt out by hand: some ICU versions write September as "Sept".
     const when = last && `${last.getUTCDate()} ${MONTHS[last.getUTCMonth()]}${last.getUTCFullYear() !== now.getUTCFullYear() ? ` ${last.getUTCFullYear()}` : ""}`;
-    parts.push(`suspended ${times(record.suspensions)}${when ? ` (${when})` : ""}`);
+    parts.push(`Suspended ${times(record.suspensions)}${when ? `, ${record.suspensions > 1 ? "last on " : ""}${when}` : ""}.`);
   }
-  return parts.join(" · ");
+  return parts.join(" ");
 }
 
 // The count on the Staff link and the Reports tab: what's waiting on this person. Escalated items only
@@ -141,18 +141,6 @@ export function editionLabel(edition: { format?: string | null; isbn13?: string 
     edition.publishedYear ? String(edition.publishedYear) : null,
   ].filter(Boolean);
   return parts.length ? parts.join(" · ") : "An edition with no details";
-}
-
-// "just now", "5m ago", "2h ago", "3d ago", then the date.
-export function timeAgo(iso: string, now = new Date()): string {
-  const minutes = Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
 // The overview's activity windows, in UTC: today from midnight, this week from Monday.
