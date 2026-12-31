@@ -4,6 +4,7 @@ import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
+import { CoveredByYourGrace_400Regular } from "@expo-google-fonts/covered-by-your-grace";
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from "@expo-google-fonts/inter";
 import { Literata_400Regular_Italic, Literata_600SemiBold } from "@expo-google-fonts/literata";
 import { YoungSerif_400Regular } from "@expo-google-fonts/young-serif";
@@ -25,7 +26,7 @@ startSentry();
 SplashScreen.preventAutoHideAsync();
 
 function RootLayout() {
-  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Literata_600SemiBold, Literata_400Regular_Italic, YoungSerif_400Regular });
+  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Literata_600SemiBold, Literata_400Regular_Italic, YoungSerif_400Regular, CoveredByYourGrace_400Regular });
   const { status, user, restore } = useAuth();
   const { scheme, colors } = useTheme();
   // The shelves kept on the phone (lib/offline.ts), loaded with the account: screens open with them and fetch

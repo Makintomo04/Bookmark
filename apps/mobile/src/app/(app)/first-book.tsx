@@ -3,30 +3,53 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import useSWR from "swr";
 import { BookOpen, Check, ChevronRight, Compass, Feather } from "lucide-react-native";
+import type { BlindDate as BlindDateData } from "@bookmark/shared/blindDate";
 import type { FirstBookPicks, StarterBook, StarterSection } from "@bookmark/shared/firstBook";
 import { BookCover } from "@/components/books/BookCover";
+import { BlindDate, BlindDateSkeleton } from "@/components/firstBook/BlindDate";
 import { AiLabel } from "@/components/ui/AiLabel";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
+import { Divider } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { ApiError } from "@/lib/api";
 import { saveBook, useShelfCopy } from "@/lib/books";
 import { addBook } from "@/lib/discover";
 import { useTheme } from "@/lib/theme";
 
-// The book picker (the web's /first-book, BOO-52), from onboarding or "Help me pick a book": your Want to read, what people you follow
-// loved, the team's picks and what's popular in your genres (packages/shared/src/firstBook.ts). No AI;
-// Ask the shelf comes after, labelled, and says it's off until they turn it on.
+// What's in the paper mustn't change, or turn up late above the covers, while someone's choosing.
+const blindOptions = { revalidateOnFocus: false, revalidateOnReconnect: false, shouldRetryOnError: false };
+
+// The book picker (the web's /first-book, BOO-52), from onboarding or "Help me pick a book": four blind dates to open
+// on (packages/shared/src/blindDate.ts), then the same places' books with their covers showing: your Want to read, what
+// people you follow loved, the team's picks and what's popular in your genres (packages/shared/src/firstBook.ts). Without
+// enough books to put in paper, it opens on the covers. No AI; Ask the shelf comes after, labelled, and says it's off
+// until they turn it on.
 export default function FirstBook() {
   const { data, error, isLoading, mutate } = useSWR<FirstBookPicks>("/api/first-book");
+  const { data: blind, error: blindError } = useSWR<BlindDateData>("/api/first-book/blind", blindOptions);
+  const waiting = !blind && !blindError;
+  const hasBlind = !!blind?.books.length;
+  const titled = waiting || hasBlind;
 
   return (
-    <Screen>
-      <View style={{ gap: 6 }}>
+    // The header already clears the status bar.
+    <Screen edges={["left", "right"]}>
+      <View style={{ gap: 6, marginTop: -12 }}>
         <Text variant="display">Help me pick a book</Text>
-        <Text variant="muted">A few places to start, from what you{"’"}ve saved, the people you follow, the Bookmark team and the genres you picked.</Text>
+        <Text variant="muted">{titled ? "Four blind dates. Pick one by its themes." : `A few places to start, ${COVERS_FROM}`}</Text>
       </View>
+      {hasBlind ? <BlindDate books={blind.books} /> : waiting && <BlindDateSkeleton />}
+      {titled && !!data?.sections.length && (
+        <View style={{ gap: 20, marginTop: 12 }}>
+          <Divider />
+          <View style={{ gap: 6 }}>
+            <Text variant="display" accessibilityRole="header" style={styles.or}>Or pick with the covers showing</Text>
+            <Text variant="muted">Chosen {COVERS_FROM}</Text>
+          </View>
+        </View>
+      )}
       {isLoading && <ActivityIndicator />}
       {error && (
         <View style={{ gap: 8 }}>
@@ -165,8 +188,10 @@ function WayOn({ icon: Icon, title, description, ai, onPress }: { icon: typeof C
 }
 
 const CARD_WIDTH = 104;
+const COVERS_FROM = "from what you’ve saved, the people you follow, the Bookmark team and the genres you picked.";
 
 const styles = StyleSheet.create({
+  or: { fontSize: 24, lineHeight: 30 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 16 },
   card: { width: CARD_WIDTH, gap: 4 },
   started: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36 },

@@ -13,13 +13,20 @@ import { useTheme } from "@/lib/theme";
 
 // The one thing to do on a book's page. Not started: a split button, Want to read (or Start reading once it's
 // there) with the other shelves behind the chevron. Started: where the reader is, and Update, which opens their copy.
-export function ShelfAction({ copy, busy, onMain, onChoose }: { copy: ShelfCopy; busy: boolean; onMain: () => void; onChoose: () => void }) {
+export function ShelfAction({ copy, busy, onMain, onChoose, align = "center" }: {
+  copy: ShelfCopy;
+  busy: boolean;
+  onMain: () => void;
+  onChoose: () => void;
+  // Where the line under the button sits: "left" when there's more text lined up below it.
+  align?: "center" | "left";
+}) {
   if (!copy) return <SplitButton title="Want to read" busy={busy} onMain={onMain} onChoose={onChoose} />;
   if (copy.status === "NOT_STARTED") {
     return (
       <View style={{ gap: 8 }}>
         <SplitButton title="Start reading" busy={busy} onMain={onMain} onChoose={onChoose} />
-        <Text variant="muted" style={{ textAlign: "center" }}>On your Want to read shelf</Text>
+        <Text variant="muted" style={{ textAlign: align }}>On your Want to read shelf</Text>
       </View>
     );
   }

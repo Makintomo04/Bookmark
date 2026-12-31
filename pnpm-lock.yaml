@@ -180,6 +180,9 @@ importers:
       '@bookmark/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@expo-google-fonts/covered-by-your-grace':
+        specifier: 0.4.1
+        version: 0.4.1
       '@expo-google-fonts/inter':
         specifier: 0.4.2
         version: 0.4.2
@@ -996,6 +999,9 @@ packages:
   '@eslint/js@8.57.1':
     resolution: {integrity: sha512-d9zaMRSTIKDLhctzH12MtXvJKSSUhaHcjV+2Z+GK+EEY7XKpP5yR4x+N3TAcHTcu963nIr+TMcCb4DBCYX1z6Q==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
+
+  '@expo-google-fonts/covered-by-your-grace@0.4.1':
+    resolution: {integrity: sha512-IfjhhUkQ+PqH+kRcwpQ8GRrcJJKCd3DkxxDls4ALGTJ8yqt3D7hZXJ60bp7dMAfPa8xwoW+E3gZO6xwsFkQ7Pw==}
 
   '@expo-google-fonts/inter@0.4.2':
     resolution: {integrity: sha512-syfiImMaDmq7cFi0of+waE2M4uSCyd16zgyWxdPOY7fN2VBmSLKEzkfbZgeOjJq61kSqPBNNtXjggiQiSD6gMQ==}
@@ -7083,6 +7089,8 @@ snapshots:
       - supports-color
 
   '@eslint/js@8.57.1': {}
+
+  '@expo-google-fonts/covered-by-your-grace@0.4.1': {}
 
   '@expo-google-fonts/inter@0.4.2': {}
 

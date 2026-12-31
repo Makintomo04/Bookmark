@@ -1,6 +1,9 @@
 import { router } from "expo-router";
 import useSWR from "swr";
+import type { EarnMoment } from "@bookmark/shared/earnMoment";
 import { api } from "@/lib/api";
+import { copyCoverLater, refreshAfterBookChange, saveBook } from "@/lib/books";
+import { celebrate } from "@/lib/earnMoment";
 import type { Person } from "@/lib/social";
 import type { FoundBook } from "@/lib/useBookSearch";
 import { hasBookPage, openBookPage } from "@/lib/bookPage";
@@ -58,6 +61,23 @@ export function openBook(book: Shelvable & { coverUrl?: string | null; pages?: n
 
 // The end of a tile's label for screen readers: what pressing it does.
 export const tileAction = (book: Shelvable, copy: ShelfCopy) => (copy ? "On your shelf. Open it." : hasBookPage(book) ? "Open it." : "Add it.");
+
+// The shelves a book goes on in one press, with nothing more to ask.
+export type QuickShelf = "STARTED" | "NOT_STARTED" | "NOT_INTERESTED";
+
+// Puts a book on a shelf: moves the reader's copy, or adds one if they don't have it.
+export async function shelveBook(book: { title: string; author: string; coverUrl?: string | null; pages?: number | null; workKey?: string | null }, copy: ShelfCopy, shelf: QuickShelf) {
+  if (copy) {
+    await saveBook({ id: copy.bookId, action: shelf === "NOT_INTERESTED" ? "notInterested" : "start" });
+    return;
+  }
+  const saved = await api.post<{ id: string; earnMoment?: EarnMoment | null }>("/api/books", {
+    title: book.title, author: book.author, pages: book.pages ?? undefined, coverImgSrc: book.coverUrl ?? "", workKey: book.workKey ?? undefined, status: shelf,
+  });
+  await refreshAfterBookChange();
+  celebrate(saved.earnMoment);
+  copyCoverLater(saved.id);
+}
 
 // Opens Add a book on this book, ready to choose a shelf (`shelf` picks which one starts selected).
 export function addBook(book: { title: string; author: string; coverUrl?: string | null; pages?: number | null; workKey?: string | null }, shelf?: "STARTED" | "NOT_STARTED" | "COMPLETED", startCircle = false) {
