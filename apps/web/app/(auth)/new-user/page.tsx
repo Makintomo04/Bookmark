@@ -17,7 +17,6 @@ import useUser from '@/app/hooks/useUser'
 import useImageUpload from '@/app/hooks/useImageUpload'
 import useBookEntryModal from '@/app/hooks/useBookEntryModal'
 import { cn } from '@/lib/utils'
-import { bannerTintCss } from '@/lib/banners'
 import { readableInk } from '@/lib/colour'
 import { safeCallbackPath } from '@/lib/callbackUrl'
 import { signupSourceFrom } from '@bookmark/shared/signupSource'
@@ -149,18 +148,16 @@ const Page = () => {
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
       {/* Live preview of the profile header, which doubles as the photo picker. */}
       <div className="overflow-hidden rounded-xl border bg-popover">
-        {/* The strip every profile has until they upload a banner (BOO-99). */}
-        <div className="h-20 transition-colors sm:h-24" style={{ background: bannerTintCss(accent) }} />
-        <div className="flex items-start gap-4 px-4 pb-4 sm:px-6 sm:pb-5">
+        <div className="flex items-center gap-4 p-4 sm:gap-6 sm:p-6">
           <button
             type="button"
             onClick={() => avatarInput.current?.click()}
             disabled={busy}
             aria-label={imageSrc ? "Change profile picture" : "Add a profile picture"}
-            className="group relative -mt-8 size-20 shrink-0 overflow-hidden rounded-full border-4 border-popover grid place-items-center text-3xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="group relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full text-5xl font-semibold transition-colors sm:size-28 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             style={{ background: accent, color: readableInk(accent) }}
           >
-            {avatarSrc ? <Image src={avatarSrc} alt="" fill sizes="80px" unoptimized={!!avatar.preview} className="object-cover" /> : <span aria-hidden>{initial}</span>}
+            {avatarSrc ? <Image src={avatarSrc} alt="" fill sizes="112px" unoptimized={!!avatar.preview} className="object-cover" /> : <span aria-hidden>{initial}</span>}
             <span className={cn("absolute inset-0 grid place-items-center bg-neutral-950/50 text-white transition-opacity", avatar.isUploading ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100")}>
               {avatar.isUploading ? <Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden /> : <Camera className="size-5" aria-hidden />}
             </span>
@@ -174,8 +171,8 @@ const Page = () => {
             tabIndex={-1}
             onChange={(e) => { avatar.upload(e.target.files?.[0]); e.target.value = "" }}
           />
-          <div className="min-w-0 pt-2 leading-tight">
-            <p className="truncate font-display text-xl font-semibold">{shownName || "your-name"}</p>
+          <div className="min-w-0 leading-tight">
+            <p className="truncate font-display text-2xl font-semibold">{shownName || "your-name"}</p>
             {shownName !== savedName && savedName && <p className="truncate text-sm text-muted-foreground">@{savedName}</p>}
             <div className="mt-1 flex gap-3 text-sm text-muted-foreground">
               <button type="button" onClick={() => avatarInput.current?.click()} disabled={busy} className="-my-1.5 rounded-sm py-1.5 font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
@@ -238,7 +235,7 @@ const Page = () => {
 
       <div className="flex flex-col gap-2">
         <span id="colour-label" className="text-sm font-medium">Your colour</span>
-        <p className="-mt-1 text-sm text-muted-foreground">Tints your banner and buttons, and fills your avatar until you add a photo.</p>
+        <p className="-mt-1 text-sm text-muted-foreground">Fills your photo until you add one, and colours your stats and your place in reading circles.</p>
         <div className="mt-1">
           <ColourSwatches value={accent} onChange={(c) => setValue("color", c, { shouldDirty: true })} labelledBy="colour-label" disabled={saving} />
         </div>

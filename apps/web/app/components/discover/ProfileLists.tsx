@@ -74,7 +74,7 @@ const ProfileLists: FC<ProfileListsProps> = ({ username, isSelf, half = false, f
 
   return (
     <div className={half || flush ? undefined : "mt-12"}>
-      <ShelfSection id="profile-lists" title="Lists" count={lists.length} action={action}>
+      <ShelfSection id="profile-lists" title="Lists" count={lists.length} action={action} display={column}>
         {lists.length === 0 ? (
           <div className={cn("flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6", column && "lg:flex-col lg:items-start")}>
             <div>

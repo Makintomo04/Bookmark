@@ -1,10 +1,10 @@
 "use client"
 import { FC, useState } from 'react'
 import BookCover from '../cards/BookCover'
-import StarRating from '../StarRating'
 import Link from 'next/link'
 import { EyeOff, Lock } from 'lucide-react'
 import { SeeAllLink, ShelfSection } from '../books/shelf'
+import Stars from './Stars'
 import { pillClass } from '../books/ShelfToolbar'
 import AuthorLink from '@/app/components/AuthorLink'
 import { reviewedBooks } from '@/lib/reviewedBooks'
@@ -44,6 +44,8 @@ interface ProfileReviewsProps {
   // Every review, when `books` holds only the newest (someone else's profile, profilePreview): past those,
   // "See all" opens the reviews page.
   total?: number
+  // The title in the display serif, on a profile in bands.
+  display?: boolean
 }
 
 // The newest few show straight away; a reader with hundreds of reviews pages through the rest.
@@ -51,7 +53,7 @@ const FIRST = 5
 const MORE = 20
 
 // The reviews on a profile, newest finish first. Renders nothing when there are none to show.
-const ProfileReviews: FC<ProfileReviewsProps> = ({ books, accentColour, title = "Reviews", href, bare = false, collapsible = false, first = FIRST, total }) => {
+const ProfileReviews: FC<ProfileReviewsProps> = ({ books, accentColour, title = "Reviews", href, bare = false, collapsible = false, first = FIRST, total, display = false }) => {
   const [shown, setShown] = useState(first)
   const collapse = useCollapsedSections()
   const reviewed = reviewedBooks(books)
@@ -76,7 +78,7 @@ const ProfileReviews: FC<ProfileReviewsProps> = ({ books, accentColour, title = 
                 </Link>
                 <span className="relative z-10 text-sm text-muted-foreground"><AuthorLink author={book.author} /></span>
               </div>
-              {book.rating ? <StarRating value={book.rating} readOnly size={13} label="Rating" className="mt-0.5" /> : null}
+              {book.rating ? <Stars value={book.rating} size={15} className="mt-1 flex" /> : null}
               {(book.reviewHidden || book.reviewSpoiler) && (
                 <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                   {book.reviewHidden && (
@@ -108,7 +110,7 @@ const ProfileReviews: FC<ProfileReviewsProps> = ({ books, accentColour, title = 
   )
   if (bare) return list
   return (
-    <ShelfSection id="profile-reviews" title={title} count={count} {...(collapsible ? collapse("profile-reviews") : {})}
+    <ShelfSection id="profile-reviews" title={title} count={count} display={display} {...(collapsible ? collapse("profile-reviews") : {})}
       action={left > 0 || elsewhere ? (href ? <SeeAllLink href={href} /> : <SeeAllLink onClick={() => setShown(reviewed.length)} />) : undefined}>
       {list}
     </ShelfSection>

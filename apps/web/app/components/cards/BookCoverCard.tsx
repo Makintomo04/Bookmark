@@ -88,9 +88,10 @@ const BookCoverCard: FC<BookCoverCardProps> = ({ book, accentColour, readOnly = 
             </>
           )}
         </div>
-        {/* Over the cover's top edge, so it never covers the next row's covers; hover only, as a touch screen has none. */}
+        {/* Over the cover's top edge, so it never covers the next row's covers; hover only, as a touch screen has none.
+            Narrow enough that the last cover in a row doesn't push the page wider than the screen. */}
         <span role="tooltip" aria-hidden
-          className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-max max-w-[15rem] -translate-x-1/2 translate-y-1 rounded-lg bg-foreground px-3 py-2 text-center opacity-0 shadow-lg transition duration-150 md:block md:group-hover:translate-y-0 md:group-hover:opacity-100 group-has-[h3_button:focus-visible]:translate-y-0 group-has-[h3_button:focus-visible]:opacity-100">
+          className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-max max-w-[12rem] -translate-x-1/2 translate-y-1 rounded-lg bg-foreground px-3 py-2 text-center opacity-0 shadow-lg transition duration-150 md:block md:group-hover:translate-y-0 md:group-hover:opacity-100 group-has-[h3_button:focus-visible]:translate-y-0 group-has-[h3_button:focus-visible]:opacity-100">
           <span className="block text-sm font-semibold leading-snug text-background">{book.title}</span>
           {shelfLabel && <span className="mt-0.5 block text-xs text-background/70">{shelfLabel}</span>}
           <span aria-hidden className="absolute left-1/2 top-full size-2 -translate-x-1/2 -translate-y-1 rotate-45 bg-foreground" />

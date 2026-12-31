@@ -13,7 +13,7 @@ const SELF: Relation = { isSelf: true, isFollower: false, blocked: null }
 
 // Your reviews, from your own shelf so an edit shows up straight away. Each one says when
 // nobody else can see it. Finished books only, matching what your public profile shows.
-const OwnReviews: FC<{ first?: number }> = ({ first }) => {
+const OwnReviews: FC<{ first?: number; display?: boolean }> = ({ first, display }) => {
   const { user } = useUser()
   const { books, isError } = useBooks()
   // The profile comes with the page and says how many reviews there are, so their place is held until your shelf
@@ -26,7 +26,7 @@ const OwnReviews: FC<{ first?: number }> = ({ first }) => {
   const reviewed = (books as Book[])
     .filter((b) => b.status === "COMPLETED")
     .map((b) => ({ ...b, completedAt: b.completedAt ? String(b.completedAt) : null, ...visibleReview(b, SELF, privacy) }))
-  return <ProfileReviews books={reviewed} accentColour={user.favColour} title="Your reviews" href={`/u/${encodeURIComponent(user.username)}/reviews`} collapsible first={first} />
+  return <ProfileReviews books={reviewed} accentColour={user.favColour} title="Your reviews" href={`/u/${encodeURIComponent(user.username)}/reviews`} collapsible first={first} display={display} />
 }
 
 export default OwnReviews

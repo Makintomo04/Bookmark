@@ -3,9 +3,13 @@ import Link from 'next/link'
 import { Lock } from 'lucide-react'
 import type { RestrictedProfile as RestrictedProfileData, RestrictedReason } from '@/lib/publicProfile'
 import { readerName } from '@/lib/profile'
+import { cn } from '@/lib/utils'
+import { openingOf } from '@/lib/openingLine'
+import { IDENTITY_GRID, IDENTITY_TOP } from './Band'
 import { primaryButtonClass } from './ProfileHeader'
+import OpeningLine from './OpeningLine'
+import ProfilePhoto from './ProfilePhoto'
 import StaffSeal from './StaffSeal'
-import TierAvatar from './TierAvatar'
 import FollowButton from './FollowButton'
 import ProfileMenu from './ProfileMenu'
 
@@ -25,42 +29,38 @@ const COPY: Record<RestrictedProfileProps["reason"], { title: string; body: stri
 
 // What a profile shows to someone who can't see it: who it belongs to, and nothing about their reading.
 const RestrictedProfile: FC<RestrictedProfileProps> = ({ profile, reason, viewer }) => {
-  const accent = profile.favColour || "#F13C3C"
   const copy = COPY[reason]
   const name = readerName(profile)
 
   return (
-    <div className="w-full">
-      {/* No banner and no tier ring: either would say something about a reader who has chosen not to. */}
-      <div className="flex items-center gap-4">
-        <TierAvatar image={profile.image} username={profile.username} colour={accent} alt={`${name}'s avatar`} booksRead={0} thin className="size-16 sm:size-20" />
-        <div className="min-w-0 flex-1">
-          <h1 className="page-title break-words">
-            {name}
-            {profile.staffBadge && <StaffSeal kind={profile.staffBadge} name={name} size={22} className="ml-2 align-[-2px]" />}
-          </h1>
-          {profile.displayName && <p className="mt-0.5 text-sm text-muted-foreground break-all">@{profile.username}</p>}
-        </div>
-        {viewer && <ProfileMenu username={profile.username} isBlocked={reason === "blockedByViewer"} />}
+    // The shape of every other profile's header (ProfileIdentity), with no banner, no tier frame and only their name for
+    // an opening line: anything more would say something about a reader who has chosen not to.
+    <header className={cn(IDENTITY_GRID, IDENTITY_TOP)}>
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-4 md:grid-cols-1 md:content-start md:gap-[18px]">
+        <ProfilePhoto image={profile.image} name={name} colour={profile.favColour} booksRead={0} />
+        <p className="inline-flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+          {profile.staffBadge && <StaffSeal kind={profile.staffBadge} name={name} size={20} className="shrink-0" />}
+          <span className="min-w-0 break-all">@{profile.username}</span>
+        </p>
       </div>
-
-      {reason !== "blockedByViewer" && (
-        <div className="mt-5 flex sm:max-w-sm [&>*]:flex-1">
-          {viewer
+      <div className="grid min-w-0 content-start gap-[18px] md:self-center lg:gap-5">
+        <OpeningLine name={name} opening={openingOf([], { hidden: true })} own={false} />
+        <div className="flex max-w-md gap-3">
+          <Lock size={18} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden />
+          <div>
+            <h2 className="text-sm font-medium">{copy.title}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{copy.body}</p>
+          </div>
+        </div>
+        {/* Blocked, there's only the menu, which keeps its size. */}
+        <div className={cn("flex items-center gap-2", reason !== "blockedByViewer" && "[&>*:first-child]:flex-1 md:[&>*:first-child]:w-52 md:[&>*:first-child]:flex-none")}>
+          {reason !== "blockedByViewer" && (viewer
             ? <FollowButton username={profile.username} initialFollowing={viewer.isFollowing} initialRequested={viewer.requested} needsApproval followsYou={viewer.followsYou} />
-            : <Link href="/register" className={primaryButtonClass}>Sign up to ask to follow</Link>}
-        </div>
-      )}
-
-      {/* One line under a hairline, not a card. */}
-      <div className="mt-10 flex max-w-md gap-3 border-t border-neutral-200 pt-6 dark:border-neutral-800">
-        <Lock size={18} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden />
-        <div>
-          <h2 className="text-sm font-medium">{copy.title}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{copy.body}</p>
+            : <Link href="/register" className={primaryButtonClass}>Sign up to ask to follow</Link>)}
+          {viewer && <ProfileMenu username={profile.username} isBlocked={reason === "blockedByViewer"} />}
         </div>
       </div>
-    </div>
+    </header>
   )
 }
 

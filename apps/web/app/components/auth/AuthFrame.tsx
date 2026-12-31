@@ -55,7 +55,8 @@ interface StepsFrameProps extends Pick<AuthFrameProps, 'title' | 'lede' | 'child
   step: number
 }
 
-// Onboarding: the steps are a contents list down the left with the ribbon at the one you're on. A phone has no room
+// Onboarding: the steps are a contents list down the left with the ribbon at the one you're on. The list is as wide as
+// its longest step with a tick beside it, whatever step you're on, and the form has the rest. A phone has no room
 // for the list, so there the ribbon pulls further out of the page with each step.
 export const StepsFrame: FC<StepsFrameProps> = ({ steps, step, title, lede, children }) => {
   const heading = useRef<HTMLHeadingElement>(null)
@@ -70,13 +71,13 @@ export const StepsFrame: FC<StepsFrameProps> = ({ steps, step, title, lede, chil
 
   return (
     <Shell>
-      <div style={{ '--step': step } as CSSProperties} className="grid gap-8 lg:grid-cols-12">
+      <div style={{ '--step': step } as CSSProperties} className="grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-x-20 xl:gap-x-24">
         <div className="flex h-8 items-center justify-between lg:hidden">
           <div className="ribbon-room mr-4 flex-1"><Ribbon className="ribbon-pull" /></div>
           <p className="text-sm text-muted-foreground">{count}</p>
         </div>
 
-        <div className="hidden lg:col-span-4 lg:block">
+        <div className="hidden lg:block">
           <p className={cn(wordmarkClass, "flex h-8 items-center")}>Bookmark</p>
           <div className="relative mt-[8dvh]">
             <div className="ribbon-slide absolute right-full top-0 mr-4 flex h-12 items-center"><Ribbon /></div>
@@ -92,7 +93,7 @@ export const StepsFrame: FC<StepsFrameProps> = ({ steps, step, title, lede, chil
           <p className="mt-4 text-sm text-muted-foreground">{count}</p>
         </div>
 
-        <div className="w-full min-w-0 max-w-2xl lg:col-span-7 lg:col-start-6 lg:mt-[calc(2rem+8dvh)]">
+        <div className="w-full min-w-0 max-w-2xl lg:mt-[calc(2rem+8dvh)] lg:max-w-none">
           <h1 ref={heading} tabIndex={-1} className="page-title break-words focus:outline-none">{title}</h1>
           {lede && <p className="mt-2 text-pretty text-muted-foreground">{lede}</p>}
           <div className="mt-8">{children}</div>

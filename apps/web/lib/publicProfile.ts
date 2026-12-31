@@ -150,7 +150,7 @@ function profileForViewer(record: ProfileRecord, relation: Relation, privacy: Pr
     // Shown like the bio, to whoever can see the profile.
     profileLinks: record.profileLinks ?? [],
     image: record.image,
-    // Only an uploaded picture; without one the profile draws the strip in favColour (BOO-99).
+    // Only an uploaded picture; without one there's no banner at all (BOO-118).
     banner: uploadedBanner(record.banner),
     favColour: record.favColour,
     // The plan itself never leaves; the supporter badge is the public part of it.
@@ -161,6 +161,8 @@ function profileForViewer(record: ProfileRecord, relation: Relation, privacy: Pr
     books,
     // False when they keep Finished to themselves: there's no books read count to show, rather than a 0.
     finishedShown: shelved.has("COMPLETED"),
+    // False when they keep what they're reading to themselves, so the opening line doesn't say they're between books.
+    readingShown: shelved.has("STARTED"),
     achievements: record.achievements,
     // Authors they follow. Shown to whoever can see the profile, like their shelves.
     followedAuthors: record.authorFollows,

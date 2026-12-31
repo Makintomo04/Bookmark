@@ -24,7 +24,7 @@ const ProfileAuthors: FC<ProfileAuthorsProps> = ({ authors, isSelf = false, cap 
   const shown = cap && !all ? authors.slice(0, cap) : authors
   const chipClass = "inline-flex items-center h-9 px-4 rounded-full border border-neutral-300 dark:border-neutral-700 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
   return (
-    <ShelfSection id="profile-authors" title={isSelf ? "Authors you follow" : "Authors they follow"} count={authors.length} {...(isSelf ? collapse("profile-authors") : {})}>
+    <ShelfSection id="profile-authors" title={cap ? "Authors" : isSelf ? "Authors you follow" : "Authors they follow"} count={authors.length} display={!!cap} {...(isSelf ? collapse("profile-authors") : {})}>
       {authors.length === 0 ? (
         <p className="text-sm text-muted-foreground">Follow an author from their page and they&apos;ll show here.</p>
       ) : (
@@ -53,7 +53,8 @@ const ProfileAuthors: FC<ProfileAuthorsProps> = ({ authors, isSelf = false, cap 
 export const OwnAuthors: FC<{ cap?: number }> = ({ cap }) => {
   const { data } = useSWR<{ authors: FollowedAuthor[] }>('/api/user/authors', fetcher, swrOptions)
   if (!data) return null
-  if (cap) return <ProfileAuthors authors={data.authors} isSelf cap={cap} />
+  // In bands, following nobody yet leaves the section out: it has nothing to press, and an author's own page says Follow.
+  if (cap) return data.authors.length > 0 ? <ProfileAuthors authors={data.authors} isSelf cap={cap} /> : null
   return <div className="mt-12"><ProfileAuthors authors={data.authors} isSelf /></div>
 }
 

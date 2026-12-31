@@ -29,7 +29,7 @@ const MOST = 8
 // shelved, a pick for you), Start adds it to Reading. Either way it's one tap with Undo, never a form: a book
 // whose page count isn't known yet is logged in percent, chapters or location until it is. The toast's
 // "Change date" is for a book started before today (BOO-92).
-interface Pick {
+export interface UpNextPick {
   key: string
   title: string
   author: string
@@ -47,9 +47,10 @@ interface Pick {
   discover: DiscoverBook
 }
 
-const PickTile: FC<{ pick: Pick; row?: boolean }> = ({ pick, row = false }) => {
+// Starting one of them, wherever it's offered: the row here, the list beside your favourites (UpNextList) and the tiles
+// while you're between books (PickTiles).
+export function useStartPick(pick: UpNextPick) {
   const { mutate } = useBooks()
-  const openDetails = useBookDetailsModal((s) => s.onOpen)
   const openStartDate = useStartDateModal((s) => s.onOpen)
   const [state, setState] = useState<'idle' | 'starting' | 'started'>('idle')
   const refresh = async () => { await mutate(); refreshAfterBookChange() }
@@ -105,6 +106,22 @@ const PickTile: FC<{ pick: Pick; row?: boolean }> = ({ pick, row = false }) => {
     })
     refresh()
   }
+  return { state, start }
+}
+
+// What a Start button says and shows as it goes.
+export const StartLabel: FC<{ state: 'idle' | 'starting' | 'started'; idle?: string; size?: number }> = ({ state, idle = "Start", size = 13 }) => (
+  <>
+    {state === 'starting' ? <Loader2 size={size} className="animate-spin" aria-hidden />
+      : state === 'started' ? <Check size={size} aria-hidden />
+      : <BookOpen size={size} aria-hidden />}
+    {state === 'started' ? "Reading" : idle}
+  </>
+)
+
+const PickTile: FC<{ pick: UpNextPick; row?: boolean }> = ({ pick, row = false }) => {
+  const openDetails = useBookDetailsModal((s) => s.onOpen)
+  const { state, start } = useStartPick(pick)
 
   return (
     // Smaller than the Continue cards above, with a quiet Start, so what you're reading stays the loudest thing:
@@ -142,10 +159,7 @@ const PickTile: FC<{ pick: Pick; row?: boolean }> = ({ pick, row = false }) => {
           "after:absolute after:inset-x-0 after:-inset-y-1.5 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           !row && "lg:w-auto lg:justify-self-start",
         )}>
-        {state === 'starting' ? <Loader2 size={13} className="animate-spin" aria-hidden />
-          : state === 'started' ? <Check size={13} aria-hidden className="text-emerald-600 dark:text-emerald-400" />
-          : <BookOpen size={13} aria-hidden />}
-        {state === 'started' ? "Reading" : "Start"}
+        <StartLabel state={state} />
         <span className="sr-only"> {pick.title}</span>
       </button>
     </li>
@@ -162,14 +176,14 @@ export function useUpNextPicks(after?: { title: string; author: string }) {
   // Fetched once per finished book; empty (and the row left out) when there aren't two or three good matches.
   const { data: like } = useSWR<{ books: DiscoverBook[] }>(
     after ? `/api/discover/similar?title=${encodeURIComponent(after.title)}&author=${encodeURIComponent(after.author)}` : null, fetcher, swrOptions)
-  const picks: Pick[] = []
+  const picks: UpNextPick[] = []
   const seen = new Set<string>()
-  const similar: Pick[] = (like?.books ?? []).map((book) => {
+  const similar: UpNextPick[] = (like?.books ?? []).map((book) => {
     seen.add(`${book.title}|${book.author}`.toLowerCase())
     return { key: `like-${book.hardcoverId ?? book.title}`, title: book.title, author: book.author, coverUrl: book.coverUrl, reason: book.author, discover: book }
   })
-  if (!Array.isArray(books)) return { picks, similar: [] as Pick[], loading: !isError }
-  const add = (pick: Pick) => {
+  if (!Array.isArray(books)) return { picks, similar: [] as UpNextPick[], loading: !isError }
+  const add = (pick: UpNextPick) => {
     const k = `${pick.title}|${pick.author}`.toLowerCase()
     if (seen.has(k) || picks.length >= MOST) return
     seen.add(k)

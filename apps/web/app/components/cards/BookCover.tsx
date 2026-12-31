@@ -1,5 +1,5 @@
 "use client"
-import { FC, useState } from 'react'
+import { FC, useEffect, useState } from 'react'
 import Image from 'next/image'
 import type { Book } from '@prisma/client'
 import { cn } from '@/lib/utils'
@@ -37,6 +37,8 @@ export const BookFallback: FC<BookFallbackProps> = ({ title, author, colour, var
             <p className="font-display font-semibold leading-[1.15] pb-[0.2em] break-words line-clamp-5 text-[clamp(10px,12cqw,22px)]">{title}</p>
             <div className="mt-[8%] h-px w-1/4 opacity-50" style={{ background: ink }} />
           </div>
+          {/* Never drawn: it keeps the title's last word and the author's first apart where the cover is read as text. */}
+          {" "}
           {author && <p className="font-medium opacity-80 line-clamp-2 text-[clamp(8px,7.5cqw,13px)]">{author}</p>}
         </div>
       ) : variant === 'thumb' && (
@@ -49,6 +51,7 @@ export const BookFallback: FC<BookFallbackProps> = ({ title, author, colour, var
 interface BookCoverProps {
   book: Pick<Book, 'title' | 'author' | 'coverImage' | 'cardColour'>
   sizes: string
+  // What a coverless book shows in place of its cover (BookFallback).
   variant?: BookFallbackProps['variant']
   className?: string
   // The cover a page is about, on screen from the start: it loads first rather than lazily. One per page.
@@ -60,13 +63,23 @@ interface BookCoverProps {
   cached?: boolean
 }
 
+// A cover that doesn't load gets one more go: most often the server resizing it only hiccuped, and without this the
+// drawn stand-in stays until the page is loaded again.
+const RETRY_AFTER_MS = 2500
+
 const BookCover: FC<BookCoverProps> = ({ book, sizes, variant = 'grid', className, priority, small, cached = false }) => {
+  const [failures, setFailures] = useState(0)
   const [imageFailed, setImageFailed] = useState(false)
+  useEffect(() => {
+    if (!imageFailed || failures > 1) return
+    const timer = setTimeout(() => setImageFailed(false), RETRY_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [imageFailed, failures])
 
   return (
     <div className={cn("relative aspect-[2/3] w-full overflow-hidden rounded-md bg-neutral-200 dark:bg-neutral-800", className)}>
       {book.coverImage && !imageFailed ? (
-        <Image src={small ? openLibraryThumb(book.coverImage) : book.coverImage} alt="" fill sizes={sizes} priority={priority} unoptimized={!cached && isOpenLibraryCover(book.coverImage)} className="object-cover" onError={() => setImageFailed(true)} />
+        <Image src={small ? openLibraryThumb(book.coverImage) : book.coverImage} alt="" fill sizes={sizes} priority={priority} unoptimized={!cached && isOpenLibraryCover(book.coverImage)} className="object-cover" onError={() => { setImageFailed(true); setFailures((n) => n + 1) }} />
       ) : (
         <BookFallback title={book.title} author={book.author} colour={book.cardColour} variant={variant} />
       )}

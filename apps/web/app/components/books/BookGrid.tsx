@@ -2,7 +2,7 @@
 import { FC, ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Book } from '@prisma/client'
-import { LayoutGrid, Grid3x3, ListChecks, Plus, Search, SlidersHorizontal, X } from 'lucide-react'
+import { LayoutGrid, Grid3x3, ListChecks, MoreHorizontal, Plus, Search, SlidersHorizontal, X } from 'lucide-react'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
@@ -40,10 +40,9 @@ interface BookGridProps {
   flat?: boolean
   // A shelf's own page (/u/<username>/shelf/<slug>): that shelf only, searched, sorted and filtered.
   shelf?: ShelfKey
-  // Your profile in bands, where the search sits at the top of the page (ShelfSearch) and
-  // the filter is shared (ShelfFilterProvider). "results" is the panel under the top of the page while you
-  // search or filter, and nothing otherwise; "shelves" is the shelves as tabs, further down.
-  slot?: 'results' | 'shelves'
+  // Your profile in bands: the shelves as tabs, with what a search or filter finds in their place. From sm up the
+  // search is just above (ShelfSearch), so the filter is shared (ShelfFilterProvider).
+  slot?: 'shelves'
 }
 
 // The shelves' tabs in bands, in this order; empty ones are left out. "all" is every book.
@@ -264,21 +263,6 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
     </section>
   )
 
-  // In bands, in place of what you're reading, right under the search: sort and filters, and what they found. From
-  // sm up only (ProfileHead); on a phone the search is in the shelves' tab row and its results open there.
-  if (slot === 'results') {
-    if (!narrowed && !shared?.filtersOpen) return null
-    return (
-      <div ref={top} className="scroll-mt-24">
-        {/* Sort, select and the filters stay behind the filter icon, so the results start right under the field. */}
-        {shared?.filtersOpen && <ShelfToolbar books={books} filter={filter} onChange={setFilter} searchless
-          actions={<>{viewToggle}<button type="button" onClick={() => shared.setFiltersOpen(false)} className={cn(pillClass, "ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>Done</button></>} />}
-        {narrowed && results}
-        {bulkBar}
-      </div>
-    )
-  }
-
   // In bands, further down: the shelves as tabs, opening on the one you last used, then one menu for sort, view,
   // filters and select, and Add. On a phone the row sticks to the top as the shelf scrolls and starts with search
   // (which opens over the tabs).
@@ -294,7 +278,7 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
     const shelfClass = activeMode === 'comfortable' ? profileCoversClass : gridClass
     const toggleFilters = () => {
       if (!shared) return
-      // From sm up they open at the top of the page, under the search, and come back here when they're put away.
+      // From sm up they open above this row, under the search, and focus comes back here when they're put away.
       if (!phone && !shared.filtersOpen) shared.returnTo.current = 'shelf-menu'
       shared.setFiltersOpen(!shared.filtersOpen)
     }
@@ -311,14 +295,20 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
       if (searchOpen) setFilter({ ...filter, q: '' })
       setPhoneSearch(!searchOpen)
     }
-    // Puts the filters away, keeping any you've chosen, and hands focus back to the menu they came from.
+    // Puts the filters away, keeping any you've chosen, and hands focus back to the menu they came from. From sm up,
+    // with one chosen, what it found has that menu's place, so focus goes to the filter button beside the search.
     const closeFilters = () => {
       shared?.setFiltersOpen(false)
-      document.getElementById('shelf-menu')?.focus()
+      document.getElementById(!phone && narrowed ? 'shelf-filter' : 'shelf-menu')?.focus()
     }
     return (
       <section aria-label="Your shelves" className="w-full">
-        <div className="z-20 mb-6 flex items-center gap-1 border-b border-neutral-200 dark:border-neutral-800 bg-background pb-2 max-sm:sticky max-sm:top-0 max-sm:-mx-4 max-sm:px-2 max-sm:pt-2 sm:gap-3 sm:pb-3">
+        {/* From sm up, right under the search field. The shelf stays below them until one is chosen. */}
+        {!phone && filtersOpen && (
+          <ShelfToolbar books={books} filter={filter} onChange={setFilter} searchless
+            actions={<>{viewToggle}<button type="button" onClick={closeFilters} className={cn(pillClass, "ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>Done</button></>} />
+        )}
+        <div className={cn("z-20 mb-6 flex items-center gap-1 border-b border-neutral-200 dark:border-neutral-800 bg-background pb-2 max-sm:sticky max-sm:top-0 max-sm:-mx-4 max-sm:px-2 max-sm:pt-2 sm:gap-3 sm:pb-3", narrowed && "sm:hidden")}>
           {searchOpen && (
             <label className="relative flex-1 sm:hidden">
               <span className="sr-only">Search your shelf</span>
@@ -352,7 +342,8 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
           {/* One menu at every width, so the tabs have the row. */}
           <DropdownMenu>
             <DropdownMenuTrigger id="shelf-menu" aria-label="Sort, view and filter" className={iconButton}>
-              <SlidersHorizontal size={18} aria-hidden />
+              {/* From sm up the filter icon is beside the search field, just above. */}
+              <SlidersHorizontal size={18} aria-hidden className="sm:hidden" /><MoreHorizontal size={20} aria-hidden className="max-sm:hidden" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56" onCloseAutoFocus={toOpenedFilters}>
               <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">Sort</DropdownMenuLabel>
@@ -370,8 +361,9 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
               <DropdownMenuItem onSelect={() => (selecting ? stopSelecting() : setSelecting(true))}>{selecting ? "Done selecting" : "Select books"}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          {/* Adding a book sits with your shelves now, not beside your name (BOO-97). */}
-          <button type="button" onClick={() => bookEntryModal.onOpen()} aria-label="Add a book" title="Add a book" className={iconButton}>
+          {/* Adding a book sits with your shelves, not beside your name (BOO-97). From sm up it's in words above this
+              row, beside the search (ProfileHead's OwnShelf). */}
+          <button type="button" onClick={() => bookEntryModal.onOpen()} aria-label="Add a book" title="Add a book" className={cn(iconButton, "sm:hidden")}>
             <Plus size={18} aria-hidden />
           </button>
         </div>
@@ -381,8 +373,8 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
               actions={<button type="button" onClick={closeFilters} className={cn(pillClass, "ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>Done</button>} />
           </div>
         )}
-        {phone && narrowed && results}
-        <div id="shelf-panel" role="tabpanel" aria-labelledby={`shelf-tab-${current}`} hidden={phone && narrowed}>
+        {narrowed && results}
+        <div id="shelf-panel" role="tabpanel" aria-labelledby={`shelf-tab-${current}`} hidden={narrowed}>
           {/* Selecting opens the whole shelf, as any of it might be what you're after. */}
           {grows || openAll || selecting
             ? <GrowingList items={items} render={(book) => card(book)} className={shelfClass} resetKey={`${current}|${shelfParams(filter)}|${activeMode}`} />

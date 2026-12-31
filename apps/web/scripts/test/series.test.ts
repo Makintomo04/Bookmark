@@ -4,7 +4,7 @@
 //   node --import ./scripts/test/register.mjs --test scripts/test/series.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildTrack, comparePositions, positionLabel, seriesKey, trackerGroups, type SeriesShelfBook, type SeriesWork } from "@/lib/series";
+import { buildTrack, comparePositions, nextAfter, positionLabel, seriesKey, trackerGroups, type SeriesShelfBook, type SeriesWork } from "@/lib/series";
 
 const SERIES = { name: "The Murderbot Diaries", author: "Martha Wells" };
 
@@ -105,4 +105,16 @@ test("a work with no key links to its page by id only from Hardcover or a librar
   ];
   const track = buildTrack(SERIES, works, [], false);
   assert.deepEqual(track.entries.map((e) => e.pageWorkId), [null, "2", "3"]);
+});
+
+test("the book after one of them, for anybody: out, named, a main one, and never one before it", () => {
+  const today = "2026-12-31";
+  assert.equal(nextAfter(SERIES, WORKS, "1", today)?.workId, "2");
+  assert.equal(nextAfter(SERIES, WORKS, "2", today)?.workId, "3");
+  assert.equal(nextAfter(SERIES, WORKS, "2.5", today)?.workId, "3");
+  assert.equal(nextAfter(SERIES, WORKS, "4", today), null);
+  assert.equal(nextAfter(SERIES, [...WORKS, work("5", 5, { title: "Untitled Murderbot #5" })], "4", today), null);
+  assert.equal(nextAfter(SERIES, [...WORKS, work("5", 5, { releaseDate: "2027-05-01" })], "4", today), null);
+  assert.equal(nextAfter(SERIES, [...WORKS, work("x", null)], "x", today), null);
+  assert.equal(nextAfter(SERIES, WORKS, "nowhere", today), null);
 });

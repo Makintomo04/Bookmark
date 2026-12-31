@@ -4,7 +4,8 @@ import type { Author } from "@/lib/authors"
 import { authorSlug } from "@/lib/authorNames"
 import { hasPageWhere } from "@/lib/workPages"
 import { normaliseWorkKey } from "@/lib/workKey"
-import { buildTrack, sameSeriesName, seriesKey, type SeriesShelfBook, type SeriesTrack, type SeriesWork } from "@/lib/series"
+import type { DiscoverBook } from "@/lib/openLibrary"
+import { buildTrack, nextAfter, sameSeriesName, seriesKey, type SeriesShelfBook, type SeriesTrack, type SeriesWork } from "@/lib/series"
 
 // Following a series, and the series tracker on the reader's shelf (the rules are in
 // packages/shared/src/series.ts). Free for everyone, never gated. A series is only followable once the
@@ -132,6 +133,28 @@ export async function seriesOnPage(series: { name: string, author: string }, use
     ])
     : [[], false]
   return buildTrack(series, works, shelfBooks(books), following)
+}
+
+// The book after this work in its series, with the page count its Want to read button needs and a cover from an edition
+// when the work has none. Null for a standalone, and for the last book out.
+export async function nextInSeries(work: { id: string, seriesName: string | null, authors: string[] }): Promise<{ series: string, book: DiscoverBook } | null> {
+  const series = seriesOf(work)
+  if (!series) return null
+  const next = nextAfter(series, await worksNamed([series.name]), work.id)
+  if (!next) return null
+  const editions = await prisma.edition.findMany({ where: { workId: next.workId }, select: { pages: true, coverUrl: true }, take: 20 })
+  const pages = editions.flatMap((e) => (e.pages ? [e.pages] : [])).sort((a, b) => a - b)
+  return {
+    series: series.name,
+    book: {
+      workKey: next.workKey,
+      ...(next.workKey ? {} : { pageWorkId: next.pageWorkId }),
+      title: next.title,
+      author: next.author,
+      pages: pages.length ? pages[Math.floor(pages.length / 2)] : null,
+      coverUrl: next.coverUrl ?? editions.find((e) => e.coverUrl)?.coverUrl ?? null,
+    },
+  }
 }
 
 // The series of the reader's copy of a book, whether they follow it, and its books with where the reader

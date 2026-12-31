@@ -6,6 +6,7 @@ import { SHELF_STATUS, parseShelfParams, shelfPageHref } from '@/lib/shelfFilter
 import { visibleStatuses } from '@/lib/privacy'
 import { hasRequested, needsFollowApproval } from '@/lib/followRequests'
 import { followsBack, restrictedViewerFlags } from '@/lib/friends'
+import { followFaces } from '@/lib/follows'
 import getCurrentUser from '@/app/actions/getCurrentUser'
 import { currentBook, getProfileView, getPublicProfile, profilePreview, readingCounts, serializeProfile } from '@/lib/publicProfile'
 import Container from '@/app/components/Container'
@@ -16,8 +17,12 @@ import { profileLayoutOf } from '@/app/components/profile-head/Band'
 import { ownCircles, sharedCircles } from '@/lib/sharedCircles'
 import { findLists } from '@/lib/lists'
 import { ownCirclesKey, publicProfileKey } from '@/lib/profileKey'
-import { shelfReviewCount } from '@/lib/reviewedBooks'
+import { reviewedBooks, shelfReviewCount } from '@/lib/reviewedBooks'
 import { preloadShelf } from '@/lib/preloadShelf'
+import { openingOf, pickSpotlight } from '@/lib/openingLine'
+import { latelyExtras } from '@/lib/latelyExtras'
+import { goalMet } from '@/lib/publicGoal'
+import { reportError } from '@/lib/reportError'
 
 interface PageProps {
   params: Promise<{ username: string }>
@@ -82,6 +87,7 @@ export default async function Page(props: PageProps) {
     redirect(shelfPageHref(handleOf(params.username), linked.shelf, linked))
   }
 
+  const faces = data.access === "full" ? await followFaces(data, viewer?.id) : null
   let content
   if (data.access === "restricted") {
     // A reader who blocked the viewer looks the same as one that doesn't exist.
@@ -98,28 +104,42 @@ export default async function Page(props: PageProps) {
     const { books, ...profile } = serializeProfile(data.profile)
     // Credentials and the subscription id stay on the server (as lib/sanitizeUser.ts does for the API).
     const { hashedPassword, password, stripeSubscriptionId, ...self } = viewer
+    const pinned = (await circles) ?? []
     content = (
       <OwnerProfile
         username={profile.username}
         layout={layout}
-        readingCount={books.filter((b) => b.status === SHELF_STATUS.reading).length}
+        // The sentence it opens on, so it's there before your shelf is.
+        opening={openingOf(books, { first: pinned.map((c) => c.bookId) })}
         fallback={{
           // The same payloads those routes return, so the owner's header paints with the page.
           "/api/user": { ...self, _count: { books: readingCounts(data.profile.books).booksRead } },
           "/api/favourites": self,
-          [ownCirclesKey]: (await circles) ?? [],
-          [publicProfileKey(profile.username, { books: false })]: { ...profile, reviewCount: shelfReviewCount(books), restricted: null, isFollowing: false, isSelf: true, isBlocked: false },
+          [ownCirclesKey]: pinned,
+          [publicProfileKey(profile.username, { books: false })]: { ...profile, faces, reviewCount: shelfReviewCount(books), restricted: null, isFollowing: false, isSelf: true, isBlocked: false },
         }}
       />
     )
   } else {
+    // A circle the viewer shares with them leads the opening line and their reading tiles.
+    const shared = viewer && layout === 'bands' ? await sharedCircles(viewer.id, data.userId) : []
+    // Previews of their shelves and reviews, with the counts: the rest loads when the viewer asks for it.
+    const preview = serializeProfile(profilePreview(data.profile))
+    const opening = openingOf(data.profile.books, { first: shared.map((c) => c.bookId), hidden: !data.profile.readingShown })
+    // More about the book in their big tile, unless a review of theirs has it (PublicProfile picks the same one).
+    const lead = layout === 'bands' && !pickSpotlight(reviewedBooks(preview.books)) ? opening.reading[0] : null
+    // The page is still their profile without it.
+    const extras = lead ? await latelyExtras({ lead, reader: { id: data.userId, username: data.profile.username }, viewerId: viewer?.id ?? null, shared }).catch((e) => { reportError(e); return null }) : null
     content = (
       <PublicProfile
-        // Previews of their shelves and reviews, with the counts: the rest loads when the viewer asks for it.
-        profile={serializeProfile(profilePreview(data.profile))}
+        profile={preview}
+        faces={faces}
         layout={layout}
-        // In bands, a circle the viewer shares with them pins its book first on their reading cards.
-        sharedCircles={viewer && layout === 'bands' ? await sharedCircles(viewer.id, data.userId) : []}
+        sharedCircles={shared}
+        extras={extras}
+        opening={opening}
+        // Only that they've met it, and only if they show it and what they've finished.
+        goalMet={layout === 'bands' && data.privacy.showGoal && data.profile.finishedShown && await goalMet(data.userId)}
         hasLists={(await findLists({ owner: data.profile.username, limit: 1 }, viewer)).length > 0}
         justJoined={one('joined') === '1'}
         viewer={viewer ? {
@@ -133,7 +153,8 @@ export default async function Page(props: PageProps) {
   }
 
   return (
-    <div className="pt-4 pb-24 min-h-[calc(100vh_-_180px)] bg-background">
+    // The light at a profile's top is placed against this, and runs up behind the site's header (CoverWash.tsx).
+    <div className="relative pt-4 pb-24 min-h-[calc(100vh_-_180px)] bg-background">
       <Container>{content}</Container>
     </div>
   )

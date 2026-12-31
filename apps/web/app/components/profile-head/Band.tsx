@@ -6,16 +6,30 @@ import { cn } from '@/lib/utils'
 // the page as it was before, one column, kept behind ?layout=classic as a way back while bands beds in.
 export type ProfileLayout = 'bands' | 'classic'
 
-// The profile's grid (ProfileSections), for your own and for other people's; the loading shapes use the same one.
-// From md the header and favourites share the first row, with everything else in one column under them.
-// Yours: from lg up what you're reading and what's next keep the full width, then your reviews, lists and authors
-// sit in a narrow column beside the shelf. Theirs: two columns from the top. Either way the last row takes up
-// whatever one column runs over the other by, so neither has gaps in it.
-const GRID = "md:grid md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:items-start md:gap-x-8 lg:grid-cols-12 lg:gap-x-16"
-export const OWN_GRID = `${GRID} lg:grid-rows-[repeat(9,auto)_1fr]`
-export const THEIR_GRID = `${GRID} lg:grid-rows-[auto_auto_1fr]`
-// Your favourites, beside your header from md up.
-export const BESIDE_HEADER = "mt-10 md:col-span-1 md:col-start-2 md:row-start-1 md:mt-11 lg:col-span-7 lg:col-start-6 lg:w-full lg:max-w-xl lg:justify-self-end"
+// The top of a profile: the photo on the left and the words beside it, or on a phone above them (ProfileHeader,
+// RestrictedProfile and the loading shape).
+export const IDENTITY_GRID = "grid min-w-0 gap-[18px] md:grid-cols-[160px_minmax(0,1fr)] md:gap-x-9 lg:grid-cols-[192px_minmax(0,1fr)] lg:gap-x-11"
+export const IDENTITY_TOP = "pt-3 md:pt-6 lg:pt-[34px]"
+export const PHOTO_SIZE = "size-24 md:size-40 lg:size-48"
+
+// The profile's grid (ProfileSections), for your own and for other people's; the loading shape uses the same one. One
+// column until lg. From there everything down to the year has the page's width, with a narrow list beside the favourites
+// (WIDE and SIDE), and at the foot reviews, lists and authors sit in a narrow column beside the shelf (LOW_SIDE and
+// LOW_MAIN). On your own each of those is a section of its own, so the shelf spans their rows and one more, which takes
+// up whatever it runs over them by. Rows are named (OWN_AT), so a section with nothing to show leaves no gap and moves
+// nothing else.
+export const PROFILE_GRID = "lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-12 xl:gap-x-16"
+export const OWN_ROWS = "lg:grid-rows-[repeat(9,auto)_1fr]"
+export const OWN_AT = {
+  requests: "lg:row-start-2", reading: "lg:row-start-3", favourites: "lg:row-start-4", next: "lg:row-start-4", year: "lg:row-start-5",
+  reviews: "lg:row-start-6", lists: "lg:row-start-7", authors: "lg:row-start-8", links: "lg:row-start-9", shelf: "lg:row-start-6 lg:row-end-[11]",
+}
+const GAP = "mt-12 lg:mt-14"
+export const FULL = `${GAP} lg:col-span-12`
+export const WIDE = `${GAP} lg:col-span-8 lg:col-start-1`
+export const SIDE = `${GAP} lg:col-span-4 lg:col-start-9`
+export const LOW_SIDE = `${GAP} lg:col-span-4 lg:col-start-1`
+export const LOW_MAIN = `${GAP} lg:col-span-8 lg:col-start-5`
 
 // How many reviews show before "Show more" in bands, where from lg up they sit in the narrow column.
 export const BANDS_REVIEWS = 3

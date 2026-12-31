@@ -20,13 +20,14 @@ import FollowRequests from './FollowRequests'
 import { OwnAuthors } from './ProfileAuthors'
 import SeriesTracker from '../series/SeriesTracker'
 import type { ProfileLayout } from './Band'
+import type { Opening } from '@/lib/openingLine'
 import { ShelfFilterProvider } from '@/app/hooks/useShelfFilter'
 
 interface OwnerProfileProps {
   username: string
   layout?: ProfileLayout
-  // How many books you're reading, known before your shelf arrives, so their place is held at the right size.
-  readingCount?: number
+  // What your opening line says, known before your shelf arrives (lib/openingLine.ts).
+  opening: Opening
   // SWR keys the server already has answers for, so the header renders on the first paint
   // instead of behind a loader. Everything still revalidates on mount.
   fallback: Record<string, unknown>
@@ -71,9 +72,9 @@ const OwnListsPrompt: FC<{ username: string }> = ({ username }) => {
 }
 
 // Your profile in bands: one filter serves the search beside what you're reading, its results and the shelves' tabs.
-const OwnerBands: FC<{ readingCount: number }> = ({ readingCount }) => (
+const OwnerBands: FC<{ opening: Opening }> = ({ opening }) => (
   <ShelfFilterProvider>
-    <ProfileHead layout="bands" readingCount={readingCount} />
+    <ProfileHead layout="bands" opening={opening} />
   </ShelfFilterProvider>
 )
 
@@ -97,11 +98,11 @@ const NewShelfPicks: FC = () => {
 }
 
 // Your own profile: editable, so it stays client-side, but starts from server data.
-const OwnerProfile: FC<OwnerProfileProps> = ({ username, layout = 'bands', readingCount = 0, fallback }) => (
+const OwnerProfile: FC<OwnerProfileProps> = ({ username, layout = 'bands', opening, fallback }) => (
   <SWRConfig value={{ fallback }}>
-    {layout === 'bands' ? <OwnerBands readingCount={readingCount} /> : <>
-    <ProfileHead layout="classic" />
-    <div className="mt-6 sm:mt-8">
+    {layout === 'bands' ? <OwnerBands opening={opening} /> : <>
+    <ProfileHead layout="classic" opening={opening} />
+    <div className="relative mt-6 sm:mt-8">
       <FollowRequests className="mb-10" />
       <NewShelfPicks />
       <OwnShowcase username={username} />
