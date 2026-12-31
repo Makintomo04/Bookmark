@@ -1,5 +1,6 @@
 
 import Header from "@/app/components/Header";
+import SiteFrame from "@/app/components/SiteFrame";
 import LazyModals from "../components/modals/LazyModals";
 import { Metadata } from "next";
 import TierPreviewBadge from "../components/dev/TierPreviewBadge";
@@ -21,14 +22,14 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <RoleWelcome/>
         {/* Reads the search params, so it sits in its own Suspense boundary rather than making every page dynamic. */}
         <Suspense fallback={null}><RouteTrail/></Suspense>
-        <div className="flex flex-col min-h-screen">
+        <SiteFrame>
       <Header />
       <main className="flex-grow pb-[calc(4rem+var(--screen-bottom))]">{children}</main>
       <PhoneFooterGate>
         <hr/>
         <Footer/>
       </PhoneFooterGate>
-        </div>
+        </SiteFrame>
         <TabBar/>
     </div>
   )
