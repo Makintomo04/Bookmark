@@ -1,14 +1,12 @@
 "use client"
 import { FC, useState } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
 import {
   Feather, Fingerprint, Ghost, Heart, HeartCrack, Hourglass, Landmark, LucideIcon, MessageSquareQuote,
   PenTool, Rocket, Scroll, Sparkles, Sprout, UserRound, Wand2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { readableInk } from '@/lib/colour'
-import { genreBackground, genreTileCovers, type Genre } from '@/lib/genres'
+import { genreTileCovers, type Genre } from '@/lib/genres'
 import { isOpenLibraryCover } from '@/utils/helpers'
 
 // Lives here rather than in lib/genres.ts, which the server also imports and should stay React-free.
@@ -104,24 +102,3 @@ export const GenreArt: FC<{ genre: Genre, covers?: string[], size?: ArtSize }> =
     </>
   )
 }
-
-interface GenreTileProps {
-  genre: Genre
-  className?: string
-}
-
-const GenreTile: FC<GenreTileProps> = ({ genre, className }) => (
-  <Link
-    href={`/discover/genre/${genre.slug}`}
-    style={{ background: genreBackground(genre.colour), color: readableInk(genre.colour) }}
-    className={cn(
-      "group relative flex h-24 sm:h-28 items-end overflow-hidden rounded-xl p-3 sm:p-4 font-semibold leading-tight shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-      className
-    )}
-  >
-    <GenreArt genre={genre} />
-    <span className="relative z-10 drop-shadow-[0_1px_2px_rgb(0_0_0/0.35)]">{genre.label}</span>
-  </Link>
-)
-
-export default GenreTile

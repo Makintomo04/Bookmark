@@ -41,6 +41,18 @@ export const MoodChips: FC<{ moods: TagAggregate["moods"], readers: number, clas
   )
 }
 
+// Each thing readers have flagged, with how strong most of them found it.
+export const WarningChips: FC<{ warnings: (ContentWarning & { count?: number })[], className?: string }> = ({ warnings, className }) => (
+  <ul className={cn("flex flex-wrap gap-1.5", className)}>
+    {warnings.map((w) => (
+      <li key={w.topic} title={w.count ? `${plural(w.count, "reader")}: ${WARNING_LEVEL_LABEL[w.level]}` : undefined} className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 h-7 text-xs font-medium", levelClass[w.level])}>
+        {w.topic}
+        <span className="opacity-70">{WARNING_LEVEL_LABEL[w.level]}</span>
+      </li>
+    ))}
+  </ul>
+)
+
 // Collapsed behind a tap by default: a reader who wants to go in blind shouldn't have to look away.
 export const ContentWarnings: FC<{ warnings: TagAggregate["warnings"], readers: number, className?: string }> = ({ warnings, readers, className }) => {
   const [open, setOpen] = useState(false)
@@ -61,16 +73,7 @@ export const ContentWarnings: FC<{ warnings: TagAggregate["warnings"], readers: 
         </span>
         <ChevronDown size={16} aria-hidden className={cn("shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
-      {open && (
-        <ul className="flex flex-wrap gap-1.5 px-3 pb-3">
-          {warnings.map((w) => (
-            <li key={w.topic} title={`${plural(w.count, "reader")}: ${WARNING_LEVEL_LABEL[w.level]}`} className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 h-7 text-xs font-medium", levelClass[w.level])}>
-              {w.topic}
-              <span className="opacity-70">{WARNING_LEVEL_LABEL[w.level]}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {open && <WarningChips warnings={warnings} className="px-3 pb-3" />}
     </div>
   )
 }

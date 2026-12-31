@@ -252,7 +252,7 @@ function DataExport() {
       {failed && <Notice tone="error" message={failed} />}
       <Button title="Download my data (JSON)" variant="outline" icon={icon} loading={pending === "json"} disabled={pending !== null} onPress={() => void download("json")} />
       <Button title="Export books (CSV)" variant="outline" icon={icon} loading={pending === "csv"} disabled={pending !== null} onPress={() => void download("csv")} />
-      <Button title="Import from Goodreads or StoryGraph" variant="outline" icon={<FileUp size={16} color={colors.foreground} />} onPress={() => router.push("/import")} />
+      <Button title="Import Goodreads or StoryGraph" variant="outline" icon={<FileUp size={16} color={colors.foreground} />} onPress={() => router.push("/import")} />
       <Text variant="small">The CSV uses Goodreads' columns, so apps that import from Goodreads can read it.</Text>
     </Card>
   );
