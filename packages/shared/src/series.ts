@@ -192,6 +192,20 @@ export function buildTrack(
   };
 }
 
+// Announced but not named yet: "Untitled", "Untitled Empyrean #4".
+const isUnnamed = (title: string) => /^untitled\b/i.test(title.trim());
+
+// What follows one book of a series, whoever is asking (someone else's profile, "Next in The Empyrean"): the next main
+// book after it that's out and has a name, or null when it's the last of them. buildTrack for a reader who has read
+// just that one, without its way of going back for a book skipped.
+export function nextAfter(series: { name: string; author: string }, works: SeriesWork[], workId: string, today?: string): SeriesEntry | null {
+  const here = works.find((w) => w.id === workId);
+  if (!here || here.seriesPosition === null) return null;
+  const read: SeriesShelfBook = { bookId: "", workId, status: "COMPLETED", timesRead: 1, coverImage: null, activeAt: null };
+  const { next } = buildTrack(series, works.filter((w) => !isUnnamed(w.title)), [read], false, today);
+  return next && next.position! > here.seriesPosition ? { ...next, bookId: null, status: null } : null;
+}
+
 // The tracker's three groups. Series read most recently come first; a followed series not yet started
 // comes after every started one in "Next up".
 export interface SeriesTrackerGroups {

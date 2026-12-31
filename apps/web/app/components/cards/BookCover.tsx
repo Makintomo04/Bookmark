@@ -1,5 +1,5 @@
 "use client"
-import { FC, useState } from 'react'
+import { FC, useEffect, useState } from 'react'
 import Image from 'next/image'
 import type { Book } from '@prisma/client'
 import { cn } from '@/lib/utils'
@@ -63,13 +63,23 @@ interface BookCoverProps {
   cached?: boolean
 }
 
+// A cover that doesn't load gets one more go: most often the server resizing it only hiccuped, and without this the
+// drawn stand-in stays until the page is loaded again.
+const RETRY_AFTER_MS = 2500
+
 const BookCover: FC<BookCoverProps> = ({ book, sizes, variant = 'grid', className, priority, small, cached = false }) => {
+  const [failures, setFailures] = useState(0)
   const [imageFailed, setImageFailed] = useState(false)
+  useEffect(() => {
+    if (!imageFailed || failures > 1) return
+    const timer = setTimeout(() => setImageFailed(false), RETRY_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [imageFailed, failures])
 
   return (
     <div className={cn("relative aspect-[2/3] w-full overflow-hidden rounded-md bg-neutral-200 dark:bg-neutral-800", className)}>
       {book.coverImage && !imageFailed ? (
-        <Image src={small ? openLibraryThumb(book.coverImage) : book.coverImage} alt="" fill sizes={sizes} priority={priority} unoptimized={!cached && isOpenLibraryCover(book.coverImage)} className="object-cover" onError={() => setImageFailed(true)} />
+        <Image src={small ? openLibraryThumb(book.coverImage) : book.coverImage} alt="" fill sizes={sizes} priority={priority} unoptimized={!cached && isOpenLibraryCover(book.coverImage)} className="object-cover" onError={() => { setImageFailed(true); setFailures((n) => n + 1) }} />
       ) : (
         <BookFallback title={book.title} author={book.author} colour={book.cardColour} variant={variant} />
       )}
