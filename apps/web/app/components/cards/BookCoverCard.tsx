@@ -72,6 +72,7 @@ const BookCoverCard: FC<BookCoverCardProps> = ({ book, accentColour, readOnly = 
           <BookCover
             book={book}
             sizes="(min-width: 1280px) 180px, (min-width: 1024px) 20vw, (min-width: 640px) 30vw, 45vw"
+            className="shadow-book"
           />
           {!readOnly && selected === null && <OwnerOverlay book={book} onUpdateProgress={openProgress} />}
           {book.isPrivate && <PrivateBadge className="pointer-events-none absolute bottom-2 left-2" />}
@@ -93,7 +94,7 @@ const BookCoverCard: FC<BookCoverCardProps> = ({ book, accentColour, readOnly = 
         <span role="tooltip" aria-hidden
           className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-max max-w-[12rem] -translate-x-1/2 translate-y-1 rounded-lg bg-foreground px-3 py-2 text-center opacity-0 shadow-lg transition duration-150 md:block md:group-hover:translate-y-0 md:group-hover:opacity-100 group-has-[h3_button:focus-visible]:translate-y-0 group-has-[h3_button:focus-visible]:opacity-100">
           <span className="block text-sm font-semibold leading-snug text-background">{book.title}</span>
-          {shelfLabel && <span className="mt-0.5 block text-xs text-background/70">{shelfLabel}</span>}
+          {shelfLabel && <span className="mt-1 block text-xs text-background/70">{shelfLabel}</span>}
           <span aria-hidden className="absolute left-1/2 top-full size-2 -translate-x-1/2 -translate-y-1 rotate-45 bg-foreground" />
         </span>
         <h3 className="sr-only">
@@ -116,6 +117,7 @@ const BookCoverCard: FC<BookCoverCardProps> = ({ book, accentColour, readOnly = 
         <BookCover
           book={book}
           sizes="(min-width: 1280px) 180px, (min-width: 1024px) 20vw, (min-width: 640px) 30vw, 45vw"
+          className="shadow-book"
         />
         {!readOnly && selected === null && <OwnerOverlay book={book} onUpdateProgress={openProgress} />}
         {book.isPrivate && <PrivateBadge className="pointer-events-none absolute bottom-2 left-2" />}
@@ -135,11 +137,11 @@ const BookCoverCard: FC<BookCoverCardProps> = ({ book, accentColour, readOnly = 
       </div>
 
       <div className="min-w-0">
-        <h3 title={title} className="text-[15px] font-semibold leading-snug line-clamp-2">
+        <h3 title={title} className="text-sm font-semibold line-clamp-2">
           <button type="button" aria-label={readOnly ? `${title}: about this book` : `${title}: update progress`}
             className="text-left focus-visible:outline-none">{title}</button>
         </h3>
-        <p className="mt-0.5 text-sm text-muted-foreground truncate"><AuthorLink author={author} /></p>
+        <p className="mt-1 text-sm text-muted-foreground truncate"><AuthorLink author={author} /></p>
 
         {(status === Status.STARTED || isPaused) && (
           <div className="mt-2 flex items-center gap-2" title={formatPosition(book, { paused: isPaused })}>
@@ -149,7 +151,7 @@ const BookCoverCard: FC<BookCoverCardProps> = ({ book, accentColour, readOnly = 
               aria-valuenow={progress}
               aria-valuemin={0}
               aria-valuemax={100}
-              className="h-1 flex-1 rounded-full bg-neutral-200 dark:bg-neutral-700 overflow-hidden"
+              className="h-1.5 flex-1 overflow-hidden rounded-full bg-well shadow-well"
             >
               {/* Greyed out while paused: the progress is kept, but it isn't moving. */}
               <div
@@ -161,9 +163,9 @@ const BookCoverCard: FC<BookCoverCardProps> = ({ book, accentColour, readOnly = 
           </div>
         )}
         {status === Status.COMPLETED && (
-          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
             {rating ? (
-              <span className="flex items-center gap-0.5 text-foreground tabular-nums">
+              <span className="flex items-center gap-1 text-foreground tabular-nums">
                 <Star size={12} className="fill-current" aria-hidden />{rating}
               </span>
             ) : null}
@@ -171,9 +173,9 @@ const BookCoverCard: FC<BookCoverCardProps> = ({ book, accentColour, readOnly = 
           </p>
         )}
         {status === Status.DNF && (
-          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
             {rating ? (
-              <span className="flex items-center gap-0.5 text-foreground tabular-nums">
+              <span className="flex items-center gap-1 text-foreground tabular-nums">
                 <Star size={12} className="fill-current" aria-hidden />{rating}
               </span>
             ) : null}
@@ -183,13 +185,13 @@ const BookCoverCard: FC<BookCoverCardProps> = ({ book, accentColour, readOnly = 
           </p>
         )}
         {status === Status.NOT_STARTED && length && (
-          <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">{length}</p>
+          <p className="mt-2 text-xs text-muted-foreground tabular-nums">{length}</p>
         )}
         {status === Status.NOT_STARTED && recommendedByOf(book) && (
-          <p className="mt-0.5 text-xs text-muted-foreground truncate">Recommended by {recommendedByOf(book)}</p>
+          <p className="mt-1 text-xs text-muted-foreground truncate">Recommended by {recommendedByOf(book)}</p>
         )}
         {shelfLabel && (
-          <span className="mt-2 inline-flex rounded-full bg-neutral-200 dark:bg-neutral-800 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{shelfLabel}</span>
+          <span className="mt-2 inline-flex rounded-full bg-neutral-200 dark:bg-neutral-800 px-2 leading-5 text-xs font-medium text-muted-foreground">{shelfLabel}</span>
         )}
       </div>
     </div>

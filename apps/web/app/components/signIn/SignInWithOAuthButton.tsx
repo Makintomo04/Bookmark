@@ -31,7 +31,7 @@ const appleSignInShown = process.env.NEXT_PUBLIC_APPLE_SIGN_IN === "1"
 
 // The other ways in, under a rule with "or" in it. The same on sign in and sign up.
 const OAuthButtons: FC<{ callbackPath: string | null }> = ({ callbackPath }) => (
-  <div className="flex flex-col gap-5">
+  <div className="flex flex-col gap-6">
     <div className="flex items-center gap-3 text-sm text-muted-foreground">
       <hr className="flex-1"/>or<hr className="flex-1"/>
     </div>

@@ -104,7 +104,7 @@ const FollowList: FC<{ username: string, kind: FollowListKind, onNavigate: () =>
           const following = followState[person.username] ?? person.isFollowing
           const requested = requestedState[person.username] ?? false
           return (
-            <li key={person.username} className="flex items-center justify-between gap-3 py-2.5">
+            <li key={person.username} className="flex items-center justify-between gap-3 py-3">
               <Link href={`/u/${encodeURIComponent(person.username)}`} onClick={onNavigate} className="flex items-center gap-3 min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <div className="relative size-11 shrink-0 overflow-hidden rounded-[14px]" style={{ background: person.favColour || "#D92D2D", ...tierRingStyle(booksReadFor(person.username, booksReadOf(person))) }}>
                   {person.image
@@ -112,7 +112,7 @@ const FollowList: FC<{ username: string, kind: FollowListKind, onNavigate: () =>
                     : <InitialAvatar username={person.username} favColour={person.favColour} />}
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate font-medium"><ReaderName reader={person} badge={person.staffBadge && <StaffSeal kind={person.staffBadge} size={18} pressable={false} className="ml-1 align-[-4px]" />} />{person.isSelf && <span className="ml-1.5 text-xs font-normal text-muted-foreground">(you)</span>}</p>
+                  <p className="truncate font-medium"><ReaderName reader={person} badge={person.staffBadge && <StaffSeal kind={person.staffBadge} size={18} pressable={false} className="ml-1 align-[-4px]" />} />{person.isSelf && <span className="ml-2 text-xs font-normal text-muted-foreground">(you)</span>}</p>
                   {person.bio && <p className="truncate text-xs text-muted-foreground">{person.bio}</p>}
                 </div>
               </Link>

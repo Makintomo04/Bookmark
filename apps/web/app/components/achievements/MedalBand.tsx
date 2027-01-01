@@ -35,7 +35,7 @@ const MedalBand: FC<MedalBandProps> = ({ achievementKey, value, tierKey, eyebrow
           <TierEmblem step={tier} rank={READER_TIERS.indexOf(tier) + 1} />
         </div>
       ) : (
-        <div className="-mt-14 rounded-full bg-background p-1.5">
+        <div className="-mt-14 rounded-full bg-background p-2">
           <Medal achievementKey={achievementKey} earned pill={String(value)} pillClassName="bg-neutral-900 text-white dark:bg-black" className="w-24" />
         </div>
       )}

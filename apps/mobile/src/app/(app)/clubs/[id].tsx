@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
+import { SectionHeading } from "@/components/ui/Section";
 import { Sheet } from "@/components/ui/Sheet";
 import { Text } from "@/components/ui/Text";
 import { TextField } from "@/components/ui/TextField";
@@ -77,25 +78,25 @@ export default function ClubScreen() {
 
   return (
     <Screen>
-      <View style={{ gap: 6 }}>
-        <Text variant="small" style={{ letterSpacing: 1 }}>CLUB{archived ? " · ARCHIVED" : ""}</Text>
+      <View style={{ gap: 8 }}>
+        {archived && <Text variant="label">Archived club</Text>}
         {editing ? (
           <EditClub clubId={club.id} name={club.name} about={club.about} onDone={(saved) => { setEditing(false); if (saved) refresh(); }} />
         ) : (
           <>
             <Text variant="display">{club.name}</Text>
-            {club.about ? <Text variant="muted">{club.about}</Text> : null}
+            {club.about ? <Text>{club.about}</Text> : null}
           </>
         )}
-        <Text variant="small">
+        <Text variant="muted">
           {memberCount} {memberCount === 1 ? "member" : "members"}{viewer.hostPlus ? ` of ${memberCap}` : ""} · Since {monthYear(club.createdAt)}
           {past.length > 0 ? ` · ${past.length} ${past.length === 1 ? "book" : "books"} read` : ""}
         </Text>
         {viewer.muted && !archived && <Notice message={CLUB_MUTED_MESSAGE} />}
       </View>
 
-      <View style={{ gap: 12 }}>
-        <Text variant="section">Reading now</Text>
+      <View style={styles.section}>
+        <SectionHeading title="Reading now" />
         {reading.length > 0
           ? reading.map((c) => <CircleRow key={c.id} circle={c} />)
           : (
@@ -109,8 +110,8 @@ export default function ClubScreen() {
       </View>
 
       {upcoming.length > 0 && (
-        <View style={{ gap: 12 }}>
-          <Text variant="section">Up next</Text>
+        <View style={styles.section}>
+          <SectionHeading title="Up next" />
           {upcoming.map((c) => <CircleRow key={c.id} circle={c} upcoming />)}
         </View>
       )}
@@ -118,13 +119,13 @@ export default function ClubScreen() {
       <ClubVote clubId={club.id} canManage={viewer.canManage} archived={archived} />
 
       {past.length > 0 && (
-        <View style={{ gap: 12 }}>
-          <Text variant="section">Past reads</Text>
+        <View style={styles.section}>
+          <SectionHeading title="Past reads" />
           <View style={styles.grid}>
             {past.map((c) => {
-              const cover = <BookCover book={c} width={88} />;
+              const cover = <BookCover lift book={c} width={88} />;
               return (
-                <View key={c.id} style={{ width: 88, gap: 4 }}>
+                <View key={c.id} style={{ width: 88, gap: 8 }}>
                   {c.isMember ? (
                     <Pressable accessibilityRole="button" accessibilityLabel={c.title} onPress={() => router.push(`/circles/${c.id}`)}>{cover}</Pressable>
                   ) : cover}
@@ -140,23 +141,27 @@ export default function ClubScreen() {
         <InviteSection clubId={club.id} code={club.inviteCode} name={club.name} full={view.full ?? memberCount >= memberCap} members={memberCount} cap={memberCap} offerPlus={isHost && !viewer.hostPlus} canReset={viewer.canManage} onReset={refresh} />
       )}
 
-      <View style={{ gap: 12 }}>
-        <Text variant="section">Members</Text>
+      <View style={styles.section}>
+        <SectionHeading title="Members" />
         {members.length > MEMBERS_SHOWN && (
           <TextField label="Search members" value={memberQuery} onChangeText={setMemberQuery} autoComplete="off" autoCorrect={false} autoCapitalize="none" />
         )}
         {memberQuery.trim() !== "" && matching.length === 0 && <Text variant="muted">Nobody here by that name.</Text>}
-        {listed.map((m) => (
-          <MemberRow key={m.userId} clubId={club.id} member={m} viewerRole={viewer.role} archived={archived} onChange={refresh} />
-        ))}
-        {!allMembers && !memberQuery.trim() && matching.length > listed.length && (
-          <Button title={`Show all ${matching.length}`} variant="ghost" style={{ alignSelf: "flex-start" }} onPress={() => setAllMembers(true)} />
+        {listed.length > 0 && (
+          <Card flush style={styles.people}>
+            {listed.map((m) => (
+              <MemberRow key={m.userId} clubId={club.id} member={m} viewerRole={viewer.role} archived={archived} onChange={refresh} />
+            ))}
+          </Card>
         )}
-        {isHost && !archived && <Text variant="small">Co-hosts can start the next book, run votes, change schedules, and invite, mute and remove members.</Text>}
+        {!allMembers && !memberQuery.trim() && matching.length > listed.length && (
+          <Button title={`Show all ${matching.length}`} variant="link" style={{ alignSelf: "flex-start" }} onPress={() => setAllMembers(true)} />
+        )}
+        {isHost && !archived && <Text variant="muted">Co-hosts can start the next book, run votes, change schedules, and invite, mute and remove members.</Text>}
       </View>
 
-      <View style={{ gap: 4, alignItems: "flex-start" }}>
-        {isHost && !archived && !editing && <Button title="Edit name and about" variant="ghost" onPress={() => setEditing(true)} />}
+      <View style={{ gap: 8, marginTop: 24, alignItems: "flex-start" }}>
+        {isHost && !archived && !editing && <Button title="Edit name and about" variant="link" onPress={() => setEditing(true)} />}
         {isHost && <ClubStatusButton clubId={club.id} archived={archived} onChange={refresh} />}
         {isHost && others.length > 0 && <Button title="Hand over and leave" variant="ghost" onPress={() => setHandingOver(true)} />}
         {!isHost && <LeaveClubButton clubId={club.id} userId={viewer.userId} onLeft={left} />}
@@ -172,18 +177,26 @@ export default function ClubScreen() {
 // A book the club is reading or will read. Members open its circle; someone who joined the club after it
 // started (and so isn't in it) sees the book only.
 function CircleRow({ circle, upcoming }: { circle: ClubCircle; upcoming?: boolean }) {
-  const { colors } = useTheme();
+  const { on, shadows } = useTheme();
+  const going = circle.isMember && !upcoming && circle.myProgress !== null;
   const inner = (
     <>
-      <BookCover book={circle} width={56} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text strong numberOfLines={2}>{circle.title}</Text>
+      <BookCover lift book={circle} width={72} />
+      <View style={{ flex: 1, gap: 4 }}>
+        <Text variant="lead" numberOfLines={2}>{circle.title}</Text>
         <Text variant="muted" numberOfLines={1}>{circle.author}</Text>
-        <Text variant="small">
+        <Text variant="muted">
           {upcoming ? `Starts ${dayMonth(circle.startsAt)}` : `Started ${dayMonth(circle.startsAt)}`} · {circle.memberCount} {circle.memberCount === 1 ? "reader" : "readers"}
         </Text>
-        {circle.isMember && !upcoming && circle.myProgress !== null && <Text variant="small" style={{ color: colors.foreground }}>You{"’"}re at {formatPercent(circle.myProgress)}</Text>}
-        {!circle.isMember && <Text variant="small">You{"’"}re not in this one.</Text>}
+        {going && (
+          <View style={{ gap: 8, marginTop: 8 }}>
+            <View style={[styles.rail, { backgroundColor: on.card.well, boxShadow: shadows.well }]}>
+              <View style={[styles.fill, { width: `${Math.min(100, circle.myProgress ?? 0)}%`, backgroundColor: on.card.brand }]} />
+            </View>
+            <Text variant="label">You{"’"}re at {formatPercent(circle.myProgress ?? 0)}</Text>
+          </View>
+        )}
+        {!circle.isMember && <Text variant="muted">You{"’"}re not in this one.</Text>}
       </View>
     </>
   );
@@ -209,7 +222,7 @@ function EditClub({ clubId, name: initialName, about: initialAbout, onDone }: { 
     }
   };
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 12 }}>
       <TextField label="Name" value={name} onChangeText={(t) => setName(t.slice(0, CLUB_NAME_MAX))} maxLength={CLUB_NAME_MAX} autoComplete="off" />
       <TextField
         label="About"
@@ -252,8 +265,8 @@ function InviteSection({ clubId, code, name, full, members, cap, offerPlus, canR
   };
 
   return (
-    <View style={{ gap: 12 }}>
-      <Text variant="section">Invite readers</Text>
+    <View style={styles.section}>
+      <SectionHeading title="Invite readers" />
       {full ? (
         <>
           <Text variant="muted">{clubFullNote(members, cap)}</Text>
@@ -264,7 +277,7 @@ function InviteSection({ clubId, code, name, full, members, cap, offerPlus, canR
       ) : (
         <>
           <Button title="Share invite link" variant="outline" icon={<Share2 size={18} color={colors.foreground} />} onPress={() => shareClubInvite(code, name)} />
-          <Text variant="small">One link for the whole club. Whoever joins is added to the book it{"’"}s reading and every one after.</Text>
+          <Text variant="muted">One link for the whole club. Whoever joins is added to the book it{"’"}s reading and every one after.</Text>
         </>
       )}
       {canReset && !confirming && <Button title="Reset link" variant="ghost" style={{ alignSelf: "flex-start" }} onPress={() => setConfirming(true)} />}
@@ -347,13 +360,13 @@ function MemberRow({ clubId, member, viewerRole, archived, onChange }: { clubId:
           style={styles.memberName}
         >
           <Avatar image={member.image} name={member.username} colour={member.favColour} size={32} />
-          <Text numberOfLines={1} style={{ flex: 1, fontSize: 15 }}>
+          <Text strong numberOfLines={1} style={{ flex: 1 }}>
             {member.isYou ? "You" : readerName(member) || "A reader"}
             {!member.isYou && member.staffBadge ? <StaffSeal kind={member.staffBadge} size={16} pressable={false} style={styles.seal} /> : null}
           </Text>
         </Pressable>
-        {member.muted && <Text variant="small">Muted</Text>}
-        {label && <Text variant="small">{label}</Text>}
+        {member.muted && <Text variant="muted">Muted</Text>}
+        {label && <Text variant="muted">{label}</Text>}
         {(canRemove || canPromote || canDemote || canMute) && (
           <Pressable accessibilityRole="button" accessibilityLabel={`Options for ${who}`} hitSlop={8} onPress={() => setMode(mode === "view" ? "menu" : "view")} style={styles.more}>
             <Ellipsis size={18} color={colors.mutedForeground} />
@@ -521,6 +534,11 @@ function HandOverSheet({ clubId, viewerId, members, onClose, onLeft }: { clubId:
 }
 
 const styles = StyleSheet.create({
+  // On top of the screen's own 16 between things.
+  section: { gap: 16, marginTop: 32 },
+  people: { paddingHorizontal: 16, paddingVertical: 8 },
+  rail: { height: 8, borderRadius: 4, overflow: "hidden" },
+  fill: { height: 8, borderRadius: 4 },
   // Inline in a line of text, so lifted a touch to sit on its middle.
   seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
   row: { flexDirection: "row", gap: 16, alignItems: "center" },

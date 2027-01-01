@@ -78,8 +78,8 @@ const ClubVoteSection: FC<{ clubId: string, canManage: boolean, archived: boolea
             </div>
           </form>
         ) : (
-          <div className="flex flex-col items-start gap-2 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6">
-            <p className="text-sm text-muted-foreground">Let the club choose what it reads next. Members put books up from their shelves and everyone votes.</p>
+          <div className="flex flex-col items-start gap-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6">
+            <p className="text-base text-muted-foreground">Let the club choose what it reads next. Members put books up from their shelves and everyone votes.</p>
             <button type="button" onClick={() => setOpening(true)} className={secondaryButtonClass}><Vote size={16} aria-hidden />Open a vote</button>
           </div>
         )}
@@ -119,9 +119,9 @@ const ClubVoteSection: FC<{ clubId: string, canManage: boolean, archived: boolea
 
       {winner && (
         <div className="raised flex flex-wrap items-center gap-4 p-4">
-          <BookCover book={{ title: winner.title, author: winner.author, coverImage: winner.coverImage ?? "", cardColour: winner.cardColour }} variant="thumb" sizes="64px" className="w-16 shrink-0 shadow-sm" />
+          <BookCover book={{ title: winner.title, author: winner.author, coverImage: winner.coverImage ?? "", cardColour: winner.cardColour }} variant="thumb" sizes="80px" small className="w-20 shrink-0 rounded shadow-book" />
           <div className="min-w-0 flex-1">
-            <p className="font-semibold leading-snug">{winner.title}</p>
+            <p className="lead">{winner.title}</p>
             <p className="text-sm text-muted-foreground">{winner.author}</p>
             <p className="text-xs text-muted-foreground">{winner.votes} {winner.votes === 1 ? "vote" : "votes"} · {votersText(winner)}</p>
           </div>
@@ -140,8 +140,8 @@ const ClubVoteSection: FC<{ clubId: string, canManage: boolean, archived: boolea
             const mine = viewer.myBallot === n.id
             const inTie = tied && vote.tiedIds.includes(n.id)
             return (
-              <li key={n.id} className={`raised flex items-center gap-3 p-3 ${mine ? "ring-2 ring-foreground" : ""}`}>
-                <BookCover book={{ title: n.title, author: n.author, coverImage: n.coverImage ?? "", cardColour: n.cardColour }} variant="thumb" sizes="40px" className="w-10 shrink-0 shadow-sm" />
+              <li key={n.id} className={`raised flex items-center gap-4 p-4 ${mine ? "ring-2 ring-foreground" : ""}`}>
+                <BookCover book={{ title: n.title, author: n.author, coverImage: n.coverImage ?? "", cardColour: n.cardColour }} variant="thumb" sizes="48px" small className="w-12 shrink-0 rounded-sm shadow-book" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold leading-snug line-clamp-2">{n.title}</p>
                   <p className="text-xs text-muted-foreground line-clamp-2">

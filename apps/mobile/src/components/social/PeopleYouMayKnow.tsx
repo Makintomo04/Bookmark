@@ -50,7 +50,7 @@ export function PeopleYouMayKnow({ variant }: { variant: "find" | "feed" }) {
   };
 
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 12 }}>
       <SectionHeading title="People you may know" onSeeAll={variant === "feed" ? () => router.push("/search") : undefined} seeAllLabel="See all suggestions" />
       {data.people.map((person) => {
         if (dismissed.has(person.username)) {

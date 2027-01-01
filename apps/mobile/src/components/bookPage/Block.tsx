@@ -42,10 +42,9 @@ export function CoverTile({ book, note, label, onPress }: {
   // Left out for the page's own book.
   onPress?: () => void;
 }) {
-  const { shadows } = useTheme();
   return (
     <Pressable accessibilityRole={onPress ? "link" : undefined} accessibilityLabel={label} disabled={!onPress} onPress={onPress} style={({ pressed }) => [styles.tile, pressed && { opacity: 0.8 }]}>
-      <View style={{ boxShadow: shadows.book }}><BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={TILE} /></View>
+      <BookCover lift book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={TILE} />
       <View>
         <Text variant="label" numberOfLines={2}>{book.title}</Text>
         <Text variant="small" numberOfLines={1}>{note}</Text>

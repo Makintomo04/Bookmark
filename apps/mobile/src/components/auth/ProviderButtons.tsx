@@ -83,7 +83,7 @@ export function ProviderButtons({ onError, lead = false, children }: { onError: 
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 10 },
+  wrap: { gap: 12 },
   or: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 4 },
   rule: { flex: 1, height: StyleSheet.hairlineWidth },
   apple: { height: 52, width: "100%" },

@@ -140,5 +140,5 @@ export function ShareImageSheet({ image, onClose }: { image: ShareImage; onClose
 const styles = StyleSheet.create({
   preview: { width: "100%", alignSelf: "center", alignItems: "center", justifyContent: "center", overflow: "hidden", borderWidth: StyleSheet.hairlineWidth },
   toggle: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
-  saved: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  saved: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
 });

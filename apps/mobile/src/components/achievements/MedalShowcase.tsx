@@ -41,7 +41,7 @@ export function MedalShowcase({ earned, onPress }: { earned: { key: string }[]; 
 
 const styles = StyleSheet.create({
   heading: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  seeAll: { flexDirection: "row", alignItems: "center", gap: 2 },
+  seeAll: { flexDirection: "row", alignItems: "center", gap: 4 },
   row: { flexDirection: "row", gap: 8 },
   card: { flex: 1, alignItems: "center", gap: 4, paddingHorizontal: 4 },
 });

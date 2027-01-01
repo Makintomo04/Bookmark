@@ -27,6 +27,6 @@ export function Chip({ label, selected, ...props }: Omit<PressableProps, "childr
 }
 
 const styles = StyleSheet.create({
-  chip: { minHeight: 40, borderRadius: 999, borderWidth: 1, paddingHorizontal: 16, justifyContent: "center" },
+  chip: { minHeight: 40, borderRadius: 999, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 8, justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", gap: 4 },
 });

@@ -17,7 +17,7 @@ const root = new URL("../../../../", import.meta.url);
 const fixture = new URL("./fixtures/off-scale.json", import.meta.url);
 
 // Staged pieces drawn to their own size, and pages readers never see.
-const SKIP = [/\/wrapped\//, /\/landing\//, /\/staff\//, /\/dev\//, /\/api\//, /(opengraph|twitter)-image/, /\/components\/(share|social)\//];
+const SKIP = [/\/wrapped\//, /\/landing\//, /\/staff\//, /\/dev\//, /\/api\//, /(opengraph|twitter)-image/];
 
 const steps = Object.values(typeScale) as TypeStep[];
 const sizes = new Set(steps.flatMap((step) => [step.size, step.wide?.size]));

@@ -228,7 +228,7 @@ export default function ShelfScreen() {
         ) : <View />}
         {(narrowed || (everyShelf && filter.shelf)) && (
           <Pressable accessibilityRole="button" onPress={clear} hitSlop={8}>
-            <Text variant="small" style={{ textDecorationLine: "underline" }}>Clear filters</Text>
+            <Text variant="muted" style={{ textDecorationLine: "underline" }}>Clear filters</Text>
           </Pressable>
         )}
       </View>
@@ -261,7 +261,7 @@ export default function ShelfScreen() {
         keyExtractor={(b) => b.id}
         numColumns={columns}
         columnWrapperStyle={{ gap: GAP }}
-        contentContainerStyle={[styles.content, { gap: 20 }]}
+        contentContainerStyle={[styles.content, { gap: 24 }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListHeaderComponent={header}
@@ -305,9 +305,9 @@ function Tile({ book, width, accent, showShelf, readOnly }: { book: Book; width:
   const shelf = SHELF_TITLE[shelfOf(book.status)];
   if (readOnly) {
     return (
-      <Pressable accessibilityRole={hasBookPage(book) ? "link" : undefined} accessibilityLabel={`${book.title} by ${book.author}`} disabled={!hasBookPage(book)} onPress={() => openBookPage(book)} style={{ width, gap: 6 }}>
-        <BookCover book={book} width={width} />
-        <Text variant="small" numberOfLines={2}>{book.title}</Text>
+      <Pressable accessibilityRole={hasBookPage(book) ? "link" : undefined} accessibilityLabel={`${book.title} by ${book.author}`} disabled={!hasBookPage(book)} onPress={() => openBookPage(book)} style={{ width, gap: 8 }}>
+        <BookCover lift book={book} width={width} />
+        <Text variant="label" numberOfLines={2}>{book.title}</Text>
       </Pressable>
     );
   }
@@ -316,10 +316,10 @@ function Tile({ book, width, accent, showShelf, readOnly }: { book: Book; width:
       accessibilityRole="button"
       accessibilityLabel={`${book.title} by ${book.author}${showShelf ? `, ${shelf}` : ""}`}
       onPress={() => router.push(`/book/${book.id}`)}
-      style={{ width, gap: 6 }}
+      style={{ width, gap: 8 }}
     >
-      <BookCover book={book} width={width} />
-      <Text variant="small" numberOfLines={2}>{book.title}</Text>
+      <BookCover lift book={book} width={width} />
+      <Text variant="label" numberOfLines={2}>{book.title}</Text>
       {showShelf && <Text variant="small" numberOfLines={1}>{shelf}</Text>}
     </Pressable>
   );
@@ -353,11 +353,11 @@ function Pill({ label, accessibilityLabel, active = false, removable = false, ic
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: GUTTER, paddingTop: 16, paddingBottom: 40 },
-  search: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, borderWidth: 1, borderRadius: 999, paddingHorizontal: 14 },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: GUTTER, paddingTop: 16, paddingBottom: 48 },
+  search: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, borderWidth: 1, borderRadius: 999, paddingHorizontal: 16 },
   searchInput: { flex: 1, fontSize: 16, paddingVertical: 8 },
   pills: { gap: 8 },
-  pill: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36, borderRadius: 999, borderWidth: 1, paddingLeft: 14, paddingRight: 10 },
+  pill: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, borderRadius: 999, borderWidth: 1, paddingLeft: 16, paddingRight: 12 },
   countRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   option: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, borderBottomWidth: StyleSheet.hairlineWidth },
 });

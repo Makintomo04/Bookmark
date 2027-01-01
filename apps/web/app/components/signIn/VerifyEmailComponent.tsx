@@ -44,7 +44,7 @@ const VerifyEmailComponent = () => {
       ) : state === "done" ? (
         <p role="status">Email confirmed. Taking you to Bookmark…</p>
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           <p>Confirm that <span className="font-semibold [overflow-wrap:anywhere]">{email}</span> is your email to finish setting up your Bookmark account.</p>
           {state === "error" && (
             <AuthNotice>

@@ -89,7 +89,7 @@ export default function SignIn() {
       ) : problem?.kind === "unconfirmed" ? (
         <View style={{ gap: 4 }}>
           <Notice tone="error" message="Confirm your email first, with the link we sent when you signed up." />
-          <Button title="Send the link again" variant="ghost" loading={resending} style={{ alignSelf: "flex-start", paddingHorizontal: 0 }} onPress={resend} />
+          <Button title="Send the link again" variant="link" loading={resending} style={{ alignSelf: "flex-start", paddingHorizontal: 0 }} onPress={resend} />
         </View>
       ) : problem ? (
         <Notice tone="error" message={problem.message} />
@@ -130,14 +130,14 @@ export default function SignIn() {
       </ProviderButtons>
       <View style={styles.footer}>
         <Text variant="muted">New here?</Text>
-        <Button title="Get started" variant="ghost" onPress={() => router.dismissTo("/pick")} />
+        <Button title="Get started" variant="link" onPress={() => router.dismissTo("/pick")} />
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  form: { gap: 14 },
+  form: { gap: 16 },
   forgot: { alignSelf: "flex-end", marginTop: -4 },
   underlined: { textDecorationLine: "underline" },
   // Inside the message, at its size. With a colour of its own (above): Android leaves the underline off words

@@ -49,7 +49,7 @@ const BookMoreMenu: FC<{ book: DiscoverBook, bookKey: string, className?: string
       >
         <MoreHorizontal size={20} aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60 rounded-xl p-1.5">
+      <DropdownMenuContent align="end" className="w-60 rounded-xl p-2">
         {showLists ? <>
           <DropdownMenuItem onSelect={(e) => { e.preventDefault(); setShowLists(false) }} className={item}>
             <ChevronLeft size={16} aria-hidden className="shrink-0" />Add to a list
@@ -83,7 +83,7 @@ const BookMoreMenu: FC<{ book: DiscoverBook, bookKey: string, className?: string
             </DropdownMenuSubTrigger>
             {/* Portalled, so the parent menu's overflow and transform don't clip it. */}
             <DropdownMenuPortal>
-              <DropdownMenuSubContent collisionPadding={16} className="w-60 rounded-xl p-1.5">
+              <DropdownMenuSubContent collisionPadding={16} className="w-60 rounded-xl p-2">
                 <AddToListItems book={book} active={listsOpen} label={false} itemClassName="h-11 px-3" />
               </DropdownMenuSubContent>
             </DropdownMenuPortal>

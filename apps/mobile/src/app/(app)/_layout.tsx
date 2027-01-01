@@ -69,7 +69,7 @@ export default function AppLayout() {
           headerBackButtonDisplayMode: "minimal",
           headerTintColor: colors.foreground,
           headerStyle: { backgroundColor: colors.background },
-          headerTitleStyle: { fontFamily: fonts.sansSemibold, fontSize: 17 },
+          headerTitleStyle: { fontFamily: fonts.sansSemibold, fontSize: 16 },
           contentStyle: { backgroundColor: colors.background },
         }}
       >

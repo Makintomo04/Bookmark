@@ -13,7 +13,7 @@ const ProgressModeToggle: FC<{ inPercent: boolean, onChange: (inPercent: boolean
         onClick={() => onChange(value)}
         disabled={disabled}
         className={cn(
-          "h-8 sm:h-7 min-w-[2.75rem] rounded-full px-2.5 text-sm font-medium transition disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "h-8 sm:h-7 min-w-[2.75rem] rounded-full px-3 text-sm font-medium transition disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           active ? "bg-white dark:bg-neutral-900 shadow-sm" : "text-muted-foreground hover:text-foreground"
         )}
       >
@@ -21,7 +21,7 @@ const ProgressModeToggle: FC<{ inPercent: boolean, onChange: (inPercent: boolean
       </button>
     )
     return (
-      <div role="group" aria-label="Log progress in" className="inline-flex shrink-0 gap-0.5 rounded-full bg-neutral-200 dark:bg-neutral-700/60 p-0.5">
+      <div role="group" aria-label="Log progress in" className="inline-flex shrink-0 gap-1 rounded-full bg-neutral-200 dark:bg-neutral-700/60 p-1">
         {option(onMinutes ? "Min" : "Page", onMinutes ? "Minutes" : "Pages", !inPercent, false)}
         {option("%", "Percent", inPercent, true)}
       </div>

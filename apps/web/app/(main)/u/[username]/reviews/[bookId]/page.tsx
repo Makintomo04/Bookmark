@@ -58,7 +58,7 @@ export default async function Page(props: PageProps) {
             <ChevronLeft size={16} aria-hidden />{isSelf ? "Your reviews" : `${readerName(owner)}’s reviews`}
           </Link>
 
-          <header className="mt-6 flex gap-5">
+          <header className="mt-6 flex gap-6">
             <div className="w-24 shrink-0 self-start">
               {href
                 ? <Link href={href} aria-hidden tabIndex={-1} className="block transition hover:opacity-90"><BookCover book={book} variant="thumb" sizes="96px" className="shadow-sm" /></Link>

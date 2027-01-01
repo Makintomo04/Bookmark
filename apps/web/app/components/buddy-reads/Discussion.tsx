@@ -22,9 +22,9 @@ const Discussion: FC<DiscussionProps> = ({ buddyReadId, comments, viewerProgress
   const hereIndex = timeline.findIndex((t) => (t.kind === "locked" ? t.position : t.comment.position) > viewerProgress)
   // Where the reader is: everything below it arrives as they read.
   const youAreHere = (
-    <li aria-label={`You're at ${formatPercent(viewerProgress)}. Anything past it unlocks as you read.`} className="flex items-center gap-2.5 text-[13px] text-muted-foreground">
+    <li aria-label={`You're at ${formatPercent(viewerProgress)}. Anything past it unlocks as you read.`} className="flex items-center gap-3 text-sm text-muted-foreground">
       <span className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
-      <Lock size={13} aria-hidden className="shrink-0" />
+      <Lock size={14} aria-hidden className="shrink-0" />
       <span className="text-center">Anything past {formatPercent(viewerProgress)} unlocks as you read</span>
       <span className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
     </li>
@@ -32,10 +32,10 @@ const Discussion: FC<DiscussionProps> = ({ buddyReadId, comments, viewerProgress
 
   return (
     <section aria-labelledby="discussion-heading" className="flex flex-col gap-6">
-      <h2 id="discussion-heading" className="sr-only">Discussion</h2>
+      <h2 id="discussion-heading" className="section-title">Discussion</h2>
 
       {timeline.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           No comments yet. Say how it&apos;s going: nobody sees it until they&apos;ve read that far.
         </p>
       ) : (
@@ -69,7 +69,7 @@ const Discussion: FC<DiscussionProps> = ({ buddyReadId, comments, viewerProgress
       {/* Chat-style, at the end of the thread: it stays on screen while you read the thread, then settles above
           whatever follows it. On a phone it spans the screen's width with a rule above it. */}
       {canPost && (
-        <div className="sticky bottom-0 z-20 -mx-4 border-t border-neutral-200 bg-background px-3 pb-[max(14px,env(safe-area-inset-bottom))] pt-2.5 dark:border-neutral-800 sm:mx-0 sm:border-0 sm:px-0 sm:pb-4">
+        <div className="sticky bottom-0 z-20 -mx-4 border-t border-neutral-200 bg-background px-3 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 dark:border-neutral-800 sm:mx-0 sm:border-0 sm:px-0 sm:pb-4">
           <CommentComposer buddyReadId={buddyReadId} progress={viewerProgress} onPosted={onChange} />
         </div>
       )}

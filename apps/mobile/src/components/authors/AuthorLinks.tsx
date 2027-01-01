@@ -56,5 +56,5 @@ export function AuthorLinks({ name, links }: { name: string; links: AuthorLink[]
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "100%", borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 8, maxWidth: "100%", borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
 });

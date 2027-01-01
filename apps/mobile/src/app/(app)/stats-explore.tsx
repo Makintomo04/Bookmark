@@ -91,12 +91,12 @@ export default function StatsExplore() {
   if (error instanceof ApiError && isUpgradeRequired(error.body)) {
     return (
       <Screen>
-        <View style={[styles.upsell, { borderColor: colors.border }]}>
+        <Card style={styles.upsell}>
           <Crown size={22} color={colors.brand} />
-          <Text variant="lead">{FEATURE_COPY.statsExplorer.title}</Text>
+          <Text variant="section">{FEATURE_COPY.statsExplorer.title}</Text>
           <Text variant="muted">{FEATURE_COPY.statsExplorer.message}</Text>
           <Button title="See Bookmark Plus" onPress={() => router.push("/plus")} />
-        </View>
+        </Card>
         <Text variant="small" style={{ textAlign: "center" }}>Your stats screen, your Wrapped and every monthly and yearly card stay free.</Text>
       </Screen>
     );
@@ -207,7 +207,7 @@ export default function StatsExplore() {
           <Text variant="label" style={{ color: colors.brandText }}>{showFilters ? "Hide filters" : hasFilters(filters) ? "Filters (on)" : "Filters"}</Text>
         </Pressable>
         {showFilters && (
-          <View style={{ gap: 14 }}>
+          <View style={{ gap: 16 }}>
             <Group label="Format">{EXPLORER_FORMATS.map((f) => <Chip key={f} label={FORMAT_LABEL[f]} selected={filters.formats.includes(f)} onPress={() => setFilters({ formats: toggle(filters.formats, f) })} />)}</Group>
             <Group label="Reads">{REREAD_CHOICES.map((r) => <Chip key={r} label={REREAD_LABEL[r]} selected={filters.rereads === r} onPress={() => setFilters({ rereads: r })} />)}</Group>
             <Group label="Spice">{SPICE_LEVELS.map((s) => <Chip key={s} label={String(s)} accessibilityLabel={`Spice ${s}`} selected={filters.spice.includes(s)} onPress={() => setFilters({ spice: toggle(filters.spice, s).sort((a, b) => a - b) })} />)}</Group>
@@ -225,14 +225,14 @@ export default function StatsExplore() {
       {error ? <Notice tone="error" message={error instanceof ApiError ? error.message : "We couldn't work that out. Try again in a moment."} /> : null}
       {csvError ? <Notice tone="error" message={csvError} /> : null}
 
-      <View style={{ gap: 4, opacity: isLoading ? 0.6 : 1 }}>
-        <Text variant="lead">{period.label}</Text>
+      <View style={{ gap: 4, marginTop: 16, opacity: isLoading ? 0.6 : 1 }}>
+        <Text variant="section">{period.label}</Text>
         {compare && <Text variant="muted">Against {compare.label}</Text>}
       </View>
 
       <View style={styles.tiles}>
-        <Tile label="Books read" value={fmt(period.books)} then={compare && fmt(compare.books)} />
-        <Tile label="Pages read" value={fmt(period.pages)} then={compare && fmt(compare.pages)} />
+        <Tile lead label="Books read" value={fmt(period.books)} then={compare && fmt(compare.books)} />
+        <Tile lead label="Pages read" value={fmt(period.pages)} then={compare && fmt(compare.pages)} />
         <Tile label="Hours listened" value={fmt(Math.round(period.minutes / 60))} then={compare && fmt(Math.round(compare.minutes / 60))} />
         <Tile label="Re-reads" value={fmt(period.rereads)} then={compare && fmt(compare.rereads)} />
         <Tile label="Did not finish" value={period.dnfRate === null ? "–" : `${Math.round(period.dnfRate * 100)}%`} then={compare && (compare.dnfRate === null ? "–" : `${Math.round(compare.dnfRate * 100)}%`)} />
@@ -245,7 +245,7 @@ export default function StatsExplore() {
             <Text variant="lead">{EXPLORER_CHART_LABEL[chart]}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel={`Share ${EXPLORER_CHART_LABEL[chart].toLowerCase()} as CSV`} hitSlop={8} onPress={() => shareCsv(chart)} style={styles.csv}>
               <Download size={14} color={colors.mutedForeground} />
-              <Text variant="small">CSV</Text>
+              <Text variant="muted">CSV</Text>
             </Pressable>
           </View>
           <ChartFor chart={chart} period={period} accent={accent} heading={compare ? period.label : undefined} />
@@ -310,12 +310,12 @@ function ChartFor({ chart, period, accent, heading }: { chart: ExplorerChart; pe
   );
 }
 
-function Tile({ label, value, then }: { label: string; value: string; then?: string | null }) {
+function Tile({ label, value, then, lead }: { label: string; value: string; then?: string | null; lead?: boolean }) {
   return (
     <Card style={styles.tile} accessible accessibilityLabel={`${label}: ${value}${then ? `, ${then} before` : ""}`}>
       <Text variant="muted">{label}</Text>
-      <Text style={{ fontSize: 26, lineHeight: 32, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{value}</Text>
-      {then ? <Text variant="small">{then} before</Text> : null}
+      <Text variant={lead ? "display" : "section"} style={{ fontVariant: ["tabular-nums"] }}>{value}</Text>
+      {then ? <Text variant="muted">{then} before</Text> : null}
     </Card>
   );
 }
@@ -353,12 +353,12 @@ function RangeCard({ range, label }: { range: DateRange; label: string }) {
 }
 
 const styles = StyleSheet.create({
-  upsell: { borderWidth: 1, borderStyle: "dashed", borderRadius: 16, padding: 20, gap: 10 },
+  upsell: { padding: 24, gap: 16 },
   section: { gap: 16 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   row: { flexDirection: "row", gap: 8 },
-  viewRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  viewRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  tiles: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   tile: { flexBasis: "47%", flexGrow: 1, gap: 4 },
   line: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
   csv: { flexDirection: "row", alignItems: "center", gap: 4 },

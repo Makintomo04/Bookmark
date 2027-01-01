@@ -68,12 +68,12 @@ export default function ReaderReviewsScreen() {
         initialNumToRender={6}
         windowSize={7}
         renderItem={({ item }) => (
-          <View style={{ gap: 6, paddingVertical: 14 }}>
+          <View style={{ gap: 12, paddingVertical: 24 }}>
             <View style={styles.row}>
-              <BookCover book={item} width={36} />
-              <View style={{ flex: 1 }}>
-                <Text numberOfLines={1}>{item.title}</Text>
-                <Text variant="small" numberOfLines={1}>{item.author}</Text>
+              <BookCover book={item} width={64} lift />
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text variant="lead" numberOfLines={2}>{item.title}</Text>
+                <Text variant="muted" numberOfLines={1}>{item.author}</Text>
                 {item.rating ? <StarRating value={item.rating} size={14} /> : null}
               </View>
             </View>
@@ -88,6 +88,6 @@ export default function ReaderReviewsScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12 },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 48 },
+  row: { flexDirection: "row", alignItems: "center", gap: 16 },
 });

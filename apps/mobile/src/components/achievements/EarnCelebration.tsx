@@ -208,7 +208,7 @@ function FinishBanner() {
       style={[styles.banner, { bottom: insets.bottom + 16, backgroundColor: colors.foreground }]}
     >
       <Text style={{ color: colors.background, fontWeight: "600" }}>{noteTitle}</Text>
-      <Text style={{ color: colors.background, opacity: 0.85, fontSize: 13 }}>{note}</Text>
+      <Text style={{ color: colors.background, opacity: 0.85, fontSize: 14 }}>{note}</Text>
     </Pressable>
   );
 }
@@ -216,11 +216,11 @@ function FinishBanner() {
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center", padding: 24 },
   card: { width: "100%", maxWidth: 380, borderRadius: 24, overflow: "hidden", alignItems: "center" },
-  band: { alignSelf: "stretch", height: 112, alignItems: "center", paddingTop: 20, overflow: "hidden" },
-  medalRing: { marginTop: -54, padding: 6, borderRadius: 999 },
+  band: { alignSelf: "stretch", height: 112, alignItems: "center", paddingTop: 24, overflow: "hidden" },
+  medalRing: { marginTop: -54, padding: 8, borderRadius: 999 },
   content: { alignSelf: "stretch", alignItems: "center", gap: 12, paddingHorizontal: 24, paddingTop: 8, paddingBottom: 24 },
   others: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 },
-  otherPill: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderRadius: 999, paddingVertical: 3, paddingLeft: 3, paddingRight: 10 },
+  otherPill: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderRadius: 999, paddingVertical: 4, paddingLeft: 4, paddingRight: 12 },
   line: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
-  banner: { position: "absolute", left: 16, right: 16, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 12, gap: 2 },
+  banner: { position: "absolute", left: 16, right: 16, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 12, gap: 4 },
 });

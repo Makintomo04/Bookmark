@@ -16,13 +16,13 @@ const plural = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}
 // Up to four covers fanned out, so a list reads as a stack of books at a glance. A short list's covers sit in
 // the middle of the card rather than at its left with the rest empty. The book page's similar authors use it too.
 export const CoverStack: FC<{ covers: ListSummary["items"] }> = ({ covers }) => (
-  <div className="relative h-36 sm:h-40 rounded-xl bg-neutral-100 dark:bg-neutral-900 overflow-hidden">
+  <div className="relative h-36 sm:h-40 overflow-hidden rounded-xl bg-well shadow-well">
     {covers.length === 0 ? (
       <p className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">No books yet</p>
     ) : covers.map((cover, i) => (
       <div
         key={i}
-        className="absolute bottom-0 aspect-[2/3] h-[85%] overflow-hidden rounded-t-md shadow-md ring-1 ring-black/5 transition-transform group-hover:-translate-y-1"
+        className="absolute bottom-0 aspect-[2/3] h-[85%] overflow-hidden rounded-t shadow-book transition-transform group-hover:-translate-y-1"
         style={{ left: `${(covers.length === 1 ? 35 : covers.length === 2 ? 22 : 8) + i * 22}%`, zIndex: covers.length - i, transitionDelay: `${i * 30}ms` }}
       >
         {/* The book sits under the image, so a cover that's slow or fails to load still says something. */}
@@ -35,12 +35,12 @@ export const CoverStack: FC<{ covers: ListSummary["items"] }> = ({ covers }) => 
 
 // Who made it and how many books, under a list's title.
 export const ListMeta: FC<{ list: ListSummary, hideOwner?: boolean }> = ({ list, hideOwner }) => (
-  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
     {list.isPick ? <PickBadge /> : !hideOwner && (
       <>
         <span className="truncate">by {readerName(list.owner)}</span>
         {/* The card is a link, so the seal only marks the role. */}
-        {list.owner.staffBadge && <StaffSeal kind={list.owner.staffBadge} size={16} pressable={false} className="-ml-0.5" />}
+        {list.owner.staffBadge && <StaffSeal kind={list.owner.staffBadge} size={16} pressable={false} className="-ml-1" />}
       </>
     )}
     {(list.isPick || !hideOwner) && <span aria-hidden>·</span>}
@@ -56,7 +56,7 @@ const ListCard: FC<{ list: ListSummary, className?: string, hideOwner?: boolean 
   <Link href={`/lists/${list.id}`} className={cn("group flex flex-col gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4", className)}>
     <CoverStack covers={list.items} />
     <div className="min-w-0">
-      <p className="font-semibold leading-snug line-clamp-2 group-hover:underline underline-offset-4">{list.title}</p>
+      <p className="line-clamp-2 text-base font-semibold underline-offset-4 group-hover:underline">{list.title}</p>
       <ListMeta list={list} hideOwner={hideOwner} />
     </div>
   </Link>

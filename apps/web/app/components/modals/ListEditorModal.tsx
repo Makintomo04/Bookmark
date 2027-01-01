@@ -155,7 +155,7 @@ const ListEditorModal: FC = () => {
   }
 
   const details = (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <label htmlFor="list-title" className="text-sm font-medium">Title</label>
         <ClearableInput id="list-title" value={draft.title} maxLength={TITLE_MAX} onChange={(e) => update({ title: e.target.value })} placeholder="e.g. Cosy fantasy for winter nights" disabled={isSaving} autoComplete="off" className={cn(fieldClass, "h-10")} />
@@ -178,7 +178,7 @@ const ListEditorModal: FC = () => {
       </div>
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} aria-hidden />
-        <input ref={searchInput} value={query} onChange={(e) => { setQuery(e.target.value); setAddNotice(null); setLastAdded(null) }} placeholder={source === "search" ? "Search by title or author to add" : "Filter your books"} aria-label="Find a book to add" autoComplete="off" disabled={isSaving} className={cn(fieldClass, "h-10 pl-9", query && "pr-10")} />
+        <input ref={searchInput} value={query} onChange={(e) => { setQuery(e.target.value); setAddNotice(null); setLastAdded(null) }} placeholder={source === "search" ? "Search by title or author to add" : "Filter your books"} aria-label="Find a book to add" autoComplete="off" disabled={isSaving} className={cn(fieldClass, "h-10 pl-10", query && "pr-10")} />
         {query && (
           <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); setAddNotice(null); searchInput.current?.focus() }} disabled={isSaving} className={cn(iconButtonClass, "absolute right-1 top-1/2 -translate-y-1/2")}>
             <X size={15} aria-hidden />
@@ -187,7 +187,7 @@ const ListEditorModal: FC = () => {
       </div>
       {addNotice
         ? <p role="status" className="px-1 text-sm text-amber-700 dark:text-amber-400">{addNotice}</p>
-        : lastAdded && <p role="status" className="flex items-center gap-1.5 px-1 text-sm text-muted-foreground"><Check size={14} aria-hidden style={{ color: accent }} />Added &ldquo;{lastAdded}&rdquo; to the list.</p>}
+        : lastAdded && <p role="status" className="flex items-center gap-2 px-1 text-sm text-muted-foreground"><Check size={14} aria-hidden style={{ color: accent }} />Added &ldquo;{lastAdded}&rdquo; to the list.</p>}
       {source === "search"
         ? query.trim().length >= 3 && <BookSearchResults results={results} isLoading={isSearching} onSelect={addBook} failed={searchFailed} onRetry={() => setSearchAttempt((n) => n + 1)} />
         : shelfMatches.length === 0
@@ -201,7 +201,7 @@ const ListEditorModal: FC = () => {
         {/* A nudge, never a requirement: reasons are what make a list a recommendation. */}
         {withReasons < draft.items.length && (
           <p className="flex items-start gap-2 rounded-lg px-3 py-2 text-xs leading-relaxed" style={{ background: `${toHex(accent) ?? "#D92D2D"}14` }}>
-            <MessageSquareQuote size={14} aria-hidden className="mt-0.5 shrink-0" style={{ color: accent }} />
+            <MessageSquareQuote size={14} aria-hidden className="h-5 shrink-0" style={{ color: accent }} />
             <span>
               <span className="font-medium">{withReasons === 0 ? "Say why each book is here." : `${withReasons} of ${draft.items.length} books have a reason.`}</span>
               {" "}Your note shows next to the book with your name, as why someone would like it. It&apos;s what turns a list into a recommendation.
@@ -219,11 +219,11 @@ const ListEditorModal: FC = () => {
                   <p className="truncate text-xs text-muted-foreground">{item.author}</p>
                   {openNote !== i && (
                     item.note ? (
-                      <button type="button" onClick={() => setOpenNote(i)} className="mt-0.5 max-w-full truncate text-left text-xs text-muted-foreground underline-offset-4 hover:underline hover:text-foreground">
+                      <button type="button" onClick={() => setOpenNote(i)} className="mt-1 max-w-full truncate text-left text-xs text-muted-foreground underline-offset-4 hover:underline hover:text-foreground">
                         “{item.note}”{item.noteBy && <span className="not-italic"> · from @{item.noteBy}</span>}
                       </button>
                     ) : (
-                      <button type="button" onClick={() => setOpenNote(i)} className="mt-0.5 inline-flex max-w-full items-center gap-1 text-left text-xs font-medium underline-offset-4 hover:underline">
+                      <button type="button" onClick={() => setOpenNote(i)} className="mt-1 inline-flex max-w-full items-center gap-1 text-left text-xs font-medium underline-offset-4 hover:underline">
                         <Plus size={12} aria-hidden className="shrink-0" style={{ color: accent }} />Why would someone like it?
                       </button>
                     )
@@ -264,10 +264,10 @@ const ListEditorModal: FC = () => {
   )
 
   const organise = (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <span id="list-genres" className="text-sm font-medium">Genres <span className="font-normal text-muted-foreground">· shows the list on these genre pages</span></span>
-        <div role="group" aria-labelledby="list-genres" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-labelledby="list-genres" className="flex flex-wrap gap-2">
           {GENRES.map((genre) => {
             const on = draft.genres.includes(genre.slug)
             return (
@@ -285,7 +285,7 @@ const ListEditorModal: FC = () => {
       <div className="flex flex-col gap-2">
         <label htmlFor="list-tags" className="text-sm font-medium">Themes <span className="font-normal text-muted-foreground">· optional, e.g. female lead, debut authors</span></label>
         {draft.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {draft.tags.map((tag) => (
               <span key={tag} className="inline-flex items-center gap-1 h-7 pl-3 pr-1 rounded-full bg-neutral-100 dark:bg-neutral-900 text-xs font-medium">
                 {tag}

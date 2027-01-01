@@ -61,7 +61,7 @@ const Page = async (props: PageProps) => {
               <h2 id="lists-heading" className="section-title">Lists</h2>
               <Link href={`/discover/genre/${genre.slug}/lists`} className="text-sm font-medium text-brand-text hover:underline underline-offset-2">All readers&apos; lists</Link>
             </div>
-            <div className="mt-4 -mx-4 px-4 flex sm:grid sm:grid-cols-3 lg:grid-cols-4 gap-5 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2">
+            <div className="mt-4 -mx-4 px-4 flex sm:grid sm:grid-cols-3 lg:grid-cols-4 gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2">
               {lists.map((list) => <ListCard key={list.id} list={list} className="w-60 shrink-0 sm:w-auto snap-start" />)}
             </div>
           </section>

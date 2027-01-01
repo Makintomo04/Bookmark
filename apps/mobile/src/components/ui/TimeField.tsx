@@ -52,7 +52,7 @@ export function TimeField({ label, value, onChange, options, disabled }: { label
   };
 
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       <View style={styles.row}>
         <Pressable
           accessibilityRole="button"

@@ -10,6 +10,7 @@ import { BookCover } from "@/components/books/BookCover";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
+import { SectionHeading } from "@/components/ui/Section";
 import { Sheet } from "@/components/ui/Sheet";
 import { Text } from "@/components/ui/Text";
 import { TextField } from "@/components/ui/TextField";
@@ -81,15 +82,15 @@ export function ClubVote({ clubId, canManage, archived }: { clubId: string; canM
   if (!vote) {
     if (!canManage) return null;
     return (
-      <View style={{ gap: 12 }}>
-        <Text variant="section">Vote on the next book</Text>
+      <View style={styles.section}>
+        <SectionHeading title="Vote on the next book" />
         {!opening ? (
           <>
             <Text variant="muted">Let the club choose what it reads next. Members put books up from their shelves and everyone votes.</Text>
             <Button title="Open a vote" variant="outline" onPress={() => setOpening(true)} />
           </>
         ) : (
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: 12 }}>
             <Text variant="label">How long it runs</Text>
             <View style={styles.chips}>
               {DAY_CHOICES.map((d) => (
@@ -107,7 +108,7 @@ export function ClubVote({ clubId, canManage, archived }: { clubId: string; canM
                 {hostsOnly === o.value && <Check size={16} color={colors.foreground} />}
               </Pressable>
             ))}
-            <Text variant="small">{hostsOnly ? "Everyone else is told once the first book is up." : "Everyone in the club is told."} Votes stay hidden until it closes, then the book with the most wins. If it{"’"}s a tie, you pick.</Text>
+            <Text variant="muted">{hostsOnly ? "Everyone else is told once the first book is up." : "Everyone in the club is told."} Votes stay hidden until it closes, then the book with the most wins. If it{"’"}s a tie, you pick.</Text>
             {error && <Notice tone="error" message={error} />}
             <View style={styles.actionRow}>
               <Button title="Open the vote" loading={busy} onPress={() => act(() => api.post(`/api/clubs/${clubId}/votes`, { days, hostsOnly }), "Couldn't open the vote.", () => setOpening(false))} />
@@ -131,17 +132,17 @@ export function ClubVote({ clubId, canManage, archived }: { clubId: string; canM
   }, "Couldn't get the book ready.");
 
   return (
-    <View style={{ gap: 12 }}>
-      <Text variant="section">{open ? "Vote on the next book" : settled.heading}</Text>
-      <Text variant="small">{open ? `${closesInText(vote.closesAt)} · ${turnoutText(vote.voted, vote.memberCount)}` : settled.line}</Text>
+    <View style={styles.section}>
+      <SectionHeading title={open ? "Vote on the next book" : settled.heading} />
+      <Text variant="muted">{open ? `${closesInText(vote.closesAt)} · ${turnoutText(vote.voted, vote.memberCount)}` : settled.line}</Text>
 
       {winner && (
         <Card style={styles.row}>
-          <BookCover book={winner} width={56} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text strong numberOfLines={2}>{winner.title}</Text>
+          <BookCover lift book={winner} width={72} />
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text variant="lead" numberOfLines={2}>{winner.title}</Text>
             <Text variant="muted" numberOfLines={1}>{winner.author}</Text>
-            <Text variant="small">{winner.votes} {winner.votes === 1 ? "vote" : "votes"} · {votersText(winner)}</Text>
+            <Text variant="muted">{winner.votes} {winner.votes === 1 ? "vote" : "votes"} · {votersText(winner)}</Text>
           </View>
         </Card>
       )}
@@ -157,14 +158,14 @@ export function ClubVote({ clubId, canManage, archived }: { clubId: string; canM
         const inTie = tied && vote.tiedIds.includes(n.id);
         return (
           <Card key={n.id} style={[styles.row, { borderWidth: 1, borderColor: mine ? colors.foreground : "transparent" }]}>
-            <BookCover book={n} width={44} />
-            <View style={{ flex: 1, gap: 2 }}>
+            <BookCover lift book={n} width={48} />
+            <View style={{ flex: 1, gap: 4 }}>
               <Text strong numberOfLines={2}>{n.title}</Text>
               <Text variant="small" numberOfLines={1}>{n.author}{n.nominatedBy ? ` · put up by ${n.isMine ? "you" : readerName(n.nominatedBy)}` : ""}</Text>
               {n.votes !== null && <Text variant="small">{n.votes} {n.votes === 1 ? "vote" : "votes"}{n.votes > 0 ? ` · ${votersText(n)}` : ""}</Text>}
               {confirm?.at === n.id ? confirmBox : <View style={[styles.actionRow, { marginTop: 8 }]}>
                 {open && viewer.canVote && (
-                  <Button title={mine ? "Your vote" : "Vote"} variant={mine ? "primary" : "outline"} disabled={busy || mine} icon={mine ? <Check size={16} color={colors.onBrand} /> : undefined}
+                  <Button title={mine ? "Your vote" : "Vote"} variant={mine ? "inverse" : "outline"} disabled={busy || mine} icon={mine ? <Check size={16} color={colors.background} /> : undefined}
                     onPress={() => act(() => api.put(`/api/clubs/${clubId}/votes/${vote.id}/ballot`, { nominationId: n.id }), "Couldn't record your vote.")} />
                 )}
                 {inTie && viewer.canRun && (
@@ -239,10 +240,12 @@ function NominateSheet({ taken, reading, busy, onClose, onPick }: { taken: ClubN
 }
 
 const styles = StyleSheet.create({
+  // On top of the screen's own 16 between things.
+  section: { gap: 16, marginTop: 32 },
   row: { flexDirection: "row", gap: 16, alignItems: "flex-start" },
   pick: { flexDirection: "row", alignItems: "center", gap: 12, padding: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
+  chip: { borderWidth: 1, minHeight: 40, paddingHorizontal: 16, justifyContent: "center" },
   choice: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1 },
   actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center" },
   icon: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },

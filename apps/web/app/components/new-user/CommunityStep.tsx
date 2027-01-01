@@ -41,7 +41,7 @@ const CommunityStep: FC<{ onDone: () => void }> = ({ onDone }) => {
         </div>
       </section>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Segmented id="onboarding-profile" label="Who can see your profile" options={PROFILE_OPTIONS} value={draft.profileVisibility} onChange={(v) => set("profileVisibility", v)} disabled={saving} />
         <p className="text-sm text-muted-foreground">{PROFILE_HINT[draft.profileVisibility]}</p>
       </div>

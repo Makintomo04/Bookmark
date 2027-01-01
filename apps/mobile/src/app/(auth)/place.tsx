@@ -26,7 +26,7 @@ export default function Place() {
     <Stage rose>
       <BackButton colour={stage.ink} onPress={() => (router.canGoBack() ? router.back() : router.replace("/pick"))} />
       <Text variant="poster" accessibilityRole="header" maxFontSizeMultiplier={1.3} style={[styles.title, short && styles.titleShort]}>Where are you up to?</Text>
-      <View style={[styles.book, short && { marginTop: 14 }]}>
+      <View style={[styles.book, short && { marginTop: 16 }]}>
         <RibbonPlace book={held.book} height={tall} percent={Math.round(held.percent)} spoken={placeLine(held)} onChange={(percent) => setHeld(placeAtPercent(held, percent))} />
       </View>
       <View style={styles.at}>
@@ -55,11 +55,11 @@ const styles = StyleSheet.create({
   title: { color: stage.ink, marginTop: 4 },
   titleShort: { fontSize: 27, lineHeight: 32, marginTop: 0 },
   book: { marginTop: 24 },
-  at: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 14, marginTop: 14 },
+  at: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 16, marginTop: 16 },
   percent: { color: stage.ink, fontSize: 78, lineHeight: 92, letterSpacing: -3.4, marginLeft: -3, fontVariant: ["lining-nums"] },
   percentShort: { fontSize: 56, lineHeight: 66, letterSpacing: -2.4 },
-  type: { flexDirection: "row", alignItems: "center", gap: 7 },
-  line: { color: stage.ink, fontSize: 17, lineHeight: 24, fontVariant: ["tabular-nums"] },
+  type: { flexDirection: "row", alignItems: "center", gap: 8 },
+  line: { color: stage.ink, fontSize: 16, lineHeight: 24, fontVariant: ["tabular-nums"] },
   quip: { color: stage.roseMuted, lineHeight: 24 },
-  foot: { marginTop: "auto", paddingTop: 20 },
+  foot: { marginTop: "auto", paddingTop: 16 },
 });

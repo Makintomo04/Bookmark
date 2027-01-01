@@ -39,7 +39,7 @@ const monthOptions = (year: number, today: { year: number; month: number }) => [
 ];
 
 function Pills<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { key: T; label: string; plus?: boolean }[]; onChange: (key: T) => void }) {
-  const { colors } = useTheme();
+  const { colors, on } = useTheme();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills} accessibilityLabel={label}>
       {options.map((o) => {
@@ -51,9 +51,9 @@ function Pills<T extends string | number>({ label, value, options, onChange }: {
             accessibilityState={{ selected: current }}
             accessibilityLabel={o.plus ? `${o.label}, Plus` : o.label}
             onPress={() => onChange(o.key)}
-            style={[styles.pill, { borderColor: colors.border }, current && { backgroundColor: colors.foreground, borderColor: colors.foreground }]}
+            style={[styles.pill, { borderColor: on.card.input }, current && { backgroundColor: colors.foreground, borderColor: colors.foreground }]}
           >
-            <Text variant="label" style={{ color: current ? colors.background : colors.mutedForeground }}>{o.label}</Text>
+            <Text variant="label" style={{ color: current ? colors.background : colors.foreground }}>{o.label}</Text>
             {o.plus && <Crown size={12} color={current ? colors.background : colors.mutedForeground} />}
           </Pressable>
         );
@@ -105,7 +105,7 @@ export function WrapCardPicker({ wrapDesigns, today: given, years }: { wrapDesig
 
   return (
     <Card style={styles.box}>
-      <View style={{ gap: 2 }}>
+      <View style={{ gap: 4 }}>
         <Text variant="lead">Wrap cards</Text>
         <Text variant="muted">Every cover you finished, or your numbers, sized for TikTok, Reels and Instagram.</Text>
       </View>
@@ -142,5 +142,5 @@ export function WrapCardPicker({ wrapDesigns, today: given, years }: { wrapDesig
 const styles = StyleSheet.create({
   box: { gap: 16 },
   pills: { gap: 8 },
-  pill: { flexDirection: "row", gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center" },
+  pill: { flexDirection: "row", gap: 8, minHeight: 40, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, alignItems: "center", justifyContent: "center" },
 });

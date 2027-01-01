@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 const Page = () => {
   return (
     <div className="mt-8 sm:mt-12">
-      {/* The page's own width, but on the same left edge as the header and every other app page. */}
+      {/* The whole page wide, like a circle's page and a club's, so the edges stay put as you move between them. */}
       <Container>
-        <div className="max-w-5xl"><BuddyReadsList /></div>
+        <BuddyReadsList />
       </Container>
     </div>
   )

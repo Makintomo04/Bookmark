@@ -415,7 +415,7 @@ const BookEntryModal: FC = () => {
       )}
 
       {shelf === "COMPLETED" && (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           <FinishDates value={finishDates} onChange={setFinishDates} disabled={isLoading} withStart idPrefix="add-finish" />
           <div className="flex flex-col gap-2">
             <Label>Rating <span className="font-normal text-muted-foreground">· optional</span></Label>

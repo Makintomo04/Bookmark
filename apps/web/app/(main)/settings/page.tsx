@@ -25,19 +25,17 @@ const Page = async () => {
   return (
     <div className="mt-8 sm:mt-12">
       <Container>
-        <div className="max-w-5xl">
-          <h1 className="page-title">Settings</h1>
-          <p className="mt-2 text-muted-foreground">Changes here save as soon as you make them.</p>
-          <div className="mt-12 flex flex-col gap-12">
-            <ProfileShortcut />
-            <div id="appearance" className="scroll-mt-6"><AppearanceSettings /></div>
-            <div id="genres" className="scroll-mt-6"><GenreSettings /></div>
-            <div id="notifications" className="flex scroll-mt-6 flex-col gap-12"><NotificationSettings /></div>
-            <div id="plus" className="scroll-mt-6"><PlusSettings /></div>
-            <div id="privacy" className="flex scroll-mt-6 flex-col gap-12"><PrivacySettings /></div>
-            <div id="data" className="scroll-mt-6"><DataExport /></div>
-            <div id="delete-account" className="scroll-mt-6"><DeleteAccount /></div>
-          </div>
+        <h1 className="page-title">Settings</h1>
+        <p className="mt-2 text-muted-foreground">Changes here save as soon as you make them.</p>
+        <div className="mt-12 flex flex-col gap-12">
+          <ProfileShortcut />
+          <div id="appearance" className="scroll-mt-6"><AppearanceSettings /></div>
+          <div id="genres" className="scroll-mt-6"><GenreSettings /></div>
+          <div id="notifications" className="flex scroll-mt-6 flex-col gap-12"><NotificationSettings /></div>
+          <div id="plus" className="scroll-mt-6"><PlusSettings /></div>
+          <div id="privacy" className="flex scroll-mt-6 flex-col gap-12"><PrivacySettings /></div>
+          <div id="data" className="scroll-mt-6"><DataExport /></div>
+          <div id="delete-account" className="scroll-mt-6"><DeleteAccount /></div>
         </div>
       </Container>
     </div>

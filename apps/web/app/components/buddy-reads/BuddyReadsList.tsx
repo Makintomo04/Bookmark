@@ -153,7 +153,7 @@ const BuddyReadsList: FC = () => {
         <UpgradePrompt feature="canHostUnlimited" message={hosting.message ?? undefined} />
       ) : (
         <p className="flex items-start gap-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 px-4 py-3 text-sm">
-          <Lock size={16} aria-hidden className="mt-0.5 shrink-0 text-muted-foreground" />
+          <Lock size={16} aria-hidden className="h-5 shrink-0 text-muted-foreground" />
           <span>{hosting.message}</span>
         </p>
       ))}

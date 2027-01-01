@@ -62,7 +62,7 @@ const Page = async (props: PageProps) => {
             No one has put {data.book.title} on a public list yet. Add it to one of yours and it&apos;ll show here.
           </p>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
             {lists.map((list) => <ListCard key={list.id} list={list} />)}
           </div>
         )}

@@ -8,12 +8,12 @@ export function AiLabel() {
   const { colors } = useTheme();
   return (
     <View style={[styles.label, { backgroundColor: colors.muted }]} accessibilityLabel="Written by AI">
-      <Feather size={10} color={colors.brand} />
-      <Text style={{ fontSize: 10, color: colors.brandText, letterSpacing: 0.5 }}>AI</Text>
+      <Feather size={12} color={colors.brand} />
+      <Text variant="small" style={{ color: colors.brandText }}>AI</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  label: { flexDirection: "row", alignItems: "center", gap: 3, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2, alignSelf: "flex-start" },
+  label: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4, alignSelf: "flex-start" },
 });

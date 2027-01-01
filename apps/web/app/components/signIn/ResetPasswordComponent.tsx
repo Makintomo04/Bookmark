@@ -54,7 +54,7 @@ const ResetPasswordComponent = () => {
       {!token || !email ? (
         <p>This reset link is invalid or has expired. <Link href="/forgot-password" className={authLinkClass}>Request a new one</Link>.</p>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-5" noValidate>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-6" noValidate>
           {serverError && (
             <AuthNotice>
               {serverError} {serverError.includes("invalid or has expired") && <Link href="/forgot-password" className="font-semibold underline">Request a new link</Link>}

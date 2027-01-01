@@ -94,13 +94,13 @@ const ReadHistory: FC<ReadHistoryProps> = ({ bookId, bookStatus, reads, onChange
           </div>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex flex-col gap-1.5 text-sm">
+          <label className="flex flex-col gap-2 text-sm">
             <span className="text-muted-foreground">Started</span>
             <input type="date" value={draft.started} max={draft.finished || today} min="1900-01-01" disabled={busy}
               onChange={(e) => setDraft({ ...draft, started: e.target.value })} className={dateInputClass} />
           </label>
           {!open && (
-            <label className="flex flex-col gap-1.5 text-sm">
+            <label className="flex flex-col gap-2 text-sm">
               <span className="text-muted-foreground">{draft.status === "DNF" ? "Stopped" : "Finished"}</span>
               <input type="date" value={draft.finished} max={today} min="1900-01-01" disabled={busy}
                 onChange={(e) => setDraft({ ...draft, finished: e.target.value })} className={dateInputClass} />
@@ -108,7 +108,7 @@ const ReadHistory: FC<ReadHistoryProps> = ({ bookId, bookStatus, reads, onChange
           )}
         </div>
         {!open && (
-          <div className="flex flex-col gap-1.5 text-sm">
+          <div className="flex flex-col gap-2 text-sm">
             <span className="text-muted-foreground">Rating for this read</span>
             <StarRating value={draft.rating} onChange={(r) => setDraft({ ...draft, rating: r })} disabled={busy} size={18} />
           </div>
@@ -149,11 +149,11 @@ const ReadHistory: FC<ReadHistoryProps> = ({ bookId, bookStatus, reads, onChange
             </div>
             <div className="flex shrink-0 items-center gap-1">
               {read.rating ? <StarRating value={read.rating} readOnly size={14} label="Rating" className="mr-1" /> : null}
-              <button type="button" onClick={() => edit(read)} disabled={busy} aria-label="Edit this read" className="rounded-md p-1.5 text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground">
+              <button type="button" onClick={() => edit(read)} disabled={busy} aria-label="Edit this read" className="rounded-md p-2 text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground">
                 <Pencil size={14} aria-hidden />
               </button>
               {!isOpen(read.status) && (
-                <button type="button" onClick={() => remove(read)} disabled={busy} aria-label="Remove this read" className="rounded-md p-1.5 text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-danger">
+                <button type="button" onClick={() => remove(read)} disabled={busy} aria-label="Remove this read" className="rounded-md p-2 text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-danger">
                   <Trash2 size={14} aria-hidden />
                 </button>
               )}

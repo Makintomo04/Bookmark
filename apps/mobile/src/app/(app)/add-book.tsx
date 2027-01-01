@@ -101,7 +101,7 @@ export default function AddBook() {
         }
         ListFooterComponent={
           query.trim().length >= 3 && !isSearching ? (
-            <Button title="Can't find it? Add it yourself" variant="ghost" onPress={() => setDraft({ title: query.trim(), author: "", pages: "", coverUrl: null, found: null })} />
+            <Button title="Can't find it? Add it yourself" variant="link" onPress={() => setDraft({ title: query.trim(), author: "", pages: "", coverUrl: null, found: null })} />
           ) : undefined
         }
       />

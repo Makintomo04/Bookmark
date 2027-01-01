@@ -44,7 +44,7 @@ export const PillSelect: FC<PillSelectProps> = ({ label, value, options, onChang
         aria-label={`${label}: ${current?.label}`}
         className={cn(
           "inline-flex max-w-[14rem] items-center gap-2 rounded-full text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:ring-2 data-[state=open]:ring-ring",
-          size === "md" ? (icon ? "h-10 w-10 justify-center sm:w-auto sm:justify-start sm:pl-4 sm:pr-3" : "h-10 pl-4 pr-3") : "h-9 pl-3.5 pr-2.5",
+          size === "md" ? (icon ? "h-10 w-10 justify-center sm:w-auto sm:justify-start sm:pl-4 sm:pr-3" : "h-10 pl-4 pr-3") : "h-9 pl-4 pr-3",
           active
             ? "bg-foreground text-background hover:opacity-90"
             : size === "md"
@@ -100,17 +100,17 @@ const ShelfToolbar: FC<ShelfToolbarProps> = ({ books, filter, onChange, actions,
   const placeholder = narrow ? "Search" : filter.shelf ? `Search ${SHELF_TITLE[filter.shelf]} by ${by}` : `Search your shelf by ${by}`
 
   return (
-    <div className="mb-6 flex flex-col gap-3">
-      <div className="flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
+    <div className="mb-8 flex flex-col gap-3">
+      <div className="flex sm:flex-wrap items-center gap-2">
         {!searchless && <label className="relative flex-1 min-w-0 sm:min-w-[12rem]">
           <span className="sr-only">Search your shelf</span>
-          <Search size={16} aria-hidden className="pointer-events-none absolute z-10 left-3 sm:left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search size={16} aria-hidden className="pointer-events-none absolute z-10 left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <ClearableInput
             type="search"
             value={filter.q}
             onChange={(e) => set({ q: e.target.value })}
             placeholder={placeholder}
-            className="h-10 w-full rounded-full border border-neutral-300 dark:border-neutral-700 bg-background pl-9 sm:pl-10 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden"
+            className="h-10 w-full rounded-full border border-neutral-300 dark:border-neutral-700 bg-background pl-10 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden"
           />
         </label>}
         <PillSelect
@@ -121,7 +121,7 @@ const ShelfToolbar: FC<ShelfToolbarProps> = ({ books, filter, onChange, actions,
           options={SHELF_SORTS.map((s) => ({ value: s, label: SORT_LABEL[s] }))}
           onChange={(v) => set({ sort: v as ShelfSort })}
         />
-        {!searchless && <button type="button" aria-expanded={showFilters} aria-label={activeFilters ? `Filter, ${activeFilters} on` : "Filter"} onClick={() => setOpen((v) => !v)} className={cn(pillClass, "inline-flex items-center justify-center gap-2 max-sm:min-w-10 max-sm:px-2.5 sm:px-4")}>
+        {!searchless && <button type="button" aria-expanded={showFilters} aria-label={activeFilters ? `Filter, ${activeFilters} on` : "Filter"} onClick={() => setOpen((v) => !v)} className={cn(pillClass, "inline-flex items-center justify-center gap-2 max-sm:min-w-10 max-sm:px-3 sm:px-4")}>
           <SlidersHorizontal size={15} aria-hidden />
           <span className="hidden sm:inline">Filter</span>{activeFilters > 0 && <span className="tabular-nums"><span className="hidden sm:inline">· </span>{activeFilters}</span>}
         </button>}
@@ -167,7 +167,7 @@ const ShelfToolbar: FC<ShelfToolbarProps> = ({ books, filter, onChange, actions,
           {/* Set from a link (stats' top authors): shown so it can be taken off. */}
           {filter.author && (
             <button type="button" onClick={() => set({ author: null })} aria-label={`Remove author filter: ${filter.author}`}
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-foreground text-background pl-3.5 pr-2.5 text-sm font-medium hover:opacity-90">
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-foreground text-background pl-4 pr-3 text-sm font-medium hover:opacity-90">
               {filter.author}<X size={15} aria-hidden className="opacity-70" />
             </button>
           )}

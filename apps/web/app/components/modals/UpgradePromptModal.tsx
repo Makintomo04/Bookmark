@@ -20,7 +20,7 @@ const UpgradePromptModal: FC = () => {
 
   const body = (
     <div className="flex w-full items-start gap-3 px-6">
-      <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">
+      <span className="mt-1 grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">
         <Crown size={16} aria-hidden />
       </span>
       <p className="text-muted-foreground">{copy.message}</p>

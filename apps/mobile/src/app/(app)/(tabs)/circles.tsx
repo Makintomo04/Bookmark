@@ -105,12 +105,11 @@ function useCircleWords(circle: CircleSummary) {
 const open = (circle: CircleSummary) => router.push(`/circles/${circle.id}`);
 
 function LeadCircle({ circle }: { circle: CircleSummary }) {
-  const { shadows } = useTheme();
   const { members, company, others, you } = useCircleWords(circle);
   return (
     <TintTile book={circle} accessibilityLabel={`${circle.title}. ${company}. ${you}. ${others}`} onPress={() => open(circle)}>
       <View style={styles.row}>
-        <View style={{ boxShadow: shadows.book }}><BookCover book={coverOf(circle)} width={96} /></View>
+        <BookCover lift book={coverOf(circle)} width={96} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text variant="section" numberOfLines={4}>{circle.title}</Text>
           <Text variant="muted">{company}</Text>
@@ -127,12 +126,11 @@ function LeadCircle({ circle }: { circle: CircleSummary }) {
 
 // One that's finished has no track: everyone's at the end of it.
 function CircleCard({ circle, finished }: { circle: CircleSummary; finished?: boolean }) {
-  const { shadows } = useTheme();
   const { members, company, label, you } = useCircleWords(circle);
   return (
     <Card accessibilityLabel={`${circle.title}. ${company}. ${finished ? label : `${you}. ${label}`}`} onPress={() => open(circle)} style={{ gap: 16 }}>
       <View style={styles.row}>
-        <View style={{ boxShadow: shadows.book }}><BookCover book={coverOf(circle)} width={72} /></View>
+        <BookCover lift book={coverOf(circle)} width={72} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text variant="lead" numberOfLines={2}>{circle.title}</Text>
           <Text variant="muted" numberOfLines={2}>{company}</Text>

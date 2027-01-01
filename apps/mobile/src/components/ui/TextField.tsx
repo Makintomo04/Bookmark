@@ -47,7 +47,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
           },
         ]}
       >
-        {prefix ? <Text variant="muted" style={{ fontSize: 16, marginRight: 2 }}>{prefix}</Text> : null}
+        {prefix ? <Text variant="muted" style={{ fontSize: 16, marginRight: 4 }}>{prefix}</Text> : null}
         <TextInput
           ref={ref}
           accessibilityLabel={label}

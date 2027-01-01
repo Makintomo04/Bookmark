@@ -105,7 +105,7 @@ function EditForm({ book }: { book: Book }) {
       <View style={styles.coverRow}>
         <BookCover book={{ title, author, coverImage: cover, cardColour }} width={96} />
         <View style={{ flex: 1, gap: 4, alignItems: "flex-start" }}>
-          <Button title={cover ? "Change cover" : "Add a cover"} variant="ghost" loading={busy === "cover"} disabled={!!busy} onPress={chooseCover} />
+          <Button title={cover ? "Change cover" : "Add a cover"} variant="link" loading={busy === "cover"} disabled={!!busy} onPress={chooseCover} />
           {cover ? <Button title="Remove cover" variant="ghost" disabled={!!busy} onPress={() => setCover("")} /> : null}
         </View>
       </View>

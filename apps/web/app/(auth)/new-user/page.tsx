@@ -141,7 +141,7 @@ const Page = () => {
     : availability === "taken"
       ? <p id="username-hint" role="alert" className="text-sm text-danger">That username is already taken.</p>
       : availability === "available"
-        ? <p id="username-hint" className="text-sm text-green-700 dark:text-green-400 flex items-start gap-1 [overflow-wrap:anywhere]"><Check size={14} className="mt-[3px] shrink-0" aria-hidden /> <span className="min-w-0">Available · your profile will be <span className="inline-block max-w-full">/u/{savedName}</span></span></p>
+        ? <p id="username-hint" className="text-sm text-green-700 dark:text-green-400 flex items-start gap-1 [overflow-wrap:anywhere]"><Check size={14} className="h-5 shrink-0" aria-hidden /> <span className="min-w-0">Available · your profile will be <span className="inline-block max-w-full">/u/{savedName}</span></span></p>
         : <p id="username-hint" className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{availability === "checking" ? "Checking…" : <>Your profile will be <span className="inline-block max-w-full">/u/{savedName || "…"}</span></>}</p>
 
   const profileStep = (
@@ -154,7 +154,7 @@ const Page = () => {
             onClick={() => avatarInput.current?.click()}
             disabled={busy}
             aria-label={imageSrc ? "Change profile picture" : "Add a profile picture"}
-            className="group relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full text-5xl font-semibold transition-colors sm:size-28 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="group relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full text-[2.5rem] font-semibold leading-none transition-colors sm:size-28 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             style={{ background: accent, color: readableInk(accent) }}
           >
             {avatarSrc ? <Image src={avatarSrc} alt="" fill sizes="112px" unoptimized={!!avatar.preview} className="object-cover" /> : <span aria-hidden>{initial}</span>}
@@ -172,14 +172,14 @@ const Page = () => {
             onChange={(e) => { avatar.upload(e.target.files?.[0]); e.target.value = "" }}
           />
           <div className="min-w-0 leading-tight">
-            <p className="truncate font-display text-2xl font-semibold">{shownName || "your-name"}</p>
+            <p className="section-title truncate">{shownName || "your-name"}</p>
             {shownName !== savedName && savedName && <p className="truncate text-sm text-muted-foreground">@{savedName}</p>}
             <div className="mt-1 flex gap-3 text-sm text-muted-foreground">
-              <button type="button" onClick={() => avatarInput.current?.click()} disabled={busy} className="-my-1.5 rounded-sm py-1.5 font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
+              <button type="button" onClick={() => avatarInput.current?.click()} disabled={busy} className="-my-2 rounded-sm py-2 font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
                 {imageSrc ? "Change photo" : "Add a photo"}
               </button>
               {imageSrc ? (
-                <button type="button" onClick={() => setValue("imageSrc", "")} disabled={busy} className="-my-1.5 rounded-sm py-1.5 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">Remove</button>
+                <button type="button" onClick={() => setValue("imageSrc", "")} disabled={busy} className="-my-2 rounded-sm py-2 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">Remove</button>
               ) : <span>optional</span>}
             </div>
           </div>
@@ -257,13 +257,13 @@ const Page = () => {
       >
         <Users size={24} strokeWidth={1.75} className="shrink-0 self-start text-brand-text" aria-hidden />
         <span className="min-w-0 flex-1">
-          <span className="block font-display text-2xl font-semibold leading-7">Start a reading circle</span>
+          <span className="section-title block">Start a reading circle</span>
           <span className="mt-2 block text-muted-foreground">Read one book with friends: pick it, share one link, and talk about it as you go.</span>
         </span>
         <ChevronRight size={20} className={chevronClass} aria-hidden />
       </button>
 
-      <div className="divide-y border-y sm:border-x sm:border-x-transparent">
+      <div className="raised divide-y overflow-hidden">
         {/* For a reader who doesn't know what to read yet (BOO-52). No AI: Ask the shelf is offered on that page, labelled. */}
         <ShelfOption
           icon={<Compass size={20} strokeWidth={1.75} aria-hidden />}
@@ -313,9 +313,9 @@ const ShelfOption = ({ icon, title, description, onClick }: { icon: React.ReactN
   <button
     type="button"
     onClick={onClick}
-    className="group flex w-full items-center gap-4 py-4 text-left transition-colors hover:bg-accent active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6"
+    className="group flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-accent active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6"
   >
-    <span className="flex w-6 shrink-0 justify-center self-start pt-0.5 text-muted-foreground">{icon}</span>
+    <span className="flex h-6 w-6 shrink-0 items-center justify-center self-start text-muted-foreground">{icon}</span>
     <span className="min-w-0 flex-1">
       <span className="block font-medium">{title}</span>
       <span className="block text-sm text-muted-foreground">{description}</span>
@@ -354,9 +354,9 @@ const GoalOption = () => {
   }
 
   return (
-    <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-6">
+    <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:px-6">
       <div className="flex min-w-0 flex-1 gap-4">
-        <span className="flex w-6 shrink-0 justify-center pt-0.5 text-muted-foreground"><Target size={20} strokeWidth={1.75} aria-hidden /></span>
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center text-muted-foreground"><Target size={20} strokeWidth={1.75} aria-hidden /></span>
         <div className="min-w-0 flex-1">
           <p id="goal-label" className="font-medium">Set a {year} reading goal</p>
           <p className="text-sm text-muted-foreground" aria-live="polite">

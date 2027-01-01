@@ -19,7 +19,7 @@ export function ReviewText({ review, spoiler, maxChars = 280 }: { review: string
         accessibilityRole="button"
         accessibilityLabel="Review with spoilers. Tap to show it."
         onPress={() => setRevealed(true)}
-        style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: radii.md, backgroundColor: colors.muted }}
+        style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderRadius: radii.md, backgroundColor: colors.muted }}
       >
         <EyeOff size={14} color={colors.mutedForeground} />
         <Text variant="muted">Contains spoilers · tap to show</Text>
@@ -30,7 +30,7 @@ export function ReviewText({ review, spoiler, maxChars = 280 }: { review: string
   return (
     <View>
       <Text>{long && !expanded ? `${review.slice(0, maxChars).trimEnd()}…` : review}</Text>
-      {long && <Text variant="small" accessibilityRole="button" style={{ color: colors.foreground, textDecorationLine: "underline", paddingVertical: 6 }} onPress={() => setExpanded(!expanded)}>{expanded ? "Show less" : "Read more"}</Text>}
+      {long && <Text variant="small" accessibilityRole="button" style={{ color: colors.foreground, textDecorationLine: "underline", paddingVertical: 8 }} onPress={() => setExpanded(!expanded)}>{expanded ? "Show less" : "Read more"}</Text>}
     </View>
   );
 }

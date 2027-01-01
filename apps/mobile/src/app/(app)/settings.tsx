@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { ActivityIndicator, Linking, Platform, StyleSheet, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import useSWR, { useSWRConfig } from "swr";
 import { File, Paths } from "expo-file-system";
@@ -319,15 +319,7 @@ function DeleteAccount({ username }: { username: string | null }) {
             style={[styles.input, { borderRadius: radii.md, borderColor: colors.input, backgroundColor: colors.background, color: colors.foreground, fontFamily: fonts.sans }]}
           />
           {failed && <Notice tone="error" message={failed} />}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: deleting || typed !== username }}
-            disabled={deleting || typed !== username}
-            onPress={() => void handleDelete()}
-            style={[styles.danger, { borderRadius: radii.md, backgroundColor: colors.danger, opacity: deleting || typed !== username ? 0.5 : 1 }]}
-          >
-            <Text variant="label" style={{ color: "#ffffff" }}>{deleting ? "Deleting…" : "Delete my account"}</Text>
-          </Pressable>
+          <Button title="Delete my account" loading={deleting} disabled={typed !== username} onPress={() => void handleDelete()} />
           <Button title="Keep my account" variant="outline" disabled={deleting} onPress={() => { setConfirming(false); setTyped(""); }} />
         </View>
       )}
@@ -340,5 +332,4 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   storeNote: { borderRadius: 12, padding: 12, gap: 8 },
   input: { borderWidth: 1, height: 48, paddingHorizontal: 12, fontSize: 16 },
-  danger: { height: 48, alignItems: "center", justifyContent: "center" },
 });

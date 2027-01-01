@@ -52,8 +52,8 @@ export default function ReaderAchievementsScreen() {
       <Stack.Screen options={{
         title: `${readerName(data)}'s achievements`,
         headerTitle: data.staffBadge ? () => (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, maxWidth: 260 }}>
-            <Text numberOfLines={1} style={{ fontFamily: fonts.sansSemibold, fontSize: 17, flexShrink: 1 }}>{readerName(data)}{"'"}s achievements</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, maxWidth: 260 }}>
+            <Text numberOfLines={1} style={{ fontFamily: fonts.sansSemibold, fontSize: 16, flexShrink: 1 }}>{readerName(data)}{"'"}s achievements</Text>
             <StaffSeal kind={data.staffBadge!} name={readerName(data)} size={18} />
           </View>
         ) : undefined,

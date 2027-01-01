@@ -152,11 +152,11 @@ const Comment: FC<{ comment: SerializedReviewComment; bookId: string; canComment
             </div>
           </div>
         ) : (
-          <p className="mt-1 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{comment.body}</p>
+          <p className="mt-1 whitespace-pre-wrap break-words text-base">{comment.body}</p>
         )}
 
         {!isReply && canComment && !replying && !editing && (
-          <button type="button" onClick={() => setReplying(true)} className="mt-1.5 text-sm text-muted-foreground hover:text-foreground underline-offset-4 hover:underline">Reply</button>
+          <button type="button" onClick={() => setReplying(true)} className="mt-2 text-sm text-muted-foreground hover:text-foreground underline-offset-4 hover:underline">Reply</button>
         )}
         {replies.length > 0 && <div className="mt-4 flex flex-col gap-4 border-l pl-4">{replies}</div>}
         {replying && (

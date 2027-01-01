@@ -29,7 +29,7 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const Highlighted: FC<{ text: string; terms: string[] }> = ({ text, terms }) => {
   if (terms.length === 0) return <>{text}</>
   const parts = text.split(new RegExp(`(\\b(?:${terms.map(escape).join('|')})\\w*)`, 'i'))
-  return <>{parts.map((part, i) => (i % 2 === 1 ? <mark key={i} className="rounded bg-brand/15 px-0.5 text-foreground">{part}</mark> : part))}</>
+  return <>{parts.map((part, i) => (i % 2 === 1 ? <mark key={i} className="rounded bg-brand/15 px-px text-foreground">{part}</mark> : part))}</>
 }
 
 // Every note the reader has written, newest first, with a box that filters them by the words they

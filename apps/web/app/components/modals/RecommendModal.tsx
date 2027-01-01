@@ -48,7 +48,7 @@ const RecommendModal: FC = () => {
   }
 
   const body = (
-    <div className="w-full px-6 flex flex-col gap-5">
+    <div className="w-full px-6 flex flex-col gap-6">
       {isLoading && <Loader />}
       {!isLoading && friends.length === 0 && (
         <p className="text-sm text-muted-foreground">

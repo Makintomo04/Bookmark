@@ -9,7 +9,7 @@ import { AiLabel } from "@/components/ui/AiLabel";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
-import { Screen } from "@/components/ui/Screen";
+import { Screen, useColumn } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { ApiError } from "@/lib/api";
 import { saveBook, useShelfCopy } from "@/lib/books";
@@ -24,9 +24,9 @@ export default function FirstBook() {
 
   return (
     <Screen>
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: 8 }}>
         <Text variant="display">Help me pick a book</Text>
-        <Text variant="muted">A few places to start, from what you{"’"}ve saved, the people you follow, the Bookmark team and the genres you picked.</Text>
+        <Text>A few places to start, from what you{"’"}ve saved, the people you follow, the Bookmark team and the genres you picked.</Text>
       </View>
       {isLoading && <ActivityIndicator />}
       {error && (
@@ -58,8 +58,8 @@ export default function FirstBook() {
 
 function Section({ section }: { section: StarterSection }) {
   return (
-    <View style={{ gap: 10 }}>
-      <View style={{ gap: 2 }}>
+    <View style={styles.section}>
+      <View style={{ gap: 4 }}>
         <Text variant="section" accessibilityRole="header">{section.heading}</Text>
         <Text variant="muted">{section.blurb}</Text>
       </View>
@@ -74,6 +74,7 @@ function Section({ section }: { section: StarterSection }) {
 // the reader can still choose Want to read there.
 function StarterCard({ book }: { book: StarterBook }) {
   const { colors } = useTheme();
+  const column = useColumn(3, 12);
   const [state, setState] = useState<"idle" | "starting" | "started">("idle");
   const [error, setError] = useState<string | null>(null);
   // Added through Add a book meanwhile: say so rather than offer Add again.
@@ -94,35 +95,37 @@ function StarterCard({ book }: { book: StarterBook }) {
   };
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { width: column }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${book.title} by ${book.author}`} onPress={() => (book.bookId ? router.push(`/book/${book.bookId}` as never) : addBook(book, "STARTED"))}>
-        <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={CARD_WIDTH} />
+        <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={column} lift />
       </Pressable>
-      <Text variant="small" numberOfLines={2} style={{ color: colors.foreground }}>{book.title}</Text>
+      <Text variant="label" numberOfLines={2} style={{ marginTop: 4 }}>{book.title}</Text>
       <Text variant="small" numberOfLines={1}>{book.author}</Text>
       {book.why && <Text variant="small" numberOfLines={2}>{book.why}</Text>}
       {book.quote && <Text variant="small" numberOfLines={3} style={{ fontStyle: "italic" }}>{"“"}{book.quote}{"”"}</Text>}
-      {added ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`${book.title} is on your shelf. Opens it.`} onPress={() => router.push(`/book/${copy.id}` as never)} style={styles.started}>
-          <Check size={14} color={colors.brandText} />
-          <Text variant="small" style={{ color: colors.brandText }}>On your shelf</Text>
-        </Pressable>
-      ) : state === "started" ? (
-        <View style={styles.started} accessibilityLiveRegion="polite">
-          <Check size={14} color={colors.brandText} />
-          <Text variant="small" style={{ color: colors.brandText }}>Reading</Text>
-        </View>
-      ) : (
-        <Button
-          title={book.bookId ? (state === "starting" ? "Starting…" : "Start") : "Add"}
-          variant={book.bookId ? "primary" : "outline"}
-          size="sm"
-          loading={state === "starting"}
-          icon={book.bookId ? <BookOpen size={14} color={colors.onBrand} /> : undefined}
-          accessibilityLabel={book.bookId ? `Start reading ${book.title}` : `Add ${book.title}`}
-          onPress={() => void start()}
-        />
-      )}
+      <View style={styles.action}>
+        {added ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={`${book.title} is on your shelf. Opens it.`} onPress={() => router.push(`/book/${copy.id}` as never)} style={styles.started}>
+            <Check size={14} color={colors.foreground} />
+            <Text variant="small" style={{ color: colors.foreground }}>On your shelf</Text>
+          </Pressable>
+        ) : state === "started" ? (
+          <View style={styles.started} accessibilityLiveRegion="polite">
+            <Check size={14} color={colors.foreground} />
+            <Text variant="small" style={{ color: colors.foreground }}>Reading</Text>
+          </View>
+        ) : (
+          <Button
+            title={book.bookId ? (state === "starting" ? "Starting…" : "Start") : "Add"}
+            variant={book.bookId ? "inverse" : "outline"}
+            size="sm"
+            loading={state === "starting"}
+            icon={book.bookId ? <BookOpen size={14} color={colors.background} /> : undefined}
+            accessibilityLabel={book.bookId ? `Start reading ${book.title}` : `Add ${book.title}`}
+            onPress={() => void start()}
+          />
+        )}
+      </View>
       {error && <Text variant="small" style={{ color: colors.danger }}>{error}</Text>}
     </View>
   );
@@ -130,7 +133,7 @@ function StarterCard({ book }: { book: StarterBook }) {
 
 function WaysOn({ aiFeatures }: { aiFeatures: boolean }) {
   return (
-    <View style={{ gap: 12 }}>
+    <View style={styles.section}>
       <Text variant="section" accessibilityRole="header">Not seeing it?</Text>
       <WayOn icon={Compass} title="Browse Discover" description="Every genre, the team's lists and readers' lists." onPress={() => router.navigate("/discover")} />
       <WayOn
@@ -154,8 +157,8 @@ function WayOn({ icon: Icon, title, description, ai, onPress }: { icon: typeof C
       style={styles.way}
     >
       <Icon size={20} color={colors.brand} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+      <View style={{ flex: 1, gap: 4 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Text variant="lead">{title}</Text>
           {ai && <AiLabel />}
         </View>
@@ -166,12 +169,13 @@ function WayOn({ icon: Icon, title, description, ai, onPress }: { icon: typeof C
   );
 }
 
-const CARD_WIDTH = 104;
-
 const styles = StyleSheet.create({
-  // Three across from 360pt up.
-  grid: { flexDirection: "row", flexWrap: "wrap", columnGap: 8, rowGap: 16 },
-  card: { width: CARD_WIDTH, gap: 4 },
-  started: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36 },
+  // On top of the screen's own 16 between things.
+  section: { gap: 16, marginTop: 24 },
+  // Three across, their buttons level along the row however long each title runs.
+  grid: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 24 },
+  card: { gap: 4 },
+  action: { marginTop: "auto", paddingTop: 8 },
+  started: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 32 },
   way: { flexDirection: "row", alignItems: "center", gap: 16 },
 });

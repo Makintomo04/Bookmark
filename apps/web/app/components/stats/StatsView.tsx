@@ -37,29 +37,27 @@ interface StatsViewProps {
   shareCards?: ReactNode
 }
 
-const heading = 'font-display font-semibold text-balance'
-
 // One chart or list and its name, with no box round it.
 const Chart: FC<{ title: string; children: ReactNode; className?: string }> = ({ title, children, className }) => (
   <section className={cn('min-w-0', className)}>
-    <h2 className={cn(heading, 'mb-6 text-xl')}>{title}</h2>
+    <h2 className="lead mb-6 text-balance">{title}</h2>
     {children}
   </section>
 )
 
-// Number over name, the first one largest. The name keeps clear of the comma in "1,270", which hangs below its line.
+// Number over name, the first one largest: the page's own poster, past the top of the type scale on purpose. The name keeps clear of the comma in "1,270", which hangs below its line.
 const Total: FC<{ label: string; value: string; lead?: boolean }> = ({ label, value, lead = false }) => (
-  <div className="flex flex-col-reverse">
-    <dt className="mt-5 text-muted-foreground sm:mt-6 sm:text-lg">{label}</dt>
-    <dd className={cn('-ml-[0.04em] font-display font-semibold tracking-[-0.03em] tabular-nums', lead ? 'text-[5.5rem] sm:text-[7rem]' : 'text-4xl sm:text-6xl', 'leading-[0.8] sm:leading-[0.8]')}>{value}</dd>
+  <div className={cn('flex flex-col-reverse', lead && 'max-sm:basis-full')}>
+    <dt className="mt-6 text-base text-muted-foreground">{label}</dt>
+    <dd className={cn('-ml-[0.04em] font-display font-semibold tracking-[-0.03em] tabular-nums', lead ? 'text-[5.5rem] sm:text-[7rem]' : 'display-hero', 'leading-[0.8] sm:leading-[0.8]')}>{value}</dd>
   </div>
 )
 
 const Fact: FC<{ label: string; value: string; note?: string }> = ({ label, value, note }) => (
-  <div className="border-t border-border pt-3">
+  <div>
     <dt className="text-sm text-muted-foreground">{label}</dt>
-    <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
-    {note && <dd className="mt-0.5 text-sm text-muted-foreground">{note}</dd>}
+    <dd className="section-title mt-1 tabular-nums">{value}</dd>
+    {note && <dd className="mt-1 text-sm text-muted-foreground">{note}</dd>}
   </div>
 )
 
@@ -67,7 +65,7 @@ const Quiet: FC<{ children: ReactNode }> = ({ children }) => <p className="max-w
 
 export const StatsEmpty: FC = () => (
   <div className="mt-12">
-    <h2 className={cn(heading, 'text-2xl')}>Nothing to count yet</h2>
+    <h2 className="section-title">Nothing to count yet</h2>
     <p className="mt-2 max-w-[60ch] text-muted-foreground">
       Finish a book and this page fills in: books and pages by year, your ratings, favourite genres and authors, and your streak.
       Already keep track somewhere else? Bring your history with you.
@@ -81,7 +79,7 @@ export const StatsEmpty: FC = () => (
 
 // A Plus goal's line under the yearly bar. Shown whenever one is set: stats are never gated.
 const GoalLine: FC<{ label: string; value: string; met: boolean }> = ({ label, value, met }) => (
-  <p className="mt-1.5 flex items-baseline justify-between gap-3 text-sm text-muted-foreground">
+  <p className="mt-2 flex items-baseline justify-between gap-3 text-sm text-muted-foreground">
     <span>{label}</span>
     <span className="text-right tabular-nums">
       {value}
@@ -101,7 +99,7 @@ const TopList: FC<{ title: string; label: string; items: Tally[]; covers: StatCo
         {items.length ? (
           <ol aria-label={label} className="grid gap-x-12 sm:grid-cols-2">
             {items.map((t) => (
-              <li key={t.name} className="flex items-baseline justify-between gap-3 border-t border-border py-2.5 text-sm">
+              <li key={t.name} className="flex items-baseline justify-between gap-3 border-t border-border py-3 text-sm">
                 <Link href={hrefOf(t.name)} className={cn('truncate font-medium underline-offset-4 hover:underline', focusRing)}>{t.name}</Link>
                 <span className="shrink-0 tabular-nums text-muted-foreground">{plural(t.count, 'book')}</span>
               </li>
@@ -139,18 +137,18 @@ const StatsView: FC<StatsViewProps> = ({ stats, year, yearBooks, covers, yearHre
   ]
 
   return (
-    <div className="mt-10 space-y-16">
+    <div className="mt-8 space-y-16">
       <div className="space-y-12">
-        {/* Books read leads; pages and hours are the same reading counted another way, so they stand beside it. */}
+        {/* Books read leads; pages and hours are the same reading counted another way, so they stand beside it, or below it on a phone, where three numbers across would break onto a second row. */}
         <section aria-label="Totals">
-          <dl className="flex flex-wrap items-end gap-x-10 gap-y-6 lg:gap-x-16">
+          <dl className="flex flex-wrap items-end gap-x-8 gap-y-8 sm:gap-x-12 lg:gap-x-16">
             <Total label="Books read" value={fmt(stats.booksRead)} lead />
             <Total label="Pages read" value={fmt(stats.pagesRead)} />
             {stats.minutesListened > 0 && <Total label="Hours listened" value={fmt(Math.round(stats.minutesListened / 60))} />}
           </dl>
           {/* The year only places dated finishes, so say where the difference comes from (BOO-92). */}
           {(stats.undatedFinishes > 0 || stats.undatedPages > 0) && (
-            <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
               {stats.undatedFinishes > 0 && (
                 <Link href="/stats/undated" className={cn('underline underline-offset-4 hover:text-foreground', focusRing)}>
                   {plural(stats.undatedFinishes, 'finish', 'finishes')} without a date
@@ -176,8 +174,8 @@ const StatsView: FC<StatsViewProps> = ({ stats, year, yearBooks, covers, yearHre
                     scroll={false}
                     aria-current={y.year === year ? 'page' : undefined}
                     className={cn(
-                      'inline-flex h-11 items-center rounded-md px-3 text-sm font-medium tabular-nums pointer-fine:h-9 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                      y.year === year ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground'
+                      'inline-flex h-11 items-center rounded-full px-4 text-sm font-medium tabular-nums pointer-fine:h-9 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                      y.year === year ? 'bg-card-up text-foreground shadow-card' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                     )}
                   >
                     {y.year}
@@ -190,7 +188,7 @@ const StatsView: FC<StatsViewProps> = ({ stats, year, yearBooks, covers, yearHre
             ? <YearInBooks year={year} books={yearBooks} counts={months} monthHref={(month) => shelfHref({ year, month, sort: 'finished' })} />
             : <Quiet>No finished books dated {year} yet.</Quiet>}
           {wrappedYears.length > 0 && (
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
               <p className="font-medium">Your year in books, wrapped up</p>
               <div className="flex flex-wrap gap-2">
                 {wrappedYears.map((y) => (
@@ -201,8 +199,8 @@ const StatsView: FC<StatsViewProps> = ({ stats, year, yearBooks, covers, yearHre
           )}
         </section>
 
-        <section aria-label="Reading habits">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-6 lg:gap-x-6">
+        <section aria-label="Reading habits" className="raised p-4 sm:p-6">
+          <dl className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
             <Fact label="Average rating" value={stats.averageRating ? `${stats.averageRating} ★` : '–'} note={stats.ratedBooks ? `from ${plural(stats.ratedBooks, 'rating')}` : 'no ratings yet'} />
             <Fact label="Average length" value={stats.averagePages ? fmt(stats.averagePages) : '–'} note="pages per book" />
             <Fact label="Days to finish" value={days ? fmt(days.average) : '–'} note={days ? `on average, across ${plural(days.reads, 'dated read')}` : 'needs a start and a finish date'} />
@@ -220,7 +218,7 @@ const StatsView: FC<StatsViewProps> = ({ stats, year, yearBooks, covers, yearHre
 
       {records.length > 0 && (
         <section aria-labelledby="records-heading">
-          <h2 id="records-heading" className={cn(heading, 'mb-8 text-2xl sm:text-3xl')}>Your record books</h2>
+          <h2 id="records-heading" className="section-title mb-8">Your record books</h2>
           <RecordShelf records={records} />
         </section>
       )}
@@ -235,7 +233,7 @@ const StatsView: FC<StatsViewProps> = ({ stats, year, yearBooks, covers, yearHre
 
       {shareCards && <div className="raised -mx-4 px-4 py-8 max-sm:rounded-none sm:mx-0 sm:p-8">{shareCards}</div>}
 
-      <div className="grid gap-x-12 gap-y-14 lg:grid-cols-12">
+      <div className="grid gap-x-12 gap-y-12 lg:grid-cols-12">
         <Chart title="Year by year" className="lg:col-span-7">
           <YearTable years={recentYears} />
         </Chart>
@@ -259,9 +257,9 @@ const StatsView: FC<StatsViewProps> = ({ stats, year, yearBooks, covers, yearHre
                       aria-valuemin={0}
                       aria-valuemax={g.target}
                       aria-valuenow={Math.min(g.completed, g.target)}
-                      className="mb-3 mt-2 h-2 overflow-hidden rounded-[3px] bg-secondary"
+                      className="mb-3 mt-2 h-2 overflow-hidden rounded-full bg-well shadow-well"
                     >
-                      <div className="h-full bg-[var(--accent)]" style={{ width: `${percent}%` }} />
+                      <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${percent}%` }} />
                     </div>
                     {g.targetPages ? (
                       <GoalLine label="Page goal" value={`${fmt(g.pages)} of ${plural(g.targetPages, 'page')}`} met={g.pages >= g.targetPages} />
@@ -284,7 +282,7 @@ const StatsView: FC<StatsViewProps> = ({ stats, year, yearBooks, covers, yearHre
       </div>
 
       {(decadeData.length > 0 || anyLength || anyListen || anyPace) && (
-        <div className={cn("grid gap-x-12 gap-y-14 border-t border-border pt-10", shapeCharts === 3 && decadeData.length <= 7 ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
+        <div className={cn("grid gap-x-12 gap-y-12 border-t border-border pt-12", shapeCharts === 3 && decadeData.length <= 7 ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
           <Chart title="How long">
             {anyLength ? <ColumnChart data={lengthData} label="Books finished by page count" unit="books" /> : <Quiet>Books with a page count will be sorted by length here.</Quiet>}
           </Chart>

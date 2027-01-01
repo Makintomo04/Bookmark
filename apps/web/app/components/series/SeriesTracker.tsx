@@ -45,7 +45,7 @@ const NextCard: FC<{ track: SeriesTrack }> = ({ track }) => {
     <div className="relative">
       <BookCover book={{ title: entry.title, author: entry.author, coverImage: entry.coverUrl || "", cardColour: null }} sizes="(min-width: 1280px) 180px, (min-width: 640px) 25vw, 45vw" />
       {position && (
-        <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+        <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-black/70 px-2 leading-5 text-xs font-semibold text-white backdrop-blur-sm">
           {position}
         </span>
       )}
@@ -55,10 +55,10 @@ const NextCard: FC<{ track: SeriesTrack }> = ({ track }) => {
     <li className="flex flex-col gap-3 min-w-0">
       {href ? <Link href={href} tabIndex={-1} aria-hidden className="transition md:hover:-translate-y-0.5 md:hover:opacity-90">{cover}</Link> : cover}
       <div className="min-w-0">
-        <EntryLink entry={entry} className="block text-[15px] font-semibold leading-snug line-clamp-2">
+        <EntryLink entry={entry} className="block text-sm font-semibold line-clamp-2">
           {position && <span className="sr-only">{position}: </span>}{entry.title}
         </EntryLink>
-        <p className="mt-0.5 text-sm text-muted-foreground truncate"><AuthorLink author={entry.author} /></p>
+        <p className="mt-1 text-sm text-muted-foreground truncate"><AuthorLink author={entry.author} /></p>
         <p title={track.name} className="mt-1 text-xs text-muted-foreground truncate">{track.name}</p>
       </div>
       <div className="mt-auto">

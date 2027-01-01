@@ -30,19 +30,19 @@ const UpgradePrompt: FC<UpgradePromptProps> = ({ feature, variant = 'card', mess
   }
 
   return (
-    <div className={cn('flex flex-col gap-3 rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 p-4 sm:flex-row sm:items-center sm:justify-between', className)}>
+    <div className={cn('raised flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between', className)}>
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">
-          <Crown size={16} aria-hidden />
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">
+          <Crown size={20} aria-hidden />
         </span>
         <div>
-          <p className="text-sm font-semibold">{copy.title}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">{message ?? copy.message}</p>
+          <p className="text-base font-semibold">{copy.title}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{message ?? copy.message}</p>
         </div>
       </div>
       <Link
         href={UPGRADE_URL}
-        className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand-fill px-4 text-sm font-semibold text-white transition hover:bg-brand-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex h-11 shrink-0 pointer-fine:h-10 items-center justify-center gap-2 rounded-md bg-brand-fill px-4 text-sm font-semibold text-white transition hover:bg-brand-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         See Bookmark Plus <ArrowRight size={14} aria-hidden />
       </Link>

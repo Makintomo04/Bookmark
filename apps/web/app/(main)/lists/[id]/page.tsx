@@ -55,7 +55,7 @@ const Page = async (props: PageProps) => {
   return (
     <div className="mt-8 sm:mt-12">
       <Container className="flex flex-col gap-10">
-        <header className="flex flex-col gap-5">
+        <header className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             {list.isPick && <PickBadge />}
             {list.chosenAt && !list.isPick && <ChoiceBadge />}
@@ -75,7 +75,7 @@ const Page = async (props: PageProps) => {
           </div>
 
           {(genres.length > 0 || list.tags.length > 0) && (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {genres.map((g) => (
                 <Link key={g!.slug} href={`/discover/genre/${g!.slug}`} className="h-7 inline-flex items-center px-3 rounded-full border border-neutral-300 dark:border-neutral-700 text-xs font-medium hover:bg-neutral-100 dark:hover:bg-neutral-900">{g!.label}</Link>
               ))}
