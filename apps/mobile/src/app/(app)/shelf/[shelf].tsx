@@ -45,7 +45,7 @@ interface Picker { title: string; value: string; options: Option[]; onPick: (val
 
 export default function ShelfScreen() {
   const params = useLocalSearchParams<Record<string, string>>();
-  const { colors, fonts } = useTheme();
+  const { colors, on, fonts } = useTheme();
   const { width } = useWindowDimensions();
   const { data: user } = useSWR<{ favColour: string | null }>("/api/user");
   // Someone else's shelf: only Finished and Want to read, the two their profile shows.
@@ -246,7 +246,7 @@ export default function ShelfScreen() {
     <ActivityIndicator color={colors.mutedForeground} />
   ) : total === 0 ? (
     <View style={{ gap: 8, alignItems: "flex-start" }}>
-      <Text variant="title">{narrowed ? "No matches" : everyShelf ? "Your shelves are empty" : "Nothing on this shelf"}</Text>
+      <Text variant="lead">{narrowed ? "No matches" : everyShelf ? "Your shelves are empty" : "Nothing on this shelf"}</Text>
       <Text variant="muted">{narrowed ? `Nothing on ${reader ? "this" : "your"} shelf matches that. Try fewer words, or clear the filters.` : reader ? "Nothing they've shared here yet." : "Books you add will show up here."}</Text>
       {narrowed && <Button title="Clear search and filters" variant="outline" onPress={clear} />}
     </View>
@@ -279,17 +279,17 @@ export default function ShelfScreen() {
       {picker && (
         <Sheet title={picker.title} onClose={() => setPicker(null)}>
           {picker.options.map((o) => {
-            const on = o.value === picker.value;
+            const chosen = o.value === picker.value;
             return (
               <Pressable
                 key={o.value}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
+                accessibilityState={{ checked: chosen }}
                 onPress={() => { picker.onPick(o.value); setPicker(null); }}
-                style={({ pressed }) => [styles.option, { borderBottomColor: colors.border, backgroundColor: pressed ? colors.muted : "transparent" }]}
+                style={({ pressed }) => [styles.option, { borderBottomColor: on.float.border, backgroundColor: pressed ? on.float.muted : "transparent" }]}
               >
-                <Text style={{ flex: 1, fontFamily: on ? fonts.sansSemibold : fonts.sans }}>{o.label}</Text>
-                {on && <Check size={18} color={colors.foreground} />}
+                <Text style={{ flex: 1, fontFamily: chosen ? fonts.sansSemibold : fonts.sans }}>{o.label}</Text>
+                {chosen && <Check size={18} color={colors.foreground} />}
               </Pressable>
             );
           })}

@@ -183,9 +183,9 @@ const TierCarousel: FC<{ achievements: AchievementItem[]; reader?: { username: s
 
   return (
     <section id="tier" aria-labelledby="tier-heading"
-      className="scroll-mt-24 overflow-hidden rounded-2xl border border-neutral-200 pb-7 has-[[role=group]:focus-visible]:ring-2 has-[[role=group]:focus-visible]:ring-ring has-[[role=group]:focus-visible]:ring-offset-2 dark:border-neutral-800"
+      className="raised scroll-mt-24 overflow-hidden pb-8 has-[[role=group]:focus-visible]:ring-2 has-[[role=group]:focus-visible]:ring-ring has-[[role=group]:focus-visible]:ring-offset-2"
       style={{
-        background: `radial-gradient(60% 70% at 50% 38%, color-mix(in srgb, ${shown.colour} 16%, transparent), transparent 70%)`,
+        background: `radial-gradient(60% 70% at 50% 38%, color-mix(in srgb, ${shown.colour} 16%, transparent), transparent 70%), hsl(var(--card))`,
         "--ink-light": shown.shade, "--ink-dark": shown.colour,
       } as CSSProperties}>
       <div ref={stageRef} className="relative" style={{ height: geo?.height ?? 290 }}>

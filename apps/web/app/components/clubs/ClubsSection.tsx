@@ -17,7 +17,7 @@ const ClubCard: FC<{ club: ClubSummary }> = ({ club }) => {
   return (
     <Link
       href={`/clubs/${club.id}`}
-      className="flex gap-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="raised-link flex gap-4 p-4"
     >
       {book && !club.archived ? (
         <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverImage ?? "", cardColour: book.cardColour }} variant="thumb" sizes="48px" className="w-12 shrink-0 self-start shadow-sm" />
@@ -48,10 +48,10 @@ const ClubsSection: FC = () => {
   const refuse = () => (hosting?.upgrade ? askToUpgrade("canHostUnlimited") : notify.info(hosting?.message ?? "You can't start another club right now."))
 
   return (
-    <section aria-labelledby="clubs-heading" aria-busy={!clubs} className="flex flex-col gap-3">
+    <section aria-labelledby="clubs-heading" aria-busy={!clubs} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="clubs-heading" className="text-lg font-semibold">Clubs</h2>
+          <h2 id="clubs-heading" className="section-title">Clubs</h2>
           {clubs?.length === 0 && (
             <p className="mt-1 max-w-xl text-sm text-muted-foreground">
               A club reads one book after another with the same people. Members join once with one link and are added to every new book.

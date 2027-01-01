@@ -227,7 +227,7 @@ const UpNext: FC<{ bare?: boolean; row?: boolean; after?: { title: string; autho
   const scroller = useScrollRow<HTMLUListElement>()
   const { picks, similar, loading } = useUpNextPicks(after)
   // Held until the first ones are known: a book added in front of a row you can swipe leaves it scrolled past it.
-  const heading = !bare && <h2 id="up-next" className="mb-4 text-lg font-semibold lg:mb-3">Up next</h2>
+  const heading = !bare && <h2 id="up-next" className="section-title mb-4">Up next</h2>
   if (loading && !row) return <div aria-busy="true">{heading}<UpNextSkeleton /></div>
   if (picks.length === 0 && similar.length === 0) return null
   return (

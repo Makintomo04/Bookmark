@@ -92,7 +92,7 @@ const GoalSkeleton: FC<{ variant: NonNullable<ReadingGoalWidgetProps['variant']>
     )
   }
   return (
-    <div aria-hidden className="mt-4 flex items-center gap-x-3 rounded-xl border border-neutral-200 dark:border-neutral-800 py-2 pl-2.5 pr-1.5">
+    <div aria-hidden className="raised mt-4 flex items-center gap-x-3 py-2 pl-2.5 pr-1.5">
       <Skeleton className="size-9 shrink-0 rounded-full" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Skeleton className="h-4 w-2/5" />
@@ -276,7 +276,7 @@ const ReadingGoalWidget: FC<ReadingGoalWidgetProps> = ({ variant = 'strip' }) =>
   // One slim strip: the ring, the year in words, and this month (and pages, on Plus) as small bars on the
   // right. On a phone the month drops into the second line instead.
   return (
-    <section aria-label={`${year} reading goal`} className="mt-4 flex items-center gap-x-3 rounded-xl border border-neutral-200 dark:border-neutral-800 py-2 pl-2.5 pr-1.5">
+    <section aria-label={`${year} reading goal`} className="raised mt-4 flex items-center gap-x-3 py-2 pl-2.5 pr-1.5">
       {ring(36)}
       <div className="min-w-0 flex-1 leading-tight">{yearLine}</div>
       <div className="hidden sm:flex shrink-0 flex-col gap-3 w-52">

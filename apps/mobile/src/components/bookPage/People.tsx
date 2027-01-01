@@ -10,7 +10,7 @@ import { Avatar } from "@/components/profile/Avatar";
 import { StaffSeal } from "@/components/profile/StaffSeal";
 import { ReviewText } from "@/components/social/ReviewText";
 import { Button } from "@/components/ui/Button";
-import { cardStyle } from "@/components/ui/Section";
+import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import type { BookCircle } from "@/lib/bookPage";
 import { circleNames } from "@/lib/bookPageCopy";
@@ -32,7 +32,7 @@ export function Circles({ circles, me }: { circles: BookCircle[]; me: string | u
 }
 
 function CircleCard({ circle, me }: { circle: BookCircle; me: string | undefined }) {
-  const { colors, radii, fonts } = useTheme();
+  const { colors, on, fonts } = useTheme();
   const others = circle.members.filter((m) => m.userId !== me);
   const you = circle.members.filter((m) => m.userId === me);
   // The reader last, so their own face is on top where two share a place.
@@ -43,18 +43,18 @@ function CircleCard({ circle, me }: { circle: BookCircle; me: string | undefined
   const waiting = circle.lengthNeeded ? "Say how long your copy is to open comments" : next ? `${next.count} ${next.count === 1 ? "comment unlocks" : "comments unlock"} at ${formatPercent(next.position)}` : null;
   const places = [...you, ...others].map((m) => `${m.userId === me ? "you" : readerName(m) || "a reader"} at ${formatPercent(m.progress)}`).join(", ");
   return (
-    <Pressable
+    <Card
       accessibilityRole="link"
       accessibilityLabel={`Reading circle: ${names}. ${places}.${waiting ? ` ${waiting}.` : ""}`}
       onPress={() => router.push(`/circles/${circle.id}`)}
-      style={({ pressed }) => [styles.card, cardStyle(colors, radii.lg, pressed, colors.muted)]}
+      style={styles.card}
     >
       <View style={styles.names}>
         <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.sansSemibold, fontSize: 15 }}>{circle.club ? circle.club.name : names}</Text>
         <ChevronRight size={18} color={colors.mutedForeground} />
       </View>
       <View style={styles.trackRow}>
-        <View style={[styles.line, { backgroundColor: colors.muted }]} />
+        <View style={[styles.line, { backgroundColor: on.card.muted }]} />
         {/* As wide as the line less one face, so 0% and 100% both sit inside the card. */}
         <View style={styles.places}>
           {faces.map((m) => (
@@ -70,7 +70,7 @@ function CircleCard({ circle, me }: { circle: BookCircle; me: string | undefined
           <Text variant="muted">{waiting}</Text>
         </View>
       )}
-    </Pressable>
+    </Card>
   );
 }
 
@@ -119,7 +119,7 @@ function FriendRow({ friend }: { friend: FriendOnBook }) {
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 16, gap: 16 },
+  card: { gap: 16 },
   names: { flexDirection: "row", alignItems: "center", gap: 8 },
   trackRow: { height: FACE, justifyContent: "center" },
   line: { height: 4, borderRadius: 2 },

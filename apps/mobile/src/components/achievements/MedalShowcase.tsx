@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import { topMedals } from "@bookmark/shared/medals";
 import { Medal } from "@/components/achievements/Medal";
+import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { useTheme } from "@/lib/theme";
 
@@ -27,11 +28,11 @@ export function MedalShowcase({ earned, onPress }: { earned: { key: string }[]; 
       </View>
       <View style={styles.row}>
         {medals.map((m) => (
-          <View key={m.key} style={[styles.card, { borderColor: colors.border }]}>
+          <Card key={m.key} style={styles.card}>
             <Medal achievementKey={m.key} earned size={40} />
-            <Text variant="label" numberOfLines={1} style={{ textAlign: "center" }}>{m.title}</Text>
+            <Text variant="label" numberOfLines={2} style={{ textAlign: "center" }}>{m.title}</Text>
             <Text variant="small" numberOfLines={1} style={{ textAlign: "center" }}>{m.achievement}</Text>
-          </View>
+          </Card>
         ))}
       </View>
     </Pressable>
@@ -42,5 +43,5 @@ const styles = StyleSheet.create({
   heading: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   seeAll: { flexDirection: "row", alignItems: "center", gap: 2 },
   row: { flexDirection: "row", gap: 8 },
-  card: { flex: 1, alignItems: "center", gap: 4, borderWidth: 1, borderRadius: 12, padding: 10 },
+  card: { flex: 1, alignItems: "center", gap: 4, paddingHorizontal: 4 },
 });

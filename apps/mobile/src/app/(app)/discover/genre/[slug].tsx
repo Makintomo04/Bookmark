@@ -27,14 +27,14 @@ export default function Genre() {
       </View>
       {isLoading && <ActivityIndicator color={colors.mutedForeground} />}
       {data && data.lists.length > 0 && (
-        <View style={{ gap: 10 }}>
-          <Text variant="title">Lists</Text>
+        <View style={{ gap: 12 }}>
+          <Text variant="section">Lists</Text>
           <FlatList horizontal data={data.lists} keyExtractor={(l) => l.id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }} renderItem={({ item }) => <ListCard list={item} />} />
         </View>
       )}
       {data && data.books.length > 0 && (
-        <View style={{ gap: 10 }}>
-          <Text variant="title">Trending</Text>
+        <View style={{ gap: 12 }}>
+          <Text variant="section">Trending</Text>
           <View style={styles.grid}>
             {data.books.map((book, i) => (
               <Pressable key={`${book.workKey ?? book.title}-${i}`} accessibilityRole="button" accessibilityLabel={`${book.title} by ${book.author}. ${tileAction(book, onShelf(i))}`} onPress={() => openBook(book, onShelf(i))} style={styles.book}>

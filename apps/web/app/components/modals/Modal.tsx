@@ -201,11 +201,11 @@ const Modal: FC<ModalProps> = ({isOpen = false,onClose,title,subtitle,body,foote
         aria-labelledby={view.title ? titleId : undefined}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        // surface-1 with shadow-float and radius-lg, as the design system has for floating layers. On a phone it
+        // On a phone it
         // rises from the bottom edge at its own height (L: the full height, with the page peeking above); the
         // bottom padding clears the home bar.
         className={cn(
-          "relative flex w-full flex-col overflow-hidden rounded-t-2xl bg-popover text-popover-foreground shadow-float outline-none sm:max-w-full sm:rounded-2xl",
+          "floating relative flex w-full flex-col overflow-hidden rounded-t-2xl outline-none sm:max-w-full sm:rounded-2xl",
           "pb-[env(safe-area-inset-bottom)] sm:h-auto sm:max-h-[85dvh] sm:pb-0",
           size === "l" ? "h-[calc(100dvh-1rem)]" : "max-h-[85dvh]",
           WIDTH[size],
@@ -220,7 +220,7 @@ const Modal: FC<ModalProps> = ({isOpen = false,onClose,title,subtitle,body,foote
             <div {...dragHandlers} aria-hidden className="absolute inset-x-0 top-0 z-10 flex h-6 touch-none justify-center pt-2 sm:hidden">
               <span className="h-1 w-9 rounded-full bg-white/60" />
             </div>
-            <button type="button" aria-label="Close" className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-popover/80 text-foreground transition hover:bg-popover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={handleClose}>
+            <button type="button" aria-label="Close" className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-float/80 text-foreground transition hover:bg-float focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={handleClose}>
               <X size={20} aria-hidden />
             </button>
           </>
@@ -232,8 +232,8 @@ const Modal: FC<ModalProps> = ({isOpen = false,onClose,title,subtitle,body,foote
             </div>
             <div className="flex items-center gap-2 pl-6 pr-3.5 pt-2 sm:pt-4">
               <div className="min-w-0 flex-1">
-                <h2 id={titleId} className="text-lg font-semibold leading-[26px] text-balance">{view.title}</h2>
-                {view.subtitle && <p className="truncate text-[13px] leading-5 text-muted-foreground">{view.subtitle}</p>}
+                <h2 id={titleId} className="lead">{view.title}</h2>
+                {view.subtitle && <p className="truncate text-sm text-muted-foreground">{view.subtitle}</p>}
               </div>
               {view.headerAction}
               <button type="button" aria-label="Close" className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={handleClose}>

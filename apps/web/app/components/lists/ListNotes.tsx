@@ -25,7 +25,7 @@ const ListNotes: FC<{ notes: ListNote[] }> = ({ notes }) => {
 
   return (
     <section aria-labelledby="list-notes-heading" className="flex flex-col gap-4">
-      <h2 id="list-notes-heading" className="text-lg font-semibold">Why they made the list</h2>
+      <h2 id="list-notes-heading" className="section-title">Why they made the list</h2>
       <ol className="grid lg:grid-cols-2 gap-x-10 border-t border-neutral-200 dark:border-neutral-800">
         {notes.map(({ rank, book, reason, borrowed }) => (
           <li key={rank} className="flex gap-4 py-5 border-b border-neutral-200 dark:border-neutral-800">

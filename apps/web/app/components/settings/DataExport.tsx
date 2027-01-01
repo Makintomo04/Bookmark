@@ -46,10 +46,10 @@ const DataExport: FC<{ disabled?: boolean }> = ({ disabled }) => {
   )
 
   return (
-    <div className="rounded-lg border p-4 flex flex-col gap-3">
+    <div className="raised p-4 flex flex-col gap-3">
       <div>
         <p className="text-sm font-medium">Your data</p>
-        <p className="text-xs text-muted-foreground">Your data is yours: take it anywhere, anytime.</p>
+        <p className="text-sm text-muted-foreground">Your data is yours: take it anywhere, anytime.</p>
       </div>
       <div className="flex flex-wrap gap-2">
         {button("json", "Download my data (JSON)")}
@@ -58,7 +58,7 @@ const DataExport: FC<{ disabled?: boolean }> = ({ disabled }) => {
           <Link href="/import"><FileUp size={15} aria-hidden />Import from Goodreads or StoryGraph</Link>
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">The CSV uses Goodreads&apos; columns, so apps that import from Goodreads can read it.</p>
+      <p className="text-sm text-muted-foreground">The CSV uses Goodreads&apos; columns, so apps that import from Goodreads can read it.</p>
     </div>
   )
 }

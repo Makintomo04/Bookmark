@@ -86,7 +86,7 @@ const Page = async (props: PageProps) => {
           )}
 
           {/* The curator is the way from a list to a person worth following. */}
-          <div className="flex items-center justify-between gap-4 rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 sm:max-w-md">
+          <div className="raised flex items-center justify-between gap-4 p-3 sm:max-w-md">
             <Link href={`/u/${owner.username}`} className="flex items-center gap-3 min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="relative size-10 shrink-0 overflow-hidden rounded-[14px]" style={{ background: owner.favColour || "#D92D2D", ...tierRingStyle(booksReadOf(owner)) }}>
                 {owner.image

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { readerName } from "@bookmark/shared/profile";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import useSWR from "swr";
 import { Plus } from "lucide-react-native";
@@ -9,9 +9,10 @@ import { BookCover } from "@/components/books/BookCover";
 import { Avatar } from "@/components/profile/Avatar";
 import { AppBar } from "@/components/ui/AppBar";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
-import { Divider, SectionHeading, cardStyle } from "@/components/ui/Section";
+import { Divider, SectionHeading } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { ApiError, api } from "@/lib/api";
 import { refreshAfterBookChange } from "@/lib/books";
@@ -80,21 +81,21 @@ function Section({ title, circles }: { title: string; circles: CircleSummary[] }
 }
 
 function CircleRow({ circle }: { circle: CircleSummary }) {
-  const { colors, radii } = useTheme();
+  const { colors, on } = useTheme();
   const others = circle.members.length - 1;
   const percent = Math.max(0, Math.min(100, Math.round(circle.myProgress ?? 0)));
   return (
-    <Pressable
+    <Card
       accessibilityRole="button"
       accessibilityLabel={`${circle.title}, you're at ${formatPercent(circle.myProgress)}`}
       onPress={() => router.push(`/circles/${circle.id}`)}
-      style={({ pressed }) => [styles.row, cardStyle(colors, radii.lg, pressed, colors.muted)]}
+      style={styles.row}
     >
       <BookCover book={{ title: circle.title, author: circle.author, coverImage: circle.coverImage, cardColour: circle.cardColour }} width={56} />
       <View style={{ flex: 1, gap: 4 }}>
-        <Text variant="title" numberOfLines={2} style={{ fontSize: 16, lineHeight: 22 }}>{circle.title}</Text>
+        <Text strong numberOfLines={2}>{circle.title}</Text>
         <Text variant="muted" numberOfLines={1}>{circle.club ? circle.club.name : circle.isHost ? "You host" : "Reading along"} · {others > 0 ? `with ${others} ${others === 1 ? "other" : "others"}` : "just you so far"}</Text>
-        <View style={[styles.track, { backgroundColor: colors.muted }]}>
+        <View style={[styles.track, { backgroundColor: on.card.muted }]}>
           <View style={[styles.fill, { width: `${percent}%`, backgroundColor: colors.brand }]} />
         </View>
         <View style={styles.foot}>
@@ -108,12 +109,12 @@ function CircleRow({ circle }: { circle: CircleSummary }) {
           <Text variant="small">You{"’"}re at {formatPercent(circle.myProgress)}</Text>
         </View>
       </View>
-    </Pressable>
+    </Card>
   );
 }
 
 function InviteRow({ invite, onChange }: { invite: CircleInvite; onChange: () => void }) {
-  const { colors, radii } = useTheme();
+  const { colors } = useTheme();
   const [busy, setBusy] = useState<"join" | "decline" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -140,11 +141,11 @@ function InviteRow({ invite, onChange }: { invite: CircleInvite; onChange: () =>
   };
 
   return (
-    <View style={[styles.row, cardStyle(colors, radii.lg), { alignItems: "stretch", flexDirection: "column" }]}>
+    <Card style={[styles.row, { alignItems: "stretch", flexDirection: "column" }]}>
       <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
         <BookCover book={{ title: invite.buddyRead.title, author: invite.buddyRead.author, coverImage: invite.buddyRead.coverImage, cardColour: invite.buddyRead.cardColour }} width={44} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="title" numberOfLines={2} style={{ fontSize: 16, lineHeight: 22 }}>{invite.buddyRead.title}</Text>
+          <Text strong numberOfLines={2}>{invite.buddyRead.title}</Text>
           <Text variant="muted">{readerName(invite.inviter) || "A reader"}{invite.inviter.staffBadge ? <StaffSeal kind={invite.inviter.staffBadge} size={14} pressable={false} style={styles.seal} /> : null} asked you to read along</Text>
         </View>
       </View>
@@ -153,7 +154,7 @@ function InviteRow({ invite, onChange }: { invite: CircleInvite; onChange: () =>
         <View style={{ flex: 1 }}><Button title="Join" variant="inverse" loading={busy === "join"} disabled={!!busy} onPress={join} /></View>
         <View style={{ flex: 1 }}><Button title="Decline" variant="outline" loading={busy === "decline"} disabled={!!busy} onPress={decline} /></View>
       </View>
-    </View>
+    </Card>
   );
 }
 
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
   seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
   section: { gap: 12 },
   rule: { marginVertical: 8 },
-  row: { flexDirection: "row", gap: 14, padding: 12, alignItems: "center" },
+  row: { flexDirection: "row", gap: 16, alignItems: "center" },
   track: { height: 4, borderRadius: 2, overflow: "hidden", marginTop: 6 },
   fill: { height: 4, borderRadius: 2 },
   foot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },

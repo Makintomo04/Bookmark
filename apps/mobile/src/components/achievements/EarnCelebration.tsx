@@ -14,7 +14,7 @@ import { Text } from "@/components/ui/Text";
 import { useAuth } from "@/lib/auth";
 import { webUrl } from "@/lib/config";
 import { useEarnMoment } from "@/lib/earnMoment";
-import { useTheme } from "@/lib/theme";
+import { OnLayer, useTheme } from "@/lib/theme";
 import { MEDAL_INK, Medal, getMedalColour } from "./Medal";
 
 // The moment a save earns something (the web's EarnCelebration): the medal or a tier-up, with confetti,
@@ -29,7 +29,7 @@ export function EarnCelebration() {
 }
 
 function MedalMoment() {
-  const { colors } = useTheme();
+  const { colors, on, shadows } = useTheme();
   const { moment, clear } = useEarnMoment();
   const username = useAuth((s) => s.user?.username ?? null);
   const [sharing, setSharing] = useState(false);
@@ -55,63 +55,65 @@ function MedalMoment() {
     <Modal transparent animationType="fade" visible onRequestClose={clear}>
       <View style={styles.backdrop}>
         <Pressable accessibilityLabel="Close" style={StyleSheet.absoluteFill} onPress={clear} />
-        <View style={[styles.card, { backgroundColor: colors.background, borderColor: colors.border }]} accessibilityViewIsModal>
-          {/* A band of the medal's colour (or the new tier's metal), with the medal over its lower edge. */}
-          <View style={[styles.band, { backgroundColor: tier ? tier.colour : getMedalColour(lead.achievementKey) }]}>
-            <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10">
-              <Defs>
-                {tier && (
-                  <LinearGradient id="tier-up" x1="0" y1="0" x2="1" y2="1">
-                    <Stop offset="0" stopColor={tier.light} />
-                    <Stop offset="0.45" stopColor={tier.colour} />
-                    <Stop offset="1" stopColor={tier.shade} />
-                  </LinearGradient>
-                )}
-                <RadialGradient id="band-light" cx="5" cy="0" rx="6" ry="9" gradientUnits="userSpaceOnUse">
-                  <Stop offset="0" stopColor="#ffffff" stopOpacity={0.22} />
-                  <Stop offset="0.6" stopColor="#ffffff" stopOpacity={0} />
-                </RadialGradient>
-              </Defs>
-              {tier && <Rect width="10" height="10" fill="url(#tier-up)" />}
-              <Rect width="10" height="10" fill="url(#band-light)" />
-            </Svg>
-            <Text variant="small" style={{ color: ink, letterSpacing: 1.5, fontWeight: "600" }}>{heading.toUpperCase()}</Text>
-          </View>
-          <View style={[styles.medalRing, { backgroundColor: colors.background }]}>
-            <Medal achievementKey={lead.achievementKey} earned size={96} />
-          </View>
-          <View style={styles.content}>
-            <Text variant="display" style={{ textAlign: "center" }}>{tier ? `${tier.label} reader` : lead.title}</Text>
-            <Text variant="muted" style={{ textAlign: "center" }}>
-              {tier ? `Your avatar now wears a ${tier.label} frame, and you earned ${lead.title}.` : `${lead.achievementTitle}: ${lead.description.charAt(0).toLowerCase()}${lead.description.slice(1)}.`}
-            </Text>
-            {others.length > 0 && (
-              <View style={styles.others}>
-                {others.map((m) => (
-                  <View key={m.key} style={[styles.otherPill, { borderColor: colors.border }]}>
-                    <Medal achievementKey={m.achievementKey} earned size={24} />
-                    <Text variant="small" style={{ color: colors.foreground }}>{m.title}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
-            {line && (
-              <View style={[styles.line, { backgroundColor: colors.muted }]}>
-                <Text variant="small" style={{ color: colors.foreground, textAlign: "center" }}>{line}</Text>
-              </View>
-            )}
-            {username && (
-              <Text variant="small" style={{ textAlign: "center" }}>
-                {others.length > 0 ? "They now show" : "It now shows"} on{" "}
-                <Text variant="small" accessibilityRole="link" onPress={openProfile} style={{ color: colors.foreground, fontWeight: "600", textDecorationLine: "underline" }}>your profile</Text>.
-              </Text>
-            )}
-            <View style={{ alignSelf: "stretch", gap: 8, marginTop: 4 }}>
-              <Button title="Lovely" onPress={clear} />
-              {medalUrl && <Button title="Save or share" variant="outline" icon={<Share2 size={16} color={colors.foreground} />} onPress={() => setSharing(true)} />}
-              <Button title="See all medals" variant="outline" onPress={() => { clear(); router.push("/achievements" as never); }} />
+        <View style={[styles.card, { backgroundColor: on.float.float, boxShadow: shadows.float }]} accessibilityViewIsModal>
+          <OnLayer value="float">
+            {/* A band of the medal's colour (or the new tier's metal), with the medal over its lower edge. */}
+            <View style={[styles.band, { backgroundColor: tier ? tier.colour : getMedalColour(lead.achievementKey) }]}>
+              <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10">
+                <Defs>
+                  {tier && (
+                    <LinearGradient id="tier-up" x1="0" y1="0" x2="1" y2="1">
+                      <Stop offset="0" stopColor={tier.light} />
+                      <Stop offset="0.45" stopColor={tier.colour} />
+                      <Stop offset="1" stopColor={tier.shade} />
+                    </LinearGradient>
+                  )}
+                  <RadialGradient id="band-light" cx="5" cy="0" rx="6" ry="9" gradientUnits="userSpaceOnUse">
+                    <Stop offset="0" stopColor="#ffffff" stopOpacity={0.22} />
+                    <Stop offset="0.6" stopColor="#ffffff" stopOpacity={0} />
+                  </RadialGradient>
+                </Defs>
+                {tier && <Rect width="10" height="10" fill="url(#tier-up)" />}
+                <Rect width="10" height="10" fill="url(#band-light)" />
+              </Svg>
+              <Text variant="small" style={{ color: ink, letterSpacing: 1.5, fontWeight: "600" }}>{heading.toUpperCase()}</Text>
             </View>
-          </View>
+            <View style={[styles.medalRing, { backgroundColor: on.float.float }]}>
+              <Medal achievementKey={lead.achievementKey} earned size={96} />
+            </View>
+            <View style={styles.content}>
+              <Text variant="display" style={{ textAlign: "center" }}>{tier ? `${tier.label} reader` : lead.title}</Text>
+              <Text variant="muted" style={{ textAlign: "center" }}>
+                {tier ? `Your avatar now wears a ${tier.label} frame, and you earned ${lead.title}.` : `${lead.achievementTitle}: ${lead.description.charAt(0).toLowerCase()}${lead.description.slice(1)}.`}
+              </Text>
+              {others.length > 0 && (
+                <View style={styles.others}>
+                  {others.map((m) => (
+                    <View key={m.key} style={[styles.otherPill, { borderColor: on.float.border }]}>
+                      <Medal achievementKey={m.achievementKey} earned size={24} />
+                      <Text variant="small" style={{ color: colors.foreground }}>{m.title}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+              {line && (
+                <View style={[styles.line, { backgroundColor: on.float.muted }]}>
+                  <Text variant="small" style={{ color: colors.foreground, textAlign: "center" }}>{line}</Text>
+                </View>
+              )}
+              {username && (
+                <Text variant="small" style={{ textAlign: "center" }}>
+                  {others.length > 0 ? "They now show" : "It now shows"} on{" "}
+                  <Text variant="small" accessibilityRole="link" onPress={openProfile} style={{ color: colors.foreground, fontWeight: "600", textDecorationLine: "underline" }}>your profile</Text>.
+                </Text>
+              )}
+              <View style={{ alignSelf: "stretch", gap: 8, marginTop: 4 }}>
+                <Button title="Lovely" onPress={clear} />
+                {medalUrl && <Button title="Save or share" variant="outline" icon={<Share2 size={16} color={colors.foreground} />} onPress={() => setSharing(true)} />}
+                <Button title="See all medals" variant="outline" onPress={() => { clear(); router.push("/achievements" as never); }} />
+              </View>
+            </View>
+          </OnLayer>
         </View>
         <Confetti colours={Array.from(new Set(moment.medals.map((m) => getMedalColour(m.achievementKey))))} />
       </View>
@@ -213,7 +215,7 @@ function FinishBanner() {
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center", padding: 24 },
-  card: { width: "100%", maxWidth: 380, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", alignItems: "center" },
+  card: { width: "100%", maxWidth: 380, borderRadius: 24, overflow: "hidden", alignItems: "center" },
   band: { alignSelf: "stretch", height: 112, alignItems: "center", paddingTop: 20, overflow: "hidden" },
   medalRing: { marginTop: -54, padding: 6, borderRadius: 999 },
   content: { alignSelf: "stretch", alignItems: "center", gap: 12, paddingHorizontal: 24, paddingTop: 8, paddingBottom: 24 },

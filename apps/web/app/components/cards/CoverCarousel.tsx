@@ -60,7 +60,7 @@ const CoverCarousel: FC<{
     : more.left ? "[mask-image:linear-gradient(to_right,transparent,black_48px)]"
     : ""
 
-  const arrow = "absolute z-10 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 shadow-md transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-neutral-800 [@media(hover:hover)]:flex"
+  const arrow = "absolute z-10 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-card-up shadow-up transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-neutral-800 [@media(hover:hover)]:flex"
 
   return (
     <div className="relative">

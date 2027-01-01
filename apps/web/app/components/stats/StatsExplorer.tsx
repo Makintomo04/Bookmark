@@ -116,7 +116,7 @@ function delta(now: number | null, then: number | null, kind: 'count' | 'percent
 }
 
 const Tile: FC<{ label: string; value: string; then?: string | null; change?: string | null }> = ({ label, value, then, change }) => (
-  <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4">
+  <div className="raised p-4">
     <p className="text-sm text-muted-foreground">{label}</p>
     <p className="mt-2 text-3xl font-semibold tabular-nums">{value}</p>
     {then !== undefined && <p className="mt-1 text-xs text-muted-foreground tabular-nums">{then ?? '–'} before{change ? ` · ${change}` : ''}</p>}
@@ -271,7 +271,7 @@ const StatsExplorer: FC<StatsExplorerProps> = ({ initial, today, timeZone, initi
         </section>
       )}
 
-      <section aria-label="What to look at" className="rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 sm:p-6 space-y-5">
+      <section aria-label="What to look at" className="raised p-4 sm:p-6 space-y-5">
         <Group label="Dates">
           {RANGE_PRESETS.map((p: RangePreset) => (
             <Chip key={p} pressed={p === activePreset} onClick={() => setRange(presetRange(p, today))}>{RANGE_PRESET_LABEL[p]}</Chip>
@@ -353,7 +353,7 @@ const StatsExplorer: FC<StatsExplorerProps> = ({ initial, today, timeZone, initi
 
       <div aria-live="polite" aria-busy={loading} className={cn('space-y-6 transition-opacity', loading && 'opacity-60')}>
         <div>
-          <h2 className="text-xl font-semibold">{period.label}</h2>
+          <h2 className="section-title">{period.label}</h2>
           {compare && <p className="text-sm text-muted-foreground">Against {compare.label}</p>}
         </div>
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -368,9 +368,9 @@ const StatsExplorer: FC<StatsExplorerProps> = ({ initial, today, timeZone, initi
         </div>
 
         {CHART_ORDER.map((chart) => (
-          <section key={chart} aria-labelledby={`chart-${chart}`} className="rounded-2xl border border-neutral-200 dark:border-neutral-800 p-5 sm:p-6">
+          <section key={chart} aria-labelledby={`chart-${chart}`} className="raised p-4 sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-              <h2 id={`chart-${chart}`} className="text-lg font-semibold">{EXPLORER_CHART_LABEL[chart]}</h2>
+              <h2 id={`chart-${chart}`} className="lead">{EXPLORER_CHART_LABEL[chart]}</h2>
               <a href={csvHref(chart)} download className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
                 <Download size={14} aria-hidden /> CSV<span className="sr-only"> of {EXPLORER_CHART_LABEL[chart].toLowerCase()}</span>
               </a>
@@ -413,8 +413,8 @@ const RangeCard: FC<{ range: DateRange; label: string; books: number }> = ({ ran
   const { width, height } = CARD_SIZES[size]
 
   return (
-    <section aria-labelledby="range-card" className="rounded-2xl border border-neutral-200 dark:border-neutral-800 p-5 sm:p-6">
-      <h2 id="range-card" className="text-lg font-semibold">A Wrap card for these dates</h2>
+    <section aria-labelledby="range-card" className="raised p-4 sm:p-6">
+      <h2 id="range-card" className="lead">A Wrap card for these dates</h2>
       <p className="text-sm text-muted-foreground">Every cover you finished in {label}, or your numbers. Private books are left out, and so are the filters.</p>
       <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,260px)]">
         <div className="flex min-w-0 flex-col gap-4">
@@ -430,7 +430,7 @@ const RangeCard: FC<{ range: DateRange; label: string; books: number }> = ({ ran
             </a>
           </div>
         </div>
-        <div className="relative mx-auto w-full max-w-[260px] overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900" style={{ aspectRatio: `${width} / ${height}` }}>
+        <div className="relative mx-auto w-full max-w-[260px] overflow-hidden rounded-2xl bg-muted shadow-card" style={{ aspectRatio: `${width} / ${height}` }}>
           {books && !failed ? (
             // eslint-disable-next-line @next/next/no-img-element -- drawn by /api/wrap/card for the reader
             <img key={path} src={path} alt={`Your ${CARD_KIND_LABEL[kind].toLowerCase()} card for ${label}`} onError={() => setFailed(true)} className="absolute inset-0 size-full object-contain" />

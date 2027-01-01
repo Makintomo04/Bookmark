@@ -29,7 +29,7 @@ const TabBar: FC = () => {
   const profile = user.username ? `/u/${encodeURIComponent(user.username)}` : "/"
 
   return (
-    <nav aria-label="Main" data-tab-bar className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Main" data-tab-bar className="fixed inset-x-0 bottom-0 z-30 bg-card shadow-[0_-1px_0_hsl(var(--border)),0_-8px_24px_-8px_rgb(5_8_12/0.3)] pb-[env(safe-area-inset-bottom)] md:hidden">
       <ul className="grid grid-cols-5">
         {TABS.map(({ key, label, icon: Icon, href: base }) => {
           const href = key === "library" ? profile : base

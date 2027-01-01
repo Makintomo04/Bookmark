@@ -1,13 +1,13 @@
 import type { CSSProperties } from "react"
 import { contrast, luminance, shade, toHex } from "@/lib/colour"
 
-// The reader's favourite colour as an accent, nudged until it is legible on the page in both themes:
+// The reader's favourite colour as an accent, nudged until it is legible on the page and on a card in both themes:
 // 3:1 against the surface for chart marks (WCAG non-text contrast), 4.5:1 for accent text.
 
 const BRAND = "#D92D2D"
-// --background in globals.css: white, and hsl(214 25.9% 10.6%) in dark mode.
-const LIGHT_SURFACE = "#ffffff"
-const DARK_SURFACE = "#141a22"
+// The harder of the two to be seen on, from globals.css: --background in light, --card in dark.
+const LIGHT_SURFACE = "#f5f5f5"
+const DARK_SURFACE = "#1f2835"
 
 // Darkens (on a light surface) or lightens (on a dark one) in small steps until it reaches `ratio`.
 function legibleOn(colour: string, surface: string, ratio: number) {

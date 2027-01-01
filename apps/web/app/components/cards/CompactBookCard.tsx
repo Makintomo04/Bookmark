@@ -86,9 +86,9 @@ const CompactBookCard: FC<CompactBookCardProps> = ({ book, selected = null, acce
       aria-label={`${title} by ${author}. Update progress`}
       onClick={handleOpenBookModal}
       onKeyDown={handleKeyDown}
-      style={selected ? { borderColor: accentColour || undefined, boxShadow: `0 0 0 1px ${accentColour || 'hsl(var(--foreground))'}` } : undefined}
-      className={cn("cursor-pointer flex gap-3 items-center p-3 rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800/50 transition relative outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        selected && "border-foreground bg-neutral-100 dark:bg-neutral-800/50")}
+      style={selected ? { boxShadow: `0 0 0 2px ${accentColour || 'hsl(var(--foreground))'}` } : undefined}
+      className={cn("raised-link cursor-pointer flex gap-3 items-center p-3 relative",
+        selected && "bg-card-up")}
     >
       <BookCover book={book} variant="thumb" sizes="48px" className="w-10 flex-shrink-0 rounded" />
       <div className="min-w-0 flex-1">

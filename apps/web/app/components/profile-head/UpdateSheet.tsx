@@ -4,6 +4,7 @@ import axios from 'axios'
 import type { Book } from '@prisma/client'
 import { Check, Loader2, Minus, Plus, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Segmented } from '@/app/components/ui/segmented'
 import { notify, apiError } from '@/lib/notify'
 import {
   PERCENT_QUICK_ADDS, QUICK_ADDS, chapterAt, chapterPercent, entryOf, locationPercent, parseClock, parseLength, progressPercent, progressScale, toClock, type ProgressEntry,
@@ -26,7 +27,7 @@ const UNIT_LABEL: Record<Unit, string> = { pages: 'Pages', time: 'Time', percent
 const ENTRY_OF: Record<Unit, ProgressEntry> = { pages: 'PAGES', time: 'PAGES', percent: 'PERCENT', chapters: 'CHAPTERS', location: 'LOCATION' }
 
 // One corner radius (rounded-lg) for the tabs, fields and buttons in the sheet.
-const fieldClass = "h-11 w-full rounded-lg border border-neutral-300 dark:border-neutral-700 bg-background px-3 text-base tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+const fieldClass = "h-11 w-full rounded-lg border border-neutral-300 dark:border-neutral-700 bg-background px-3 text-base tabular-nums placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
 // The sheet's buttons: a full-width 44px target on a phone, the usual size from sm up, all rounded-lg.
 const sheetButton = "h-11 w-full rounded-lg sm:h-9 sm:w-auto"
@@ -187,28 +188,21 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
       <button type="button" aria-label="Close" onClick={onClose} className="fixed inset-0 z-40 cursor-default bg-black/40 sm:bg-black/50" />
       <div role="dialog" aria-modal="true" aria-label={`Update ${book.title}`}
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-2xl border border-neutral-200 dark:border-neutral-800 bg-background p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl",
+          "floating fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]",
           // From sm up it's a modal in the middle of the screen; below that, a sheet from the bottom.
-          "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:pb-5",
+          "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-6",
         )}>
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">{step === 'log' ? 'Update progress' : step === 'rate' ? 'Finished' : 'What’s next?'}</p>
             <p className="line-clamp-2 font-semibold leading-snug">{book.title}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 -mt-2 grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-900"><X size={18} aria-hidden /></button>
+          <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 -mt-2 grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"><X size={18} aria-hidden /></button>
         </div>
 
         {step === 'log' && (
           <form onSubmit={save}>
-            <div role="tablist" aria-label="Log in" className="mb-4 flex gap-1 rounded-lg bg-neutral-100 dark:bg-neutral-900 p-1">
-              {units.map((u) => (
-                <button key={u} type="button" role="tab" aria-selected={u === unit} onClick={() => setUnit(u)}
-                  className={cn("h-11 flex-1 rounded-md text-xs font-medium transition sm:h-9", u === unit ? "bg-background text-foreground shadow-sm dark:bg-neutral-700" : "text-muted-foreground hover:text-foreground")}>
-                  {UNIT_LABEL[u]}
-                </button>
-              ))}
-            </div>
+            <Segmented as="tab" fill size="sm" label="Log in" options={units.map((u) => ({ value: u, label: UNIT_LABEL[u] }))} value={unit} onChange={setUnit} className="mb-4" />
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => bump(-1)} aria-label={`One ${unit === 'percent' ? 'percent' : unit === 'time' ? 'minute' : unit === 'pages' ? 'page' : unit === 'chapters' ? 'chapter' : 'location'} back`} className={stepClass}><Minus size={16} aria-hidden /></button>
               {/* "Ch" and "Loc" sit inside the field, as part of what you're typing. */}

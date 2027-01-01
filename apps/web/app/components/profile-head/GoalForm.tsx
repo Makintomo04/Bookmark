@@ -58,7 +58,7 @@ const GoalForm: FC<GoalFormProps> = ({ year, goal, onSaved, onClose, className }
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className={cn("max-w-md rounded-xl border border-neutral-200 bg-background px-4 py-3 dark:border-neutral-800", className)}>
+    <form onSubmit={handleSubmit(onSubmit)} className={cn("raised max-w-md px-4 py-3", className)}>
       <label htmlFor="targetBooks" className="block text-sm font-medium">How many books do you want to read in {year}?</label>
       <div className="mt-2.5 flex flex-wrap items-start gap-2">
         <div className="w-20">

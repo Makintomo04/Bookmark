@@ -174,7 +174,7 @@ const Page = async () => {
               <UpcomingSection viewerId={viewer?.id ?? null} today={localClock(new Date(), zoneOf(viewer?.timeZone)).day} />
             </Suspense>
 
-            <AdSlot placement="discover" viewer={viewer} className="rounded-2xl border border-neutral-300 dark:border-neutral-700 p-5" />
+            <AdSlot placement="discover" viewer={viewer} className="raised p-4 sm:p-6" />
 
             {genreBooks ? (
               <Suspense fallback={allPicks}><PicksUnderGenres picks={genreBooks} all={allPicks} rest={besidesTable} /></Suspense>
@@ -198,7 +198,7 @@ const Page = async () => {
             {/* Staff only: findLists returns nothing for anyone else. */}
             {reported.length > 0 && (
               <section aria-labelledby="review-heading" className="rounded-2xl border border-danger/30 p-5">
-                <h2 id="review-heading" className="text-lg font-semibold">Reported lists</h2>
+                <h2 id="review-heading" className="lead">Reported lists</h2>
                 <p className="mt-1 text-sm text-muted-foreground">Lists with open reports, seen only by the Bookmark team. Deal with them in the <Link href="/staff/reports" className="font-medium text-foreground underline underline-offset-4">reports queue</Link>, so each report is closed and logged.</p>
                 <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
                   {reported.map((list) => <ListCard key={list.id} list={list} />)}

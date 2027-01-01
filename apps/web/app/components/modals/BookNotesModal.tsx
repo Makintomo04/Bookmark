@@ -99,7 +99,7 @@ const BookNotesModal: FC<BookNotesModalProps> = ({}) => {
           {isLoading && <p className='text-sm text-muted-foreground'>Loading...</p>}
           {!isLoading && notes?.length === 0 && <p className='text-sm text-muted-foreground'>No notes or quotes yet.</p>}
           {notes?.map((note: Note) => (
-            <div key={note.id} className="flex items-start justify-between gap-3 p-3 rounded-lg border border-neutral-700">
+            <div key={note.id} className="raised flex items-start justify-between gap-3 p-3">
               <div className="min-w-0">
                 {note.title && <p className='font-semibold text-sm'>{note.title}</p>}
                 <p className='text-sm whitespace-pre-wrap'>{note.title ? note.content : `"${note.content}"`}</p>

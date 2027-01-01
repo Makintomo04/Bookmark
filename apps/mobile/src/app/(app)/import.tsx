@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Platform, Pressable, Share, StyleSheet, Switch, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, Share, StyleSheet, View } from "react-native";
 import useSWR from "swr";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -8,6 +8,9 @@ import * as WebBrowser from "expo-web-browser";
 import { BookCheck, CalendarOff, Check, CopyX, ExternalLink, Feather, FileUp, HelpCircle, Search } from "lucide-react-native";
 import { Medal } from "@/components/achievements/Medal";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Segmented } from "@/components/ui/Segmented";
+import { Switch } from "@/components/ui/Switch";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
@@ -258,7 +261,7 @@ function UploadStep({ onPick, onList, draft, onDraft }: { onPick: () => Promise<
       <View style={{ gap: 10 }}>
         <Text variant="small" style={{ letterSpacing: 1, fontWeight: "600" }}>WHERE TO FIND YOUR EXPORT</Text>
         {HOW_TO.map((h) => (
-          <View key={h.source} style={[styles.box, { borderColor: colors.border }]}>
+          <Card key={h.source} style={styles.box}>
             <Text variant="label">{h.source}</Text>
             <Text variant="muted">{h.steps}</Text>
             {h.href && (
@@ -271,7 +274,7 @@ function UploadStep({ onPick, onList, draft, onDraft }: { onPick: () => Promise<
                 />
               </View>
             )}
-          </View>
+          </Card>
         ))}
       </View>
 
@@ -299,9 +302,9 @@ function PasteList({ text, setText, onSubmit, disabled }: { text: string; setTex
   };
 
   return (
-    <View style={[styles.box, { borderColor: colors.border, gap: 14 }]}>
+    <Card style={{ gap: 16 }}>
       <View style={{ gap: 4 }}>
-        <Text variant="title">Or paste a list</Text>
+        <Text variant="lead">Or paste a list</Text>
         <Text variant="muted">
           Keep your books in a notes app? Paste the list here, one book a line. Authors help but aren't needed, and headings like
           "Read" or "TBR" put the books under them on that shelf. We find each book with search, and any we can't find are left out.
@@ -317,14 +320,7 @@ function PasteList({ text, setText, onSubmit, disabled }: { text: string; setTex
         autoCapitalize="none"
         style={{ minHeight: 160, textAlignVertical: "top" }}
       />
-      <View style={{ gap: 8 }}>
-        <Text variant="label">Books without a shelf go to</Text>
-        <View style={{ flexDirection: "row", gap: 8 }}>
-          {([["NOT_STARTED", "Want to read"], ["COMPLETED", "Finished"]] as const).map(([value, label]) => (
-            <Button key={value} title={label} variant={defaultStatus === value ? "primary" : "outline"} onPress={() => setDefaultStatus(value)} accessibilityState={{ selected: defaultStatus === value }} />
-          ))}
-        </View>
-      </View>
+      <Segmented label="Books without a shelf go to" options={[{ value: "NOT_STARTED", label: "Want to read" }, { value: "COMPLETED", label: "Finished" }]} value={defaultStatus} onChange={setDefaultStatus} />
       {ai?.available && (
         <View style={styles.row}>
           <View style={{ flex: 1, gap: 2 }}>
@@ -343,7 +339,7 @@ function PasteList({ text, setText, onSubmit, disabled }: { text: string; setTex
         disabled={disabled || lines === 0}
         onPress={() => void submit()}
       />
-    </View>
+    </Card>
   );
 }
 
@@ -446,10 +442,10 @@ function PreviewStep({ job, onConfirm, onCancel, onChange }: { job: Job; onConfi
 
       <View style={styles.stats}>
         {SHELVES.map((s) => (
-          <View key={s.status} style={[styles.stat, { borderColor: colors.border }]}>
+          <Card key={s.status} style={styles.stat}>
             <Text style={{ fontSize: 22, fontWeight: "700" }}>{fmt(job.byStatus[s.status] ?? 0)}</Text>
             <Text variant="muted">{s.label}</Text>
-          </View>
+          </Card>
         ))}
       </View>
 
@@ -504,22 +500,22 @@ function PreviewStep({ job, onConfirm, onCancel, onChange }: { job: Job; onConfi
 
 // Matches the matcher wasn't sure of: one tap each, before anything is filed. Unchecked rows import as typed.
 function ReviewList({ job, onChange }: { job: Job; onChange: (job: Job) => void }) {
-  const { colors } = useTheme();
+  const { on } = useTheme();
   const [shown, setShown] = useState(8);
   const rows = job.uncertain;
   return (
     <View style={{ gap: 12 }}>
       <View style={{ gap: 4 }}>
-        <Text variant="title">{plural(rows.length, "match", "matches")} to check</Text>
+        <Text variant="section">{plural(rows.length, "match", "matches")} to check</Text>
         <Text variant="muted">Open Library wasn't sure about these. Confirm the suggestion, pick another, or {job.source === "list" ? "leave the book out" : "add the book as it is in your file"}.</Text>
       </View>
-      <View style={[styles.list, { borderColor: colors.border }]}>
+      <Card flush>
         {rows.slice(0, shown).map((row, i) => (
-          <View key={row.index} style={i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }}>
+          <View key={row.index} style={i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: on.card.border }}>
             <ReviewRow jobId={job.id} row={row} onChange={onChange} isList={job.source === "list"} />
           </View>
         ))}
-      </View>
+      </Card>
       {rows.length > shown && <Button title="Show more" variant="ghost" onPress={() => setShown((n) => n + 20)} />}
     </View>
   );
@@ -678,7 +674,7 @@ function SummaryStep({ job, onChange, onAnother }: { job: Job; onChange: (job: J
 
       {result.medals.length > 0 && (
         <View style={{ gap: 14 }}>
-          <Text variant="title">Medals your history earned</Text>
+          <Text variant="section">Medals your history earned</Text>
           <View style={styles.medals}>
             {result.medals.map((m) => (
               <View key={m.key} style={styles.medal}>
@@ -738,22 +734,22 @@ function useCovers(job: Job, onChange: (job: Job) => void) {
 
 // A pasted list only: the books search couldn't find, left off the shelf. The share sheet copies them.
 function LeftOutList({ books }: { books: { title: string; author: string }[] }) {
-  const { colors } = useTheme();
+  const { on } = useTheme();
   const [shown, setShown] = useState(10);
   const asLine = (b: { title: string; author: string }) => (b.author === "Unknown" ? b.title : `${b.title} by ${b.author}`);
   return (
     <View style={{ gap: 12 }}>
       <View style={{ gap: 4 }}>
-        <Text variant="title">{plural(books.length, "book")} we couldn't find</Text>
+        <Text variant="section">{plural(books.length, "book")} we couldn't find</Text>
         <Text variant="muted">These weren't added. Copy them to add by hand, or fix a spelling and paste them in again.</Text>
       </View>
-      <View style={[styles.list, { borderColor: colors.border }]}>
+      <Card flush>
         {books.slice(0, shown).map((b, i) => (
-          <View key={i} style={[{ padding: 12 }, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
+          <View key={i} style={[{ padding: 12 }, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: on.card.border }]}>
             <Text>{asLine(b)}</Text>
           </View>
         ))}
-      </View>
+      </Card>
       {books.length > shown && <Button title="Show more" variant="ghost" onPress={() => setShown((n) => n + 50)} />}
       <Button title="Copy or share the list" variant="outline" onPress={() => void Share.share({ message: books.map(asLine).join("\n") })} />
     </View>
@@ -761,22 +757,22 @@ function LeftOutList({ books }: { books: { title: string; author: string }[] }) 
 }
 
 function UnmatchedList({ job, onChange }: { job: Job; onChange: (job: Job) => void }) {
-  const { colors } = useTheme();
+  const { on } = useTheme();
   const unmatched = job.result!.unmatched;
   const [shown, setShown] = useState(10);
   return (
     <View style={{ gap: 12 }}>
       <View style={{ gap: 4 }}>
-        <Text variant="title">{plural(unmatched.length, "book")} without a match</Text>
+        <Text variant="section">{plural(unmatched.length, "book")} without a match</Text>
         <Text variant="muted">They're on your shelves as you entered them. Find a match to add a cover, or keep them as they are.</Text>
       </View>
-      <View style={[styles.list, { borderColor: colors.border }]}>
+      <Card flush>
         {unmatched.slice(0, shown).map((u, i) => (
-          <View key={u.bookId} style={i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }}>
+          <View key={u.bookId} style={i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: on.card.border }}>
             <UnmatchedRow jobId={job.id} entry={u} onChange={onChange} />
           </View>
         ))}
-      </View>
+      </Card>
       {unmatched.length > shown && <Button title="Show more" variant="ghost" onPress={() => setShown((n) => n + 20)} />}
     </View>
   );
@@ -824,13 +820,12 @@ function UnmatchedRow({ jobId, entry, onChange }: { jobId: string; entry: { book
 
 const styles = StyleSheet.create({
   drop: { borderWidth: 2, borderStyle: "dashed", borderRadius: 16, padding: 28, alignItems: "center", gap: 14 },
-  box: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 6 },
+  box: { gap: 8 },
   track: { height: 8, borderRadius: 4, overflow: "hidden" },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   note: { flexDirection: "row", gap: 12 },
   stats: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  stat: { flexBasis: "30%", flexGrow: 1, borderWidth: 1, borderRadius: 12, padding: 12 },
-  list: { borderWidth: 1, borderRadius: 12, overflow: "hidden" },
+  stat: { flexBasis: "30%", flexGrow: 1 },
   actions: { gap: 8 },
   candidate: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 10, padding: 8 },
   done: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },

@@ -4,8 +4,8 @@ import { Pencil } from "lucide-react-native";
 import useSWR, { mutate } from "swr";
 import { GOAL_BOOKS_MAX, expectedBooks, goalPace, streakText, type GoalProgress, type PaceTone } from "@bookmark/shared/goals";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
-import { cardStyle } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { TextField } from "@/components/ui/TextField";
 import { ApiError, api } from "@/lib/api";
@@ -23,7 +23,7 @@ const PACE_COLOURS: Record<"dark" | "light", Record<Exclude<PaceTone, "neutral">
 };
 
 export function GoalCard({ accent }: { accent: string }) {
-  const { colors, radii, scheme } = useTheme();
+  const { colors, scheme } = useTheme();
   const year = new Date().getFullYear();
   // The goal and its progress in one request, as the web widget loads them; the pace needs both.
   const { data, isLoading } = useSWR<{ goal: { targetBooks: number; createdAt?: string } | null; progress: GoalProgress & { beforeGoal?: number } }>(`/api/reading-goal/summary?year=${year}`);
@@ -32,18 +32,17 @@ export function GoalCard({ accent }: { accent: string }) {
   const [editing, setEditing] = useState(false);
   if (isLoading) return null;
 
-  const box = [styles.box, cardStyle(colors, radii.lg)];
   // Their streak, so "ends tonight" is in sight before the evening alert (BOO-48).
   const streak = streakText(progress?.streak);
   if (!goal || editing) {
     return (
-      <View style={box}>
-        <Text variant="title">{goal ? `Change your ${year} goal` : `Set a ${year} reading goal`}</Text>
+      <Card style={styles.box}>
+        <Text variant="lead">{goal ? `Change your ${year} goal` : `Set a ${year} reading goal`}</Text>
         <Text variant="muted">How many books this year?</Text>
         <GoalChooser year={year} current={goal?.targetBooks ?? null} onSaved={() => setEditing(false)} />
         {goal && <Button title="Keep it" variant="ghost" onPress={() => setEditing(false)} style={{ alignSelf: "flex-start" }} />}
         {!goal && streak && <Text variant="muted">{streak}</Text>}
-      </View>
+      </Card>
     );
   }
 
@@ -117,7 +116,7 @@ function GoalChooser({ year, current, onSaved }: { year: number; current: number
 }
 
 const styles = StyleSheet.create({
-  box: { padding: 16, gap: 10 },
+  box: { gap: 12 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "flex-end" },
   line: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   pace: { flexDirection: "row", alignItems: "center", gap: 6 },

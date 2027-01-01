@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Text } from "@/components/ui/Text";
 import { bulkBooks, type PickedBook } from "@/lib/books";
-import { useTheme } from "@/lib/theme";
+import { OnLayer, useTheme } from "@/lib/theme";
 
 const plural = (n: number) => `${n.toLocaleString("en-GB")} ${n === 1 ? "book" : "books"}`;
 
@@ -22,7 +22,7 @@ const confirmRemove = (count: number) =>
 // The action bar for the shelf's select mode (the web's BulkBar). Only moves with no read history are offered
 // here; starting or finishing a book stays one book at a time. A big selection goes in batches behind one tap.
 export function SelectionBar({ selected, onDone, onCancel }: { selected: PickedBook[]; onDone: () => void; onCancel: () => void }) {
-  const { colors, radii } = useTheme();
+  const { on, radii, shadows } = useTheme();
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
@@ -51,23 +51,25 @@ export function SelectionBar({ selected, onDone, onCancel }: { selected: PickedB
 
   const none = selected.length === 0;
   return (
-    <View style={[styles.bar, { backgroundColor: colors.background, borderColor: colors.border, borderRadius: radii.lg, bottom: Math.max(insets.bottom, 12) }]}>
-      {message && <Notice tone={message.tone} message={message.text} />}
-      <Text style={{ fontVariant: ["tabular-nums"] }} accessibilityLiveRegion="polite">{none ? "Select books" : `${plural(selected.length)} selected`}</Text>
-      <View style={styles.row}>
-        {wanted > 0 && <Button title="Will not read" variant="outline" disabled={busy} onPress={() => run({ action: "notInterested" }, (d) => `Moved ${plural(d.updated ?? 0)} to Will not read`)} />}
-        {declined > 0 && <Button title="Want to read" variant="outline" disabled={busy} onPress={() => run({ action: "wantToRead" }, (d) => `Moved ${plural(d.updated ?? 0)} to Want to read`)} />}
-        {allPrivate
-          ? <Button title="Share on profile" variant="outline" disabled={busy} onPress={() => run({ action: "makePublic" }, (d) => `Shared ${plural(d.updated ?? 0)} on your profile`)} />
-          : <Button title="Make private" variant="outline" disabled={busy || none} onPress={() => run({ action: "makePrivate" }, (d) => `Made ${plural(d.updated ?? 0)} private`)} />}
-        <Button title="Remove" variant="outline" disabled={busy || none} loading={busy} onPress={remove} />
-        <Button title="Done" variant="ghost" onPress={onCancel} />
+    <OnLayer value="float">
+      <View style={[styles.bar, { backgroundColor: on.float.float, borderRadius: radii.card, boxShadow: shadows.float, bottom: Math.max(insets.bottom, 12) }]}>
+        {message && <Notice tone={message.tone} message={message.text} />}
+        <Text style={{ fontVariant: ["tabular-nums"] }} accessibilityLiveRegion="polite">{none ? "Select books" : `${plural(selected.length)} selected`}</Text>
+        <View style={styles.row}>
+          {wanted > 0 && <Button title="Will not read" variant="outline" disabled={busy} onPress={() => run({ action: "notInterested" }, (d) => `Moved ${plural(d.updated ?? 0)} to Will not read`)} />}
+          {declined > 0 && <Button title="Want to read" variant="outline" disabled={busy} onPress={() => run({ action: "wantToRead" }, (d) => `Moved ${plural(d.updated ?? 0)} to Want to read`)} />}
+          {allPrivate
+            ? <Button title="Share on profile" variant="outline" disabled={busy} onPress={() => run({ action: "makePublic" }, (d) => `Shared ${plural(d.updated ?? 0)} on your profile`)} />
+            : <Button title="Make private" variant="outline" disabled={busy || none} onPress={() => run({ action: "makePrivate" }, (d) => `Made ${plural(d.updated ?? 0)} private`)} />}
+          <Button title="Remove" variant="outline" disabled={busy || none} loading={busy} onPress={remove} />
+          <Button title="Done" variant="ghost" onPress={onCancel} />
+        </View>
       </View>
-    </View>
+    </OnLayer>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { position: "absolute", left: 12, right: 12, alignSelf: "center", maxWidth: 720, padding: 12, gap: 8, borderWidth: 1, elevation: 6, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 12 },
+  bar: { position: "absolute", left: 12, right: 12, alignSelf: "center", maxWidth: 720, padding: 16, gap: 8 },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
 });

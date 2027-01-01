@@ -10,14 +10,14 @@ const UpNext: FC<{ achievements: AchievementItem[]; onSelect: (key: string) => v
   if (closest.length === 0) return null
   return (
     <section aria-labelledby="up-next-heading">
-      <h2 id="up-next-heading" className="mb-3 text-lg font-semibold">Up next</h2>
+      <h2 id="up-next-heading" className="section-title mb-4">Up next</h2>
       <ul className="grid gap-3 sm:grid-cols-3">
         {closest.map(({ ladder, next, progress }) => (
           <li key={ladder.key}>
             <button
               type="button"
               onClick={() => onSelect(ladder.key)}
-              className="flex h-full w-full flex-col rounded-2xl border border-neutral-200 p-4 text-left transition hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-neutral-800 dark:hover:bg-neutral-900"
+              className="raised-link flex h-full w-full flex-col p-4 text-left"
             >
               <span className="flex items-center gap-3">
                 <MedalRing achievementKey={ladder.key} earned={ladder.milestones.some((m) => m.earned)} percent={progress * 100}

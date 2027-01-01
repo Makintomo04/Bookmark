@@ -32,7 +32,7 @@ const PlusSettings: FC<{ disabled?: boolean }> = ({ disabled = false }) => {
   const label = status.source === "lifetime" ? "Lifetime" : status.patron ? "Patron" : status.trialing ? "Trial" : status.source === "comp" ? (isIndefiniteComp(status.compUntil) ? "Complimentary" : "Free months") : status.plan === "PLUS" ? "Active" : "Free"
 
   return (
-    <div className="rounded-lg border p-4 flex flex-col gap-5">
+    <div className="raised p-4 flex flex-col gap-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="flex items-center gap-2 text-sm font-medium">
