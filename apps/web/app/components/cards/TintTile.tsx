@@ -1,7 +1,7 @@
 import { FC, ReactNode } from 'react'
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
-import { coverColour } from '@/lib/colour'
+import { coverColour, tileColour } from '@/lib/colour'
 import { isOpenLibraryCover } from '@/utils/helpers'
 
 export interface TintBook { title: string; author: string; coverImage?: string | null; cardColour?: string | null }
@@ -9,9 +9,9 @@ export interface TintBook { title: string; author: string; coverImage?: string |
 // The book's own colour: its cover, blurred until only the colour is left and darkened so white reads over any
 // cover, a white one included. The blur is on a small copy scaled up, which costs a tenth of blurring the full size.
 const Tint: FC<{ book: TintBook, sizes: string }> = ({ book: { title, author, coverImage, cardColour }, sizes }) => (
-  <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden brightness-[.4] saturate-[1.7]" style={{ background: cardColour || coverColour(title, author) }}>
+  <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden" style={{ background: tileColour(cardColour || coverColour(title, author)) }}>
     {coverImage && (
-      <span className="absolute -left-[10%] -top-[10%] h-[12%] w-[12%] origin-top-left scale-[10] blur-[3px]">
+      <span className="absolute -left-[10%] -top-[10%] h-[12%] w-[12%] origin-top-left scale-[10] blur-[3px] brightness-[.4] saturate-[1.7]">
         <Image src={coverImage} alt="" fill sizes={sizes} unoptimized={isOpenLibraryCover(coverImage)} className="object-cover" />
       </span>
     )}

@@ -72,6 +72,18 @@ export function mixColour(base: string, colour: string, amount: number) {
   return '#' + from.map((c, i) => Math.round(c + (to[i] - c) * t).toString(16).padStart(2, '0')).join('')
 }
 
+// A book's colour as the background of a tile, dark enough that white reads over any of them: the same as
+// brightness(.4) saturate(1.7), which the tile puts on a cover. Worked out here so the tile's real colour is in the
+// page, where a contrast checker can see it; it can't see through a filter.
+export function tileColour(colour: string) {
+  const rgb = parseColour(colour)
+  if (!rgb) return '#1a1a1a'
+  const [r, g, b] = rgb.map((c) => c * 0.4)
+  const s = 1.7
+  const grey = 0.213 * r + 0.715 * g + 0.072 * b
+  return '#' + [r, g, b].map((c) => Math.round(Math.min(255, Math.max(0, grey + (c - grey) * s))).toString(16).padStart(2, '0')).join('')
+}
+
 // The profile swatches without the grey and near-black, which read as "no cover" rather than a book.
 export const COVER_COLOURS = SWATCHES.filter((c) => c !== '#495057' && c !== '#1A1A1A')
 
