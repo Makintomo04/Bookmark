@@ -216,6 +216,25 @@
       display: none;
     }
   }
+
+  /* Dropdowns draw their own chevron (Lucide's, in muted-foreground): the browser's sits hard against the right edge
+     and no padding moves it. The words and the chevron each stand 12px in from their edge (4px of the chevron's is
+     inside its own box). :not([multiple]) also lifts this over px-* classes, so it holds on every dropdown. In forced
+     colours the browser keeps its own arrow, as it picks one that can be seen. */
+  @media (forced-colors: none) {
+    select:not([multiple]) {
+      appearance: none;
+      padding-left: 0.75rem;
+      padding-right: 2rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23636363' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-position: right 0.5rem center;
+      background-repeat: no-repeat;
+      background-size: 1rem;
+    }
+    .dark select:not([multiple]) {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa5b6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+  }
 }
 progress[value],progress[value]::-webkit-progress-bar  {
   /* Reset the default appearance */
