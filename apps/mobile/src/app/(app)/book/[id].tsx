@@ -98,6 +98,7 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
   const startValue = !percentMode ? startPage : guessed ? 0 : Math.round(progressPercent(book));
 
   const [pageInput, setPageInput] = useState(String(startValue));
+  const [pageFocused, setPageFocused] = useState(false);
   const [finished, setFinished] = useState(false);
   const [stopping, setStopping] = useState(false);
   const [pageBeforeFinish, setPageBeforeFinish] = useState<number | null>(null);
@@ -280,10 +281,13 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
     <TextInput
       value={pageInput}
       onChangeText={(t) => setPageInput(t.replace(/\D/g, "").slice(0, percentMode ? 3 : 5))}
-      onBlur={() => setPageInput(String(value))}
+      onFocus={() => setPageFocused(true)}
+      onBlur={() => { setPageFocused(false); setPageInput(String(value)); }}
       keyboardType="number-pad"
       returnKeyType="done"
-      selectTextOnFocus
+      // Off once the tap has selected the number: Android selects again at the field's next layout, which the first
+      // digit sets off, so the second digit would replace it.
+      selectTextOnFocus={!pageFocused}
       editable={!saving && !finished}
       accessibilityLabel={percentMode ? "Percent read" : onMinutes ? "Minutes listened" : "Current page"}
       // Sized to its digits, like the web's, so "of 476" sits right beside it.
