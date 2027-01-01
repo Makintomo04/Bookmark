@@ -151,6 +151,61 @@
     @apply bg-float text-foreground shadow-float;
     --layer: hsl(var(--float));
   }
+  /* What a dialog opens over (Modal.tsx): the page goes out of focus and dims but keeps its colours, where a flat black
+     turned covers, and the light on a profile, to mud. The dialog lets a little of it through, so it belongs to the
+     page it opened on. tokens.test.ts holds its words and field edges to what can be read over any page: the worst
+     is a white page in the dark and a black one in light. */
+  /* Safari before 18 only knows the -webkit- name, and not with a variable in it. Autoprefixer takes that name out
+     again unless it's told not to. */
+  .scrim {
+    /* autoprefixer: ignore next */
+    -webkit-backdrop-filter: blur(24px) saturate(1.6) brightness(0.85);
+    backdrop-filter: blur(24px) saturate(1.6) brightness(0.85);
+  }
+  .dark .scrim {
+    /* autoprefixer: ignore next */
+    -webkit-backdrop-filter: blur(24px) saturate(1.6) brightness(0.6);
+    backdrop-filter: blur(24px) saturate(1.6) brightness(0.6);
+  }
+  @media (min-width: 640px) {
+    .scrim {
+      /* autoprefixer: ignore next */
+      -webkit-backdrop-filter: blur(40px) saturate(1.6) brightness(0.85);
+      backdrop-filter: blur(40px) saturate(1.6) brightness(0.85);
+    }
+    .dark .scrim {
+      /* autoprefixer: ignore next */
+      -webkit-backdrop-filter: blur(40px) saturate(1.6) brightness(0.6);
+      backdrop-filter: blur(40px) saturate(1.6) brightness(0.6);
+    }
+  }
+  .scrim > .floating { --input: 0 0% 49%; background: hsl(var(--float) / 0.9); }
+  /* In the dark a dialog is the colour of the page's cards, with a card's greys on it. Float is a step lighter, which
+     suits a menu: over a dimmed page, something this big glared. */
+  .dark .scrim > .floating {
+    --float: 215.5 26.2% 16.5%;
+    --well: 215 30% 7.8%;
+    --card: 216.4 26.9% 20.4%;
+    --card-up: 216.4 25% 22%;
+    --secondary: 216.4 23% 23.9%;
+    --muted: 216.4 23% 23.9%;
+    --accent: 216.4 23% 23.9%;
+    --border: 216.4 23% 23.9%;
+    --neutral-700: 67 80 100;
+    --neutral-800: 47 58 75;
+    --neutral-900: 40 49 63;
+    background: hsl(var(--float) / 0.88);
+  }
+  /* Plain black and a solid dialog for anyone who asks their device for less transparency. */
+  @media (prefers-reduced-transparency: reduce) {
+    .scrim, .dark .scrim {
+      /* autoprefixer: ignore next */
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: rgb(0 0 0 / 0.6);
+    }
+    .scrim > .floating, .dark .scrim > .floating { background: hsl(var(--float)); }
+  }
 
   /* In the dark each layer is lighter than the one under it, so it brings its own greys: the page's would be the same
      colour as the card they're on, and its hovers and hairlines would vanish. onLayer in packages/shared/src/tokens.ts,
@@ -177,7 +232,7 @@
     --neutral-700: 80 94 116;
     --neutral-800: 57 70 89;
   }
-  /* A card in a dialog. */
+  /* A card in a menu, then in a dialog. */
   .dark .floating .raised, .dark .floating .raised-link {
     --secondary: 216 23% 32%;
     --muted: 216 23% 32%;
@@ -185,6 +240,14 @@
     --border: 216 23% 32%;
     --neutral-800: 63 77 100;
     --neutral-900: 57 70 89;
+  }
+  .dark .scrim > .floating .raised, .dark .scrim > .floating .raised-link {
+    --secondary: 215.6 21.9% 28.6%;
+    --muted: 215.6 21.9% 28.6%;
+    --accent: 215.6 21.9% 28.6%;
+    --border: 215.6 21.9% 28.6%;
+    --neutral-800: 57 70 89;
+    --neutral-900: 47 58 75;
   }
 }
  

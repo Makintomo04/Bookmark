@@ -198,7 +198,7 @@ const EditProfileModal: FC = () => {
           onClick={() => avatarInput.current?.click()}
           disabled={isBusy}
           aria-label={imageSrc ? "Change profile picture" : "Add profile picture"}
-          className={cn("group relative size-20 sm:size-24 shrink-0 overflow-hidden border-4 border-background", squareAvatar ? "rounded-[28px]" : "rounded-full", "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2")}
+          className={cn("group relative size-20 sm:size-24 shrink-0 overflow-hidden border-4 border-layer", squareAvatar ? "rounded-[28px]" : "rounded-full", "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2")}
           style={{ background: accent }}
         >
           {avatarSrc
