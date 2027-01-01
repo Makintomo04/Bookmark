@@ -279,6 +279,13 @@ progress::-moz-progress-bar { background: black; }
 progress::-webkit-progress-value { background: black; }
 progress { color: black;width: 100%; }
 
+/* A cover that's in a book modal, or on its way there or back (lib/coverFlight.ts): its place on the page stays
+   empty. Clipped rather than hidden or faded, so a button in it keeps the keyboard's focus and no transition runs. */
+[data-cover-away] { clip-path: inset(50%); }
+/* Hovering its button waits until it's back, and focusing it takes effect at once. Otherwise the place it's flying to
+   lifts or grows on the way. */
+:is(button, [role="button"]):has([data-cover-away]) { pointer-events: none; transition: none; }
+
 /* Loader animations (app/components/Loader.tsx) */
 @keyframes loader-fill {
   0% { transform: translateY(31px); }

@@ -122,6 +122,7 @@ const BookDetailsModal: FC = () => {
       onClose={onClose}
       isOpen={isOpen}
       size="l"
+      coverFlight
     />
   )
 }

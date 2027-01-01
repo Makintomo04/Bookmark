@@ -77,7 +77,8 @@ const BookCover: FC<BookCoverProps> = ({ book, sizes, variant = 'grid', classNam
   }, [imageFailed, failures])
 
   return (
-    <div className={cn("relative aspect-[2/3] w-full overflow-hidden rounded-md bg-neutral-200 dark:bg-neutral-800", className)}>
+    // data-cover: how a tapped cover is found, to fly it into the book's modal (lib/coverFlight.ts).
+    <div data-cover={book.title} className={cn("relative aspect-[2/3] w-full overflow-hidden rounded-md bg-neutral-200 dark:bg-neutral-800", className)}>
       {book.coverImage && !imageFailed ? (
         <Image src={small ? openLibraryThumb(book.coverImage) : book.coverImage} alt="" fill sizes={sizes} priority={priority} unoptimized={!cached && isOpenLibraryCover(book.coverImage)} className="object-cover" onError={() => { setImageFailed(true); setFailures((n) => n + 1) }} />
       ) : (
