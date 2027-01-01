@@ -87,8 +87,8 @@ function Shelf({ problem }: { problem: string | null }) {
 }
 
 const styles = StyleSheet.create({
-  brand: { flexDirection: "row", alignItems: "center", gap: 9, alignSelf: "flex-start" },
-  headline: { fontSize: 38, lineHeight: 43, marginTop: 14, maxWidth: 340 },
-  headlineShort: { fontSize: 30, lineHeight: 35, marginTop: 6 },
-  foot: { marginTop: "auto", paddingTop: 20, gap: 10 },
+  brand: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start" },
+  headline: { fontSize: 38, lineHeight: 43, marginTop: 16, maxWidth: 340 },
+  headlineShort: { fontSize: 30, lineHeight: 35, marginTop: 8 },
+  foot: { marginTop: "auto", paddingTop: 16, gap: 12 },
 });

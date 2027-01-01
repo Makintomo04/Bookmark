@@ -36,9 +36,9 @@ import { CARD_DESIGNS, CARD_DESIGN_KEYS, CARD_KINDS, CARD_KIND_LABEL, CARD_SIZES
 
 const fmt = (n: number) => n.toLocaleString('en-GB')
 const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`
-const button = 'inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50'
+const button = 'inline-flex h-9 items-center gap-2 rounded-md px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50'
 const outline = 'border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900'
-const field = 'h-9 rounded-md border border-neutral-300 dark:border-neutral-700 bg-background px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+const field = 'h-9 rounded-md border border-neutral-300 dark:border-neutral-700 bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 const sameRange = (a: DateRange | null, b: DateRange | null) => !!a && !!b && a.from === b.from && a.to === b.to
 
 type CompareMode = 'none' | ComparePreset | 'custom'
@@ -56,7 +56,7 @@ const Chip: FC<{ pressed: boolean; onClick: () => void; children: ReactNode; lab
     aria-label={label}
     onClick={onClick}
     className={cn(
-      'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      'inline-flex h-8 items-center gap-2 rounded-full border px-3 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
       pressed ? 'border-foreground bg-foreground text-background' : 'border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900'
     )}
   >
@@ -65,9 +65,9 @@ const Chip: FC<{ pressed: boolean; onClick: () => void; children: ReactNode; lab
 )
 
 const Group: FC<{ label: string; children: ReactNode }> = ({ label, children }) => (
-  <div className="flex flex-col gap-1.5">
+  <div className="flex flex-col gap-2">
     <span className="text-sm font-medium">{label}</span>
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">{children}</div>
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">{children}</div>
   </div>
 )
 
@@ -77,9 +77,9 @@ const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter(
 const PickList: FC<{ label: string; options: string[]; chosen: string[]; onChange: (next: string[]) => void }> = ({ label, options, chosen, onChange }) => {
   const rest = options.filter((o) => !chosen.some((c) => c.toLocaleLowerCase() === o.toLocaleLowerCase()))
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <label htmlFor={`pick-${label}`} className="text-sm font-medium">{label}</label>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         {chosen.map((c) => (
           <Chip key={c} pressed onClick={() => onChange(chosen.filter((x) => x !== c))} label={`Remove ${c}`}>
             {c} <X size={12} aria-hidden />
@@ -115,11 +115,12 @@ function delta(now: number | null, then: number | null, kind: 'count' | 'percent
   return d === 0 ? 'no change' : `${d > 0 ? '+' : '−'}${fmt(Math.abs(d))}`
 }
 
-const Tile: FC<{ label: string; value: string; then?: string | null; change?: string | null }> = ({ label, value, then, change }) => (
-  <div className="raised p-4">
+// `lead`: one of the two the page is about, larger and wider than the rest.
+const Tile: FC<{ label: string; value: string; then?: string | null; change?: string | null; lead?: boolean }> = ({ label, value, then, change, lead = false }) => (
+  <div className={cn('raised p-4', lead && 'sm:p-6 lg:col-span-3')}>
     <p className="text-sm text-muted-foreground">{label}</p>
-    <p className="mt-2 text-3xl font-semibold tabular-nums">{value}</p>
-    {then !== undefined && <p className="mt-1 text-xs text-muted-foreground tabular-nums">{then ?? '–'} before{change ? ` · ${change}` : ''}</p>}
+    <p className={cn('mt-2 tabular-nums', lead ? 'page-title' : 'section-title')}>{value}</p>
+    {then && <p className="mt-1 text-xs text-muted-foreground tabular-nums">{then} before{change ? ` · ${change}` : ''}</p>}
   </div>
 )
 
@@ -256,14 +257,14 @@ const StatsExplorer: FC<StatsExplorerProps> = ({ initial, today, timeZone, initi
   const csvHref = (chart: ExplorerChart) => `/api/stats/explore?${search}&csv=${chart}`
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {views.length > 0 && (
         <section aria-labelledby="saved-views" className="flex flex-wrap items-center gap-2">
           <h2 id="saved-views" className="text-sm font-medium text-muted-foreground">Saved views</h2>
           {views.map((v) => (
             <span key={v.id} className={cn('inline-flex h-8 items-center rounded-full border text-sm', v.query === search ? 'border-foreground' : 'border-neutral-300 dark:border-neutral-700')}>
               <button type="button" onClick={() => applyView(v)} aria-pressed={v.query === search} className="h-full rounded-l-full pl-3 pr-2 hover:bg-neutral-100 dark:hover:bg-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{v.name}</button>
-              <button type="button" onClick={() => deleteView(v.id)} aria-label={`Delete the view ${v.name}`} className="grid h-full place-items-center rounded-r-full pl-1 pr-2.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <button type="button" onClick={() => deleteView(v.id)} aria-label={`Delete the view ${v.name}`} className="grid h-full place-items-center rounded-r-full pl-1 pr-3 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <Trash2 size={13} aria-hidden />
               </button>
             </span>
@@ -271,7 +272,7 @@ const StatsExplorer: FC<StatsExplorerProps> = ({ initial, today, timeZone, initi
         </section>
       )}
 
-      <section aria-label="What to look at" className="raised p-4 sm:p-6 space-y-5">
+      <section aria-label="What to look at" className="raised space-y-6 p-4 sm:p-6">
         <Group label="Dates">
           {RANGE_PRESETS.map((p: RangePreset) => (
             <Chip key={p} pressed={p === activePreset} onClick={() => setRange(presetRange(p, today))}>{RANGE_PRESET_LABEL[p]}</Chip>
@@ -310,7 +311,7 @@ const StatsExplorer: FC<StatsExplorerProps> = ({ initial, today, timeZone, initi
 
         <details className="group" open={hasFilters(filters)}>
           <summary className="cursor-pointer text-sm font-medium">Filters{hasFilters(filters) ? ' (on)' : ''}</summary>
-          <div className="mt-4 grid gap-5 md:grid-cols-2">
+          <div className="mt-4 grid gap-6 md:grid-cols-2">
             <Group label="Format">
               {EXPLORER_FORMATS.map((f) => <Chip key={f} pressed={filters.formats.includes(f)} onClick={() => setFilters({ formats: toggle(filters.formats, f) })}>{FORMAT_LABEL[f]}</Chip>)}
             </Group>
@@ -345,33 +346,33 @@ const StatsExplorer: FC<StatsExplorerProps> = ({ initial, today, timeZone, initi
             <input value={viewName} onChange={(e) => setViewName(e.target.value)} maxLength={SAVED_VIEW_NAME_MAX} placeholder="Audiobooks this year" className={cn(field, 'w-60')} />
           </label>
           <button type="submit" disabled={saving || !viewName.trim()} className={cn(button, outline)}>{saving ? 'Saving…' : 'Save view'}</button>
-          {viewError && <p role="alert" className="w-full text-sm text-red-600 dark:text-red-400">{viewError}</p>}
+          {viewError && <p role="alert" className="w-full text-sm text-danger">{viewError}</p>}
         </form>
       </section>
 
-      {error && <p role="alert" className="rounded-xl border border-red-300 dark:border-red-900 p-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
+      {error && <p role="alert" className="raised p-4 text-sm text-danger">{error}</p>}
 
-      <div aria-live="polite" aria-busy={loading} className={cn('space-y-6 transition-opacity', loading && 'opacity-60')}>
+      <div aria-live="polite" aria-busy={loading} className={cn('space-y-8 transition-opacity', loading && 'opacity-60')}>
         <div>
           <h2 className="section-title">{period.label}</h2>
           {compare && <p className="text-sm text-muted-foreground">Against {compare.label}</p>}
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <Tile label="Books read" value={fmt(period.books)} then={compare && fmt(compare.books)} change={compare && delta(period.books, compare.books)} />
-          <Tile label="Pages read" value={fmt(period.pages)} then={compare && fmt(compare.pages)} change={compare && delta(period.pages, compare.pages)} />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
+          <Tile lead label="Books read" value={fmt(period.books)} then={compare && fmt(compare.books)} change={compare && delta(period.books, compare.books)} />
+          <Tile lead label="Pages read" value={fmt(period.pages)} then={compare && fmt(compare.pages)} change={compare && delta(period.pages, compare.pages)} />
           <Tile label="Hours listened" value={hours(period.minutes)} then={compare && hours(compare.minutes)} change={compare && delta(Math.round(period.minutes / 60), Math.round(compare.minutes / 60))} />
           <Tile label="Re-reads" value={fmt(period.rereads)} then={compare && fmt(compare.rereads)} change={compare && delta(period.rereads, compare.rereads)} />
           <Tile label="Did not finish" value={percent(period.dnfRate)} then={compare && percent(compare.dnfRate)} change={compare && delta(period.dnfRate, compare.dnfRate, 'percent')} />
-          <Tile label="Average rating" value={period.averageRating ? `${period.averageRating} ★` : '–'} then={compare && (compare.averageRating ? `${compare.averageRating} ★` : null)} change={compare && delta(period.averageRating, compare.averageRating, 'stars')} />
-          <Tile label="Average length" value={period.averagePages ? fmt(period.averagePages) : '–'} then={compare && (compare.averagePages ? fmt(compare.averagePages) : null)} change={compare && delta(period.averagePages, compare.averagePages)} />
+          <Tile label="Average rating" value={period.averageRating ? `${period.averageRating} ★` : '–'} then={compare && (compare.averageRating ? `${compare.averageRating} ★` : '–')} change={compare && delta(period.averageRating, compare.averageRating, 'stars')} />
+          <Tile label="Average length" value={period.averagePages ? fmt(period.averagePages) : '–'} then={compare && (compare.averagePages ? fmt(compare.averagePages) : '–')} change={compare && delta(period.averagePages, compare.averagePages)} />
           <Tile label="Finishes" value={fmt(period.finishes)} then={compare && fmt(compare.finishes)} change={compare && delta(period.finishes, compare.finishes)} />
         </div>
 
         {CHART_ORDER.map((chart) => (
           <section key={chart} aria-labelledby={`chart-${chart}`} className="raised p-4 sm:p-6">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
               <h2 id={`chart-${chart}`} className="lead">{EXPLORER_CHART_LABEL[chart]}</h2>
-              <a href={csvHref(chart)} download className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+              <a href={csvHref(chart)} download className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
                 <Download size={14} aria-hidden /> CSV<span className="sr-only"> of {EXPLORER_CHART_LABEL[chart].toLowerCase()}</span>
               </a>
             </div>
@@ -392,7 +393,7 @@ const StatsExplorer: FC<StatsExplorerProps> = ({ initial, today, timeZone, initi
 
         <RangeCard range={query.range} label={period.label} books={period.books} />
 
-        <p className="text-center text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Counted from the same reads as your stats page{options.undated ? `; ${plural(options.undated, 'finish', 'finishes')} without a date can't fall in any range` : ''}.
           {timeZone !== 'UTC' ? ` Days follow ${timeZone} time.` : ''}
         </p>

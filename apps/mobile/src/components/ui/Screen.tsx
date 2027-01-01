@@ -1,21 +1,27 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from "react-native";
+import { useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type ScrollViewInstance } from "react-native";
+import { HeaderShownContext } from "expo-router/react-navigation";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { useTheme } from "@/lib/theme";
 
+const WIDEST = 560;
+const GUTTER = 16;
+
 // A screen's page ground, inside the safe area, scrolling and clear of the keyboard. Content is capped
 // at a readable width on tablets and the web build, with the 16px gutter phones get.
+// A header already clears the status bar, so under one the page leaves the top alone: Android added it twice.
 // Screens that swap their content in place (onboarding's steps) pass what they're showing as `page`, and start at the
 // top again when it changes.
-export function Screen({ children, scroll = true, edges = ["top", "left", "right"], page }: { children: ReactNode; scroll?: boolean; edges?: Edge[]; page?: string | number }) {
+export function Screen({ children, scroll = true, edges, page }: { children: ReactNode; scroll?: boolean; edges?: Edge[]; page?: string | number }) {
   const { colors } = useTheme();
+  const headed = useContext(HeaderShownContext);
   const scroller = useRef<ScrollViewInstance>(null);
   const offset = useRef(0);
   const keyboard = useAndroidKeyboard(scroller, offset);
   useEffect(() => { scroller.current?.scrollTo({ y: 0, animated: false }); }, [page]);
   const body = <View style={[styles.content, !scroll && { paddingBottom: 24 + keyboard }]}>{children}</View>;
   return (
-    <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.background }]}>
+    <SafeAreaView edges={edges ?? (headed ? ["left", "right"] : ["top", "left", "right"])} style={[styles.fill, { backgroundColor: colors.background }]}>
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         {scroll ? (
           <ScrollView
@@ -33,6 +39,12 @@ export function Screen({ children, scroll = true, edges = ["top", "left", "right
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+// How wide each of `count` covers across a Screen is, so a grid of them reaches both edges.
+export function useColumn(count: number, gap: number) {
+  const { width } = useWindowDimensions();
+  return Math.floor((Math.min(width, WIDEST) - GUTTER * 2 - gap * (count - 1)) / count);
 }
 
 // Android draws edge to edge (Android 15 on), so the window no longer shrinks for the keyboard and a field low
@@ -68,5 +80,5 @@ function useAndroidKeyboard(scroller: RefObject<ScrollViewInstance | null>, offs
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   scroll: { flexGrow: 1 },
-  content: { flexGrow: 1, width: "100%", maxWidth: 560, alignSelf: "center", paddingHorizontal: 16, paddingVertical: 24, gap: 16 },
+  content: { flexGrow: 1, width: "100%", maxWidth: WIDEST, alignSelf: "center", paddingHorizontal: GUTTER, paddingVertical: 24, gap: 16 },
 });

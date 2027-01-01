@@ -3,7 +3,7 @@ import { FC, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import axios from 'axios'
-import { ArrowLeft, Lock } from 'lucide-react'
+import { ChevronLeft, Lock } from 'lucide-react'
 import { notify, apiError } from '@/lib/notify'
 import { BIG_CLUB_MAX_MEMBERS, CLUB_ABOUT_MAX, CLUB_MAX_MEMBERS, CLUB_NAME_MAX } from '@/lib/clubs'
 import useClubs from '@/app/hooks/useClubs'
@@ -32,11 +32,11 @@ const NewClubForm: FC = () => {
   }
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); submit() }} className="flex flex-col gap-10">
-      <div className="flex max-w-2xl flex-col gap-8">
-        <div className="flex flex-col gap-3">
-          <Link href="/circles" className="-my-3 inline-flex w-fit items-center gap-1 py-3 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft size={14} aria-hidden /> Reading circles
+    <form onSubmit={(e) => { e.preventDefault(); submit() }} className="flex max-w-2xl flex-col gap-8">
+      <div className="flex flex-col gap-6">
+        <div className="mb-2 flex flex-col gap-2">
+          <Link href="/circles" className="-mt-2 inline-flex h-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <ChevronLeft size={16} aria-hidden />Reading circles
           </Link>
           <h1 className="page-title">Start a club</h1>
           <p className="max-w-prose text-muted-foreground">
@@ -46,8 +46,8 @@ const NewClubForm: FC = () => {
 
         {blocked && hosting.upgrade && <UpgradePrompt feature="canHostUnlimited" message={hosting.message ?? undefined} />}
         {blocked && !hosting.upgrade && (
-          <p className="flex items-start gap-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 px-4 py-3 text-sm">
-            <Lock size={16} aria-hidden className="mt-0.5 shrink-0 text-muted-foreground" />
+          <p className="raised flex items-start gap-3 p-4 text-sm">
+            <Lock size={16} aria-hidden className="h-5 shrink-0 text-muted-foreground" />
             <span>{hosting.message}</span>
           </p>
         )}
@@ -63,7 +63,7 @@ const NewClubForm: FC = () => {
         </div>
       </div>
 
-      <div className="flex flex-col-reverse gap-3 border-t border-neutral-200 dark:border-neutral-800 pt-6 sm:flex-row sm:justify-end">
+      <div className="flex flex-col-reverse gap-3 border-t border-neutral-200 dark:border-neutral-800 pt-6 sm:flex-row">
         <Link href="/circles" className={secondaryButtonClass}>Cancel</Link>
         <button type="submit" disabled={!name.trim() || blocked || isSaving} className={primaryButtonClass}>
           {isSaving ? "Starting…" : "Start the club"}

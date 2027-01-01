@@ -17,7 +17,7 @@ import { useTheme } from "@/lib/theme";
 import { useBookSearch, type FoundBook } from "@/lib/useBookSearch";
 
 const COLUMNS = 3;
-const GAP = 14;
+const GAP = 16;
 // The foot of the wall, where the covers fade out behind the way past them.
 const FADE = 100;
 
@@ -83,7 +83,7 @@ export default function Pick() {
               style={({ pressed }) => [styles.result, { borderRadius: radii.md, backgroundColor: pressed ? colors.muted : "transparent" }]}
             >
               <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={48} />
-              <View style={{ flex: 1, gap: 2 }}>
+              <View style={{ flex: 1, gap: 4 }}>
                 <Text numberOfLines={2} style={{ fontFamily: fonts.sansMedium }}>{book.title}</Text>
                 <Text variant="muted" numberOfLines={1}>{book.author}</Text>
               </View>
@@ -130,12 +130,12 @@ const styles = StyleSheet.create({
   head: { paddingBottom: 4 },
   title: { marginTop: 4, maxWidth: 280 },
   titleShort: { fontSize: 27, lineHeight: 32, marginTop: 0, maxWidth: undefined },
-  search: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 50, borderWidth: 1, paddingHorizontal: 14, marginTop: 18 },
+  search: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 50, borderWidth: 1, paddingHorizontal: 16, marginTop: 16 },
   // The border is the focus edge, as in TextField.
   input: { flex: 1, alignSelf: "stretch", fontSize: 16, minHeight: 48, outlineWidth: 0, outlineStyle: "solid" },
   wall: { flexDirection: "row", flexWrap: "wrap", gap: GAP, paddingTop: 16 },
   results: { gap: 4, paddingTop: 12 },
-  result: { flexDirection: "row", alignItems: "center", gap: 14, padding: 8, marginHorizontal: -8 },
+  result: { flexDirection: "row", alignItems: "center", gap: 16, padding: 8, marginHorizontal: -8 },
   none: { gap: 12, paddingTop: 12 },
   under: { position: "absolute", left: 0, right: 0, bottom: 0, justifyContent: "flex-end", pointerEvents: "box-none" },
   fade: { position: "absolute", left: 0, top: 0, pointerEvents: "none" },

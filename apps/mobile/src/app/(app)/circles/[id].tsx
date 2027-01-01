@@ -4,12 +4,13 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import useSWR from "swr";
 import { Check, Ellipsis, Lock, Share2, UserPlus } from "lucide-react-native";
-import { BUDDY_READ_EMOJI, BUDDY_READ_MAX_MEMBERS, BUDDY_READ_REFRESH_MS, COMMENT_MAX, COMMENT_REPORT_REASONS, formatPercent, trackRows, type BuddyReadSchedule, type SerializedComment, type UnlockedComment } from "@bookmark/shared/buddyReads";
+import { BUDDY_READ_EMOJI, BUDDY_READ_MAX_MEMBERS, BUDDY_READ_REFRESH_MS, COMMENT_MAX, COMMENT_REPORT_REASONS, circleStanding, formatPercent, othersStanding, trackRows, type BuddyReadSchedule, type SerializedComment, type UnlockedComment } from "@bookmark/shared/buddyReads";
 import { CLUB_MUTED_MESSAGE } from "@bookmark/shared/clubs";
-import { DEFAULT_COLOUR } from "@bookmark/shared/profile";
 import { formatMinutes, parseLength, type ProgressScale } from "@bookmark/shared/progress";
 import { BookCover } from "@/components/books/BookCover";
 import { CopyLength, LENGTH_QUESTION } from "@/components/books/CopyLength";
+import { TintTile } from "@/components/books/TintTile";
+import { CircleTrack } from "@/components/circles/CircleTrack";
 import { FriendsPicker } from "@/components/circles/FriendsPicker";
 import { Avatar } from "@/components/profile/Avatar";
 import { StaffSeal } from "@/components/profile/StaffSeal";
@@ -18,8 +19,11 @@ import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
+import { SectionHeading } from "@/components/ui/Section";
+import { Rows } from "@/components/ui/SettingsGroup";
 import { Text } from "@/components/ui/Text";
 import { TextField } from "@/components/ui/TextField";
+import { Toggle } from "@/components/ui/Toggle";
 import { ApiError, api } from "@/lib/api";
 import { goBack } from "@/lib/navigation";
 import { formatDay, refreshAfterBookChange } from "@/lib/books";
@@ -63,30 +67,45 @@ export default function CircleScreen() {
   // A big club's book (BOO-79) shows the readers nearest you until you ask for everyone.
   const { shown, hidden } = everyone ? { shown: members, hidden: 0 } : trackRows(members);
   const ordered = [...shown].sort((a, b) => b.progress - a.progress);
+  const { summary } = circleStanding({ status: buddyRead.status, myProgress: viewer.progress, members: members.map((m) => ({ ...m, name: readerName(m) })) });
+  const state = buddyRead.status === "FINISHED" ? "Finished" : archived ? "Archived" : `Started ${formatDay(buddyRead.startsAt)}`;
+  const open = !clubClosed && !archived;
 
   return (
     <Screen>
-      <View style={styles.bookRow}>
-        <BookCover book={buddyRead} width={76} />
-        <View style={{ flex: 1, gap: 4 }}>
-          {club && (
-            <Pressable accessibilityRole="link" accessibilityLabel={club.name} hitSlop={6} onPress={() => router.push(`/clubs/${club.id}`)}>
-              <Text variant="small" style={{ color: colors.foreground, textDecorationLine: "underline" }}>{club.name}</Text>
-            </Pressable>
-          )}
-          <Text variant="small" style={{ letterSpacing: 1 }}>READING CIRCLE{buddyRead.status !== "ACTIVE" ? ` · ${buddyRead.status === "FINISHED" ? "FINISHED" : "ARCHIVED"}` : ""}</Text>
-          <Text variant="lead">{buddyRead.title}</Text>
-          <Text variant="muted">{buddyRead.author}</Text>
-          <Text variant="small">Started {formatDay(buddyRead.startsAt)}{viewer.isHost ? " · you host" : ""}</Text>
+      {/* The one thing this screen leads with: the book, where everyone is in it, and moving yourself on. */}
+      <TintTile book={buddyRead}>
+        <View style={styles.bookRow}>
+          <BookCover lift book={buddyRead} width={96} />
+          <View style={{ flex: 1, gap: 4 }}>
+            {club && (
+              <Pressable accessibilityRole="link" accessibilityLabel={club.name} hitSlop={12} onPress={() => router.push(`/clubs/${club.id}`)}>
+                <Text variant="label" style={{ textDecorationLine: "underline" }}>{club.name}</Text>
+              </Pressable>
+            )}
+            <Text variant="section" accessibilityRole="header">{buddyRead.title}</Text>
+            <Text variant="muted">{buddyRead.author}</Text>
+            <Text variant="muted">{state}{viewer.isHost ? ". You're hosting" : ""}</Text>
+          </View>
         </View>
-      </View>
+        <CircleTrack members={members} progress={viewer.progress} />
+        <View style={styles.foot}>
+          <Text variant="muted" style={{ flexShrink: 1 }}>{othersStanding(summary) || "Just you so far."}</Text>
+          <Text variant="label">You{"’"}re at {formatPercent(viewer.progress)}</Text>
+        </View>
+        <Button title="Update my progress" variant="inverse" onPress={() => router.push(`/book/${viewer.bookId}`)} />
+      </TintTile>
 
       {invite === "1" && members.length === 1 && <Notice message="Your circle is ready. Share the link so friends can join; anyone with it can read along." />}
-      {!clubClosed && !archived && <Button title={club?.inviteCode ? "Share the club's invite link" : "Share invite link"} variant={members.length === 1 ? "primary" : "outline"} icon={<Share2 size={18} color={members.length === 1 ? colors.onBrand : colors.foreground} />} onPress={share} />}
-      {club?.inviteCode && <Text variant="small">Whoever joins with it joins the club, so they{"’"}re in for this book and the next.</Text>}
-      {!archived && !clubClosed && members.length < memberCap && (
-        <Button title="Invite friends" variant="outline" icon={<UserPlus size={18} color={colors.foreground} />} onPress={() => setPickingFriends(true)} />
+      {open && (
+        <View style={styles.pair}>
+          {members.length < memberCap && (
+            <Button title="Invite" accessibilityLabel="Invite friends" variant="outline" style={styles.half} icon={<UserPlus size={18} color={colors.foreground} />} onPress={() => setPickingFriends(true)} />
+          )}
+          <Button title="Share link" accessibilityLabel={club?.inviteCode ? "Share the club's invite link" : "Share the invite link"} variant="outline" style={styles.half} icon={<Share2 size={18} color={colors.foreground} />} onPress={share} />
+        </View>
       )}
+      {club?.inviteCode && <Text variant="muted">Whoever joins with it joins the club, so they{"’"}re in for this book and the next.</Text>}
       {pickingFriends && (
         <FriendsPicker
           circleId={buddyRead.id}
@@ -96,13 +115,12 @@ export default function CircleScreen() {
         />
       )}
 
-      <View style={{ gap: 12 }}>
-        <View style={styles.between}>
-          <Text variant="section">Where everyone is</Text>
-          <Button title="Update yours" variant="ghost" size="sm" onPress={() => router.push(`/book/${viewer.bookId}`)} />
-        </View>
-        {ordered.map((m) => <MemberRow key={m.userId} circleId={buddyRead.id} member={m} onChange={() => mutate()} />)}
-        {hidden > 0 && <Button title={`Show everyone (${hidden} more)`} variant="ghost" style={{ alignSelf: "flex-start" }} onPress={() => setEveryone(true)} />}
+      <View style={styles.section}>
+        <SectionHeading title="Readers" total={members.length} />
+        <Card flush style={styles.people}>
+          {ordered.map((m) => <MemberRow key={m.userId} circleId={buddyRead.id} member={m} onChange={() => mutate()} />)}
+          {hidden > 0 && <Button title={`Show everyone (${hidden} more)`} variant="link" style={{ alignSelf: "flex-start" }} onPress={() => setEveryone(true)} />}
+        </Card>
       </View>
 
       <Schedule schedule={buddyRead.schedule ?? []} progress={viewer.progress} canEdit={viewer.canManage} circleId={buddyRead.id} />
@@ -117,8 +135,14 @@ export default function CircleScreen() {
         <Composer circleId={buddyRead.id} progress={viewer.progress} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} onPosted={() => { setReplyTo(null); void mutate(); }} />
       )}
 
-      <MuteButton circleId={buddyRead.id} userId={viewer.userId} muted={viewer.muted} onChange={() => mutate()} />
-      {!viewer.isHost && <LeaveButton circleId={buddyRead.id} userId={viewer.userId} />}
+      <View style={styles.section}>
+        <Card flush>
+          <Rows>
+            <MuteRow circleId={buddyRead.id} userId={viewer.userId} muted={viewer.muted} onChange={() => mutate()} />
+            {!viewer.isHost && <LeaveRow circleId={buddyRead.id} userId={viewer.userId} />}
+          </Rows>
+        </Card>
+      </View>
     </Screen>
   );
 }
@@ -132,7 +156,6 @@ function roleLabel(m: CircleMember) {
 
 function MemberRow({ circleId, member, onChange }: { circleId: string; member: CircleMember; onChange: () => void }) {
   const { colors } = useTheme();
-  const colour = member.favColour || DEFAULT_COLOUR;
   const [mode, setMode] = useState<"view" | "remove">("view");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -155,15 +178,8 @@ function MemberRow({ circleId, member, onChange }: { circleId: string; member: C
     <View style={{ gap: 8 }}>
       <View style={styles.memberRow} accessible={!member.removable} accessibilityLabel={`${member.isYou ? "You" : readerName(member) || "A reader"}, ${formatPercent(member.progress)}`}>
         <Avatar image={member.image} name={member.username} colour={member.favColour} size={32} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <View style={styles.between}>
-            <Text style={{ fontSize: 15 }}>{member.isYou ? "You" : readerName(member) || "A reader"}{!member.isYou && member.staffBadge ? <StaffSeal kind={member.staffBadge} size={16} pressable={false} style={styles.seal} /> : null}{role ? ` · ${role}` : ""}</Text>
-            <Text variant="small">{member.finishedAt ? "Finished" : formatPercent(member.progress)}</Text>
-          </View>
-          <View style={[styles.track, { backgroundColor: colors.muted }]}>
-            <View style={[styles.fill, { width: `${Math.min(100, member.progress)}%`, backgroundColor: colour }]} />
-          </View>
-        </View>
+        <Text strong style={{ flex: 1 }} numberOfLines={2}>{member.isYou ? "You" : readerName(member) || "A reader"}{!member.isYou && member.staffBadge ? <StaffSeal kind={member.staffBadge} size={16} pressable={false} style={styles.seal} /> : null}{role ? <Text variant="muted">{` · ${role}`}</Text> : null}</Text>
+        <Text variant={member.finishedAt ? "muted" : "label"}>{member.finishedAt ? "Finished" : formatPercent(member.progress)}</Text>
         {member.removable && mode === "view" && (
           <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${who}`} hitSlop={8} onPress={() => setMode("remove")}>
             <Ellipsis size={18} color={colors.mutedForeground} />
@@ -190,24 +206,21 @@ function Schedule({ schedule, progress, canEdit, circleId }: { schedule: BuddyRe
   const { colors } = useTheme();
   if (schedule.length === 0 && !canEdit) return null;
   return (
-    <View style={{ gap: 12 }}>
-      <View style={styles.between}>
-        <Text variant="section">Schedule</Text>
-        {canEdit && <Button title={schedule.length ? "Edit" : "Add a schedule"} variant="ghost" size="sm" onPress={() => router.push(`/circles/schedule/${circleId}`)} />}
-      </View>
-      {schedule.length === 0 && <Text variant="muted">No schedule. Add checkpoints so everyone knows how far to read by when.</Text>}
-      {schedule.map((s, i) => {
+    <View style={styles.section}>
+      <SectionHeading title="Reading plan" action={canEdit ? <Button title={schedule.length ? "Edit" : "Add a plan"} variant="outline" size="sm" onPress={() => router.push(`/circles/schedule/${circleId}`)} /> : undefined} />
+      {schedule.length === 0 && <Text variant="muted">Add checkpoints so everyone knows how far to read by when.</Text>}
+      {schedule.length > 0 && <Card style={{ gap: 8 }}>{schedule.map((s, i) => {
         const reached = typeof s.until === "number" && progress >= s.until;
         return (
           <View key={i} style={styles.scheduleRow} accessible accessibilityLabel={`${s.label}${typeof s.until === "number" ? `, to ${formatPercent(s.until)}` : ""}${s.due ? `, by ${dueDay(s.due)}` : ""}${reached ? ", reached" : ""}`}>
-            <View style={[styles.check, { borderColor: reached ? colors.brand : colors.input, backgroundColor: reached ? colors.brand : "transparent" }]}>
-              {reached && <Check size={12} color="#ffffff" />}
+            <View style={[styles.check, { borderColor: reached ? colors.foreground : colors.input, backgroundColor: reached ? colors.foreground : "transparent" }]}>
+              {reached && <Check size={12} color={colors.background} />}
             </View>
             <Text style={{ flex: 1 }}>{s.label}</Text>
-            <Text variant="small">{[typeof s.until === "number" ? `to ${formatPercent(s.until)}` : null, s.due ? `by ${dueDay(s.due)}` : null].filter(Boolean).join(" · ")}</Text>
+            <Text variant="muted">{[typeof s.until === "number" ? `to ${formatPercent(s.until)}` : null, s.due ? `by ${dueDay(s.due)}` : null].filter(Boolean).join(" · ")}</Text>
           </View>
         );
-      })}
+      })}</Card>}
     </View>
   );
 }
@@ -217,17 +230,17 @@ const dueDay = (due: string) => new Date(`${due}T00:00:00`).toLocaleDateString("
 function Discussion({ circleId, comments, progress, isHost, onReply, onChange }: { circleId: string; comments: SerializedComment[]; progress: number; isHost: boolean; onReply: (c: UnlockedComment) => void; onChange: () => void }) {
   const locked = comments.filter((c) => c.locked).length;
   return (
-    <View style={{ gap: 12 }}>
-      <Text variant="section">Discussion</Text>
+    <View style={styles.section}>
+      <SectionHeading title="Discussion" />
       {comments.length === 0 && <Text variant="muted">No comments yet. Say something about where you are; others see it once they reach the same point.</Text>}
-      {locked > 0 && <Text variant="small">{locked === 1 ? "One comment is" : `${locked} comments are`} ahead of you at {formatPercent(progress)}. Read on to unlock {locked === 1 ? "it" : "them"}.</Text>}
+      {locked > 0 && <Text variant="muted">{locked === 1 ? "One comment is" : `${locked} comments are`} ahead of you at {formatPercent(progress)}. Read on to unlock {locked === 1 ? "it" : "them"}.</Text>}
       {comments.map((c) => <Comment key={c.id} circleId={circleId} comment={c} isHost={isHost} onReply={onReply} onChange={onChange} />)}
     </View>
   );
 }
 
 function Comment({ circleId, comment, isHost, onReply, onChange, nested }: { circleId: string; comment: SerializedComment; isHost: boolean; onReply: (c: UnlockedComment) => void; onChange: () => void; nested?: boolean }) {
-  const { colors, on, fonts } = useTheme();
+  const { colors, on } = useTheme();
   const [mode, setMode] = useState<"view" | "menu" | "edit" | "report" | "reported">("view");
   // A comment is a card, and its replies hang off a line inside it.
   const Box = nested ? View : Card;
@@ -255,7 +268,7 @@ function Comment({ circleId, comment, isHost, onReply, onChange, nested }: { cir
     <Box style={box}>
       <View style={styles.commentHead}>
         {!comment.deleted && <Avatar image={comment.author?.image} name={comment.author?.username} colour={comment.author?.favColour} size={24} />}
-        <Text style={{ fontFamily: fonts.sansSemibold, fontSize: 14 }}>{name ?? "Comment removed"}</Text>
+        <Text variant="label">{name ?? "Comment removed"}</Text>
         {!comment.deleted && !comment.formerMember && comment.author?.staffBadge ? <StaffSeal kind={comment.author.staffBadge} name={name} size={18} /> : null}
         <Text variant="small">· {where}{comment.editedAt ? " · edited" : ""}</Text>
         {!comment.deleted && (
@@ -280,13 +293,17 @@ function Comment({ circleId, comment, isHost, onReply, onChange, nested }: { cir
                 accessibilityRole="button"
                 accessibilityLabel={`${emoji} ${summary?.count ?? 0}${summary?.mine ? ", yours" : ""}`}
                 onPress={() => react(emoji)}
-                style={[styles.reaction, { borderColor: summary?.mine ? colors.brandFill : on.card.border }]}
+                style={[styles.reaction, { borderColor: summary?.mine ? colors.foreground : on.card.border }, summary?.mine && { backgroundColor: on.card.muted }]}
               >
-                <Text style={{ fontSize: 13 }}>{emoji}{summary ? ` ${summary.count}` : ""}</Text>
+                <Text style={{ fontSize: 14 }}>{emoji}{summary ? ` ${summary.count}` : ""}</Text>
               </Pressable>
             );
           })}
-          {!nested && <Button title="Reply" variant="ghost" size="sm" onPress={() => onReply(comment)} />}
+          {!nested && (
+            <Pressable accessibilityRole="button" accessibilityLabel="Reply" hitSlop={8} onPress={() => onReply(comment)} style={styles.reply}>
+              <Text variant="label" style={{ color: colors.mutedForeground }}>Reply</Text>
+            </Pressable>
+          )}
         </View>
       )}
       {comment.replies.map((r) => <Comment key={r.id} circleId={circleId} comment={r} isHost={isHost} onReply={onReply} onChange={onChange} nested />)}
@@ -305,7 +322,7 @@ function CommentMenu({ circleId, comment, isHost, onEdit, onReport, onDeleted, o
   };
   if (confirm) {
     return (
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: 8 }}>
         <Text>{comment.mine ? "Delete your comment?" : "Delete this comment for everyone?"} Replies to it stay.</Text>
         <View style={styles.actionRow}>
           <Button title="Delete" variant="outline" loading={busy} onPress={remove} />
@@ -450,7 +467,7 @@ function Composer({ circleId, progress, replyTo, onCancelReply, onPosted }: { ci
 
 // Muting is per circle and only for you: no comment notifications from it. Shown straight away, then put
 // back if the server says no.
-function MuteButton({ circleId, userId, muted, onChange }: { circleId: string; userId: string; muted: boolean; onChange: () => void }) {
+function MuteRow({ circleId, userId, muted, onChange }: { circleId: string; userId: string; muted: boolean; onChange: () => void }) {
   const [shown, setShown] = useState(muted);
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => setShown(muted), [muted]);
@@ -466,18 +483,20 @@ function MuteButton({ circleId, userId, muted, onChange }: { circleId: string; u
       setNote(e instanceof ApiError ? e.message : "Couldn't change that. Try again.");
     }
   };
-  return (
-    <View style={{ gap: 4 }}>
-      <Button title={shown ? "Unmute this circle" : "Mute this circle"} variant="ghost" onPress={toggle} />
-      <Text variant="small">{note ?? `${shown ? "You won't hear about new comments here." : "Stop hearing about new comments here."} Invites and hosting changes still reach you.`}</Text>
-    </View>
-  );
+  return <Toggle label="Mute this circle" hint={note ?? "No word of new comments here. Invites and hosting changes still reach you."} value={shown} onChange={() => void toggle()} />;
 }
 
-function LeaveButton({ circleId, userId }: { circleId: string; userId: string }) {
+function LeaveRow({ circleId, userId }: { circleId: string; userId: string }) {
+  const { colors } = useTheme();
   const [confirming, setConfirming] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  if (!confirming) return <Button title="Leave this circle" variant="ghost" onPress={() => setConfirming(true)} />;
+  if (!confirming) {
+    return (
+      <Pressable accessibilityRole="button" accessibilityLabel="Leave this circle" hitSlop={12} onPress={() => setConfirming(true)}>
+        <Text style={{ color: colors.danger }}>Leave this circle</Text>
+      </Pressable>
+    );
+  }
   return (
     <View style={{ gap: 8 }}>
       <Text>Leave the circle? Your comments stay, and you can rejoin with the invite link.</Text>
@@ -499,20 +518,25 @@ function LeaveButton({ circleId, userId }: { circleId: string; userId: string })
 const styles = StyleSheet.create({
   // Inline in a line of text, so lifted a touch to sit on its middle.
   seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
+  // On top of the screen's own 16 between things.
+  section: { gap: 16, marginTop: 32 },
   bookRow: { flexDirection: "row", gap: 16, alignItems: "flex-start" },
+  pair: { flexDirection: "row", gap: 8 },
+  half: { flex: 1 },
+  foot: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 16 },
+  people: { paddingHorizontal: 16, paddingVertical: 8 },
   between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  memberRow: { flexDirection: "row", gap: 12, alignItems: "center" },
-  track: { height: 6, borderRadius: 3, overflow: "hidden" },
-  fill: { height: 6, borderRadius: 3 },
-  comment: { gap: 8 },
+  memberRow: { flexDirection: "row", gap: 12, alignItems: "center", minHeight: 48 },
+  comment: { gap: 12 },
   nested: { borderLeftWidth: 2, paddingVertical: 4, paddingLeft: 12, marginLeft: 4 },
   lockedRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   commentHead: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
-  reactions: { flexDirection: "row", flexWrap: "wrap", gap: 6, alignItems: "center" },
-  reaction: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, minHeight: 30, justifyContent: "center" },
+  reactions: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" },
+  reaction: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, minHeight: 32, justifyContent: "center" },
+  reply: { minHeight: 32, paddingHorizontal: 8, justifyContent: "center" },
   actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center" },
   reasons: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  scheduleRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 32 },
-  check: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  scheduleRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 32 },
+  check: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: "center", justifyContent: "center" },
 });

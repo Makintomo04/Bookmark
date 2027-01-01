@@ -26,7 +26,7 @@ export default function SignOutPage() {
     <AuthFrame title={stuck ? <>Couldn&apos;t sign you out</> : "Signing you out…"} message>
       <div role="status">
         {stuck && (
-          <div className="flex flex-col items-start gap-5">
+          <div className="flex flex-col items-start gap-6">
             <p>Something got in the way. Try again, and if it keeps happening, refresh the page first.</p>
             <Button type="button" onClick={() => void attempt()}>Sign out</Button>
           </div>

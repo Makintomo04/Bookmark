@@ -7,6 +7,7 @@ import { LENGTH_MAX, NEARLY_FINISHED_PERCENT, PERCENT_QUICK_ADDS, QUICK_ADDS, en
 import { draftOf, hasReviewChanges, keepEdits, reviewChanges } from "@bookmark/shared/reviewDraft";
 import { spiceAskable, type SpiceLevel, type TagAggregate } from "@bookmark/shared/workTags";
 import { seriesPlaceLabel } from "@bookmark/shared/series";
+import { typeScale } from "@bookmark/shared/tokens";
 import { AuthorNames } from "@/components/authors/AuthorNames";
 import { BookCover } from "@/components/books/BookCover";
 import { CatchMeUp } from "@/components/books/CatchMeUp";
@@ -18,6 +19,7 @@ import { StarRating } from "@/components/books/StarRating";
 import { FollowSeries } from "@/components/series/FollowSeries";
 import { SeriesSection } from "@/components/series/SeriesSection";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Segmented } from "@/components/ui/Segmented";
@@ -72,7 +74,7 @@ export default function BookPage() {
 }
 
 function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; checking: boolean }) {
-  const { colors, radii, fonts } = useTheme();
+  const { colors, on, radii, fonts, shadows } = useTheme();
   const { data: user } = useSWR<{ favColour: string | null }>("/api/user");
   const { data: reads, mutate: mutateReads } = useSWR<BookRead[]>(`/api/books/${book.id}/reads`);
   const { data: tags, mutate: tagsMutate } = useSWR<TagAggregate>(`/api/works/tags?bookId=${book.id}`);
@@ -292,7 +294,7 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
       editable={!saving && !finished}
       accessibilityLabel={percentMode ? "Percent read" : onMinutes ? "Minutes listened" : "Current page"}
       // Sized to its digits, like the web's, so "of 476" sits right beside it.
-      style={[styles.bigNumber, { width: Math.max(56, (pageInput.length || 1) * 26 + 12), color: colors.foreground, borderBottomColor: colors.input, fontFamily: fonts.display }]}
+      style={[styles.bigNumber, { width: Math.max(56, (pageInput.length || 1) * 25 + 12), color: colors.foreground, borderBottomColor: on.card.input, fontFamily: fonts.display }]}
     />
   );
 
@@ -320,11 +322,11 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
     <Screen>
       <Stack.Screen options={{ title: TITLES[status][onMinutes ? 1 : 0] }} />
       <View style={styles.bookRow}>
-        <BookCover book={book} width={88} />
+        <BookCover lift book={book} width={96} />
         <View style={{ flex: 1, gap: 4 }}>
-          <Text variant="lead">{book.title}</Text>
+          <Text variant="section">{book.title}</Text>
           <AuthorNames author={book.author} />
-          {meta ? <Text variant="small">{meta}</Text> : null}
+          {meta ? <Text variant="muted">{meta}</Text> : null}
           <BookSeriesPlace bookId={book.id} />
           <View style={styles.bookLinks}>
             {hasBookPage(book) && <Button title="About this book" variant="outline" size="sm" onPress={() => openBookPage(book)} />}
@@ -345,25 +347,26 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
 
       {status === "NOT_STARTED" && (
         showStartPage ? (
-          <View style={{ gap: 6 }}>
+          <Card style={{ gap: 16 }}>
             <View style={styles.labelRow}>
               <Text variant="label">{percentMode ? "How far you are" : onMinutes ? "Minutes listened so far" : "Current page"}</Text>
               {modeToggle}
             </View>
             <View style={styles.numberRow}>{pageField}<Text variant="muted">{percentMode || noLength ? besideNumber : `of ${fmt(pages)}`}</Text></View>
             {lengthField}
-            {isOverTotal && <Text variant="small">{onMinutes ? `This audiobook runs ${formatMinutes(pages)}.` : `This book has ${pages} pages.`}</Text>}
-          </View>
+            {isOverTotal && <Text variant="muted">{onMinutes ? `This audiobook runs ${formatMinutes(pages)}.` : `This book has ${pages} pages.`}</Text>}
+          </Card>
         ) : (
           <View style={{ gap: 4, alignItems: "flex-start" }}>
             <Text variant="muted">{onMinutes ? "Starts from the beginning." : "Starts from the first page."}</Text>
-            <Button variant="ghost" title={onMinutes || percentMode ? "Partway through? Set how far you are" : "Partway through? Set your page"} onPress={() => setShowStartPage(true)} />
+            <Button variant="link" title={onMinutes || percentMode ? "Partway through? Set how far you are" : "Partway through? Set your page"} onPress={() => setShowStartPage(true)} />
           </View>
         )
       )}
 
+      {/* What the screen is for: where you are in it. */}
       {isActive && (
-        <View style={{ gap: 10 }}>
+        <Card style={{ gap: 16 }}>
           <View style={styles.labelRow}>
             <Text variant="label">{percentMode ? "You're at" : onMinutes ? "You've listened for" : "You're on page"}</Text>
             {modeToggle}
@@ -371,17 +374,17 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
           <View style={[styles.numberRow, { justifyContent: "space-between" }]}>
             <View style={[styles.numberRow, { flexShrink: 1 }]}>
               {pageField}
-              <Text variant="muted" style={{ fontSize: 17, flexShrink: 1 }}>{besideNumber}</Text>
+              <Text style={{ color: on.card.mutedForeground, flexShrink: 1 }}>{besideNumber}</Text>
             </View>
             {!percentMode && !noLength && <Text variant="lead">{progress}%</Text>}
           </View>
           {lengthField}
           {!noLength && (
-            <View style={[styles.track, { backgroundColor: colors.muted }]}>
+            <View style={[styles.track, { backgroundColor: on.card.well, boxShadow: shadows.well }]}>
               <View style={[styles.fill, { width: `${progress}%`, backgroundColor: accent }]} />
             </View>
           )}
-          {isOverTotal && <Text variant="small">{onMinutes ? `This audiobook runs ${formatMinutes(pages)}.` : `This book has ${pages} pages.`}</Text>}
+          {isOverTotal && <Text variant="muted">{onMinutes ? `This audiobook runs ${formatMinutes(pages)}.` : `This book has ${pages} pages.`}</Text>}
           <View style={styles.quickRow}>
             {(percentMode ? PERCENT_QUICK_ADDS : QUICK_ADDS[unit]).map((n) => (
               <Pressable
@@ -390,51 +393,45 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
                 accessibilityLabel={`Add ${n} ${percentMode ? "percent" : onMinutes ? "minutes" : "pages"}`}
                 disabled={saving || finished || value >= max}
                 onPress={() => setPage(value + n)}
-                style={({ pressed }) => [styles.quick, { borderRadius: radii.md, borderColor: colors.input, backgroundColor: pressed ? colors.muted : "transparent" }, (finished || value >= max) && { opacity: 0.5 }]}
+                style={({ pressed }) => [styles.quick, { borderRadius: radii.md, borderColor: on.card.input, backgroundColor: pressed ? on.card.muted : "transparent" }, (finished || value >= max) && { opacity: 0.5 }]}
               >
-                <Text style={{ fontFamily: fonts.sansSemibold }}>+{n}{percentMode ? "%" : ""}</Text>
+                <Text strong>+{n}{percentMode ? "%" : ""}</Text>
               </Pressable>
             ))}
           </View>
-          {deltaText ? <Text variant="small" accessibilityLiveRegion="polite">{deltaText}</Text> : null}
-          {pace ? <Text variant="small">{pace}</Text> : null}
+          {deltaText ? <Text variant="muted" accessibilityLiveRegion="polite">{deltaText}</Text> : null}
+          {pace ? <Text variant="muted">{pace}</Text> : null}
           {/* Kindle books often end in acknowledgements and a preview of the next book, from about 97%. */}
           {(value === max || (percentMode && value >= NEARLY_FINISHED_PERCENT)) && !finished && (
             <View style={{ alignItems: "flex-start" }}>
               <Text variant="muted">{value < max ? "Nearly there: the rest may be extras." : onMinutes || percentMode ? "That's the end." : "That's the last page."}</Text>
-              <Button title="Mark it as finished" variant="ghost" onPress={toggleFinished} />
+              <Button title="Mark it as finished" variant="link" onPress={toggleFinished} />
             </View>
           )}
           {!hasPageCount && (
             <View style={{ alignItems: "flex-start" }}>
               <Text variant="muted">Its pages aren{"\u2019"}t in your stats yet.</Text>
-              <Button title="Add a page count" variant="ghost" onPress={() => router.push(`/book/edit/${book.id}`)} />
+              <Button title="Add a page count" variant="link" onPress={() => router.push(`/book/edit/${book.id}`)} />
             </View>
           )}
-        </View>
+          {!stopping && (
+            <View style={[styles.switchRow, styles.finish, { borderTopColor: on.card.border }]}>
+              <Text strong>I finished it</Text>
+              <Switch value={finished} onValueChange={toggleFinished} disabled={saving} accessibilityLabel="I finished it" />
+            </View>
+          )}
+        </Card>
       )}
 
-      {isActive && !stopping && (
-        <View style={styles.switchRow}>
-          <Text style={{ fontFamily: fonts.sansMedium }}>I finished it</Text>
-          <Switch value={finished} onValueChange={toggleFinished} disabled={saving} accessibilityLabel="I finished it" />
-        </View>
-      )}
-
-      {isActive && !finished && (stopping ? (
-        <View style={{ gap: 2 }}>
+      {isActive && !finished && stopping && (
+        <View style={{ gap: 4 }}>
           <Text>Stopping at {percentMode ? `${value}%` : `${onMinutes ? formatMinutes(page) : `page ${page}`}${noLength ? "" : ` of ${fmt(pages)}`}`}.</Text>
           <Button variant="ghost" title="Keep reading" onPress={toggleStopping} disabled={saving} />
         </View>
-      ) : (
-        <View style={styles.links}>
-          {status === "STARTED" && <Button variant="ghost" title="Pause this book" disabled={saving} onPress={() => run({ action: "pause", ...place() })} />}
-          <Button variant="ghost" title={"I’m not going to finish it"} disabled={saving} onPress={toggleStopping} />
-        </View>
-      ))}
+      )}
 
       {(isClosed || finished || stopping) && (
-        <View style={{ gap: 18 }}>
+        <Card style={{ gap: 24 }}>
           <View style={{ gap: 8 }}>
             <Text variant="label">Rating <Text variant="muted">· optional</Text></Text>
             <StarRating value={rating} onChange={(next) => setDraft((d) => ({ ...d, rating: next }))} disabled={saving || !reviewReady} label="Your rating" />
@@ -461,18 +458,26 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
           </View>
           <ReadsLikePicker value={readsLike} onChange={setReadsLike} canReportCliffhanger={canReportCliffhanger} disabled={saving} />
           {canReportSpice && <SpicePicker value={spice} onChange={setSpice} disabled={saving} />}
-        </View>
+        </Card>
       )}
 
-      {/* Every read, so even a single read's dates can be put right. */}
-      {reads && <ReadHistory bookId={book.id} bookStatus={status} reads={reads} onChange={(next) => void mutateReads(next, { revalidate: false })} />}
-
-      <View style={{ gap: 10, marginTop: 8 }}>
+      {/* Right under what it saves, ahead of the rarer things to do with a book. */}
+      <View style={{ gap: 12 }}>
         {showPrimary && <Button title={primaryLabel} loading={saving} disabled={!canSave} onPress={save} />}
         {isClosed && <Button title="Read again" variant="outline" disabled={saving} onPress={() => run({ action: "restart" })} />}
         {(status === "DNF" || status === "NOT_INTERESTED") && <Button title="Move to Want to read" variant="outline" disabled={saving} onPress={() => run({ action: "wantToRead" })} />}
         {status === "NOT_STARTED" && <Button title="Move to Will not read" variant="ghost" disabled={saving} onPress={() => run({ action: "notInterested" })} />}
       </View>
+
+      {isActive && !finished && !stopping && (
+        <View style={styles.links}>
+          {status === "STARTED" && <Button variant="ghost" title="Pause this book" disabled={saving} onPress={() => run({ action: "pause", ...place() })} />}
+          <Button variant="ghost" title={"I’m not going to finish it"} disabled={saving} onPress={toggleStopping} />
+        </View>
+      )}
+
+      {/* Every read, so even a single read's dates can be put right. */}
+      {reads && <ReadHistory bookId={book.id} bookStatus={status} reads={reads} onChange={(next) => void mutateReads(next, { revalidate: false })} />}
 
       <BookSeriesSection bookId={book.id} />
     </Screen>
@@ -481,16 +486,17 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
 
 const styles = StyleSheet.create({
   bookRow: { flexDirection: "row", gap: 16, alignItems: "flex-start" },
-  bookLinks: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 },
-  numberRow: { flexDirection: "row", alignItems: "baseline", gap: 10 },
+  bookLinks: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
+  numberRow: { flexDirection: "row", alignItems: "baseline", gap: 12 },
   labelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  bigNumber: { fontSize: 44, minWidth: 64, borderBottomWidth: 2, paddingHorizontal: 4, paddingVertical: 0 },
+  bigNumber: { fontSize: typeScale.hero.size, minWidth: 64, borderBottomWidth: 2, paddingHorizontal: 4, paddingVertical: 0 },
   track: { height: 8, borderRadius: 4, overflow: "hidden" },
   fill: { height: 8, borderRadius: 4 },
   quickRow: { flexDirection: "row", gap: 8 },
-  quick: { minWidth: 56, minHeight: 40, borderWidth: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
+  quick: { minWidth: 56, minHeight: 48, borderWidth: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 },
-  links: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  finish: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16 },
+  links: { flexDirection: "row", flexWrap: "wrap", gap: 16 },
 });
 
 // "Book 2 of The Empyrean" under the title. Nothing when the book isn't in a series.

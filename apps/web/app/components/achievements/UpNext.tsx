@@ -11,7 +11,7 @@ const UpNext: FC<{ achievements: AchievementItem[]; onSelect: (key: string) => v
   return (
     <section aria-labelledby="up-next-heading">
       <h2 id="up-next-heading" className="section-title mb-4">Up next</h2>
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-3">
         {closest.map(({ ladder, next, progress }) => (
           <li key={ladder.key}>
             <button
@@ -23,7 +23,7 @@ const UpNext: FC<{ achievements: AchievementItem[]; onSelect: (key: string) => v
                 <MedalRing achievementKey={ladder.key} earned={ladder.milestones.some((m) => m.earned)} percent={progress * 100}
                   label={`Progress to ${next.title}`} className="w-14" />
                 <span className="min-w-0">
-                  <span className="block font-medium leading-tight">{next.title}</span>
+                  <span className="block text-base font-semibold">{next.title}</span>
                   <span className="block text-xs text-muted-foreground">{ladder.title}</span>
                 </span>
               </span>

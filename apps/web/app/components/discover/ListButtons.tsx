@@ -71,7 +71,7 @@ export const ReportListButton: FC<{ listId: string, initialReported: boolean }> 
   if (!user?.id) return null
 
   if (reported) {
-    return <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Flag size={12} aria-hidden />Reported. Thanks for letting us know.</span>
+    return <span className="inline-flex items-center gap-2 text-xs text-muted-foreground"><Flag size={12} aria-hidden />Reported. Thanks for letting us know.</span>
   }
 
   const report = (reason: string) => {
@@ -86,7 +86,7 @@ export const ReportListButton: FC<{ listId: string, initialReported: boolean }> 
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger disabled={isBusy} className="inline-flex items-center gap-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <DropdownMenuTrigger disabled={isBusy} className="inline-flex items-center gap-2 rounded-md text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Flag size={12} aria-hidden />Report list
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-56">

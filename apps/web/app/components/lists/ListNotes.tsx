@@ -26,9 +26,9 @@ const ListNotes: FC<{ notes: ListNote[] }> = ({ notes }) => {
   return (
     <section aria-labelledby="list-notes-heading" className="flex flex-col gap-4">
       <h2 id="list-notes-heading" className="section-title">Why they made the list</h2>
-      <ol className="grid lg:grid-cols-2 gap-x-10 border-t border-neutral-200 dark:border-neutral-800">
+      <ol className="grid grid-cols-1 gap-x-12 lg:grid-cols-2 border-t border-neutral-200 dark:border-neutral-800">
         {notes.map(({ rank, book, reason, borrowed }) => (
-          <li key={rank} className="flex gap-4 py-5 border-b border-neutral-200 dark:border-neutral-800">
+          <li key={rank} className="flex gap-4 py-6 border-b border-neutral-200 dark:border-neutral-800">
             <button
               type="button"
               onClick={() => openDetails(book)}
@@ -40,18 +40,18 @@ const ListNotes: FC<{ notes: ListNote[] }> = ({ notes }) => {
                 variant="thumb"
                 sizes="48px"
               />
-              <span className="absolute -left-2 -top-2 grid size-6 place-items-center rounded-full bg-background text-[11px] font-semibold tabular-nums shadow ring-1 ring-neutral-200 dark:ring-neutral-800">{rank}</span>
+              <span className="absolute -left-2 -top-2 grid size-6 place-items-center rounded-full bg-background text-xs font-semibold tabular-nums shadow ring-1 ring-neutral-200 dark:ring-neutral-800">{rank}</span>
             </button>
             <div className="min-w-0 flex-1">
               <p className="text-sm min-w-0 truncate">
                 <button type="button" onClick={() => openDetails(book)} className="font-semibold hover:underline underline-offset-2">{book.title}</button>
                 <span className="text-muted-foreground"> · {book.author}</span>
               </p>
-              <blockquote className="mt-1.5 font-display text-[15px] leading-relaxed text-foreground/90 whitespace-pre-line">
+              <blockquote className="mt-2 font-display text-base text-foreground/90 whitespace-pre-line">
                 {reason.text}
               </blockquote>
               {borrowed && (
-                <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                   <CuratorAvatar person={reason.by} size={16} />
                   <span className="min-w-0 truncate">
                     Kept from{" "}

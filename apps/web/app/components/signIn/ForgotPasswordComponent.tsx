@@ -40,7 +40,7 @@ const ForgotPasswordComponent = () => {
           <p className="mt-6"><Link href="/signin" className={authLinkClass}>Back to sign in</Link></p>
         </>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-5">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-6">
           <p className="text-muted-foreground">Enter the email on your account and we&apos;ll send you a link to reset your password.</p>
           <div className="flex flex-col gap-2">
             <label htmlFor="email" className="text-sm font-medium">Email</label>

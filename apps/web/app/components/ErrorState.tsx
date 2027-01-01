@@ -94,7 +94,7 @@ const ErrorState: FC<ErrorStateProps> = ({ error, reset, fullScreen }) => {
             <button
               type="button"
               onClick={copyDigest}
-              className="inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 font-mono bg-neutral-100 dark:bg-neutral-900 hover:text-foreground transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex items-center gap-2 rounded px-2 font-mono leading-6 bg-neutral-100 dark:bg-neutral-900 hover:text-foreground transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={copied ? 'Reference copied' : `Copy error reference ${error.digest}`}
             >
               {error.digest}

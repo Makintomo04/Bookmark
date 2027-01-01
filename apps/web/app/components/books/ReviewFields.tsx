@@ -52,7 +52,7 @@ const ReviewFields: FC<{ value: ReviewValue, onChange: (next: ReviewValue) => vo
         disabled={disabled}
         className="w-full rounded-md border border-input bg-background px-3 py-2 text-base pointer-fine:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 resize-y"
       />
-      <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
         <AccentCheckbox checked={value.reviewSpoiler} onChange={(reviewSpoiler) => onChange({ ...value, reviewSpoiler })} disabled={disabled} accent={accent} label="Contains spoilers" />
         <AccentCheckbox checked={value.reviewPrivate} onChange={(reviewPrivate) => onChange({ ...value, reviewPrivate })} disabled={disabled} accent={accent} label="Only me" />
       </div>

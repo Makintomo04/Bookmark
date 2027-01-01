@@ -56,7 +56,7 @@ const Page = async (props: { searchParams: Promise<{ genre?: string }> }) => {
         </nav>}
 
         {lists.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
             {lists.map((list) => <ListCard key={list.id} list={list} />)}
           </div>
         ) : (

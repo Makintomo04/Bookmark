@@ -150,10 +150,10 @@ function wordsFor(state: State, held: HeldPlace) {
 }
 
 const styles = StyleSheet.create({
-  shelf: { marginTop: 22, marginHorizontal: -GUTTER, marginBottom: RIBBON + 4 },
+  shelf: { marginTop: 24, marginHorizontal: -GUTTER, marginBottom: RIBBON + 4 },
   books: { flexDirection: "row", alignItems: "flex-end", gap: 12, paddingHorizontal: GUTTER },
   // Its foot tucks under the board: Android only dashes a border that goes all the way round.
-  gap: { marginBottom: -2, borderWidth: 1.5, borderStyle: "dashed", borderTopLeftRadius: 4, borderTopRightRadius: 6, alignItems: "center", justifyContent: "center", padding: 10 },
+  gap: { marginBottom: -2, borderWidth: 1.5, borderStyle: "dashed", borderTopLeftRadius: 4, borderTopRightRadius: 6, alignItems: "center", justifyContent: "center", padding: 8 },
   ribbon: { position: "absolute", bottom: 10 - RIBBON, left: GUTTER + 40 },
-  foot: { marginTop: "auto", paddingTop: 20, gap: 10 },
+  foot: { marginTop: "auto", paddingTop: 16, gap: 12 },
 });

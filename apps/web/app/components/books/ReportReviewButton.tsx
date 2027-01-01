@@ -19,7 +19,7 @@ const ReportReviewButton: FC<{ bookId: string, menu?: boolean, className?: strin
   if (!user?.id) return null
 
   if (reported && !menu) {
-    return <span className={`inline-flex items-center gap-1.5 text-xs text-muted-foreground ${className ?? ''}`}><Flag size={12} aria-hidden />Reported. Thanks for letting us know.</span>
+    return <span className={`inline-flex items-center gap-2 text-xs text-muted-foreground ${className ?? ''}`}><Flag size={12} aria-hidden />Reported. Thanks for letting us know.</span>
   }
 
   const report = (reason: string) => {
@@ -36,7 +36,7 @@ const ReportReviewButton: FC<{ bookId: string, menu?: boolean, className?: strin
         <DropdownMenuTrigger disabled={isBusy || reported} aria-label={reported ? "You've reported this review" : "Report this review"} className={cn("grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
           {reported ? <Flag size={16} aria-hidden /> : <MoreHorizontal size={20} aria-hidden />}
         </DropdownMenuTrigger>
-      ) : <DropdownMenuTrigger disabled={isBusy} className={`inline-flex items-center gap-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className ?? ''}`}>
+      ) : <DropdownMenuTrigger disabled={isBusy} className={`inline-flex items-center gap-2 rounded-md text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className ?? ''}`}>
         <Flag size={12} aria-hidden />Report review
       </DropdownMenuTrigger>}
       <DropdownMenuContent align={menu ? "end" : "start"} className="w-56">

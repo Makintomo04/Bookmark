@@ -110,7 +110,9 @@ test("on every layer, text can be read on its quiet fill, a field's edge can be 
       const at = (name: keyof ThemeTokens, on: string) => contrast(tokens[name], on);
       const under = page[layer];
       const said = (what: string, ratio: number) => `${theme}, ${layer}: ${what} is ${ratio.toFixed(2)} to 1`;
-      for (const text of ["foreground", "muted-foreground"] as const) assert.ok(at(text, tokens.muted) >= 4.5, said(`${text} on muted`, at(text, tokens.muted)));
+      // An error is read on the layer itself, and Delete in a menu on the fill it gets under the pointer.
+      for (const text of ["foreground", "muted-foreground", "danger"] as const) assert.ok(at(text, tokens.muted) >= 4.5, said(`${text} on muted`, at(text, tokens.muted)));
+      assert.ok(at("danger", under) >= 4.5, said("an error", at("danger", under)));
       assert.ok(at("input", under) >= 3, said("a field's edge", at("input", under)));
       for (const grey of ["muted", "border"] as const) assert.ok(at(grey, under) >= 1.07, said(grey, at(grey, under)));
     }

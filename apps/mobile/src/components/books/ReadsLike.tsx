@@ -50,7 +50,7 @@ function Choices<T extends string | boolean>({ label, options, value, onChange, 
   disabled?: boolean;
 }) {
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       <Text variant="small">{label}</Text>
       <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={label}>
         {options.map((o) => (

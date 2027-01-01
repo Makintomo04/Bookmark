@@ -77,7 +77,7 @@ function Slip({ title, note, onPress }: { title: string; note: string; onPress?:
         <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ color: stage.ink, fontFamily: fonts.poster, fontSize: 16, lineHeight: 21, letterSpacing: -0.3, flexShrink: 1, fontVariant: ["lining-nums"] }}>{title}</Text>
         {onPress && <Pencil size={13} color={stage.roseMuted} />}
       </View>
-      <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ color: stage.roseMuted, fontSize: 13, lineHeight: 17 }}>{note}</Text>
+      <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ color: stage.roseMuted, fontSize: 14, lineHeight: 17 }}>{note}</Text>
     </>
   );
   return onPress ? (
@@ -92,11 +92,11 @@ const styles = StyleSheet.create({
   stand: { position: "absolute", bottom: 0 },
   few: { right: -18, flexDirection: "row", alignItems: "flex-end", gap: 8 },
   // Tucked behind the cover, a little wider than looks tidy, so the words fit.
-  slip: { alignSelf: "center", minWidth: "92%", maxWidth: "118%", height: SLIP + 8, marginBottom: -8, paddingHorizontal: 12, paddingTop: 9, backgroundColor: stage.paper, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
-  slipLine: { flexDirection: "row", alignItems: "center", gap: 6 },
+  slip: { alignSelf: "center", minWidth: "92%", maxWidth: "118%", height: SLIP + 8, marginBottom: -8, paddingHorizontal: 12, paddingTop: 8, backgroundColor: stage.paper, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+  slipLine: { flexDirection: "row", alignItems: "center", gap: 8 },
   ribbon: { position: "absolute", top: 0, zIndex: 1 },
-  sheet: { paddingHorizontal: GUTTER, paddingTop: 26, gap: 8 },
+  sheet: { paddingHorizontal: GUTTER, paddingTop: 24, gap: 8 },
   titleShort: { fontSize: 27, lineHeight: 32 },
-  actions: { gap: 10, marginTop: 12 },
+  actions: { gap: 12, marginTop: 12 },
   under: { position: "absolute", left: 0, right: 0, top: "100%", height: 400 },
 });

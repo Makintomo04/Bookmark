@@ -172,7 +172,7 @@ const SignInComponent =  () => {
       title="Welcome back"
       lede={<><span className="inline-block">First time using Bookmark?</span> <Link href={withCallback("/register", callbackPath)} className={authLinkClass}>Create an account</Link></>}
     >
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         {justVerified && !unverifiedEmail && <AuthNotice tone="success">Email confirmed. Sign in to continue.</AuthNotice>}
         {unverifiedEmail && <CheckInboxNotice email={unverifiedEmail} title="Confirm your email to sign in"/>}
         {wrongPassword && (
@@ -182,7 +182,7 @@ const SignInComponent =  () => {
         )}
         {suspension && <SuspendedNotice message={suspension}/>}
         {authError && <AuthNotice>{authError}</AuthNotice>}
-        <form method="post" onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-5">
+        <form method="post" onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-6">
           <div className="flex flex-col gap-2">
             <label htmlFor="email" className="text-sm font-medium">Email</label>
             <Input register={register} errors={errors} inputValidation={{required:true, message:"Enter your email."}} type="email" name="email" id="email" autoComplete="email" required/>

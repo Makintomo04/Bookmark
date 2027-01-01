@@ -33,8 +33,8 @@ export function CopyLength({ unit, listed, value, onChange, onUsePercent, disabl
         hint={"Editions differ, and your circle’s comments open by how far through yours you are."}
       />
       <View style={styles.links}>
-        <Button variant="ghost" title={`It’s ${onMinutes ? formatMinutes(listed) : `${listed} pages`}`} disabled={disabled} onPress={() => onChange(onMinutes ? toClock(listed) : String(listed))} />
-        {onUsePercent && <Button variant="ghost" title="Use percent instead" disabled={disabled} onPress={onUsePercent} />}
+        <Button variant="link" title={`It’s ${onMinutes ? formatMinutes(listed) : `${listed} pages`}`} disabled={disabled} onPress={() => onChange(onMinutes ? toClock(listed) : String(listed))} />
+        {onUsePercent && <Button variant="link" title="Use percent instead" disabled={disabled} onPress={onUsePercent} />}
       </View>
     </View>
   );

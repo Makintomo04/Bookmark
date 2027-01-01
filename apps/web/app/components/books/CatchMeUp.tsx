@@ -155,7 +155,7 @@ const CatchMeUp: FC<{ bookId: string, accent: string, accentInk: string }> = ({ 
       case 'recap':
         return (
           <article className="flex flex-col gap-3" aria-label="Recap">
-            <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+            <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <AiLabel />
               <span>{RECAP_LABEL}</span>
             </p>
@@ -165,7 +165,7 @@ const CatchMeUp: FC<{ bookId: string, accent: string, accentInk: string }> = ({ 
             {view.recapKind === 'SERIES' && series && (
               <p className="text-xs font-medium">{series.seriesName}: {listJoin(series.books.map((b) => b.title))}</p>
             )}
-            <div className="flex flex-col gap-2.5 text-sm leading-relaxed">
+            <div className="flex flex-col gap-3 text-sm leading-relaxed">
               {view.recap.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
             </div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -215,12 +215,12 @@ const CatchMeUp: FC<{ bookId: string, accent: string, accentInk: string }> = ({ 
         i === 0 && prompting
           ? (
             <Button key={a.kind} size="sm" style={{ background: accent, color: accentInk }} onClick={() => ask(a.kind)} disabled={busy}>
-              <Feather size={14} className="mr-1.5" aria-hidden />{a.label}
+              <Feather size={14} className="mr-2" aria-hidden />{a.label}
             </Button>
           )
           : (
             <Button key={a.kind} size="sm" variant="outline" onClick={() => ask(a.kind)} disabled={busy}>
-              {i === 0 && <BookOpen size={14} className="mr-1.5" aria-hidden />}{a.label}
+              {i === 0 && <BookOpen size={14} className="mr-2" aria-hidden />}{a.label}
             </Button>
           )
       ))}
@@ -237,18 +237,18 @@ const CatchMeUp: FC<{ bookId: string, accent: string, accentInk: string }> = ({ 
           <X size={16} aria-hidden />
         </button>
         <div className="flex items-start gap-3 pr-8">
-          <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">
+          <span className="mt-1 grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">
             <Feather size={16} aria-hidden />
           </span>
           <div>
             <p className="text-sm font-semibold">Catch me up</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">{intro}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{intro}</p>
           </div>
         </div>
         {buttons}
         {withPlus}
         {unavailable}
-        {available && left && <p className="text-[11px] text-muted-foreground">{left}. Opening a recap again is free.</p>}
+        {available && left && <p className="text-xs text-muted-foreground">{left}. Opening a recap again is free.</p>}
       </section>
     )
   }

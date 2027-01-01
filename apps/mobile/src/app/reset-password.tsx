@@ -83,5 +83,5 @@ export default function ResetPassword() {
 }
 
 const styles = StyleSheet.create({
-  form: { gap: 14 },
+  form: { gap: 16 },
 });

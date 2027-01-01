@@ -32,7 +32,7 @@ const formatRating = (rating: number) => (Number.isInteger(rating) ? String(rati
 
 // Marks every piece of text the model wrote. The strategy's rule: AI is always labelled.
 export const AiLabel: FC<{ className?: string }> = ({ className }) => (
-  <span className={cn("inline-flex items-center gap-1 rounded-md border border-neutral-300 dark:border-neutral-700 px-1.5 py-0.5 text-xs font-medium text-muted-foreground", className)}>
+  <span className={cn("inline-flex items-center gap-1 rounded-md border border-neutral-300 dark:border-neutral-700 px-2 text-xs font-medium leading-5 text-muted-foreground", className)}>
     <Feather size={10} aria-hidden />AI
   </span>
 )
@@ -42,13 +42,13 @@ const names = (people: { username: string | null }[]) => people.map((p) => p.use
 // Why this book is above the cold matches. From the database, never the model.
 const SignalLine: FC<{ signal: FriendSignal }> = ({ signal }) => {
   const avatars = signal.people.length > 0 && (
-    <span className="flex -space-x-1.5 shrink-0">
+    <span className="flex -space-x-2 shrink-0">
       {signal.people.map((p, i) => <CuratorAvatar key={i} person={p} size={16} className="ring-2 ring-background" />)}
     </span>
   )
   if (signal.kind === "followed") {
     return (
-      <p className="flex items-center gap-1.5 min-w-0 text-[11px] font-medium">
+      <p className="flex items-center gap-2 min-w-0 text-xs font-medium">
         {avatars}
         <Star size={12} aria-hidden className="shrink-0 fill-current" />
         <span className="truncate">Rated {formatRating(signal.rating)} by {names(signal.people)}</span>
@@ -56,7 +56,7 @@ const SignalLine: FC<{ signal: FriendSignal }> = ({ signal }) => {
     )
   }
   return (
-    <p className="flex items-center gap-1.5 min-w-0 text-[11px] font-medium">
+    <p className="flex items-center gap-2 min-w-0 text-xs font-medium">
       {avatars || <Users size={12} aria-hidden className="shrink-0" />}
       <span className="truncate">
         {signal.together && signal.count === 0
@@ -70,19 +70,19 @@ const SignalLine: FC<{ signal: FriendSignal }> = ({ signal }) => {
 const Warnings: FC<{ result: AskResult }> = ({ result }) => {
   if (result.warnings.length === 0) {
     return (
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         {result.tagReaders > 0 ? "No content warnings reported" : "No reader tags yet"}
       </p>
     )
   }
   return (
-    <details className="group text-[11px]">
+    <details className="group text-xs">
       <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <AlertTriangle size={12} aria-hidden />
         <span className="group-open:hidden">Content warnings ({result.warnings.length})</span>
         <span className="hidden group-open:inline">Hide content warnings</span>
       </summary>
-      <ul className="mt-1 flex flex-col gap-0.5">
+      <ul className="mt-1 flex flex-col gap-1">
         {result.warnings.map((w) => (
           <li key={w.topic}>{w.topic} <span className="text-muted-foreground">({WARNING_LEVEL_LABEL[w.level]})</span></li>
         ))}
@@ -94,26 +94,26 @@ const Warnings: FC<{ result: AskResult }> = ({ result }) => {
 const ResultContext: FC<{ result: AskResult }> = ({ result }) => (
   <div className="flex flex-col gap-2">
     {result.shelf && (
-      <p className="flex items-center gap-1.5 text-[11px] font-medium">
+      <p className="flex items-center gap-2 text-xs font-medium">
         <BookCheck size={12} aria-hidden className="shrink-0" />
         {result.shelf.status === "COMPLETED" && result.shelf.rating ? `You rated it ${formatRating(result.shelf.rating)}` : "On your shelf"}
       </p>
     )}
     {result.signal && <SignalLine signal={result.signal} />}
     {result.reason && (
-      <p className="rounded-lg bg-neutral-50 dark:bg-neutral-900/60 px-2.5 py-2 text-xs leading-snug">
+      <p className="rounded-lg bg-neutral-50 dark:bg-neutral-900/60 px-3 py-2 text-xs leading-snug">
         <AiLabel className="mr-1 align-[1px]" />{result.reason}
       </p>
     )}
     {result.moods.length > 0 && (
       <ul className="flex flex-wrap gap-1" aria-label="Moods readers tagged">
         {result.moods.map((m) => (
-          <li key={m.mood} className="rounded-full border border-neutral-300 dark:border-neutral-700 px-2 py-0.5 text-[11px]">{MOOD_LABEL[m.mood]}</li>
+          <li key={m.mood} className="rounded-full border border-neutral-300 dark:border-neutral-700 px-2 leading-5 text-xs">{MOOD_LABEL[m.mood]}</li>
         ))}
       </ul>
     )}
     {result.spice?.level != null && (
-      <p className="flex items-center gap-1.5 text-[11px]" aria-label={`Spice ${result.spice.level} of ${SPICE_MAX}, ${SPICE_LABEL[result.spice.level]}`}>
+      <p className="flex items-center gap-2 text-xs" aria-label={`Spice ${result.spice.level} of ${SPICE_MAX}, ${SPICE_LABEL[result.spice.level]}`}>
         <SpiceFlames level={result.spice.level} size={12} />
         <span aria-hidden>{SPICE_LABEL[result.spice.level]}</span>
       </p>
@@ -207,7 +207,7 @@ const TurnOnAi: FC<{ onEnabled: () => void }> = ({ onEnabled }) => {
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-neutral-100 dark:bg-neutral-900"><Feather size={18} aria-hidden /></span>
       <div className="min-w-0 flex-1">
         <p className="font-medium">AI features are off.</p>
-        <p className="mt-0.5 text-sm text-muted-foreground">Turn them on to use Ask the shelf, and Catch me up recaps with Plus. AI only runs when you ask it to, is always labelled, and is never about you. You can turn it off again in settings.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Turn them on to use Ask the shelf, and Catch me up recaps with Plus. AI only runs when you ask it to, is always labelled, and is never about you. You can turn it off again in settings.</p>
       </div>
       <button type="button" onClick={turnOn} disabled={saving} className={primaryButtonClass}>
         {saving ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Feather size={16} aria-hidden />}
@@ -260,7 +260,7 @@ const AskShelf: FC<AskShelfProps> = ({ available, enabled: initiallyEnabled, ini
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-neutral-100 dark:bg-neutral-900"><Feather size={18} aria-hidden /></span>
         <div>
           <p className="font-medium">Search isn&apos;t available right now.</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">Ask the shelf is switched off at the moment. Your searches this month aren&apos;t affected. Browse genres and lists on Discover in the meantime.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Ask the shelf is switched off at the moment. Your searches this month aren&apos;t affected. Browse genres and lists on Discover in the meantime.</p>
         </div>
       </div>
     )
@@ -361,7 +361,7 @@ const AskShelf: FC<AskShelfProps> = ({ available, enabled: initiallyEnabled, ini
                     type="button"
                     onClick={() => search(example)}
                     disabled={isSearching}
-                    className="rounded-full border border-neutral-300 dark:border-neutral-700 px-3 py-1.5 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                    className="rounded-full border border-neutral-300 dark:border-neutral-700 px-3 py-2 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                   >
                     {example}
                   </button>
@@ -384,7 +384,7 @@ const AskShelf: FC<AskShelfProps> = ({ available, enabled: initiallyEnabled, ini
                       disabled={isSearching}
                       aria-pressed={current}
                       className={cn(
-                        "max-w-[18rem] truncate rounded-full border px-3 py-1.5 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+                        "max-w-[18rem] truncate rounded-full border px-3 py-2 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
                         current ? "border-foreground bg-neutral-100 dark:bg-neutral-900" : "border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900",
                       )}
                     >
@@ -427,10 +427,10 @@ const AskShelf: FC<AskShelfProps> = ({ available, enabled: initiallyEnabled, ini
                 {outcome.results.length > 0 ? `${outcome.results.length} ${outcome.results.length === 1 ? "book" : "books"} from the catalog` : "Nothing in the catalog fits yet"}
               </h2>
               {chips.length > 0 && (
-                <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <AiLabel />
                   <span>Searched for</span>
-                  {chips.map((chip) => <span key={chip} className="rounded-full bg-neutral-100 dark:bg-neutral-900 px-2 py-0.5 text-foreground">{chip}</span>)}
+                  {chips.map((chip) => <span key={chip} className="rounded-full bg-neutral-100 dark:bg-neutral-900 px-2 leading-5 text-foreground">{chip}</span>)}
                 </p>
               )}
               {anySignal && <p className="mt-1 text-xs text-muted-foreground">Books loved by people you follow and read in your circles come first.</p>}
@@ -473,7 +473,7 @@ const AskShelf: FC<AskShelfProps> = ({ available, enabled: initiallyEnabled, ini
           )}
           {outcome.reasons === "failed" && <p className="text-xs text-muted-foreground">The short summaries couldn&apos;t be written this time. The books are the same.</p>}
           <p className="text-xs text-muted-foreground">
-            Every book here is in Bookmark&apos;s catalog; {outcome.intent.rereads ? "books you’ve read are included" : "books on your shelf are left out"}. Lines marked <AiLabel className="mx-0.5" /> are written by AI from each book&apos;s description and readers&apos; tags.
+            Every book here is in Bookmark&apos;s catalog; {outcome.intent.rereads ? "books you’ve read are included" : "books on your shelf are left out"}. Lines marked <AiLabel className="mx-1" /> are written by AI from each book&apos;s description and readers&apos; tags.
           </p>
         </section>
       )}

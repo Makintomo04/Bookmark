@@ -24,7 +24,7 @@ const PRESS = "transition hover:bg-neutral-100 dark:hover:bg-neutral-800"
 
 // A labelled group of links, as in a phone's settings.
 const Group: FC<{ label: string; children: ReactNode }> = ({ label, children }) => (
-  <section aria-label={label} className="mt-5">
+  <section aria-label={label} className="mt-6">
     <h2 className="mb-2 px-1 text-sm font-medium text-muted-foreground">{label}</h2>
     <ul className={GROUP}>{children}</ul>
   </section>
@@ -33,9 +33,9 @@ const Group: FC<{ label: string; children: ReactNode }> = ({ label, children }) 
 // The line between two rows starts at the label, not the icon.
 const Row: FC<{ href: string; icon: LucideIcon; label: string; count?: number }> = ({ href, icon: Icon, label, count }) => (
   <li className="group">
-    <Link href={href} className={cn("flex min-h-12 items-center gap-3.5 pl-4 text-[15px] font-medium", PRESS, FOCUS)}>
+    <Link href={href} className={cn("flex min-h-12 items-center gap-4 pl-4 text-base font-medium", PRESS, FOCUS)}>
       <Icon size={20} className="shrink-0 text-muted-foreground" aria-hidden />
-      <span className="flex min-h-12 min-w-0 flex-1 items-center gap-2 border-t border-border pr-3.5 group-first:border-t-0">
+      <span className="flex min-h-12 min-w-0 flex-1 items-center gap-2 border-t border-border pr-4 group-first:border-t-0">
         <span className="flex min-w-0 flex-1 items-center gap-2">{label}{!!count && <CountBadge count={count} label={`${count} waiting`} />}</span>
         <ChevronRight size={16} className="shrink-0 text-muted-foreground" aria-hidden />
       </span>
@@ -61,15 +61,15 @@ const MoreMenu: FC<{ reader: MoreReader; supportEmail: string | null }> = ({ rea
 
   return (
     <>
-      <Link href={me.username ? `/u/${encodeURIComponent(me.username)}` : "/"} className={cn(GROUP, "mt-4 flex items-center gap-3.5 py-3 pl-4 pr-3.5", PRESS, FOCUS)}>
+      <Link href={me.username ? `/u/${encodeURIComponent(me.username)}` : "/"} className={cn(GROUP, "mt-6 flex items-center gap-4 p-4", PRESS, FOCUS)}>
         {/* Square for a paying reader, as on their profile. */}
-        <Avatar className={cn("size-11", supporterOf(me).supporter && "rounded-[14px]")} style={{ background: avatarColour(me.favColour) }}>
+        <Avatar className={cn("size-14", supporterOf(me).supporter && "rounded-2xl")} style={{ background: avatarColour(me.favColour) }}>
           {me.image && <AvatarImage src={me.image} alt="" />}
           {/* Also covers a photo that fails to load. */}
           <AvatarFallback className="bg-transparent"><InitialAvatar username={me.username} favColour={me.favColour} label="" /></AvatarFallback>
         </Avatar>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5 text-base font-semibold leading-[22px]">
+          <span className="lead flex items-center gap-2">
             <span className="truncate">{readerName(me)}</span>
             {/* Inside a link, so the seal only marks your role. */}
             {seal && <StaffSeal kind={seal} size={16} pressable={false} className="shrink-0" />}
@@ -95,14 +95,14 @@ const MoreMenu: FC<{ reader: MoreReader; supportEmail: string | null }> = ({ rea
       </Group>
 
       {/* Straight to the landing page: no confirmation screen. */}
-      <button type="button" onClick={() => void signOut({ callbackUrl: '/' })} className={cn(GROUP, "mt-5 flex min-h-12 w-full items-center gap-3.5 px-4 text-[15px] font-medium text-danger", PRESS, FOCUS)}>
+      <button type="button" onClick={() => void signOut({ callbackUrl: '/' })} className={cn(GROUP, "mt-6 flex min-h-12 w-full items-center gap-4 px-4 text-base font-medium text-danger", PRESS, FOCUS)}>
         <LogOut size={20} className="shrink-0" aria-hidden />
         Sign out
       </button>
 
-      <ul className="mt-2 flex items-center gap-2.5 px-1 text-sm text-muted-foreground">
+      <ul className="mt-2 flex items-center gap-3 px-1 text-sm text-muted-foreground">
         {small.map(({ href, label }, i) => (
-          <li key={href} className="flex items-center gap-2.5">
+          <li key={href} className="flex items-center gap-3">
             {i > 0 && <span aria-hidden>·</span>}
             <Link href={href} className="inline-flex min-h-11 items-center rounded-md transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{label}</Link>
           </li>

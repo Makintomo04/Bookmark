@@ -16,7 +16,7 @@ import useBookDetailsModal from '@/app/hooks/useBookDetailsModal'
 import useHostingGate from '@/app/hooks/useHostingGate'
 import { copyCoverLater, refreshAfterBookChange } from '@/app/hooks/refreshAfterBookChange'
 
-const base = "inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+const base = "inline-flex items-center justify-center gap-2 h-8 px-3 rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 const outline = "border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900"
 
 // "Start a circle for this book": the book goes on the shelf (Want to read) if it isn't there, then straight

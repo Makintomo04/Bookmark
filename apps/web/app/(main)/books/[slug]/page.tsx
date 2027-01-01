@@ -141,7 +141,7 @@ const Page = async (props: PageProps) => {
         </div>
 
         {/* What it is, then what people think of it, with the rating, friends and shops beside them once there's room. */}
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] lg:gap-x-16">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] lg:gap-x-16">
           <div className="flex min-w-0 flex-col gap-12">
             <section aria-labelledby="about-heading" className="flex flex-col gap-4">
               <h2 id="about-heading" className={sectionHeading}>About this book</h2>

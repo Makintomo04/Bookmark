@@ -22,7 +22,7 @@ export function NotificationBell({ color }: { color?: string } = {}) {
       <Bell size={22} color={color ?? colors.foreground} />
       {unread > 0 && (
         <View style={[styles.badge, { backgroundColor: colors.brandFill }]}>
-          <Text style={{ color: colors.onBrand, fontSize: 10, lineHeight: 12 }}>{unread > 9 ? "9+" : unread}</Text>
+          <Text style={{ color: colors.onBrand, fontSize: 12, lineHeight: 16 }}>{unread > 9 ? "9+" : unread}</Text>
         </View>
       )}
     </Pressable>
@@ -31,5 +31,5 @@ export function NotificationBell({ color }: { color?: string } = {}) {
 
 const styles = StyleSheet.create({
   bell: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
-  badge: { position: "absolute", top: 4, right: 2, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3, alignItems: "center", justifyContent: "center" },
+  badge: { position: "absolute", top: 4, right: 2, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, alignItems: "center", justifyContent: "center" },
 });

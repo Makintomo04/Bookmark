@@ -52,13 +52,13 @@ const FinishDates: FC<FinishDatesProps> = ({ value, onChange, disabled, withStar
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
       <legend className="text-sm font-medium mb-2">When did you read it?</legend>
       <div className={cn("grid gap-3", withStart && "sm:grid-cols-2")}>
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex flex-col gap-2 text-sm">
           <span className="text-muted-foreground">Finished</span>
           <input id={`${idPrefix}-finished`} type="date" value={value.unknown ? "" : value.finished} max={today} min="1900-01-01"
             disabled={value.unknown || disabled} onChange={(e) => set({ finished: e.target.value })} className={dateInputClass} />
         </label>
         {withStart && (
-          <label className="flex flex-col gap-1.5 text-sm">
+          <label className="flex flex-col gap-2 text-sm">
             <span className="text-muted-foreground">Started <span className="text-muted-foreground/80">· optional</span></span>
             <input id={`${idPrefix}-started`} type="date" value={value.unknown ? "" : value.started} max={value.finished || today} min="1900-01-01"
               disabled={value.unknown || disabled} onChange={(e) => set({ started: e.target.value })} className={dateInputClass} />

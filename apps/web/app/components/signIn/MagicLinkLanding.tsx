@@ -19,7 +19,7 @@ const MagicLinkLanding = () => {
       {!valid ? (
         <p>This sign-in link is invalid. <Link href="/signin" className={authLinkClass}>Request a new one</Link>.</p>
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           <p>You&apos;re one click away. The link works once and expires an hour after it was sent.</p>
           <Button type="button" className="sm:min-w-40 sm:self-start" loading={going} onClick={() => { setGoing(true); window.location.assign(next) }}>
             {going ? "Signing in…" : "Sign in"}

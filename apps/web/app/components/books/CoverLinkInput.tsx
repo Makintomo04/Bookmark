@@ -28,7 +28,7 @@ const CoverLinkInput: FC<{ onCopied: (url: string) => void, disabled?: boolean }
   }
 
   return (
-    <div className="flex w-full flex-col gap-1.5">
+    <div className="flex w-full flex-col gap-2">
       <div className="flex gap-2">
         <label className="flex-1">
           <span className="sr-only">Cover image link</span>

@@ -45,7 +45,7 @@ const StartDateModal: FC = () => {
   }
 
   const body = (
-    <div className="w-full px-6 flex flex-col gap-1.5">
+    <div className="w-full px-6 flex flex-col gap-2">
       <Label htmlFor="start-date">Started on</Label>
       <input id="start-date" type="date" value={started} max={todayDay()} min="1900-01-01" disabled={isSaving || !readId}
         onChange={(e) => setStarted(e.target.value)} className={dateInputClass} />

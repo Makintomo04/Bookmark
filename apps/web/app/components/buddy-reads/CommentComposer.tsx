@@ -104,7 +104,7 @@ const CommentComposer: FC<CommentComposerProps> = ({ buddyReadId, progress, pare
       )}
 
       <div className="flex items-end gap-2">
-        <div className="flex min-h-11 min-w-0 flex-1 items-end gap-2 rounded-[22px] border border-neutral-300 bg-background py-1.5 pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-ring dark:border-neutral-700">
+        <div className="flex min-h-11 min-w-0 flex-1 items-end gap-2 rounded-[22px] border border-neutral-300 bg-background py-1 pl-4 pr-2 focus-within:ring-2 focus-within:ring-ring dark:border-neutral-700">
           <label htmlFor={id} className="sr-only">{isReply ? "Your reply" : "Add to the discussion"}</label>
           <textarea
             id={id}
@@ -121,7 +121,7 @@ const CommentComposer: FC<CommentComposerProps> = ({ buddyReadId, progress, pare
             autoFocus={autoFocus}
             placeholder={isReply ? "Reply…" : "Add to the discussion"}
             disabled={isSaving}
-            className="min-w-0 flex-1 resize-none self-center bg-transparent py-1 text-[15px] leading-6 placeholder:text-muted-foreground focus:outline-none"
+            className="min-w-0 flex-1 resize-none self-center bg-transparent py-1 text-base placeholder:text-muted-foreground focus:outline-none"
           />
           <button
             type="button"
@@ -129,9 +129,9 @@ const CommentComposer: FC<CommentComposerProps> = ({ buddyReadId, progress, pare
             aria-expanded={showPin}
             aria-controls={`${id}-pin`}
             aria-label={`Pinned at ${formatPercent(pinned)}, change`}
-            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-neutral-100 px-2.5 text-xs font-medium tabular-nums text-muted-foreground hover:text-foreground dark:bg-neutral-800"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-neutral-100 px-3 text-xs font-medium tabular-nums text-muted-foreground hover:text-foreground dark:bg-neutral-800"
           >
-            <Lock size={11} strokeWidth={2.4} aria-hidden />{formatPercent(pinned)}
+            <Lock size={12} strokeWidth={2.4} aria-hidden />{formatPercent(pinned)}
           </button>
         </div>
         <button

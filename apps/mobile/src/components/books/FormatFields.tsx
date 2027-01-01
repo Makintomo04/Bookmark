@@ -21,8 +21,8 @@ export function FormatFields({ format, onFormat, hours, minutes, onHours, onMinu
     <View style={{ gap: 12 }}>
       <Segmented label="Format" options={FORMAT_OPTIONS} value={format} onChange={onFormat} disabled={disabled} />
       {format === "AUDIOBOOK" && (
-        <View style={{ gap: 6 }}>
-          <View style={{ flexDirection: "row", gap: 10 }}>
+        <View style={{ gap: 8 }}>
+          <View style={{ flexDirection: "row", gap: 12 }}>
             <View style={{ flex: 1 }}><TextField label="Hours" value={hours} onChangeText={(t) => onHours(digits(t, 3))} keyboardType="number-pad" placeholder="0" editable={!disabled} /></View>
             <View style={{ flex: 1 }}><TextField label="Minutes" value={minutes} onChangeText={(t) => onMinutes(digits(t, 2))} keyboardType="number-pad" placeholder="00" editable={!disabled} /></View>
           </View>

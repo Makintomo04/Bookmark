@@ -99,7 +99,7 @@ const UserMenu: FC<UserMenuProps> = ({}) => {
 
     return (
       <>
-        <div className="flex gap-1.5 relative items-center">
+        <div className="flex gap-2 relative items-center">
             {wrappedYear && (
               <Link href={`/wrapped/${wrappedYear}`} className="hidden md:inline-flex h-9 items-center px-3 rounded-full text-sm font-semibold text-white bg-brand-fill hover:bg-brand-fill-hover transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 Your {wrappedYear} Wrapped
@@ -133,11 +133,11 @@ const UserMenu: FC<UserMenuProps> = ({}) => {
                 <ChevronRight size={16} className="text-muted-foreground transition group-hover:translate-x-0.5" aria-hidden />
               </div>
               {barTier && (
-                <div className="mt-2 h-1.5 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden" aria-hidden>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-well shadow-well" aria-hidden>
                   <div className="h-full rounded-full" style={{ width: `${Math.max(progress * 100, 4)}%`, background: `linear-gradient(90deg, ${barTier.colour}, ${barTier.shade})` }} />
                 </div>
               )}
-              <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+              <p className="mt-2 text-xs text-muted-foreground tabular-nums">
                 {next ? `${remaining} more ${remaining === 1 ? "book" : "books"} to ${next.label}` : "You've reached the top tier"}
               </p>
             </Link>

@@ -62,7 +62,7 @@ const plural = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}
 
 // Quiet text actions under the cover. The padding gives each a full-height target and room for the focus
 // ring; the negative margin keeps the text lined up with the title above.
-const bookActionClass = "-mx-1.5 inline-flex h-9 sm:h-8 items-center gap-1.5 rounded-md px-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+const bookActionClass = "-mx-2 inline-flex h-9 sm:h-8 items-center gap-2 rounded-md px-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 
 const BookUpdateModal: FC = () => {
   const { user, mutate } = useUser()
@@ -415,7 +415,7 @@ const BookUpdateModal: FC = () => {
     <div className="flex items-baseline gap-2">
       {/* The hidden copy sets the width; the input sits over it so it hugs its digits. */}
       <span className="relative inline-block">
-        <span aria-hidden="true" className="invisible block border-b-2 px-1 text-5xl font-semibold tabular-nums leading-tight whitespace-pre">{pageInput || "0"}</span>
+        <span aria-hidden="true" className="invisible block border-b-2 px-1 text-[2.5rem] font-semibold tabular-nums leading-[3rem] whitespace-pre">{pageInput || "0"}</span>
         <input
           id="current-page"
           type="text"
@@ -435,10 +435,10 @@ const BookUpdateModal: FC = () => {
             save()
           }}
           disabled={isSaving || finished}
-          className="absolute inset-0 w-full rounded-t-md border-b-2 border-dashed border-neutral-300 dark:border-neutral-600 bg-transparent px-1 text-5xl font-semibold tabular-nums leading-tight hover:border-neutral-500 focus-visible:outline-none focus-visible:border-solid focus-visible:border-neutral-500 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="absolute inset-0 w-full rounded-t-md border-b-2 border-dashed border-neutral-300 dark:border-neutral-600 bg-transparent px-1 text-[2.5rem] font-semibold tabular-nums leading-[3rem] hover:border-neutral-500 focus-visible:outline-none focus-visible:border-solid focus-visible:border-neutral-500 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         />
       </span>
-      <span id="page-total" className="text-lg text-muted-foreground tabular-nums whitespace-nowrap">
+      <span id="page-total" className="text-base text-muted-foreground tabular-nums whitespace-nowrap">
         {percentMode ? <>%{hasPageCount && <> · {onMinutes ? `${formatMinutes(page)} of ${formatMinutes(pages)}` : `page ${page} of ${pages}`}</>}</>
           : askLength ? <span className="inline-flex items-center gap-2">{onMinutes ? "min of" : "of"} {lengthField}</span>
           : onMinutes ? <>min · {formatMinutes(page)} of {formatMinutes(pages)}</> : <>of {pages}</>}
@@ -459,7 +459,7 @@ const BookUpdateModal: FC = () => {
       </div>
       <div className="mt-1 flex items-baseline justify-between gap-4">
         {pageNumber}
-        {!percentMode && !noLength && <span className="text-lg font-semibold tabular-nums">{progress}%</span>}
+        {!percentMode && !noLength && <span className="text-base font-semibold tabular-nums">{progress}%</span>}
       </div>
       {lengthHint}
 
@@ -484,7 +484,7 @@ const BookUpdateModal: FC = () => {
       />}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex gap-1.5">
+        <div className="flex gap-2">
           {(percentMode ? PERCENT_QUICK_ADDS : QUICK_ADDS[unit]).map((n) => (
             <button
               key={n}
@@ -492,7 +492,7 @@ const BookUpdateModal: FC = () => {
               aria-label={percentMode ? `Add ${n} percent` : `Add ${n} ${unitWord}s`}
               onClick={() => setPage(value + n)}
               disabled={isSaving || finished || value >= max}
-              className="h-10 sm:h-8 px-3.5 sm:px-3 rounded-full text-sm font-medium tabular-nums bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 disabled:opacity-40 disabled:pointer-events-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="h-10 sm:h-8 px-4 sm:px-3 rounded-full text-sm font-medium tabular-nums bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 disabled:opacity-40 disabled:pointer-events-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               +{n}{percentMode && "%"}
             </button>
@@ -603,7 +603,7 @@ const BookUpdateModal: FC = () => {
   )
 
   const ratingAndReview = (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">Rating <span className="font-normal text-muted-foreground">· optional</span></span>
         <StarRating value={rating} onChange={(next) => setDraft((d) => ({ ...d, rating: next }))} disabled={isSaving || reviewLoading} label="Your rating" />
@@ -639,13 +639,13 @@ const BookUpdateModal: FC = () => {
 
   const body = (
     <div className="w-full px-6 self-start flex flex-col md:flex-row gap-6 md:gap-10">
-      <div className="flex md:flex-col gap-4 md:gap-5 md:w-44 shrink-0">
+      <div className="flex md:flex-col gap-4 md:gap-6 md:w-44 shrink-0">
         <BookCover book={book} variant="thumb" sizes="(min-width: 768px) 176px, 72px" className="w-[72px] md:w-full shrink-0 self-start shadow-sm" />
         <div className="min-w-0">
-          <p className="text-lg md:text-xl font-semibold leading-snug break-words">
+          <p className="lead break-words">
             {pageHref ? <Link href={pageHref} onClick={close} className="rounded-sm hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">{book.title}</Link> : book.title}
           </p>
-          <p className="mt-0.5 text-sm text-muted-foreground"><AuthorLink author={book.author} onNavigate={close} /></p>
+          <p className="mt-1 text-sm text-muted-foreground"><AuthorLink author={book.author} onNavigate={close} /></p>
           {/* Where the book is and who can see it, then what you can do with it. */}
           {(meta || isPrivate || recommendedBy) && (
             <div className="mt-2 flex flex-col items-start gap-2">
@@ -672,7 +672,7 @@ const BookUpdateModal: FC = () => {
             {/* Typed in by hand, so it has no book page: a shared copy can ask a librarian for one. */}
             {!pageHref && book.workId && !isPrivate && status !== "NOT_INTERESTED" && (
               askedToAdd
-                ? <p role="status" className="py-1.5 text-sm text-muted-foreground">Asked. A librarian will check it.</p>
+                ? <p role="status" className="py-2 text-sm text-muted-foreground">Asked. A librarian will check it.</p>
                 : (
                   <button type="button" onClick={askToAdd} disabled={isSaving} className={bookActionClass}>
                     <BookPlus size={14} aria-hidden />Ask to add it to Bookmark

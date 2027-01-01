@@ -62,13 +62,13 @@ export default function PlusScreen() {
 
   return (
     <Screen edges={["left", "right"]}>
-      <View style={{ alignItems: "center", gap: 12 }}>
+      <View style={{ alignItems: "center", gap: 16, paddingBottom: 16 }}>
         <View style={[styles.pill, { backgroundColor: colors.muted }]}>
           <Crown size={14} color={colors.brandText} />
           <Text variant="label" style={{ color: colors.brandText }}>Bookmark Plus</Text>
         </View>
         <Text variant="hero" style={{ textAlign: "center" }}>All your stats are free.</Text>
-        <Text variant="muted" style={{ textAlign: "center", fontSize: 16, lineHeight: 23 }}>
+        <Text style={{ textAlign: "center", color: colors.mutedForeground }}>
           Plus lets you host more circles, set extra goals and use Ask the shelf and Catch me up more often. It never gates your stats, your import, or the circles your friends invite you to.
         </Text>
       </View>
@@ -107,11 +107,11 @@ function PlanCard({ status, allowances }: { status: Status; allowances: PlusResp
       <View style={styles.row}>
         <Text variant="lead">Your plan</Text>
         <View style={[styles.badge, { backgroundColor: status.plan === "PLUS" ? on.card.muted : on.card.muted }]}>
-          <Text variant="label" style={{ fontSize: 12, color: status.plan === "PLUS" ? colors.brandText : colors.mutedForeground }}>{label}</Text>
+          <Text variant="label" style={{ color: status.plan === "PLUS" ? colors.brandText : colors.mutedForeground }}>{label}</Text>
         </View>
       </View>
       <Text variant="muted">{summary}</Text>
-      {lines.map((l) => <Text key={l as string} variant="small">{l}</Text>)}
+      {lines.map((l) => <Text key={l as string} variant="muted">{l}</Text>)}
       {status.source === "store" && (
         <Button title="Manage subscription" variant="outline" onPress={() => void manageInStore().catch(() => Linking.openURL(status.store === "PLAY_STORE" ? "https://play.google.com/store/account/subscriptions" : "https://apps.apple.com/account/subscriptions"))} />
       )}
@@ -124,7 +124,7 @@ function PlanCard({ status, allowances }: { status: Status; allowances: PlusResp
 
 // The store's plans and the buy button. Prices are the store's own, in the reader's currency.
 function Paywall({ status, founding, onChange }: { status: Status | null; founding: PlusResponse["founding"]; onChange: () => Promise<void> }) {
-  const { colors } = useTheme();
+  const { colors, shadows } = useTheme();
   const [plans, setPlans] = useState<StorePlan[] | null>(null);
   const [interval, setBillingInterval] = useState<"monthly" | "yearly">("yearly");
   const [busy, setBusy] = useState<"buy" | "restore" | null>(null);
@@ -206,7 +206,7 @@ function Paywall({ status, founding, onChange }: { status: Status | null; foundi
   const trial = !status?.trialUsed && chosen.trial;
 
   return (
-    <View style={[styles.card, { borderColor: colors.brandFill, borderWidth: 2 }]}>
+    <Card style={[styles.card, styles.offer, { backgroundColor: colors.cardUp, boxShadow: shadows.up }]}>
       <Segmented
         label="Billing period"
         options={[{ value: "monthly", label: "Monthly" }, { value: "yearly", label: "Yearly" }]}
@@ -214,7 +214,7 @@ function Paywall({ status, founding, onChange }: { status: Status | null; foundi
         onChange={setBillingInterval}
       />
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
-        <Text style={{ fontSize: 36, lineHeight: 42, fontWeight: "700" }}>{chosen.price}</Text>
+        <Text variant="display" style={{ fontVariant: ["tabular-nums"] }}>{chosen.price}</Text>
         <Text variant="muted">a {per}</Text>
       </View>
       {interval === "yearly" && foundingPlan ? (
@@ -243,7 +243,7 @@ function Paywall({ status, founding, onChange }: { status: Status | null; foundi
         <Button title="Terms" variant="ghost" onPress={() => void WebBrowser.openBrowserAsync(webUrl("/terms"))} />
         <Button title="Privacy" variant="ghost" onPress={() => void WebBrowser.openBrowserAsync(webUrl("/privacy"))} />
       </View>
-    </View>
+    </Card>
   );
 }
 
@@ -253,17 +253,17 @@ function Column({ title, features, soon, highlight }: { title: string; features:
     <Card style={styles.card}>
       <View style={[styles.row, { justifyContent: "flex-start", gap: 8 }]}>
         {highlight && <Crown size={18} color={colors.brandText} />}
-        <Text variant="lead" accessibilityRole="header">{title}</Text>
+        <Text variant={highlight ? "section" : "lead"} accessibilityRole="header">{title}</Text>
       </View>
       {features.map((f, i) => (
         <View key={f} style={styles.feature}>
-          <Check size={16} color={colors.brandText} style={{ marginTop: 2 }} />
-          <Text style={[{ flex: 1 }, highlight && i === 0 && { fontWeight: "600" }]}>{f}</Text>
+          <Check size={16} color={colors.brandText} style={{ marginTop: 4 }} />
+          <Text strong={highlight && i === 0} style={{ flex: 1 }}>{f}</Text>
         </View>
       ))}
       {soon.map((f) => (
         <View key={f} style={styles.feature}>
-          <Check size={16} color={colors.mutedForeground} style={{ marginTop: 2 }} />
+          <Check size={16} color={colors.mutedForeground} style={{ marginTop: 4 }} />
           <Text variant="muted" style={{ flex: 1 }}>{f} <Text variant="small">· Coming soon</Text></Text>
         </View>
       ))}
@@ -272,11 +272,12 @@ function Column({ title, features, soon, highlight }: { title: string; features:
 }
 
 const styles = StyleSheet.create({
-  pill: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
+  pill: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
   card: { gap: 16 },
+  offer: { padding: 24 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 },
-  founding: { borderRadius: 10, padding: 10 },
-  feature: { flexDirection: "row", gap: 10 },
+  badge: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
+  founding: { borderRadius: 8, padding: 12 },
+  feature: { flexDirection: "row", gap: 12 },
   links: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 });

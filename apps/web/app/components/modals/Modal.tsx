@@ -236,7 +236,7 @@ const Modal: FC<ModalProps> = ({isOpen = false,onClose,title,subtitle,body,foote
             <div aria-hidden className="flex justify-center pt-2 sm:hidden">
               <span className="h-1 w-9 rounded-full bg-neutral-300 dark:bg-neutral-700" />
             </div>
-            <div className="flex items-center gap-2 pl-6 pr-3.5 pt-2 sm:pt-4">
+            <div className="flex items-center gap-2 pl-6 pr-4 pt-2 sm:pt-4">
               <div className="min-w-0 flex-1">
                 <h2 id={titleId} className="lead">{view.title}</h2>
                 {view.subtitle && <p className="truncate text-sm text-muted-foreground">{view.subtitle}</p>}

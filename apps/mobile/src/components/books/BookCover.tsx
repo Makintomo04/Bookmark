@@ -8,14 +8,16 @@ import { useTheme } from "@/lib/theme";
 // A book's cover at 2:3, or, with no image, the book drawn as a book (the web's BookFallback): the reader's
 // colour for it or one picked from the title and author, a darker spine, a soft sheen, and the title in the
 // display serif over a short rule. Type is sized against the width, so one layout works from thumbnails up.
-export function BookCover({ book, width, style }: {
+// `lift` stands it off the page, for a cover that's there to be looked at rather than to label a row.
+export function BookCover({ book, width, lift, style }: {
   book: { title: string; author: string; coverImage?: string | null; cardColour?: string | null };
   width: number;
+  lift?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const { colors, radii } = useTheme();
+  const { colors, radii, shadows } = useTheme();
   const [failed, setFailed] = useState(false);
-  return (
+  const cover = (
     <View style={[styles.cover, { width, height: width * 1.5, borderRadius: radii.sm, backgroundColor: colors.muted }, style]}>
       {book.coverImage && !failed ? (
         <Image source={{ uri: book.coverImage }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
@@ -24,6 +26,8 @@ export function BookCover({ book, width, style }: {
       )}
     </View>
   );
+  // On a view of its own: the cover cuts off what's outside it.
+  return lift ? <View style={{ borderRadius: radii.sm, boxShadow: shadows.book }}>{cover}</View> : cover;
 }
 
 function BookFallback({ title, author, colour, width }: { title: string; author: string; colour?: string | null; width: number }) {

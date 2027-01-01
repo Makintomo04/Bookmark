@@ -16,6 +16,8 @@ const fmt = (n: number) => n.toLocaleString('en-GB')
 const titleOf = (s: TierStep) => s.key === "new" ? s.label : `${s.label} reader`
 const books = (n: number) => `${fmt(n)} more ${n === 1 ? "book" : "books"}`
 const barMetal = (s: TierStep) => `linear-gradient(90deg, ${s.shade}, ${s.colour} 55%, ${s.light})`
+// The bright end of a metal can't be told from a light page, so there the bar stops at its dark end.
+const barMetalOnLight = (s: TierStep) => `linear-gradient(90deg, color-mix(in srgb, ${s.shade} 65%, black), ${s.shade})`
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 // Sizes for a stage `w` wide. The emblems sit on a parabola through the stage's ends and its lowest point
@@ -239,26 +241,26 @@ const TierCarousel: FC<{ achievements: AchievementItem[]; reader?: { username: s
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-1.5 px-4 text-center">
+      <div className="flex flex-col items-center gap-2 px-4 text-center">
         <span aria-hidden={!justReached}
-          className={cn("rounded-full border border-current px-2.5 py-0.5 text-xs font-semibold text-[color:var(--ink-light)] opacity-0 transition-opacity dark:text-[color:var(--ink-dark)]", justReached && "opacity-100")}>
+          className={cn("flex h-6 items-center rounded-full border border-current px-3 text-xs font-semibold text-[color:var(--ink-light)] opacity-0 transition-opacity dark:text-[color:var(--ink-dark)]", justReached && "opacity-100")}>
           {justReached ?? " "}
         </span>
-        <h2 id="tier-heading" className={cn("text-balance font-display text-3xl font-semibold italic leading-tight text-[color:var(--ink-light)] transition-opacity sm:text-[2.75rem] dark:text-[color:var(--ink-dark)]", locked && "opacity-40")}>
+        <h2 id="tier-heading" className={cn("page-title text-balance italic text-[color:var(--ink-light)] transition-opacity dark:text-[color:var(--ink-dark)]", locked && "opacity-40")}>
           {titleOf(shown)}
         </h2>
         <p className="max-w-md text-sm text-muted-foreground tabular-nums">{sub}</p>
-        <div className="mt-3 w-full max-w-md">
-          <div className="mb-1.5 flex justify-between text-xs font-medium text-muted-foreground tabular-nums">
+        <div className="mt-4 w-full max-w-md">
+          <div className="mb-2 flex justify-between text-xs font-medium text-muted-foreground tabular-nums">
             <span>Books read</span><span>{count}</span>
           </div>
           <div role="progressbar" aria-label={`Books read towards ${fillStep.label}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fill * 100)}
-            className="h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-            <div className="h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none"
-              style={{ width: `${fill > 0 ? Math.max(fill * 100, 2) : 0}%`, background: barMetal(fillStep) }} />
+            className="h-2 overflow-hidden rounded-full bg-well shadow-well">
+            <div className="h-full rounded-full bg-[image:var(--bar-light)] transition-[width] duration-500 motion-reduce:transition-none dark:bg-[image:var(--bar-dark)]"
+              style={{ width: `${fill > 0 ? Math.max(fill * 100, 2) : 0}%`, "--bar-light": barMetalOnLight(fillStep), "--bar-dark": barMetal(fillStep) } as CSSProperties} />
           </div>
         </div>
-        <a href="#medals-heading" className="mt-3 rounded-md px-1 text-sm font-semibold tabular-nums hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <a href="#medals-heading" className="mt-4 text-balance rounded-md px-1 text-sm font-semibold tabular-nums hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {achievementCountsLine(achievementCounts(achievements))} <span aria-hidden>›</span>
         </a>
       </div>

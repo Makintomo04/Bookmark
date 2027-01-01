@@ -22,7 +22,7 @@ const MedalShowcase: FC<MedalShowcaseProps> = ({ earned, href, stacked = false }
   if (medals.length === 0) return null
 
   return (
-    <section aria-labelledby="medal-showcase-heading" className="mt-5">
+    <section aria-labelledby="medal-showcase-heading" className="mt-6">
       {/* The same heading as Reviews and Authors you follow, which sit above it in the profile's column. */}
       <div className="mb-4 flex min-h-10 items-center justify-between gap-4">
         <h2 id="medal-showcase-heading" className="section-title">Top medals</h2>

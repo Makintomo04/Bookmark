@@ -17,7 +17,7 @@ const ReaderName: FC<ReaderNameProps> = ({ reader, className, badge }) => (
   <>
     <span className={className}>{readerName(reader)}</span>
     {badge}
-    {reader.displayName && reader.username && <span className={cn("ml-1.5 text-xs font-normal text-muted-foreground", className)}>@{reader.username}</span>}
+    {reader.displayName && reader.username && <span className={cn("ml-2 text-xs font-normal text-muted-foreground", className)}>@{reader.username}</span>}
   </>
 )
 

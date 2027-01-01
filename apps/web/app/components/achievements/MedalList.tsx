@@ -36,14 +36,14 @@ const MedalList: FC<{ achievements: AchievementItem[]; onSelect: (key: string) =
         <h2 id="medals-heading" className="section-title">{heading}</h2>
         <p className="text-sm text-muted-foreground tabular-nums">{earnedCount} earned</p>
       </div>
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-8">
         {CATEGORIES.map((category) => {
           const ladders = achievements.filter((a) => a.category === category.key)
           if (ladders.length === 0) return null
           return (
             <div key={category.key} role="group" aria-labelledby={`medals-${category.key}`}>
-              <h3 id={`medals-${category.key}`} className="mb-2 text-sm font-medium text-muted-foreground">{category.title}</h3>
-              <ul className="grid grid-cols-2 gap-3 min-[480px]:grid-cols-3 md:grid-cols-4">
+              <h3 id={`medals-${category.key}`} className="mb-3 text-sm font-semibold text-muted-foreground">{category.title}</h3>
+              <ul className="grid grid-cols-2 gap-4 min-[480px]:grid-cols-3 md:grid-cols-4">
                 {ladders.map((a) => {
                   const { earned, highest, percent, total } = summarise(a)
                   return (
@@ -52,11 +52,11 @@ const MedalList: FC<{ achievements: AchievementItem[]; onSelect: (key: string) =
                         type="button"
                         onClick={() => onSelect(a.key)}
                         aria-label={`${a.title}: ${earned.length} of ${total} milestones earned. ${standing(a, readOnly)}. View milestones`}
-                        className="raised-link flex h-full w-full flex-col items-center px-3 pb-3 pt-4 text-center"
+                        className="raised-link flex h-full w-full flex-col items-center px-3 pb-4 pt-4 text-center"
                       >
                         <MedalRing achievementKey={a.key} earned={earned.length > 0} percent={readOnly ? 0 : percent} className="w-20" />
-                        <span className="mt-3 block font-medium leading-tight">{highest ? highest.title : "Not started"}</span>
-                        <span className="mt-0.5 block text-xs text-muted-foreground">{a.title}</span>
+                        <span className="mt-3 block text-base font-semibold">{highest ? highest.title : "Not started"}</span>
+                        <span className="mt-1 block text-xs text-muted-foreground">{a.title}</span>
                         <span className="mt-auto block pt-2 text-xs font-medium tabular-nums text-muted-foreground">{earned.length}/{total}</span>
                       </button>
                     </li>

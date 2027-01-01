@@ -137,7 +137,7 @@ const InviteLine: FC<{ username: string }> = ({ username }) => {
   return (
     <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
       Can&apos;t find them?
-      <button type="button" onClick={share} className="inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4">
+      <button type="button" onClick={share} className="inline-flex items-center gap-2 font-medium text-foreground underline underline-offset-4">
         <Share2 size={14} aria-hidden />{copied ? "Link copied" : "Share my invite link"}
       </button>
     </p>

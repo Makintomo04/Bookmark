@@ -38,9 +38,9 @@ const AuthFrame: FC<AuthFrameProps> = ({ title, lede, wide, message, children })
     </Link>
     <div className="mt-10 grid gap-8 sm:mt-16 lg:mt-[14dvh] lg:grid-cols-12">
       <div className={message ? "lg:col-span-8" : wide ? "lg:col-span-5" : "lg:col-span-6"}>
-        <h1 className="page-title break-words lg:text-[56px] lg:leading-[60px] lg:tracking-[-0.02em]">{title}</h1>
-        {lede && <p className="mt-3 max-w-md text-balance text-muted-foreground lg:mt-5">{lede}</p>}
-        {message && <div className="mt-5 max-w-md lg:mt-7">{children}</div>}
+        <h1 className="page-title break-words lg:display-hero">{title}</h1>
+        {lede && <p className="mt-3 max-w-md text-balance text-muted-foreground lg:mt-4">{lede}</p>}
+        {message && <div className="mt-6 max-w-md">{children}</div>}
       </div>
       {!message && <div className={cn("w-full min-w-0", wide ? "max-w-2xl lg:col-span-7" : "max-w-md lg:col-span-5 lg:col-start-8")}>{children}</div>}
     </div>

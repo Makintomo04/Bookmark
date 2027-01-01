@@ -46,7 +46,7 @@ const Page = async (props: PageProps) => {
             No one has made a {genre.label.toLowerCase()} list yet. Tag one of yours with {genre.label} and it&apos;ll show here.
           </p>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
             {lists.map((list) => <ListCard key={list.id} list={list} />)}
           </div>
         )}

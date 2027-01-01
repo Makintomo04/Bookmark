@@ -50,7 +50,7 @@ const PickedByFollowing: FC<{ book: DiscoverBook, plain?: boolean }> = ({ book, 
   if (!data.followsAnyone) {
     return (
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
-        <Users size={16} aria-hidden className="mt-0.5 shrink-0" />
+        <Users size={16} aria-hidden className="h-5 shrink-0" />
         <span>
           Follow readers whose taste you trust and you&apos;ll see what they think of books like this.{" "}
           <Link href="/discover?find=people" onClick={closeDetails} className="font-medium text-foreground underline underline-offset-4">Find people</Link>

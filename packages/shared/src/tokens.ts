@@ -73,7 +73,7 @@ export const dark: ThemeTokens = {
   "accent-foreground": "218 25.6% 91.6%",
   destructive: "0 73.7% 41.8%",
   "destructive-foreground": "0 0% 100%",
-  danger: "0 90.7% 70.8%",
+  danger: "2 90.7% 73%",
   "brand-text": "3 83.6% 73.7%",
   border: "217 22.3% 20.2%",
   input: "218 12.3% 47.8%",
@@ -102,6 +102,7 @@ export const onLayer: Record<"light" | "dark", Record<"card" | "float", Partial<
       accent: "215.6 21.9% 28.6%",
       border: "215.6 21.9% 28.6%",
       input: "218 12.3% 54%",
+      danger: "5 92% 78%",
     },
   },
 };

@@ -51,9 +51,9 @@ export const AddToListItems: FC<{ book: DiscoverBook, active: boolean, label?: b
     <>
       {label && <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">Add to list</DropdownMenuLabel>}
       {isLoading ? (
-        <p className="px-2 py-1.5 text-sm text-muted-foreground">Loading your lists…</p>
+        <p className="px-2 py-2 text-sm text-muted-foreground">Loading your lists…</p>
       ) : lists.length === 0 ? (
-        <p className="px-2 py-1.5 text-sm text-muted-foreground">You don&apos;t have any lists yet.</p>
+        <p className="px-2 py-2 text-sm text-muted-foreground">You don&apos;t have any lists yet.</p>
       ) : (
         <div className="max-h-64 overflow-y-auto">
           {lists.map((list) => {

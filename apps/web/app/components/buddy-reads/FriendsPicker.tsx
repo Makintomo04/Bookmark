@@ -78,7 +78,7 @@ const FriendsPicker: FC<FriendsPickerProps> = ({ buddyReadId, memberUsernames, r
                 disabled={here || isSending || (!on && picked.size >= room)}
                 onClick={() => toggle(friend.username)}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left text-sm transition hover:bg-neutral-100 dark:hover:bg-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:hover:bg-transparent",
+                  "flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm transition hover:bg-neutral-100 dark:hover:bg-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:hover:bg-transparent",
                   here && "opacity-60",
                 )}
               >

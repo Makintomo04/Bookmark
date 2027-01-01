@@ -25,7 +25,7 @@ interface CopyLengthHintProps {
 const CopyLengthHint: FC<CopyLengthHintProps> = ({ unit, listed, onUseListed, onUsePercent, disabled, id, className }) => (
   <div className={cn("text-sm text-muted-foreground", className)}>
     <p id={id}>{LENGTH_QUESTION[unit]} Editions differ, and your circle&apos;s comments open by how far through yours you are.</p>
-    <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1.5">
+    <p className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
       <button type="button" onClick={onUseListed} disabled={disabled} className={linkClass}>It&apos;s {unit === "MINUTES" ? formatMinutes(listed) : `${listed} pages`}</button>
       {onUsePercent && <button type="button" onClick={onUsePercent} disabled={disabled} className={linkClass}>Use percent instead</button>}
     </p>

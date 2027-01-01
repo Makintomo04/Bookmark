@@ -118,7 +118,7 @@ const CommentItem: FC<CommentItemProps> = ({ comment, buddyReadId, viewerProgres
             {!comment.formerMember && comment.author?.staffBadge && (
               <StaffSeal kind={comment.author.staffBadge} name={comment.mine ? null : readerName(comment.author)} size={18} className="ml-1 align-[-4px]" />
             )}
-            <span className="ml-1.5 text-[13px] text-muted-foreground tabular-nums" title={moment(comment.createdAt).format("D MMMM YYYY, HH:mm")} suppressHydrationWarning>{where}</span>
+            <span className="ml-2 text-sm text-muted-foreground tabular-nums" title={moment(comment.createdAt).format("D MMMM YYYY, HH:mm")} suppressHydrationWarning>{where}</span>
           </p>
 
           {(canModerate || canReport) && (
@@ -164,10 +164,10 @@ const CommentItem: FC<CommentItemProps> = ({ comment, buddyReadId, viewerProgres
             </div>
           </div>
         ) : (
-          <p className="mt-1.5 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{comment.body}</p>
+          <p className="mt-2 whitespace-pre-wrap break-words text-base">{comment.body}</p>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           {comment.reactions.map((r) => (
             <button
               key={r.emoji}

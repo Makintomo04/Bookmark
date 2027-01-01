@@ -70,10 +70,10 @@ const EarnCelebration: FC = () => {
 
   const body = (
     <div className="flex w-full flex-col items-center pb-6 text-center">
-      <MedalBand achievementKey={lead.achievementKey} value={lead.value} tierKey={moment.tier?.key} eyebrow={heading} className="mb-5" />
+      <MedalBand achievementKey={lead.achievementKey} value={lead.value} tierKey={moment.tier?.key} eyebrow={heading} className="mb-6" />
 
       <div className="flex w-full flex-col items-center px-6">
-        <p className="font-display text-2xl font-semibold">{moment.tier ? `${moment.tier.label} reader` : lead.title}</p>
+        <p className="section-title">{moment.tier ? `${moment.tier.label} reader` : lead.title}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {moment.tier ? `Your avatar now wears a ${moment.tier.label} frame, and you earned ${lead.title}.` : `${lead.achievementTitle}: ${lead.description.charAt(0).toLowerCase()}${lead.description.slice(1)}.`}
         </p>
@@ -96,10 +96,10 @@ const EarnCelebration: FC = () => {
           </div>
         )}
 
-        {line && <p className="mt-5 rounded-xl bg-neutral-100 px-3 py-2 text-sm dark:bg-neutral-900">{line}</p>}
+        {line && <p className="mt-6 rounded-xl bg-neutral-100 px-3 py-2 text-sm dark:bg-neutral-900">{line}</p>}
 
         {username && (
-          <p className="mt-5 text-sm text-muted-foreground">
+          <p className="mt-6 text-sm text-muted-foreground">
             {others.length > 0 ? 'They now show' : 'It now shows'} on <Link href={`/u/${encodeURIComponent(username)}`} onClick={clear} className="font-medium text-foreground underline underline-offset-4 hover:no-underline">your profile</Link>.
           </p>
         )}

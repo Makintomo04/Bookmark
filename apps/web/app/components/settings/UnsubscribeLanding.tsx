@@ -31,7 +31,7 @@ const UnsubscribeLanding = () => {
       ) : !token || state === 'failed' ? (
         <p>This link isn’t working. You can turn {kind.name} off in <Link href="/settings#notifications" className={authLinkClass}>Settings</Link> instead.</p>
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           <p>{kind.what}</p>
           <Button type="button" className="sm:min-w-40 sm:self-start" loading={state === 'sending'} onClick={stop}>
             {state === 'sending' ? 'Stopping…' : `Stop ${kind.name}`}

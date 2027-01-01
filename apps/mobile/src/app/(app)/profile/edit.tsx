@@ -73,16 +73,16 @@ function ProfileForm({ user }: { user: ProfileUser }) {
       </View>
       <PhotoPicker image={image} name={name} colour={colour} onChange={setImage} />
       {error && <Notice tone="error" message={error} />}
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: 8 }}>
         <TextField label="Display name · optional" value={displayName} onChangeText={(t) => setDisplayName(t.slice(0, DISPLAY_NAME_MAX))} autoCapitalize="words" error={displayNameError} />
         <Text variant="small">Heads your profile, with your username under it. Leave it empty to go by your username.</Text>
       </View>
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: 8 }}>
         <TextField label="Username" value={username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} />
         <Text variant="small" style={availability === "taken" && { color: colors.danger }}>{usernameHint(name, availability)}</Text>
       </View>
-      <View style={{ gap: 6 }}>
-        <TextField label="Bio · optional" value={bio} onChangeText={(t) => setBio(t.slice(0, BIO_MAX))} multiline textAlignVertical="top" style={{ minHeight: 90, paddingTop: 12 }} />
+      <View style={{ gap: 8 }}>
+        <TextField label="Bio · optional" value={bio} onChangeText={(t) => setBio(t.slice(0, BIO_MAX))} multiline textAlignVertical="top" style={{ minHeight: 96, paddingTop: 12 }} />
         <Text variant="small">{bio.length} / {BIO_MAX}</Text>
       </View>
       <View style={{ gap: 8 }}>

@@ -34,8 +34,8 @@ const LengthPrompt: FC<LengthPromptProps> = ({ bookId, place, onSaved, onUsePerc
   }
 
   return (
-    <form onSubmit={save} aria-labelledby="length-prompt" className="flex flex-col gap-3 rounded-xl bg-neutral-100 p-4 dark:bg-neutral-900">
-      <h2 id="length-prompt" className="font-semibold">You&apos;re {onMinutes ? `${formatMinutes(place.current)} in` : `on page ${place.current}`}. Out of how {onMinutes ? "long" : "many"}?</h2>
+    <form onSubmit={save} aria-labelledby="length-prompt" className="raised flex flex-col gap-3 p-4">
+      <h2 id="length-prompt" className="lead">You&apos;re {onMinutes ? `${formatMinutes(place.current)} in` : `on page ${place.current}`}. Out of how {onMinutes ? "long" : "many"}?</h2>
       <CopyLengthHint id="length-prompt-why" unit={place.unit} listed={place.total} disabled={saving}
         onUseListed={() => setValue(onMinutes ? toClock(place.total) : String(place.total))} onUsePercent={onUsePercent} />
       <div className="flex items-center gap-2">

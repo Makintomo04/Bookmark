@@ -19,7 +19,7 @@ const OpenInApp = () => {
       {!valid ? (
         <p>This sign-in link is incomplete. Ask for a new one in the app.</p>
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           <p>This link signs you in to the Bookmark app. Open it on the phone where you asked for it.</p>
           <a href={appLink} className={buttonVariants({ className: "sm:min-w-40 sm:self-start" })}>Open Bookmark</a>
           <p className="text-sm text-muted-foreground">Signing in on the web instead? <Link href="/signin" className={authLinkClass}>Use the sign-in page</Link>.</p>

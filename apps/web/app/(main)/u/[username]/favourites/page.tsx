@@ -53,7 +53,7 @@ export default async function Page(props: PageProps) {
         <h1 className="page-title mt-2 mb-8 break-words">
           {readerName(profile)}&rsquo;s favourites
           {profile.staffBadge && <StaffSeal kind={profile.staffBadge} name={readerName(profile)} size={26} className="ml-2 align-[-2px]" />}
-          <span className="ml-3 text-lg font-normal text-muted-foreground tabular-nums">{profile.favourites.length.toLocaleString('en-GB')}</span>
+          <span className="lead ml-3 font-normal text-muted-foreground tabular-nums">{profile.favourites.length.toLocaleString('en-GB')}</span>
         </h1>
         {profile.favourites.length > 0
           // The cards take a Book; the public payload is the subset of it they read.

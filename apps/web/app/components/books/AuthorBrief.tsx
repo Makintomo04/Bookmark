@@ -20,7 +20,7 @@ const AuthorBrief: FC<{ name: string, href: string, photoUrl: string | null, bio
           // unoptimized: a librarian's photo can be on any https host, which the optimiser wouldn't take.
           <Image src={photo} alt={`Photo of ${name}`} width={64} height={64} unoptimized onError={() => setPhotoFailed(true)} className="size-16 shrink-0 rounded-full object-cover bg-neutral-200 dark:bg-neutral-800" />
         ) : (
-          <span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-full bg-neutral-200 text-lg font-semibold text-muted-foreground dark:bg-neutral-800">{initials(name)}</span>
+          <span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-full bg-neutral-200 text-xl font-semibold text-muted-foreground dark:bg-neutral-800">{initials(name)}</span>
         )}
         <div className="flex min-w-0 flex-col gap-2">
           {bio && <p className="line-clamp-4 max-w-[65ch] text-base">{bio}</p>}

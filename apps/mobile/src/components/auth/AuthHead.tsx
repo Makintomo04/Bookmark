@@ -17,5 +17,5 @@ export function AuthHead({ title, lede }: { title: string; lede?: string }) {
 
 const styles = StyleSheet.create({
   head: { gap: 24, marginBottom: 8 },
-  words: { gap: 6 },
+  words: { gap: 8 },
 });

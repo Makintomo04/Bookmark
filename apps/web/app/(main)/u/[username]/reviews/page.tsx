@@ -57,7 +57,7 @@ export default async function Page(props: PageProps) {
         <h1 className="page-title mt-2 mb-8 break-words">
           {isSelf ? "Your reviews" : `${readerName(profile)}’s reviews`}
           {!isSelf && profile.staffBadge && <StaffSeal kind={profile.staffBadge} name={readerName(profile)} size={26} className="ml-2 align-[-2px]" />}
-          <span className="ml-3 text-lg font-normal text-muted-foreground tabular-nums">{count.toLocaleString('en-GB')}</span>
+          <span className="lead ml-3 font-normal text-muted-foreground tabular-nums">{count.toLocaleString('en-GB')}</span>
         </h1>
         {count > 0
           ? <div className="max-w-3xl"><ProfileReviews books={books} accentColour={profile.favColour} href={`/u/${encodeURIComponent(profile.username)}/reviews`} bare /></div>

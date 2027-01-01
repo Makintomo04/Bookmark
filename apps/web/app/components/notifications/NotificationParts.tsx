@@ -136,7 +136,7 @@ export const NotificationText: FC<{ n: NotificationLike; full?: boolean }> = ({ 
             <ReaderName reader={n.actor} className="font-semibold" badge={n.actor.staffBadge && <StaffSeal kind={n.actor.staffBadge} size={18} pressable={false} className="ml-1 align-[-4px]" />} />
             {" "}thinks you&apos;d like
           </p>
-          <div className="mt-1.5 flex items-center gap-2">
+          <div className="mt-2 flex items-center gap-2">
             <BookCover book={{ title: n.book.title, author: n.book.author, coverImage: n.book.coverImage, cardColour: null }}
               variant="thumb" sizes="28px" className="w-7 shrink-0 rounded-sm" />
             <div className="min-w-0">

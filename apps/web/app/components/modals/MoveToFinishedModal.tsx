@@ -48,7 +48,7 @@ const MoveToFinishedModal: FC = () => {
   }
 
   const body = (
-    <div className="w-full px-6 flex flex-col gap-5">
+    <div className="w-full px-6 flex flex-col gap-6">
       <FinishDates value={dates} onChange={setDates} disabled={isSaving} withStart idPrefix="move-finish" />
       <div className="flex flex-col gap-2">
         <Label>Rating <span className="font-normal text-muted-foreground">· optional</span></Label>

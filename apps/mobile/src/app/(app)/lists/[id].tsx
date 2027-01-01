@@ -59,7 +59,7 @@ export default function ListScreen() {
     <Screen>
       <Stack.Screen options={{ title: "" }} />
       <View style={{ gap: 8 }}>
-        <Text variant="small" style={{ letterSpacing: 1 }}>{list.isPick ? "BOOKMARK PICK" : "LIST"}</Text>
+        <Text variant="muted">{list.isPick ? "Bookmark Pick" : "List"}</Text>
         <Text variant="display">{list.title}</Text>
         {!list.isPick && list.owner.username && (
           <Pressable accessibilityRole="link" onPress={() => router.push(`/u/${encodeURIComponent(list.owner.username!)}`)} style={styles.owner}>
@@ -70,34 +70,34 @@ export default function ListScreen() {
         )}
         {list.forkedFrom?.list && <Text variant="small">Remixed from {list.forkedFrom.list.title}{list.forkedFrom.list.username ? ` by ${list.forkedFrom.list.username}` : ""}</Text>}
         {list.description ? <Text>{list.description}</Text> : null}
-        <Text variant="small">{list.items.length} {list.items.length === 1 ? "book" : "books"}{list.remixCount ? ` · remixed ${list.remixCount} ${list.remixCount === 1 ? "time" : "times"}` : ""}</Text>
+        <Text variant="muted">{list.items.length} {list.items.length === 1 ? "book" : "books"}{list.remixCount ? ` · remixed ${list.remixCount} ${list.remixCount === 1 ? "time" : "times"}` : ""}</Text>
       </View>
 
       <ListActions list={list} onChange={() => mutate()} />
 
-      <View style={{ gap: 4 }}>
+      <View style={{ marginTop: 16 }}>
         {list.items.map((item, i) => (
           <View key={item.id} style={[styles.item, { borderBottomColor: colors.border }]}>
-            <Text variant="small" style={{ width: 20 }}>{i + 1}</Text>
+            <Text variant="label" style={{ width: 24, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}>{i + 1}</Text>
             <Pressable accessibilityElementsHidden importantForAccessibility="no" disabled={!hasBookPage(item)} onPress={() => openBookPage(item)}>
-              <BookCover book={{ title: item.title, author: item.author, coverImage: item.coverUrl }} width={52} />
+              <BookCover book={{ title: item.title, author: item.author, coverImage: item.coverUrl }} width={64} lift />
             </Pressable>
             <View style={{ flex: 1, gap: 4 }}>
               <Pressable accessibilityRole={hasBookPage(item) ? "link" : undefined} disabled={!hasBookPage(item)} onPress={() => openBookPage(item)} style={{ gap: 4 }}>
-                <Text numberOfLines={2} style={{ fontSize: 16 }}>{item.title}</Text>
+                <Text variant="lead" numberOfLines={2}>{item.title}</Text>
                 <Text variant="muted" numberOfLines={1}>{item.author}</Text>
               </Pressable>
               {item.note && (
                 <View style={styles.note}>
                   {item.curator && <Avatar image={item.curator.image} name={item.curator.username} colour={item.curator.favColour} size={16} />}
-                  <Text variant="small" style={{ flex: 1, fontStyle: "italic" }}>{"“"}{item.note}{"”"}</Text>
+                  <Text variant="muted" style={{ flex: 1 }}>{"“"}{item.note}{"”"}</Text>
                 </View>
               )}
-              <View style={{ alignItems: "flex-start" }}>
+              <View style={{ alignItems: "flex-start", marginTop: 8 }}>
                 {shelfCopy(item) ? (
-                  <Button title="On your shelf" variant="ghost" icon={<Check size={16} color={colors.foreground} />} accessibilityHint="Opens your copy" onPress={() => router.push(`/book/${shelfCopy(item)!.id}` as never)} />
+                  <Button title="On your shelf" variant="ghost" size="sm" icon={<Check size={16} color={colors.foreground} />} accessibilityHint="Opens your copy" onPress={() => router.push(`/book/${shelfCopy(item)!.id}` as never)} />
                 ) : (
-                  <Button title="Add to my shelf" variant="ghost" onPress={() => addBook(item)} />
+                  <Button title="Add to my shelf" variant="outline" size="sm" onPress={() => addBook(item)} />
                 )}
               </View>
             </View>
@@ -166,7 +166,7 @@ function ListActions({ list, onChange }: { list: ListDetail; onChange: () => voi
 
 const styles = StyleSheet.create({
   owner: { flexDirection: "row", alignItems: "center", gap: 8 },
-  item: { flexDirection: "row", gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, alignItems: "flex-start" },
-  note: { flexDirection: "row", gap: 6, alignItems: "flex-start" },
+  item: { flexDirection: "row", gap: 12, paddingVertical: 16, borderBottomWidth: StyleSheet.hairlineWidth, alignItems: "flex-start" },
+  note: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
   reasons: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 });

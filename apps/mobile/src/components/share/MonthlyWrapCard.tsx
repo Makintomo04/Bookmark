@@ -32,7 +32,7 @@ export function MonthlyWrapCard() {
 
   return (
     <Card style={styles.box}>
-      <View style={{ gap: 2 }}>
+      <View style={{ gap: 4 }}>
         <Text variant="lead">Monthly Wrap card</Text>
         <Text variant="muted">One month of reading, ready for your story.</Text>
       </View>
