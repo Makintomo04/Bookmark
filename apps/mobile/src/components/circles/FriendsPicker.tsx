@@ -113,7 +113,7 @@ export function FriendsPicker({ circleId, memberUsernames, room, onClose }: Frie
 
 const styles = StyleSheet.create({
   // Inline in a line of text, so lifted a touch to sit on its middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   tick: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
 });

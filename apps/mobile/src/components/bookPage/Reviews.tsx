@@ -87,5 +87,5 @@ const styles = StyleSheet.create({
   track: { flex: 1, height: 8, borderRadius: 4, overflow: "hidden" },
   review: { flexDirection: "row", alignItems: "center", gap: 12 },
   // Inline in a line of text, so lifted a touch to sit on its middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
 });

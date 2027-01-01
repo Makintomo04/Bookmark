@@ -97,6 +97,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 12, alignItems: "center", paddingVertical: 12, paddingHorizontal: 12 },
   person: { flex: 1, flexDirection: "row", gap: 12, alignItems: "center" },
   // Inline in the name's line, so lifted a touch to sit on its middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
   dismiss: { padding: 4 },
 });

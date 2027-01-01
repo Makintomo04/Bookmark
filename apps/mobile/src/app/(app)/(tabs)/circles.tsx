@@ -199,7 +199,7 @@ function InviteRow({ invite, onChange }: { invite: CircleInvite; onChange: () =>
 
 const styles = StyleSheet.create({
   // Inline in a line of text, so lifted a touch to sit on its middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
   // On top of the screen's own 16 between things.
   section: { gap: 16, marginTop: 24 },
   row: { flexDirection: "row", gap: 16, alignItems: "center" },

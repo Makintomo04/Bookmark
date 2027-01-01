@@ -119,5 +119,5 @@ const styles = StyleSheet.create({
   friendBody: { flex: 1, gap: 8, minHeight: 40, justifyContent: "center" },
   bar: { height: 8, borderRadius: 4, overflow: "hidden" },
   // Inline in a line of text, so lifted a touch to sit on its middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
 });

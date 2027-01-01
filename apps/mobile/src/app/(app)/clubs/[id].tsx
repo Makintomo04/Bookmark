@@ -522,7 +522,7 @@ function HandOverSheet({ clubId, viewerId, members, onClose, onLeft }: { clubId:
 
 const styles = StyleSheet.create({
   // Inline in a line of text, so lifted a touch to sit on its middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
   row: { flexDirection: "row", gap: 16, alignItems: "center" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   memberRow: { flexDirection: "row", alignItems: "center", gap: 12 },

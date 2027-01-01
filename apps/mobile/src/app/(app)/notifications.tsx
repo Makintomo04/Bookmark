@@ -204,5 +204,5 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", gap: 10, paddingLeft: 48 },
   separator: { height: StyleSheet.hairlineWidth },
   // Inline in the text, so lifted a touch to sit on the name's middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 3 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 3 }] },
 });

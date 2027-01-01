@@ -498,7 +498,7 @@ function LeaveButton({ circleId, userId }: { circleId: string; userId: string })
 
 const styles = StyleSheet.create({
   // Inline in a line of text, so lifted a touch to sit on its middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
   bookRow: { flexDirection: "row", gap: 16, alignItems: "flex-start" },
   between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   memberRow: { flexDirection: "row", gap: 12, alignItems: "center" },

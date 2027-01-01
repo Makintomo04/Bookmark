@@ -169,7 +169,7 @@ function Change({ activity, first }: { activity: Activity; first: boolean }) {
 
 const styles = StyleSheet.create({
   // Inline in a line of text, so lifted a touch to sit on its middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
   start: { alignSelf: "flex-start" },
   rest: { textDecorationLine: "underline", paddingVertical: 4 },
   inline: { flexDirection: "row", alignItems: "center", gap: 8 },
