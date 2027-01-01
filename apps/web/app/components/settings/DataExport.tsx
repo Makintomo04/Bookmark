@@ -4,6 +4,7 @@ import { notify } from '@/lib/notify'
 import Link from 'next/link'
 import { Download, FileUp, Loader2 } from 'lucide-react'
 import { Button } from '../ui/button'
+import SettingsSection, { ActionRow } from './SettingsSection'
 
 type Format = "json" | "csv"
 
@@ -38,28 +39,21 @@ const DataExport: FC<{ disabled?: boolean }> = ({ disabled }) => {
     }
   }
 
-  const button = (format: Format, label: string) => (
-    <Button type="button" variant="outline" disabled={disabled || pending !== null} onClick={() => download(format)} className="gap-2">
-      {pending === format ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Download size={15} aria-hidden />}
-      {label}
+  const button = (format: Format, name: string) => (
+    <Button type="button" variant="outline" disabled={disabled || pending !== null} onClick={() => download(format)} aria-label={name} className="gap-2">
+      {pending === format ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Download size={16} aria-hidden />}
+      Download
     </Button>
   )
 
   return (
-    <div className="raised p-4 flex flex-col gap-3">
-      <div>
-        <p className="text-sm font-medium">Your data</p>
-        <p className="text-sm text-muted-foreground">Your data is yours: take it anywhere, anytime.</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {button("json", "Download my data (JSON)")}
-        {button("csv", "Export books (CSV)")}
-        <Button asChild variant="outline" className="gap-2">
-          <Link href="/import"><FileUp size={15} aria-hidden />Import from Goodreads or StoryGraph</Link>
-        </Button>
-      </div>
-      <p className="text-sm text-muted-foreground">The CSV uses Goodreads&apos; columns, so apps that import from Goodreads can read it.</p>
-    </div>
+    <SettingsSection title="Your data" line="Your data is yours: take it anywhere, anytime.">
+      <ActionRow label="Download my data (JSON)" hint="Everything in your account.">{button("json", "Download my data (JSON)")}</ActionRow>
+      <ActionRow label="Export books (CSV)" hint="Uses Goodreads' columns, so apps that import from Goodreads can read it.">{button("csv", "Download: export books (CSV)")}</ActionRow>
+      <ActionRow label="Import" hint="Bring your books from Goodreads or StoryGraph.">
+        <Button asChild variant="outline" className="gap-2"><Link href="/import"><FileUp size={16} aria-hidden />Import books</Link></Button>
+      </ActionRow>
+    </SettingsSection>
   )
 }
 

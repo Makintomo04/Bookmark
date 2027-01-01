@@ -63,7 +63,7 @@ export async function GET(req: Request) {
   // Everyone here is someone the viewer follows.
   const relation: Relation = { isSelf: false, isFollower: true, blocked: null }
 
-  // The row as ActivityFeedItem reads it, or null when the viewer may not see it.
+  // The row as the feed shows it (ActivityCard), or null when the viewer may not see it.
   const visibleRow = ({ user, book, ...activity }: (typeof rows)[number]): Record<string, unknown> | null => {
     const { username, displayName, image, favColour, _count, role, isStaff, ...stored } = user
     // Their staff seal, never the role fields it comes from.

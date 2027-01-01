@@ -44,12 +44,25 @@ function paletteOf(tokens: ThemeTokens, surface: string) {
   };
 }
 
+// On a tile in its book's colours (TintTile), which is dark whichever the theme: white, and see-through greys.
+const tint: ReturnType<typeof paletteOf> = {
+  ...paletteOf(dark, dark.background),
+  foreground: "#ffffff",
+  mutedForeground: "rgba(255,255,255,0.9)",
+  muted: "rgba(255,255,255,0.16)",
+  border: "rgba(255,255,255,0.24)",
+  input: "rgba(255,255,255,0.5)",
+  well: "rgba(0,0,0,0.36)",
+  brandText: "#ffffff",
+};
+
 // The page's colours, and the ones for what sits on a card or a sheet. In the dark each layer is lighter than the one
 // under it, so it brings its own greys: the page's would be the card's own colour, and dividers would vanish.
 const layersOf = (scheme: "dark" | "light", tokens: ThemeTokens) => ({
   page: paletteOf(tokens, tokens.background),
   card: paletteOf({ ...tokens, ...onLayer[scheme].card }, tokens.card),
   float: paletteOf({ ...tokens, ...onLayer[scheme].float }, tokens.float),
+  tint,
 });
 const layers = { dark: layersOf("dark", dark), light: layersOf("light", light) } as const;
 

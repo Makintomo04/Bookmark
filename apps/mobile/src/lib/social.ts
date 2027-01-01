@@ -1,4 +1,5 @@
 import { mutate } from "swr";
+import type { FeedActivity, FeedActivityType } from "@bookmark/shared/feedLayout";
 import type { StaffBadgeKind } from "@bookmark/shared/staffBadge";
 import { api } from "@/lib/api";
 
@@ -7,25 +8,22 @@ import { api } from "@/lib/api";
 // staffBadge: their staff seal, where the server sends it (lists, comments, notifications).
 export type Person = { username: string | null; displayName?: string | null; image: string | null; favColour: string | null; staffBadge?: StaffBadgeKind | null };
 
-export type ActivityType = "ADDED_BOOK" | "STARTED_BOOK" | "COMPLETED_BOOK" | "DNF_BOOK" | "RATED_BOOK" | "REVIEWED_BOOK";
-
-export interface Activity {
-  id: string;
-  type: ActivityType;
-  createdAt: string;
+// A row of the feed (/api/feed), laid out by packages/shared/src/feedLayout.ts.
+export interface Activity extends FeedActivity {
   user: Person & { username: string };
   // `id` is the reader's copy, for reporting a review. The keys are its page's (lib/bookPage.ts). All missing from older servers.
-  book: { id?: string | null; workKey?: string | null; pageWorkId?: string | null; title: string; author: string; coverImage: string; cardColour: string | null; rating: number | null; review: string | null; reviewSpoiler: boolean | null } | null;
+  book: { id?: string | null; workKey?: string | null; pageWorkId?: string | null; title: string; author: string; coverImage: string; cardColour: string | null; rating: number | null; review?: string | null; reviewSpoiler?: boolean | null } | null;
 }
 
-// The web's ActivityFeedItem wording. "Shelf", not "list": lists are the curated recommendation lists.
-export const ACTIVITY_COPY: Record<ActivityType, (title: string) => string> = {
-  ADDED_BOOK: (title) => `added ${title} to their shelf`,
-  STARTED_BOOK: (title) => `started reading ${title}`,
-  COMPLETED_BOOK: (title) => `finished ${title}`,
-  DNF_BOOK: (title) => `stopped reading ${title}`,
-  RATED_BOOK: (title) => `rated ${title}`,
-  REVIEWED_BOOK: (title) => `reviewed ${title}`,
+// What they did, with the book's title under it or after it (the web's feed/activity.ts). "Shelf", not "list": lists
+// are the curated recommendation lists.
+export const ACTIVITY_DID: Record<FeedActivityType, string> = {
+  ADDED_BOOK: "added",
+  STARTED_BOOK: "started",
+  COMPLETED_BOOK: "finished",
+  DNF_BOOK: "stopped reading",
+  RATED_BOOK: "rated",
+  REVIEWED_BOOK: "reviewed",
 };
 
 // Hermes on Android has no Intl.RelativeTimeFormat, so this spells out what its en-GB

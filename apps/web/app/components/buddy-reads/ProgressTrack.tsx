@@ -5,7 +5,7 @@ import ReaderName from '@/app/components/profile/ReaderName'
 import Link from 'next/link'
 import { ChevronDown, MoreHorizontal, UserPlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { circleStanding, formatPercent, trackRows, type BuddyReadSchedule } from '@/lib/buddyReads'
+import { circleStanding, formatPercent, stackAvatars, trackRows, type BuddyReadSchedule } from '@/lib/buddyReads'
 import type { BuddyReadView } from '@/lib/buddyReadsServer'
 import MemberAvatar, { memberColour } from './MemberAvatar'
 import StaffSeal from '@/app/components/profile-head/StaffSeal'
@@ -34,25 +34,7 @@ function roleLabel(m: Member) {
   return m.isHost ? "Host" : null
 }
 
-const AVATAR = 28
-const YOU = 34
-
-// Readers close enough on the line to overlap share one spot: you if you're among them, else the furthest along, with "+N".
-type Stack = { lead: Member, rest: Member[], x: number }
-export function stackAvatars(members: Member[], width: number): Stack[] {
-  const xOf = (m: Member) => Math.min(width - YOU / 2, Math.max(YOU / 2, (m.progress / 100) * width))
-  const sorted = [...members].sort((a, b) => a.progress - b.progress)
-  const groups: Member[][] = []
-  for (const m of sorted) {
-    const last = groups[groups.length - 1]
-    if (last && xOf(m) - xOf(last[0]) < (AVATAR + YOU) / 2) last.push(m)
-    else groups.push([m])
-  }
-  return groups.map((g) => {
-    const lead = g.find((m) => m.isYou) ?? g[g.length - 1]
-    return { lead, rest: g.filter((m) => m !== lead), x: xOf(lead) }
-  })
-}
+const SIZES = { avatar: 28, you: 34 }
 
 // Everyone on one shared 0–100% line, with a sentence saying where you stand. The full list, with roles and
 // the host's Remove, opens underneath.
@@ -123,8 +105,8 @@ const ProgressTrack: FC<ProgressTrackProps> = ({ members, schedule, status, unco
         {checkpoints.map((c, i) => (
           <span key={i} className="absolute top-[18px] h-3 w-px bg-neutral-400/70 dark:bg-neutral-500/70" style={{ left: `${c.until}%` }} />
         ))}
-        {stackAvatars(members, width).map(({ lead: m, rest: others, x }) => {
-          const size = m.isYou ? YOU : AVATAR
+        {stackAvatars(members, width, SIZES).map(({ lead: m, rest: others, x }) => {
+          const size = m.isYou ? SIZES.you : SIZES.avatar
           return (
             <span
               key={m.userId}

@@ -19,7 +19,7 @@ export const Segmented = <T extends string>({ id, label, options, value, onChang
   disabled: boolean
 }) => (
   <div className="flex flex-col gap-2">
-    <span id={id} className="text-sm font-medium">{label}</span>
+    <span id={id} className="font-medium">{label}</span>
     <SegmentedControl labelledBy={id} options={options} value={value} onChange={onChange} disabled={disabled} fill="phone" />
   </div>
 )
@@ -44,7 +44,7 @@ export const GenreChips: FC<{ value: string[]; onChange: (value: string[]) => vo
             on ? "border-foreground bg-foreground text-background" : "border-input hover:border-foreground"
           )}
         >
-          {on && <Check size={14} aria-hidden />}
+          {on && <Check size={16} aria-hidden />}
           {genre.label}
         </button>
       )

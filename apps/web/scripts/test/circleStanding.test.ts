@@ -3,7 +3,7 @@
 //   node --import ./scripts/test/register.mjs --test scripts/test/circleStanding.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { circleStanding, formatPercent } from "@/lib/buddyReads";
+import { circleStanding, formatPercent, leadCircle, othersStanding, readingWith, stackAvatars } from "@/lib/buddyReads";
 
 const circle = (myProgress: number, others: number[], status = "ACTIVE") =>
   ({ status, myProgress, members: [{ progress: myProgress }, ...others.map((progress) => ({ progress }))] });
@@ -80,4 +80,35 @@ test("percents are whole, and only 0 and 100 read as 0% and 100%", () => {
   assert.equal(formatPercent(99.7), "99%");
   assert.equal(formatPercent(0), "0%");
   assert.equal(formatPercent(100), "100%");
+});
+
+test("the circles page leads with one you're partway through", () => {
+  const at = (...progress: number[]) => progress.map((myProgress) => ({ myProgress }));
+  const [done, unstarted, going, later] = at(100, 0, 40, 60);
+  assert.equal(leadCircle([done, unstarted, going, later]), going);
+  assert.equal(leadCircle([done, unstarted]), unstarted);
+  assert.equal(leadCircle([done]), done);
+  assert.equal(leadCircle([]), null);
+});
+
+test("who you're reading with is named up to three, then counted", () => {
+  assert.equal(readingWith([]), "Just you so far");
+  assert.equal(readingWith(["Sam"]), "With Sam");
+  assert.equal(readingWith(["Sam", "Priya"]), "With Sam and Priya");
+  assert.equal(readingWith(["Sam", "Priya", null]), "With Sam, Priya and a reader");
+  assert.equal(readingWith(["Sam", "Priya", "Maya", "Theo"]), "With Sam, Priya and 2 others");
+});
+
+test("everyone else's part of the summary stands on its own", () => {
+  assert.equal(othersStanding("You're at 66%. Sam is just behind you; Maya hasn't started."), "Sam is just behind you; Maya hasn't started.");
+  assert.equal(othersStanding("Nobody's started yet."), "");
+});
+
+test("avatars that would overlap share a spot, yours on top, and none hangs off the line", () => {
+  const sizes = { avatar: 32, you: 40 };
+  const people = [{ id: "a", progress: 0 }, { id: "me", progress: 2, isYou: true }, { id: "b", progress: 50 }, { id: "c", progress: 100 }];
+  const stacks = stackAvatars(people, 300, sizes);
+  assert.deepEqual(stacks.map((s) => s.lead.id), ["me", "b", "c"]);
+  assert.deepEqual(stacks[0].rest.map((m) => m.id), ["a"]);
+  assert.deepEqual(stacks.map((s) => s.x), [20, 150, 284]);
 });

@@ -14,8 +14,8 @@ const GAP = 4;
 // How far a finger moves before a touch counts as a drag rather than a tap.
 const SLOP = 6;
 
-function Star({ fill, size, empty }: { fill: number; size: number; empty: string }) {
-  const id = `star${size}-q${Math.round(fill * 4)}`;
+function Star({ fill, size, empty, full }: { fill: number; size: number; empty: string; full: string }) {
+  const id = `star${size}-q${Math.round(fill * 4)}${full === brand.DEFAULT ? "" : "-light"}`;
   // The gradient runs across the path's own box, and goes by area so ¼ looks like a quarter.
   const at = starClip(fill);
   return (
@@ -23,11 +23,11 @@ function Star({ fill, size, empty }: { fill: number; size: number; empty: string
     <Svg width={size} height={size} viewBox="0 0 24 24" pointerEvents="none">
       <Defs>
         <LinearGradient id={id} x1="0" x2="1" y1="0" y2="0">
-          <Stop offset={at} stopColor={brand.DEFAULT} />
+          <Stop offset={at} stopColor={full} />
           <Stop offset={at} stopColor={empty} />
         </LinearGradient>
       </Defs>
-      <Path d={STAR} fill={fill === 1 ? brand.DEFAULT : fill > 0 ? `url(#${id})` : empty} />
+      <Path d={STAR} fill={fill === 1 ? full : fill > 0 ? `url(#${id})` : empty} />
     </Svg>
   );
 }
@@ -42,7 +42,10 @@ export function ratingAt(x: number, size: number) {
 }
 
 export function StarRating({ value, onChange, size = 32, disabled, label = "Rating" }: { value: number; onChange?: (value: number) => void; size?: number; disabled?: boolean; label?: string }) {
-  const { colors } = useTheme();
+  const { colors, layer } = useTheme();
+  // White on a tile in a cover's colours, which the brand red can't be read against.
+  const full = layer === "tint" ? colors.foreground : brand.DEFAULT;
+  const empty = layer === "tint" ? colors.border : colors.muted;
   // The rating under the finger while it's down; null when nothing is being rated.
   const [live, setLive] = useState<number | null>(null);
   // Where the row's left edge is on the page, and how the touch has moved, for the touch in progress.
@@ -116,11 +119,11 @@ export function StarRating({ value, onChange, size = 32, disabled, label = "Rati
           style={[styles.stars, Platform.OS === "web" && webStars]}
         >
           {stars.map((n) => (
-            <Star key={n} fill={Math.max(0, Math.min(1, shown - (n - 1)))} size={size} empty={colors.muted} />
+            <Star key={n} fill={Math.max(0, Math.min(1, shown - (n - 1)))} size={size} empty={empty} full={full} />
           ))}
         </View>
       ) : (
-        stars.map((n) => <Star key={n} fill={Math.max(0, Math.min(1, value - (n - 1)))} size={size} empty={colors.muted} />)
+        stars.map((n) => <Star key={n} fill={Math.max(0, Math.min(1, value - (n - 1)))} size={size} empty={empty} full={full} />)
       )}
       {/* The exact value, since at this size 3.75 and 4 look alike. The row's label already reads it out. */}
       {onChange ? <Text variant="muted" style={styles.value} importantForAccessibility="no" aria-hidden>{shown ? shown : "Not rated"}</Text> : null}

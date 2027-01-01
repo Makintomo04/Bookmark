@@ -22,8 +22,8 @@ const CoverWash: FC<{ book: WashBook; className?: string }> = ({ book, className
 // checks count it when they measure the contrast (e2e/helpers.ts).
 export const Veil: FC = () => <span aria-hidden className="veil absolute inset-0" />
 
-// The light at the top of a profile, from the book they're reading. `quiet` under a banner they uploaded, which is
-// the picture there. The page's wrapper is what it's placed against (u/[username]/page.tsx), and it runs up behind the
+// The light at the top of a profile, from the book they're reading, and of a book's own page. `quiet` under a banner they uploaded, which is
+// the picture there. The page's wrapper is what it's placed against (u/[username]/page.tsx, books/[slug]/page.tsx), and it runs up behind the
 // site's header.
 export const ProfileGlow: FC<{ book: WashBook | null; quiet?: boolean }> = ({ book, quiet = false }) => book && (
   <div aria-hidden className={cn("profile-glow", quiet && "opacity-80 dark:opacity-60")}><CoverWash book={book} /><Veil /></div>

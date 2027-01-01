@@ -9,11 +9,11 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((w) => 
 // "About Susanna Clarke" on a book page (BOO-92): photo, the bio's opening paragraph cut to a few lines, and the
 // way to their author page, where the full bio, links and every book live. Client-side only for the photo's
 // fallback: one Open Library hasn't got (a 404) drops to the initials, as on the author page.
-const AuthorBrief: FC<{ name: string, href: string, photoUrl: string | null, bio: string | null, headingClassName: string, className: string }> = ({ name, href, photoUrl, bio, headingClassName, className }) => {
+const AuthorBrief: FC<{ name: string, href: string, photoUrl: string | null, bio: string | null, headingClassName: string }> = ({ name, href, photoUrl, bio, headingClassName }) => {
   const [photoFailed, setPhotoFailed] = useState(false)
   const photo = photoFailed ? null : photoUrl
   return (
-    <section aria-labelledby="about-author-heading" className={`${className} flex flex-col gap-4`}>
+    <section aria-labelledby="about-author-heading" className="flex flex-col gap-4">
       <h2 id="about-author-heading" className={headingClassName}>About {name}</h2>
       <div className="flex items-start gap-4">
         {photo ? (
@@ -23,9 +23,9 @@ const AuthorBrief: FC<{ name: string, href: string, photoUrl: string | null, bio
           <span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-full bg-neutral-200 text-lg font-semibold text-muted-foreground dark:bg-neutral-800">{initials(name)}</span>
         )}
         <div className="flex min-w-0 flex-col gap-2">
-          {bio && <p className="line-clamp-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">{bio}</p>}
-          <Link href={href} className="inline-flex items-center gap-0.5 self-start text-sm font-medium text-brand-text underline-offset-2 hover:underline">
-            {bio ? `More about ${name}` : `See ${name}'s books and bio`}<ChevronRight size={14} aria-hidden />
+          {bio && <p className="line-clamp-4 max-w-[65ch] text-base">{bio}</p>}
+          <Link href={href} className="inline-flex items-center gap-1 self-start text-sm font-medium text-brand-text underline-offset-2 hover:underline">
+            {bio ? `More about ${name}` : `See ${name}'s books and bio`}<ChevronRight size={16} aria-hidden />
           </Link>
         </div>
       </div>

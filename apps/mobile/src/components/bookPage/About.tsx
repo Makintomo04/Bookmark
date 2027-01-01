@@ -17,7 +17,6 @@ const CLAMP_LINES = 5;
 const MOODS_SHOWN = 4;
 
 export function AboutBook({ description, genres }: { description: string | null; genres: { slug: string; label: string }[] }) {
-  const { fonts } = useTheme();
   const [open, setOpen] = useState(false);
   if (!description && genres.length === 0) return null;
   // Clamped, it runs on as one paragraph: a blank line would use up the space and leave the "…" on its own.
@@ -26,11 +25,11 @@ export function AboutBook({ description, genres }: { description: string | null;
   return (
     <Block title="About this book">
       {description
-        ? <Text style={{ lineHeight: 25 }} numberOfLines={long && !open ? CLAMP_LINES : undefined}>{long ? shown : description}</Text>
+        ? <Text numberOfLines={long && !open ? CLAMP_LINES : undefined}>{long ? shown : description}</Text>
         : <Text variant="muted">We don{"’"}t have a description for this book yet.</Text>}
       {long && (
         <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} hitSlop={12} style={{ alignSelf: "flex-start" }}>
-          <Text style={{ fontFamily: fonts.sansMedium, fontSize: 15, textDecorationLine: "underline" }}>{open ? "Show less" : "Read more"}</Text>
+          <Text variant="label" style={{ textDecorationLine: "underline" }}>{open ? "Show less" : "Read more"}</Text>
         </Pressable>
       )}
       {genres.length > 0 && (
@@ -65,9 +64,9 @@ export function WhatItsLike({ tags }: { tags: TagAggregate | undefined }) {
       {warnings.length > 0 && (
         <Card flush>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={count} accessibilityHint={open ? "Hides them" : "Shows them"} onPress={() => setOpen(!open)} style={styles.warningsHead}>
-            <ShieldAlert size={18} color={colors.mutedForeground} />
+            <ShieldAlert size={20} color={colors.mutedForeground} />
             <Text style={{ flex: 1, fontFamily: fonts.sansMedium }}>{count}</Text>
-            <Chevron size={18} color={colors.mutedForeground} />
+            <Chevron size={20} color={colors.mutedForeground} />
           </Pressable>
           {open && (
             <View style={styles.warningsList}>
@@ -86,7 +85,7 @@ export function WhatItsLike({ tags }: { tags: TagAggregate | undefined }) {
 }
 
 const styles = StyleSheet.create({
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   warningsHead: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, paddingHorizontal: 16 },
   warningsList: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
   warning: { flexDirection: "row", alignItems: "baseline", gap: 12 },

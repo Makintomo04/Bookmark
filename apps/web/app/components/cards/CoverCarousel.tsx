@@ -19,7 +19,9 @@ const CoverCarousel: FC<{
   previousLabel?: string
   nextLabel?: string
   ordered?: boolean
-}> = ({ label, children, size = "default", previousLabel = "Previous books", nextLabel = "More books", ordered = true }) => {
+  // Standing on a shelf (.shelf-ledge) rather than loose on the page: to its ends, with room over them to be drawn up.
+  shelf?: boolean
+}> = ({ label, children, size = "default", previousLabel = "Previous books", nextLabel = "More books", ordered = true, shelf = false }) => {
   const row = useRef<HTMLOListElement & HTMLUListElement>(null)
   const compact = size === "compact"
   const List = ordered ? "ol" : "ul"
@@ -65,7 +67,7 @@ const CoverCarousel: FC<{
   return (
     <div className="relative">
       <List ref={row} aria-label={label} onScroll={measure}
-        className={cn("-mx-4 px-4 scroll-px-4 flex overflow-x-auto", compact ? "gap-3" : "gap-4", "snap-x pt-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", fade)}>
+        className={cn("flex overflow-x-auto px-4 scroll-px-4", compact ? "gap-3" : "gap-4", shelf ? "items-end pt-2" : "-mx-4 pb-2 pt-1", "snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", fade)}>
         {children}
       </List>
       {/* Mouse and trackpad only: touch swipes the row itself. Keyboard users tab through the books. */}
