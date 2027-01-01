@@ -76,7 +76,7 @@ const PeopleYouMayKnow: FC<Props> = ({ variant, className }) => {
             const s = state[person.username] ?? { isFollowing: false, requested: false }
             const done = s.isFollowing || s.requested
             return (
-              <li key={person.username} className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 pr-2">
+              <li key={person.username} className="raised flex items-center justify-between gap-3 p-3 pr-2">
                 <Link href={`/u/${person.username}`} className="flex items-center gap-3 min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <div className="relative size-10 shrink-0 overflow-hidden rounded-[14px]" style={{ background: person.favColour || "#D92D2D" }}>
                     {person.image

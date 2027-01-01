@@ -7,6 +7,7 @@ import { formatPercent } from "@bookmark/shared/buddyReads";
 import { FEATURE_COPY, isUpgradeRequired } from "@bookmark/shared/entitlements";
 import { AiLabel } from "@/components/ui/AiLabel";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { ApiError, api } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
@@ -68,7 +69,7 @@ const allowanceText = (a: AllowanceStatus) =>
     : `${a.left} of ${a.allowance} free recaps left this month`;
 
 export function CatchMeUp({ bookId }: { bookId: string }) {
-  const { colors } = useTheme();
+  const { colors, on } = useTheme();
   const key = `/api/books/${bookId}/recap`;
   const { data, mutate } = useSWR<RecapState>(key);
   const [view, setView] = useState<Panel>({ kind: "idle" });
@@ -202,12 +203,12 @@ export function CatchMeUp({ bookId }: { bookId: string }) {
 
   if (prompting && view.kind === "idle") {
     return (
-      <View accessibilityLabel="Catch me up" style={[styles.card, { borderColor: colors.border }]}>
+      <Card accessibilityLabel="Catch me up" style={styles.card}>
         <Pressable accessibilityRole="button" accessibilityLabel="Not now" onPress={() => setDismissed(true)} hitSlop={8} style={styles.close}>
           <X size={18} color={colors.mutedForeground} />
         </Pressable>
         <View style={[styles.row, { alignItems: "flex-start", paddingRight: 28 }]}>
-          <View style={[styles.badge, { backgroundColor: colors.muted }]}><Feather size={16} color={colors.brandText} /></View>
+          <View style={[styles.badge, { backgroundColor: on.card.muted }]}><Feather size={16} color={colors.brandText} /></View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text variant="label">Catch me up</Text>
             <Text variant="muted">{promptText(openResume, openSeries)}</Text>
@@ -217,18 +218,19 @@ export function CatchMeUp({ bookId }: { bookId: string }) {
         {withPlus}
         {unavailable}
         {available && left && <Text variant="small">{left}. Opening a recap again is free.</Text>}
-      </View>
+      </Card>
     );
   }
 
   const boxed = view.kind !== "idle" && view.kind !== "upgrade";
+  const Box = boxed ? Card : View;
   return (
-    <View accessibilityLabel="Catch me up" style={[{ gap: 12 }, boxed && [styles.card, { borderColor: colors.border }]]}>
+    <Box accessibilityLabel="Catch me up" style={styles.card}>
       {view.kind === "idle" ? buttons : body}
       {view.kind !== "idle" && view.kind !== "recap" && view.kind !== "loading" && buttons}
       {withPlus}
       {view.kind === "idle" && unavailable}
-    </View>
+    </Box>
   );
 }
 
@@ -248,8 +250,8 @@ function VoteButton({ label, pressed, onPress, Icon }: { label: string; pressed:
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 12 },
-  close: { position: "absolute", right: 10, top: 10, zIndex: 1 },
+  card: { gap: 12 },
+  close: { position: "absolute", right: 12, top: 12, zIndex: 1 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   badge: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   buttons: { gap: 8 },

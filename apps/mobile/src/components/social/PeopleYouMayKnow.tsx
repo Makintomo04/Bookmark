@@ -9,7 +9,8 @@ import { readerName } from "@bookmark/shared/profile";
 import { Avatar } from "@/components/profile/Avatar";
 import { StaffSeal } from "@/components/profile/StaffSeal";
 import { Button } from "@/components/ui/Button";
-import { SectionHeading, cardStyle } from "@/components/ui/Section";
+import { Card } from "@/components/ui/Card";
+import { SectionHeading } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { api } from "@/lib/api";
 import { toggleFollow } from "@/lib/social";
@@ -24,7 +25,7 @@ const FEED_SHOWN = 6;
 // the list on Find readers before anything's typed; "feed" a few above the feed while you follow only a
 // few people. The ✕ dismisses someone for good, and the row offers Undo in its place.
 export function PeopleYouMayKnow({ variant }: { variant: "find" | "feed" }) {
-  const { colors, radii } = useTheme();
+  const { colors } = useTheme();
   const { data } = useSWR<Payload>(`/api/users/suggestions?limit=${variant === "feed" ? FEED_SHOWN : 20}`);
   const [state, setState] = useState<Record<string, FollowState>>({});
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
@@ -54,15 +55,15 @@ export function PeopleYouMayKnow({ variant }: { variant: "find" | "feed" }) {
       {data.people.map((person) => {
         if (dismissed.has(person.username)) {
           return (
-            <View key={person.username} style={[styles.row, cardStyle(colors, radii.lg)]}>
+            <Card key={person.username} style={styles.row}>
               <Text variant="small" style={{ flex: 1 }}>We won{"’"}t suggest {readerName(person)} again.</Text>
               <Button title="Undo" variant="ghost" onPress={() => setHidden(person.username, false)} />
-            </View>
+            </Card>
           );
         }
         const s = state[person.username] ?? { isFollowing: false, requested: false };
         return (
-          <View key={person.username} style={[styles.row, cardStyle(colors, radii.lg)]}>
+          <Card key={person.username} style={styles.row}>
             <Pressable accessibilityRole="link" onPress={() => router.push(`/u/${encodeURIComponent(person.username)}`)} style={styles.person}>
               <Avatar image={person.image} name={person.username} colour={person.favColour} size={40} />
               <View style={{ flex: 1 }}>
@@ -85,7 +86,7 @@ export function PeopleYouMayKnow({ variant }: { variant: "find" | "feed" }) {
             >
               <X size={16} color={colors.mutedForeground} />
             </Pressable>
-          </View>
+          </Card>
         );
       })}
     </View>
@@ -93,7 +94,7 @@ export function PeopleYouMayKnow({ variant }: { variant: "find" | "feed" }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", gap: 10, alignItems: "center", paddingVertical: 10, paddingHorizontal: 12 },
+  row: { flexDirection: "row", gap: 12, alignItems: "center", paddingVertical: 12, paddingHorizontal: 12 },
   person: { flex: 1, flexDirection: "row", gap: 12, alignItems: "center" },
   // Inline in the name's line, so lifted a touch to sit on its middle.
   seal: { marginLeft: 4, transform: [{ translateY: 2 }] },

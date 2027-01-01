@@ -17,7 +17,7 @@ const AuthorSeriesList: FC<AuthorSeriesListProps> = ({ series, signedIn, returnT
   if (series.length === 0) return null
   return (
     <section aria-labelledby="author-series-heading" className="flex flex-col gap-4">
-      <h2 id="author-series-heading" className="font-display text-xl font-semibold">Series</h2>
+      <h2 id="author-series-heading" className="section-title">Series</h2>
       <ul className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800 max-w-2xl">
         {series.map((s) => (
           <li key={s.key} className="flex items-center justify-between gap-4 py-3">

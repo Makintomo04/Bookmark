@@ -38,7 +38,7 @@ const FollowRequests: FC<{ className?: string }> = ({ className }) => {
 
   return (
     <section aria-labelledby="follow-requests-title" className={className}>
-      <div className="rounded-xl border border-border p-4 sm:p-5">
+      <div className="raised p-4 sm:p-6">
         <h2 id="follow-requests-title" className="font-semibold">
           Follow requests <span className="text-muted-foreground font-normal">{requests.length}</span>
         </h2>

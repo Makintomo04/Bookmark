@@ -10,10 +10,10 @@ const GenreSettings: FC = () => {
   if (!settings) return null
 
   return (
-    <div className="rounded-lg border p-4 flex flex-col gap-4">
+    <div className="raised p-4 flex flex-col gap-4">
       <div>
         <p id="settings-genres" className="text-sm font-medium">Your genres</p>
-        <p className="text-xs text-muted-foreground">They come first on Discover, and decide which books we suggest to you.</p>
+        <p className="text-sm text-muted-foreground">They come first on Discover, and decide which books we suggest to you.</p>
       </div>
       <GenreChips labelledBy="settings-genres" value={settings.favGenres} onChange={(v) => save("favGenres", v)} disabled={pending !== null} />
       <Toggle

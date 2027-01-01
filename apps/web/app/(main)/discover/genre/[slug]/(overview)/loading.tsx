@@ -19,7 +19,7 @@ export default function Loading() {
         {/* Where the page links to readers' lists, or shows a row of them when the genre has any. */}
         <SkeletonLine className="-mt-4 h-5" bar="h-3.5 w-36" />
         <section>
-          {genre ? <h2 className="text-lg font-semibold">Trending in {genre.label}</h2> : <SkeletonLine className="h-7" bar="h-5 w-56" />}
+          {genre ? <h2 className="section-title">Trending in {genre.label}</h2> : <SkeletonLine className="h-7" bar="h-5 w-56" />}
           <p className="mt-1 text-sm text-muted-foreground">Most read this week.</p>
           <div className="mt-4"><GenreBooksSkeleton /></div>
         </section>

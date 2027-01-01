@@ -24,6 +24,7 @@ import {
 import { FEATURE_COPY } from "@bookmark/shared/entitlements";
 import { Text } from "@/components/ui/Text";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { useAuth } from "@/lib/auth";
 import { webUrl } from "@/lib/config";
 import { useTheme } from "@/lib/theme";
@@ -66,8 +67,7 @@ function Pills<T extends string | number>({ label, value, options, onChange }: {
 // Midnight is free; the other designs are Plus (`wrapDesigns` from /api/stats).
 // `today`: this year and month in the profile's time zone, from /api/stats (the server counts finishes in it);
 // the phone's own calendar only if the server didn't send it. `years`: the years with stats, for how far back.
-export function WrapCardPicker({ accent, wrapDesigns, today: given, years }: { accent: string; wrapDesigns: boolean; today?: { year: number; month: number }; years: number[] }) {
-  const { colors } = useTheme();
+export function WrapCardPicker({ wrapDesigns, today: given, years }: { wrapDesigns: boolean; today?: { year: number; month: number }; years: number[] }) {
   const username = useAuth((s) => s.user?.username ?? null);
   const today = useMemo(() => given ?? cardToday(Intl.DateTimeFormat().resolvedOptions().timeZone), [given]);
   const yearOptions = useMemo(() => cardYears(today, years), [today, years]);
@@ -104,9 +104,9 @@ export function WrapCardPicker({ accent, wrapDesigns, today: given, years }: { a
   };
 
   return (
-    <View style={[styles.box, { backgroundColor: colors.muted, borderLeftColor: accent }]}>
+    <Card style={styles.box}>
       <View style={{ gap: 2 }}>
-        <Text variant="label">Wrap cards</Text>
+        <Text variant="lead">Wrap cards</Text>
         <Text variant="muted">Every cover you finished, or your numbers, sized for TikTok, Reels and Instagram.</Text>
       </View>
       <Pills label="Year" value={year} onChange={pickYear} options={yearOptions.map((y) => ({ key: y, label: String(y) }))} />
@@ -135,12 +135,12 @@ export function WrapCardPicker({ accent, wrapDesigns, today: given, years }: { a
           }}
         />
       )}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { gap: 12, padding: 16, borderRadius: 12, borderLeftWidth: 3 },
+  box: { gap: 16 },
   pills: { gap: 8 },
   pill: { flexDirection: "row", gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center" },
 });

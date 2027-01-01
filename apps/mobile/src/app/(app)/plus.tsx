@@ -6,6 +6,7 @@ import { Check, Crown } from "lucide-react-native";
 import { FOUNDING, isIndefiniteComp } from "@bookmark/shared/entitlements";
 import { FREE, FREE_SOON, PLUS, PLUS_SOON } from "@bookmark/shared/plusFeatures";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Segmented } from "@/components/ui/Segmented";
@@ -85,7 +86,7 @@ export default function PlusScreen() {
 
 // The reader's plan, where it comes from, and how to manage it.
 function PlanCard({ status, allowances }: { status: Status; allowances: PlusResponse["allowances"] }) {
-  const { colors } = useTheme();
+  const { colors, on } = useTheme();
   const summary = status.source === "lifetime" ? "Lifetime Plus. Thank you for backing Bookmark from the start."
     : status.source === "subscription"
       ? status.trialing && status.until
@@ -102,10 +103,10 @@ function PlanCard({ status, allowances }: { status: Status; allowances: PlusResp
   const lines = allowances ? [allowanceLine("Ask the shelf", allowances.askShelfSearches), allowanceLine("Catch me up", allowances.recaps)].filter(Boolean) : [];
 
   return (
-    <View style={[styles.card, { borderColor: colors.border }]}>
+    <Card style={styles.card}>
       <View style={styles.row}>
-        <Text variant="title">Your plan</Text>
-        <View style={[styles.badge, { backgroundColor: status.plan === "PLUS" ? colors.muted : colors.muted }]}>
+        <Text variant="lead">Your plan</Text>
+        <View style={[styles.badge, { backgroundColor: status.plan === "PLUS" ? on.card.muted : on.card.muted }]}>
           <Text variant="label" style={{ fontSize: 12, color: status.plan === "PLUS" ? colors.brandText : colors.mutedForeground }}>{label}</Text>
         </View>
       </View>
@@ -117,7 +118,7 @@ function PlanCard({ status, allowances }: { status: Status; allowances: PlusResp
       {status.source === "subscription" && (
         <Button title="Manage on the web" variant="outline" onPress={() => void WebBrowser.openBrowserAsync(webUrl("/settings#plus"))} />
       )}
-    </View>
+    </Card>
   );
 }
 
@@ -146,10 +147,10 @@ function Paywall({ status, founding, onChange }: { status: Status | null; foundi
 
   if (!purchasesAvailable) {
     return (
-      <View style={[styles.card, { borderColor: colors.border }]}>
-        <Text variant="title">Get Plus</Text>
+      <Card style={styles.card}>
+        <Text variant="lead">Get Plus</Text>
         <Text variant="muted">Purchases aren't set up in this build of the app yet.</Text>
-      </View>
+      </Card>
     );
   }
   if (!plans) return <ActivityIndicator color={colors.mutedForeground} />;
@@ -193,11 +194,11 @@ function Paywall({ status, founding, onChange }: { status: Status | null; foundi
 
   if (plans.length === 0 || !chosen) {
     return (
-      <View style={[styles.card, { borderColor: colors.border }]}>
-        <Text variant="title">Get Plus</Text>
+      <Card style={styles.card}>
+        <Text variant="lead">Get Plus</Text>
         <Text variant="muted">Plus isn't available from {Platform.OS === "ios" ? "the App Store" : "Google Play"} right now. Try again later.</Text>
         <Button title="Restore purchases" variant="ghost" loading={busy === "restore"} onPress={() => void restorePurchases()} />
-      </View>
+      </Card>
     );
   }
 
@@ -249,10 +250,10 @@ function Paywall({ status, founding, onChange }: { status: Status | null; foundi
 function Column({ title, features, soon, highlight }: { title: string; features: string[]; soon: string[]; highlight?: boolean }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.card, { borderColor: colors.border }]}>
+    <Card style={styles.card}>
       <View style={[styles.row, { justifyContent: "flex-start", gap: 8 }]}>
         {highlight && <Crown size={18} color={colors.brandText} />}
-        <Text variant="title" accessibilityRole="header">{title}</Text>
+        <Text variant="lead" accessibilityRole="header">{title}</Text>
       </View>
       {features.map((f, i) => (
         <View key={f} style={styles.feature}>
@@ -266,13 +267,13 @@ function Column({ title, features, soon, highlight }: { title: string; features:
           <Text variant="muted" style={{ flex: 1 }}>{f} <Text variant="small">· Coming soon</Text></Text>
         </View>
       ))}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   pill: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
-  card: { borderWidth: 1, borderRadius: 20, padding: 18, gap: 14 },
+  card: { gap: 16 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 },
   founding: { borderRadius: 10, padding: 10 },

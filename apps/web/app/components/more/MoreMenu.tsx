@@ -18,7 +18,7 @@ import { staffBadgeOf } from '@/lib/staffBadge'
 import { supporterOf } from '@/lib/supporter'
 import { cn } from '@/lib/utils'
 
-const GROUP = "overflow-hidden rounded-xl border border-border bg-popover"
+const GROUP = "raised overflow-hidden"
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
 const PRESS = "transition hover:bg-neutral-100 dark:hover:bg-neutral-800"
 

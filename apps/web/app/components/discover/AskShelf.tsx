@@ -399,7 +399,7 @@ const AskShelf: FC<AskShelfProps> = ({ available, enabled: initiallyEnabled, ini
       </form>
 
       {ownShelf && (
-        <div role="status" className="max-w-2xl rounded-2xl border border-neutral-200 dark:border-neutral-800 p-5">
+        <div role="status" className="raised max-w-2xl p-4 sm:p-6">
           <p className="font-semibold">Looking for a book you&apos;ve already read?</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Ask the shelf suggests books you haven&apos;t read yet. Your own shelf can be searched by title or author and
@@ -423,7 +423,7 @@ const AskShelf: FC<AskShelfProps> = ({ available, enabled: initiallyEnabled, ini
         <section aria-labelledby="ask-results-heading" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
-              <h2 id="ask-results-heading" className="text-lg font-semibold">
+              <h2 id="ask-results-heading" className="section-title">
                 {outcome.results.length > 0 ? `${outcome.results.length} ${outcome.results.length === 1 ? "book" : "books"} from the catalog` : "Nothing in the catalog fits yet"}
               </h2>
               {chips.length > 0 && (

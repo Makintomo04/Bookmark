@@ -190,7 +190,7 @@ const DiscoverSearch: FC<{ heading: React.ReactNode, children?: React.ReactNode 
           {shownPeople.map((person) => {
             const following = followState[person.username] ?? person.isFollowing
             return (
-              <li key={person.username} className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 dark:border-neutral-800 p-3">
+              <li key={person.username} className="raised flex items-center justify-between gap-3 p-3">
                 <Link href={`/u/${person.username}`} onClick={rememberSearch} className="flex items-center gap-3 min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <div className="relative size-10 shrink-0 overflow-hidden rounded-[14px]" style={{ background: person.favColour || "#D92D2D", ...tierRingStyle(booksReadFor(person.username, booksReadOf(person))) }}>
                     {person.image

@@ -11,6 +11,7 @@ import { MonthlyWrapCard } from "@/components/share/MonthlyWrapCard";
 import { WrapCardPicker } from "@/components/share/WrapCardPicker";
 import { ColumnChart, RankedBars, type Datum } from "@/components/stats/Charts";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
@@ -69,8 +70,8 @@ export default function Stats() {
       </View>
 
       {wrappedYears.length > 0 && (
-        <View style={[styles.wrapped, { backgroundColor: colors.muted, borderLeftColor: accent }]}>
-          <Text variant="label">Your year in books, wrapped up</Text>
+        <Card style={styles.wrapped}>
+          <Text variant="lead">Your year in books, wrapped up</Text>
           <View style={styles.pills}>
             {wrappedYears.map((y) => (
               <Pressable key={y} accessibilityRole="link" onPress={() => router.push(`/wrapped/${y}`)} style={[styles.pill, { backgroundColor: colors.foreground }]}>
@@ -78,11 +79,11 @@ export default function Stats() {
               </Pressable>
             ))}
           </View>
-        </View>
+        </Card>
       )}
 
       {/* Without Plus it opens the Plus screen, which says what the explorer is, rather than a screen that refuses (BOO-94). */}
-      <Pressable accessibilityRole="link" onPress={() => router.push((data.statsExplorer ? "/stats-explore" : "/plus") as never)} style={[styles.explore, { borderColor: colors.border }]}>
+      <Card accessibilityRole="link" onPress={() => router.push((data.statsExplorer ? "/stats-explore" : "/plus") as never)} style={styles.explore}>
         <SlidersHorizontal size={18} color={accent} />
         <View style={{ flex: 1, gap: 2 }}>
           <View style={styles.tileLabel}>
@@ -92,10 +93,10 @@ export default function Stats() {
           <Text variant="small">Any dates, two periods side by side, filters, saved views and a CSV of any chart.</Text>
         </View>
         <ChevronRight size={18} color={colors.mutedForeground} />
-      </Pressable>
+      </Card>
 
-      <WrapCardPicker accent={accent} wrapDesigns={data.wrapDesigns ?? false} today={data.wrapToday} years={data.stats.years.map((y) => y.year)} />
-      <MonthlyWrapCard accent={accent} />
+      <WrapCardPicker wrapDesigns={data.wrapDesigns ?? false} today={data.wrapToday} years={data.stats.years.map((y) => y.year)} />
+      <MonthlyWrapCard />
 
       <Section title="Books per year"><ColumnChart data={yearBooks} accent={accent} label="Books finished per year" /></Section>
       <Section title="Pages per year"><ColumnChart data={yearPages} accent={accent} label="Pages read per year" /></Section>
@@ -188,23 +189,21 @@ export default function Stats() {
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
-  const { colors } = useTheme();
   return (
-    <View style={[styles.section, { borderColor: colors.border }]}>
-      <Text variant="title">{title}</Text>
+    <Card style={styles.section}>
+      <Text variant="lead">{title}</Text>
       {children}
-    </View>
+    </Card>
   );
 }
 
 function Tile({ icon, label, value, note }: { icon: ReactNode; label: string; value: string; note?: string }) {
-  const { colors } = useTheme();
   return (
-    <View style={[styles.tile, { borderColor: colors.border }]} accessible accessibilityLabel={`${label}: ${value}${note ? `, ${note}` : ""}`}>
+    <Card style={styles.tile} accessible accessibilityLabel={`${label}: ${value}${note ? `, ${note}` : ""}`}>
       <View style={styles.tileLabel}>{icon}<Text variant="muted" style={{ flexShrink: 1 }}>{label}</Text></View>
       <Text style={{ fontSize: 26, lineHeight: 32, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{value}</Text>
       {note ? <Text variant="small" numberOfLines={2}>{note}</Text> : null}
-    </View>
+    </Card>
   );
 }
 
@@ -226,7 +225,7 @@ function StatsEmpty({ accent }: { accent: string }) {
   return (
     <View style={[styles.empty, { borderColor: colors.border }]}>
       <BookOpen size={40} color={accent} />
-      <Text variant="title" style={{ textAlign: "center" }}>Nothing to count yet</Text>
+      <Text variant="lead" style={{ textAlign: "center" }}>Nothing to count yet</Text>
       <Text variant="muted" style={{ textAlign: "center" }}>
         Finish a book and this page fills in: books and pages by year, your ratings, favourite genres and authors, and your streak.
         Already keep track somewhere else? Bring your history with you.
@@ -239,17 +238,17 @@ function StatsEmpty({ accent }: { accent: string }) {
 
 const styles = StyleSheet.create({
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  tile: { flexBasis: "47%", flexGrow: 1, borderWidth: 1, borderRadius: 16, padding: 14, gap: 4 },
+  tile: { flexBasis: "47%", flexGrow: 1, gap: 4 },
   tileLabel: { flexDirection: "row", alignItems: "center", gap: 6 },
-  wrapped: { borderLeftWidth: 4, borderRadius: 16, padding: 16, gap: 10 },
+  wrapped: { gap: 12 },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   pill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
   yearPill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
-  section: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 14 },
+  section: { gap: 16 },
   line: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12 },
   track: { height: 8, borderRadius: 4, overflow: "hidden" },
   fill: { height: 8, borderRadius: 4 },
-  explore: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 16, padding: 14 },
+  explore: { flexDirection: "row", alignItems: "center", gap: 12 },
   plusTag: { flexDirection: "row", alignItems: "center", gap: 3 },
   empty: { borderWidth: 1, borderStyle: "dashed", borderRadius: 16, paddingHorizontal: 20, paddingVertical: 40, alignItems: "center", gap: 12 },
 });

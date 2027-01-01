@@ -1,8 +1,9 @@
+import { createContext, useContext } from "react";
 import { useColorScheme } from "react-native";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { brand, dark, hex, light, radius, shadows, stage, type ThemeTokens } from "@bookmark/shared/tokens";
+import { brand, dark, hex, light, onLayer, radius, shadows, stage, type ThemeTokens } from "@bookmark/shared/tokens";
 
 // The app's colours and type, from the same tokens as the web (packages/shared/src/tokens.ts), so the two
 // can't drift. Dark-first: dark until the reader picks Light or Match device in More → Appearance, the
@@ -17,14 +18,16 @@ export const useThemePreference = create<{ preference: ThemePreference; setPrefe
   }),
 );
 
-function paletteOf(tokens: ThemeTokens) {
+// `surface` is what's behind the words: the page, or the card or sheet they're on. It rings what's cut out of it.
+function paletteOf(tokens: ThemeTokens, surface: string) {
   return {
+    surface: hex(surface),
     well: hex(tokens.well),
     background: hex(tokens.background),
     foreground: hex(tokens.foreground),
     card: hex(tokens.card),
+    cardUp: hex(tokens["card-up"]),
     float: hex(tokens.float),
-    popover: hex(tokens.popover),
     muted: hex(tokens.muted),
     mutedForeground: hex(tokens["muted-foreground"]),
     border: hex(tokens.border),
@@ -41,8 +44,23 @@ function paletteOf(tokens: ThemeTokens) {
   };
 }
 
-export const palettes = { dark: paletteOf(dark), light: paletteOf(light) } as const;
+// The page's colours, and the ones for what sits on a card or a sheet. In the dark each layer is lighter than the one
+// under it, so it brings its own greys: the page's would be the card's own colour, and dividers would vanish.
+const layersOf = (scheme: "dark" | "light", tokens: ThemeTokens) => ({
+  page: paletteOf(tokens, tokens.background),
+  card: paletteOf({ ...tokens, ...onLayer[scheme].card }, tokens.card),
+  float: paletteOf({ ...tokens, ...onLayer[scheme].float }, tokens.float),
+});
+const layers = { dark: layersOf("dark", dark), light: layersOf("light", light) } as const;
+
+export const palettes = { dark: layers.dark.page, light: layers.light.page } as const;
 export type Palette = (typeof palettes)["dark"];
+
+// Which layer the components inside are on. Card and Sheet set it, and useTheme reads it, so a button or a field knows
+// its greys without being told.
+export type Layer = keyof (typeof layers)["dark"];
+const LayerContext = createContext<Layer>("page");
+export const OnLayer = LayerContext.Provider;
 
 // Literata for display (titles, heroes, big numbers), Inter for everything else. Loaded in app/_layout.
 export const fonts = {
@@ -57,11 +75,15 @@ export const fonts = {
 
 export { stage };
 
-export const radii = { sm: radius - 4, md: radius - 2, lg: radius, pill: 999 } as const;
+// `card` is a card's corners, as on the web; the others are for what's inside one.
+export const radii = { sm: radius - 4, md: radius - 2, lg: radius, card: radius * 2, pill: 999 } as const;
 
+// `colors` are for the layer the component is on. A screen that draws straight onto a card of its own takes them from
+// `on.card` for that part, as the card is inside it.
 export function useTheme() {
+  const layer = useContext(LayerContext);
   const preference = useThemePreference((s) => s.preference);
   const system = useColorScheme();
   const scheme: "dark" | "light" = preference === "system" ? (system === "light" ? "light" : "dark") : preference;
-  return { scheme, colors: palettes[scheme], shadows: shadows[scheme], fonts, radii };
+  return { scheme, layer, colors: layers[scheme][layer], on: layers[scheme], shadows: shadows[scheme], fonts, radii };
 }

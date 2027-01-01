@@ -14,6 +14,7 @@ import { SUGGEST_ME_HINT, SUGGEST_ME_LABEL } from "@bookmark/shared/peopleSugges
 import { INVITE_HINT, INVITE_OPTIONS, LIST_OPTIONS, PROFILE_HINT, PROFILE_OPTIONS, REVIEW_OPTIONS } from "@bookmark/shared/settingsCopy";
 import { FollowRequests } from "@/components/library/FollowRequests";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
@@ -80,16 +81,16 @@ export default function SettingsScreen() {
       </View>
       {error && <Notice tone="error" message={error} />}
 
-      <Card title="Profile">
+      <Group title="Profile">
         <Text variant="muted">Your display name, username, photo, colour and banner.</Text>
         <Button title="Edit profile" variant="outline" onPress={() => router.push("/profile/edit")} />
-      </Card>
+      </Group>
 
-      <Card title="Appearance">
+      <Group title="Appearance">
         <Segmented options={APPEARANCE} value={preference} onChange={setPreference} />
-      </Card>
+      </Group>
 
-      <Card title="Your genres" hint="They come first on Discover, and decide which books we suggest to you.">
+      <Group title="Your genres" hint="They come first on Discover, and decide which books we suggest to you.">
         <View style={styles.chips}>
           {GENRES.map((genre) => {
             const on = settings.favGenres.includes(genre.slug);
@@ -105,16 +106,16 @@ export default function SettingsScreen() {
           })}
         </View>
         <Toggle label="Suggest books on my shelf" hint="Popular books from your genres, at the top of your shelf until it holds a few books." value={!settings.hideShelfPicks} onChange={(v) => void save("hideShelfPicks", !v)} disabled={busy} />
-      </Card>
+      </Group>
 
-      <Card title="Plus">
+      <Group title="Plus">
         <Text variant="muted">Your plan, this month's AI allowances, and Bookmark Plus.</Text>
         <Button title="Plan and billing" variant="outline" onPress={() => router.push("/plus" as never)} />
-      </Card>
+      </Group>
 
       <FollowRequests />
 
-      <Card title="Privacy" hint="Blocked readers never see your profile, whatever you choose here.">
+      <Group title="Privacy" hint="Blocked readers never see your profile, whatever you choose here.">
         <View style={{ gap: 6 }}>
           <Segmented label="Who can see your profile" options={PROFILE_OPTIONS} value={settings.profileVisibility} onChange={(v) => void save("profileVisibility", v)} disabled={busy} />
           <Text variant="small">{PROFILE_HINT[settings.profileVisibility]}</Text>
@@ -129,9 +130,9 @@ export default function SettingsScreen() {
         {roleOf(user) === "LIBRARIAN" && (
           <Toggle label="Hide my Librarian badge" hint="Your profile, reviews, comments, lists and notifications won't show that you're a librarian. Your librarian tools stay the same." value={settings.hideStaffBadge} onChange={(v) => void save("hideStaffBadge", v)} disabled={busy} />
         )}
-      </Card>
+      </Group>
 
-      <Card title="Community">
+      <Group title="Community">
         <View style={{ gap: 6 }}>
           <Segmented label="Who can invite you to reading circles" options={INVITE_OPTIONS} value={settings.buddyReadInvites} onChange={(v) => void save("buddyReadInvites", v)} disabled={busy} />
           <Text variant="small">{INVITE_HINT[settings.buddyReadInvites]} An invite link always works.</Text>
@@ -139,9 +140,9 @@ export default function SettingsScreen() {
         <Segmented label="New lists start as" options={LIST_OPTIONS} value={settings.defaultListVisibility} onChange={(v) => void save("defaultListVisibility", v)} disabled={busy} />
         <Toggle label="Show spoilers in reviews" hint="Reviews marked as spoilers open straight away instead of staying covered." value={settings.showSpoilers} onChange={(v) => void save("showSpoilers", v)} disabled={busy} />
         <Toggle label={SUGGEST_ME_LABEL} hint={SUGGEST_ME_HINT} value={settings.suggestMe} onChange={(v) => void save("suggestMe", v)} disabled={busy} />
-      </Card>
+      </Group>
 
-      <Card title="AI features" hint="Only ever for something you ask for, always labelled, and never about you.">
+      <Group title="AI features" hint="Only ever for something you ask for, always labelled, and never about you.">
         <Toggle
           label="Use AI features"
           hint="Ask the shelf, which finds books from a description in your own words, and Catch me up, a short recap of the story so far when you come back to a book (with Plus). Recaps are only for you. Off to start on a free account and on with Plus; switch it off any time."
@@ -149,7 +150,7 @@ export default function SettingsScreen() {
           onChange={(v) => void save("aiFeatures", v)}
           disabled={busy}
         />
-      </Card>
+      </Group>
 
       <PushSettings />
       <DataExport />
@@ -163,23 +164,23 @@ export default function SettingsScreen() {
 function MonitoringTest() {
   const [sent, setSent] = useState(false);
   return (
-    <Card title="Error monitoring" hint={SENTRY_DSN ? "Sends one test error from this phone to Sentry." : "Off in this build: EXPO_PUBLIC_SENTRY_DSN isn't set."}>
+    <Group title="Error monitoring" hint={SENTRY_DSN ? "Sends one test error from this phone to Sentry." : "Off in this build: EXPO_PUBLIC_SENTRY_DSN isn't set."}>
       <Button title="Send a test error" variant="outline" disabled={!SENTRY_DSN} onPress={() => { sendTestError(); setSent(true); }} />
       {sent && <Text variant="small">Sent. Look for it in Sentry in a minute or so.</Text>}
-    </Card>
+    </Group>
   );
 }
 
-function Card({ title, hint, children, danger }: { title: string; hint?: string; children: ReactNode; danger?: boolean }) {
-  const { colors } = useTheme();
+// One group of settings, on a card of its own.
+function Group({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <View style={[styles.card, { borderColor: danger ? colors.danger : colors.border }]}>
-      <View style={{ gap: 2 }}>
-        <Text variant="title" accessibilityRole="header">{title}</Text>
-        {hint ? <Text variant="small">{hint}</Text> : null}
+    <Card style={styles.card}>
+      <View style={{ gap: 4 }}>
+        <Text variant="lead" accessibilityRole="header">{title}</Text>
+        {hint ? <Text variant="muted">{hint}</Text> : null}
       </View>
       {children}
-    </View>
+    </Card>
   );
 }
 
@@ -192,15 +193,15 @@ function PushSettings() {
 
   return (
     <>
-      <Card title="Reminders" hint="All off until you turn them on, and all free.">
+      <Group title="Reminders" hint="All off until you turn them on, and all free.">
         {error && <Notice tone="error" message={error} />}
         <ReminderControls settings={settings} save={(c) => void save(c)} disabled={pending} />
-      </Card>
-      <Card title="Notifications" hint="Choose what arrives as a push. Everything still shows under the bell.">
+      </Group>
+      <Group title="Notifications" hint="Choose what arrives as a push. Everything still shows under the bell.">
         {(Object.keys(PUSH_GROUP_LABELS) as PushGroup[]).filter((group) => group in settings.push).map((group) => (
           <Toggle key={group} label={PUSH_GROUP_LABELS[group].title} hint={PUSH_GROUP_LABELS[group].description} value={!!settings.push[group]} onChange={(v) => void save({ push: { [group]: v } })} />
         ))}
-      </Card>
+      </Group>
     </>
   );
 }
@@ -248,13 +249,13 @@ function DataExport() {
 
   const icon = <Download size={16} color={colors.foreground} />;
   return (
-    <Card title="Your data" hint="Your data is yours: take it anywhere, anytime.">
+    <Group title="Your data" hint="Your data is yours: take it anywhere, anytime.">
       {failed && <Notice tone="error" message={failed} />}
       <Button title="Download my data (JSON)" variant="outline" icon={icon} loading={pending === "json"} disabled={pending !== null} onPress={() => void download("json")} />
       <Button title="Export books (CSV)" variant="outline" icon={icon} loading={pending === "csv"} disabled={pending !== null} onPress={() => void download("csv")} />
       <Button title="Import Goodreads or StoryGraph" variant="outline" icon={<FileUp size={16} color={colors.foreground} />} onPress={() => router.push("/import")} />
       <Text variant="small">The CSV uses Goodreads' columns, so apps that import from Goodreads can read it.</Text>
-    </Card>
+    </Group>
   );
 }
 
@@ -267,7 +268,7 @@ const STORE_SUBSCRIPTIONS = {
 // Deleting needs the username typed back, so it can't happen from one stray tap. A subscription from
 // the App Store or Google Play can only be cancelled there, so the reader is told before anything goes.
 function DeleteAccount({ username }: { username: string | null }) {
-  const { colors, radii, fonts } = useTheme();
+  const { colors, on, radii, fonts } = useTheme();
   const signOut = useAuth((s) => s.signOut);
   const { data: plan } = useSWR<PlanResponse>("/api/plus/status");
   const [confirming, setConfirming] = useState(false);
@@ -290,7 +291,7 @@ function DeleteAccount({ username }: { username: string | null }) {
   };
 
   return (
-    <Card title="Delete account" danger>
+    <Group title="Delete account">
       {!confirming ? (
         <>
           <Text variant="muted">Permanently remove your account, books, notes, goals and followers.</Text>
@@ -300,7 +301,7 @@ function DeleteAccount({ username }: { username: string | null }) {
         <>
           <Text variant="label">Delete your account for good?</Text>
           {store && (
-            <View style={[styles.storeNote, { borderColor: colors.border, backgroundColor: colors.muted }]}>
+            <View style={[styles.storeNote, { backgroundColor: on.card.muted }]}>
               <Text variant="label">Cancel Plus in {STORE_NAME[store]} first</Text>
               <Text variant="muted">
                 Your Plus subscription is billed by {STORE_NAME[store]}, and deleting your account doesn't stop it. Cancel it there so you aren't charged again.
@@ -319,7 +320,7 @@ function DeleteAccount({ username }: { username: string | null }) {
             autoCorrect={false}
             accessibilityLabel="Type your username to confirm"
             placeholderTextColor={colors.mutedForeground}
-            style={[styles.input, { borderRadius: radii.md, borderColor: colors.input, color: colors.foreground, fontFamily: fonts.sans }]}
+            style={[styles.input, { borderRadius: radii.md, borderColor: colors.input, backgroundColor: colors.background, color: colors.foreground, fontFamily: fonts.sans }]}
           />
           {failed && <Notice tone="error" message={failed} />}
           <Pressable
@@ -334,15 +335,15 @@ function DeleteAccount({ username }: { username: string | null }) {
           <Button title="Keep my account" variant="outline" disabled={deleting} onPress={() => { setConfirming(false); setTyped(""); }} />
         </>
       )}
-    </Card>
+    </Group>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 16 },
+  card: { gap: 16 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   toggle: { flexDirection: "row", alignItems: "center", gap: 16 },
-  storeNote: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
-  input: { borderWidth: 1, height: 44, paddingHorizontal: 12, fontSize: 16 },
+  storeNote: { borderRadius: 12, padding: 12, gap: 8 },
+  input: { borderWidth: 1, height: 48, paddingHorizontal: 12, fontSize: 16 },
   danger: { height: 48, alignItems: "center", justifyContent: "center" },
 });

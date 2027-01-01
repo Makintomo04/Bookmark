@@ -46,7 +46,7 @@ export default function Feed() {
             <Text variant="display" accessibilityRole="header">Feed</Text>
             {/* While you follow only a few people (BOO-81). */}
             <PeopleYouMayKnow variant="feed" />
-            {activities.length > 0 && <Text variant="title" accessibilityRole="header" style={{ marginTop: 8 }}>Activity</Text>}
+            {activities.length > 0 && <Text variant="section" accessibilityRole="header" style={{ marginTop: 8 }}>Activity</Text>}
             {isLoading && <ActivityIndicator color={colors.mutedForeground} />}
             {error && (
               <View style={{ gap: 8 }}>
@@ -59,7 +59,7 @@ export default function Feed() {
         ListEmptyComponent={
           data ? (
             <View style={{ gap: 10 }}>
-              <Text variant="title">Nothing here yet</Text>
+              <Text variant="lead">Nothing here yet</Text>
               <Text variant="muted">Follow readers to see what they{"’"}re reading, finishing and loving.</Text>
               <Button title="Find readers" variant="inverse" onPress={() => router.push("/search")} />
             </View>

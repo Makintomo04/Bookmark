@@ -234,8 +234,8 @@ function Reading({ profile }: { profile: Profile }) {
   return (
     <View style={{ gap: 24 }}>
       {reading.length > 0 && (
-        <View style={{ gap: 10 }}>
-          <Text variant="title">Reading now</Text>
+        <View style={{ gap: 12 }}>
+          <Text variant="section">Reading now</Text>
           {reading.map((b) => (
             <Pressable key={b.id} accessibilityRole={hasBookPage(b) ? "link" : undefined} disabled={!hasBookPage(b)} onPress={() => openBookPage(b)} style={({ pressed }) => [styles.readingRow, pressed && { opacity: 0.8 }]}>
               <BookCover book={b} width={48} />
@@ -279,7 +279,7 @@ const COVER_GAP = 12;
 function SectionHeading({ title, total, onSeeAll }: { title: string; total: number; onSeeAll?: () => void }) {
   return (
     <View style={styles.heading}>
-      <Text variant="title">{title} <Text variant="muted">{total.toLocaleString("en-GB")}</Text></Text>
+      <Text variant="section">{title} <Text variant="muted">{total.toLocaleString("en-GB")}</Text></Text>
       {onSeeAll && (
         <Pressable accessibilityRole="link" accessibilityLabel={`See all ${total.toLocaleString("en-GB")} in ${title}`} onPress={onSeeAll} hitSlop={8} style={{ marginLeft: "auto" }}>
           <Text variant="small" style={{ textDecorationLine: "underline" }}>See all {total.toLocaleString("en-GB")}</Text>

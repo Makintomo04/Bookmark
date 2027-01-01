@@ -40,7 +40,7 @@ const CuratorNote: FC<CuratorNoteProps> = ({ reason, variant = "card", label, cl
   if (variant === "full") {
     // The words first, in the display serif, then who said them and where, like a citation.
     return (
-      <figure className={cn("rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/40 p-4", className)}>
+      <figure className={cn("raised p-4", className)}>
         <blockquote className="font-display text-[15px] leading-relaxed text-foreground/90 whitespace-pre-line">
           {reason.text}
         </blockquote>

@@ -27,7 +27,7 @@ export function GenrePicks({ placement, onHide }: { placement: "shelf" | "discov
   return (
     <View style={{ gap: 10 }}>
       <View style={{ gap: 2 }}>
-        <Text variant="title" accessibilityRole="header">{placement === "shelf" ? "Somewhere to start" : "From the genres you picked"}</Text>
+        <Text variant="section" accessibilityRole="header">{placement === "shelf" ? "Somewhere to start" : "From the genres you picked"}</Text>
         <Text variant="muted">
           {placement === "shelf" ? "Popular with readers who love" : "What readers shelve most in"} {joinLabels(data.genres.map((g) => g.label))}.
         </Text>

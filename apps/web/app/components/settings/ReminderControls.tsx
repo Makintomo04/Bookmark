@@ -36,7 +36,7 @@ const ReminderControls: FC<{ settings: NotificationSettings; save: (change: Noti
       {(!showDaily || !showStreak) && (
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-medium">{REMINDER_COPY.phoneOnly.title}</span>
-          <span className="text-xs text-muted-foreground">{REMINDER_COPY.phoneOnly.hint}</span>
+          <span className="text-sm text-muted-foreground">{REMINDER_COPY.phoneOnly.hint}</span>
         </div>
       )}
       {showDaily && <div className="flex flex-col gap-2">
@@ -59,7 +59,7 @@ const ReminderControls: FC<{ settings: NotificationSettings; save: (change: Noti
       {showQuiet && (
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium">{REMINDER_COPY.quiet.title}</span>
-          <span className="text-xs text-muted-foreground">{REMINDER_COPY.quiet.hint}</span>
+          <span className="text-sm text-muted-foreground">{REMINDER_COPY.quiet.hint}</span>
           <div className="flex items-center gap-2 text-sm">
             <TimeSelect label="Quiet hours start" value={reminders.quietStart} options={QUARTERS} onChange={(v) => save({ reminders: { quietStart: v } })} disabled={disabled} />
             <span className="text-muted-foreground">to</span>
@@ -69,7 +69,7 @@ const ReminderControls: FC<{ settings: NotificationSettings; save: (change: Noti
       )}
       <div className="flex flex-col gap-1.5">
         <Toggle label={REMINDER_COPY.weekly.title} hint={REMINDER_COPY.weekly.hint} checked={email.weekly} onChange={(on) => save({ email: { weekly: on } })} disabled={disabled} />
-        {(email.weekly || (!settings.hasPhone && reminders.checkpoints)) && !email.verified && <p className="text-xs text-muted-foreground">{REMINDER_COPY.unverified}</p>}
+        {(email.weekly || (!settings.hasPhone && reminders.checkpoints)) && !email.verified && <p className="text-sm text-muted-foreground">{REMINDER_COPY.unverified}</p>}
       </div>
     </div>
   )

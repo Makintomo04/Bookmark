@@ -118,7 +118,7 @@ function EmptyLibrary() {
   return (
     <View style={{ gap: 10 }}>
       <View style={{ gap: 4 }}>
-        <Text variant="title">Your shelves are empty</Text>
+        <Text variant="lead">Your shelves are empty</Text>
         <Text variant="muted">Not sure what to read? We{"’"}ll suggest a few from the genres you picked and the people you follow. Or bring your Goodreads or StoryGraph shelves over.</Text>
       </View>
       <Button title="Help me pick a book" icon={<Compass size={18} color={colors.onBrand} />} onPress={() => router.push("/first-book")} />

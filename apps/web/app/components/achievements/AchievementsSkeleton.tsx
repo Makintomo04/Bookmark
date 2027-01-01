@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 import { ACHIEVEMENTS } from '@/lib/achievements-catalog'
 import { Skeleton, SkeletonLine } from '../ui/skeleton'
 
-const CARD = "rounded-2xl border border-neutral-200 dark:border-neutral-800"
+const CARD = "raised"
 // The medals in each group come from the catalogue, so the grid is the size it will be.
 const GROUPS = ["reading", "consistency", "engagement"].map((category) => ACHIEVEMENTS.filter((a) => a.category === category).length)
 

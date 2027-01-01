@@ -35,7 +35,7 @@ const AchievementDetail: FC<AchievementDetailProps> = ({ achievement, onClose, r
           className="w-20 shrink-0"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-lg font-semibold leading-snug">{highest ? highest.title : "Not started yet"}</p>
+          <p className="lead">{highest ? highest.title : "Not started yet"}</p>
           <p className="text-sm text-muted-foreground tabular-nums">{earned.length} of {total} milestones earned</p>
           {next ? !readOnly && (
             <div className="mt-3">

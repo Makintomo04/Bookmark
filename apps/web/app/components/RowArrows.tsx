@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ScrollRow } from '@/app/hooks/useScrollRow'
 
-const arrowClass = "absolute z-10 hidden size-8 -translate-y-1/2 items-center justify-center rounded-full border border-neutral-200 bg-background/90 text-foreground shadow-sm backdrop-blur transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-fine:flex dark:border-neutral-800 dark:hover:bg-neutral-900"
+const arrowClass = "absolute z-10 hidden size-8 -translate-y-1/2 items-center justify-center rounded-full bg-card-up text-foreground shadow-up transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-fine:flex dark:hover:bg-neutral-800"
 
 // Small arrows over the ends of a sideways row (useScrollRow), with a mouse only: a touch screen swipes. Each shows
 // only while there's more that way. The row's wrapper is `relative`; `top` puts them level with the covers.

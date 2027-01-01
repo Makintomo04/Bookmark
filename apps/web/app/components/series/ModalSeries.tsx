@@ -9,7 +9,7 @@ import SeriesSection from './SeriesSection'
 
 // "In this series", as on the book page: the series' books in order, this one marked. Nothing when the
 // book has no series in the catalog. Following a link in it closes the modal, as the title's link does.
-const ModalSeries: FC<{ bookKey: string; onNavigate: () => void; compact?: boolean; headingClassName?: string }> = ({ bookKey, onNavigate, compact, headingClassName = "text-lg font-semibold" }) => {
+const ModalSeries: FC<{ bookKey: string; onNavigate: () => void; compact?: boolean; headingClassName?: string }> = ({ bookKey, onNavigate, compact, headingClassName = "lead" }) => {
   const { user } = useUser()
   const pathname = usePathname()
   const { data } = useSWR<{ series: { workId: string; position: number | null; track: SeriesTrack } | null }>(

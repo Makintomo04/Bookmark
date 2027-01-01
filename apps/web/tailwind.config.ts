@@ -60,6 +60,7 @@ const config = {
         // The layers: well is sunk into the page, card (below) sits on it, float hangs over it.
         well: "hsl(var(--well))",
         float: "hsl(var(--float))",
+        layer: "var(--layer)",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -85,12 +86,9 @@ const config = {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
         },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
         card: {
           DEFAULT: "hsl(var(--card))",
+          up: "hsl(var(--card-up))",
           foreground: "hsl(var(--card-foreground))",
         },
       },
@@ -102,7 +100,9 @@ const config = {
       boxShadow: {
         well: "var(--shadow-well)",
         card: "var(--shadow-card)",
+        up: "var(--shadow-up)",
         float: "var(--shadow-float)",
+        button: "var(--shadow-button)",
         book: "var(--shadow-book)",
         "book-lg": "var(--shadow-book-lg)",
       },

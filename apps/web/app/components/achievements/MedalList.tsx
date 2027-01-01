@@ -32,8 +32,8 @@ const MedalList: FC<{ achievements: AchievementItem[]; onSelect: (key: string) =
   const earnedCount = achievements.reduce((n, a) => n + a.milestones.filter((m) => m.earned).length, 0)
   return (
     <section aria-labelledby="medals-heading">
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="medals-heading" className="text-lg font-semibold">{heading}</h2>
+      <div className="mb-4 flex items-baseline justify-between gap-4">
+        <h2 id="medals-heading" className="section-title">{heading}</h2>
         <p className="text-sm text-muted-foreground tabular-nums">{earnedCount} earned</p>
       </div>
       <div className="flex flex-col gap-6">
@@ -52,7 +52,7 @@ const MedalList: FC<{ achievements: AchievementItem[]; onSelect: (key: string) =
                         type="button"
                         onClick={() => onSelect(a.key)}
                         aria-label={`${a.title}: ${earned.length} of ${total} milestones earned. ${standing(a, readOnly)}. View milestones`}
-                        className="flex h-full w-full flex-col items-center rounded-2xl border border-neutral-200 px-3 pb-3 pt-4 text-center transition hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-neutral-800 dark:hover:bg-neutral-900"
+                        className="raised-link flex h-full w-full flex-col items-center px-3 pb-3 pt-4 text-center"
                       >
                         <MedalRing achievementKey={a.key} earned={earned.length > 0} percent={readOnly ? 0 : percent} className="w-20" />
                         <span className="mt-3 block font-medium leading-tight">{highest ? highest.title : "Not started"}</span>

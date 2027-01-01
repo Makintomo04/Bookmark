@@ -4,6 +4,7 @@ import useSWR from 'swr'
 import { Grid3x3, LayoutGrid } from 'lucide-react'
 import type { Book } from '@prisma/client'
 import { cn } from '@/lib/utils'
+import { Segmented, segmentTrackClass } from '@/app/components/ui/segmented'
 import { EMPTY_FILTER, SHELF_TITLE, isNarrowed, matchesFilter, shelfPageHref, shelfParams, sortBooks, type ShelfFilter, type ShelfKey } from '@/lib/shelfFilter'
 import useViewMode from '@/app/hooks/useViewMode'
 import BookCoverCard from '../cards/BookCoverCard'
@@ -14,7 +15,6 @@ import GrowingList from '../books/GrowingList'
 import BookDetailsButton from '../books/BookDetailsButton'
 import ShelfToolbar from '../books/ShelfToolbar'
 import ShelfPreview from '../books/ShelfPreview'
-import { moveTab } from '../books/tabKeys'
 import { profileCoversClass } from '../books/shelf'
 import useMedia, { FROM_MD } from '@/app/hooks/useMedia'
 import { fetcher, swrOptions } from '@/lib/fetcher'
@@ -37,7 +37,7 @@ const TAB_KEY = 'bookmark:their-shelf-tab'
 
 // A book as a row, read-only: cover, title, author and their rating. Opens the book's details.
 const CompactRow: FC<{ book: Book }> = ({ book }) => (
-  <div className="flex items-center gap-3 rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
+  <div className="flex items-center gap-3 raised p-3">
     <BookDetailsButton book={book} duplicate className="w-10 shrink-0 transition hover:opacity-90">
       <BookCover book={book} variant="thumb" sizes="40px" className="shadow-sm" />
     </BookDetailsButton>
@@ -104,10 +104,10 @@ const PublicShelves: FC<PublicShelvesProps> = ({ username, wantToRead: wantPrevi
   const nothing = matches.length === 0 && !loading
 
   const viewToggle = (
-    <div className="flex gap-1 rounded-full bg-neutral-200 p-1 dark:bg-neutral-700/60">
+    <div className={cn(segmentTrackClass, "flex")}>
       {([['comfortable', 'Covers', LayoutGrid], ['compact', 'List', Grid3x3]] as const).map(([value, label, Icon]) => (
         <button key={value} type="button" aria-label={`${label} view`} aria-pressed={mode === value} onClick={() => setViewMode(value)}
-          className={cn("flex size-8 items-center justify-center rounded-full transition", mode === value && "bg-white shadow-sm dark:bg-neutral-900")}>
+          className={cn("flex size-8 items-center justify-center rounded-full transition", mode === value && "bg-card-up shadow-card")}>
           <Icon size={18} aria-hidden />
         </button>
       ))}
@@ -121,22 +121,16 @@ const PublicShelves: FC<PublicShelvesProps> = ({ username, wantToRead: wantPrevi
 
   return (
     <section aria-label="Shelves" className="w-full">
-      <div role="tablist" aria-label="Shelves" onKeyDown={moveTab} className="scrollbar-none mb-4 flex gap-1 overflow-x-auto border-b border-neutral-200 pb-2 dark:border-neutral-800">
-        {shown.map((key) => (
-          <button key={key} id={`shelf-tab-${key}`} type="button" role="tab" aria-selected={key === current} aria-controls="shelf-panel" tabIndex={key === current ? 0 : -1} onClick={() => choose(key)}
-            className={cn(
-              "h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-              key === current ? "bg-neutral-200 text-foreground dark:bg-neutral-800" : "text-muted-foreground hover:bg-neutral-100 hover:text-foreground dark:hover:bg-neutral-900",
-            )}>
-            {key === 'all' ? "All" : SHELF_TITLE[key]} <span className="tabular-nums">{count[key].toLocaleString('en-GB')}</span>
-          </button>
-        ))}
-      </div>
+      <Segmented as="tab" fill="phone" label="Shelves" controls="shelf-panel" value={current} onChange={choose} className="scrollbar-none mb-6 max-w-full overflow-x-auto" options={shown.map((key) => ({
+        value: key,
+        id: `shelf-tab-${key}`,
+        label: <span>{key === 'all' ? "All" : SHELF_TITLE[key]} <span className="tabular-nums">{count[key].toLocaleString('en-GB')}</span></span>,
+      }))} />
       <div id="shelf-panel" role="tabpanel" aria-labelledby={`shelf-tab-${current}`}>
       <ShelfToolbar books={byTab[current]} filter={active} onChange={narrow} actions={viewToggle} />
       {looking && <p className="text-sm text-muted-foreground" role="status">Looking through the whole shelf…</p>}
       {narrowed && !loading && (
-        <h2 className="mb-5 text-lg font-semibold tabular-nums">
+        <h2 className="section-title mb-4 sm:mb-6 tabular-nums">
           {matches.length === 1 ? "1 book matches" : `${matches.length.toLocaleString('en-GB')} books match`}
         </h2>
       )}

@@ -29,7 +29,7 @@ const CheckInboxNotice = ({ email, title = "Check your inbox", bare }: CheckInbo
   }
 
   return (
-    <div role="status" className={cn("flex flex-col gap-3", !bare && "rounded-lg border bg-popover p-5 text-sm")}>
+    <div role="status" className={cn("flex flex-col gap-3", !bare && "raised p-4 text-sm sm:p-6")}>
       <p className="font-semibold text-base">{title}</p>
       <p>We sent a link to <span className="font-semibold [overflow-wrap:anywhere]">{email}</span>. Open it to confirm your email and you&apos;ll be signed in.</p>
       <p className="text-sm text-muted-foreground">The link expires in 24 hours. Can&apos;t find it? Check your spam folder or send a new one.</p>

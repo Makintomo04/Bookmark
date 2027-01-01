@@ -164,7 +164,7 @@ const StatsView: FC<StatsViewProps> = ({ stats, year, yearBooks, covers, yearHre
         <section aria-labelledby="year-heading">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div>
-              <h2 id="year-heading" className={cn(heading, 'text-2xl sm:text-3xl')}>Your {year} in books</h2>
+              <h2 id="year-heading" className="section-title">Your {year} in books</h2>
               {yearTotal && yearTotal.books > 0 && <p className="mt-1 text-muted-foreground tabular-nums">{plural(yearTotal.books, 'book')}, {plural(yearTotal.pages, 'page')}</p>}
             </div>
             {stats.years.length > 1 && (
@@ -226,14 +226,14 @@ const StatsView: FC<StatsViewProps> = ({ stats, year, yearBooks, covers, yearHre
       )}
 
       <section aria-labelledby="ratings-heading">
-        <h2 id="ratings-heading" className={cn(heading, 'text-2xl sm:text-3xl')}>How you rate</h2>
+        <h2 id="ratings-heading" className="section-title">How you rate</h2>
         {stats.ratedBooks > 0 && <p className="mb-6 mt-1 text-muted-foreground tabular-nums">{starName(usual.rating)} most often: {fmt(usual.count)} of your {plural(stats.ratedBooks, 'rating')}</p>}
         {stats.ratedBooks
           ? <CoverColumns data={ratingData} books={Object.fromEntries(stats.ratings.map((r) => [ratingGlyphs(r.rating), covers.ratings[r.rating] ?? []]))} label="Books per star rating" />
           : <div className="mt-3"><Quiet>Rate a book (quarter stars welcome) and your spread shows up here.</Quiet></div>}
       </section>
 
-      {shareCards && <div className="-mx-4 bg-neutral-100 px-4 py-8 dark:bg-popover sm:mx-0 sm:rounded-2xl sm:p-8">{shareCards}</div>}
+      {shareCards && <div className="raised -mx-4 px-4 py-8 max-sm:rounded-none sm:mx-0 sm:p-8">{shareCards}</div>}
 
       <div className="grid gap-x-12 gap-y-14 lg:grid-cols-12">
         <Chart title="Year by year" className="lg:col-span-7">

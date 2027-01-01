@@ -39,7 +39,7 @@ export function StaffSeal({ kind, size, name, cutOut, shine, pressable = true, s
   const fill = (size * 24) / 28;
   const seal = (
     <Svg width={size} height={size} viewBox="-2 -2 28 28">
-      {cutOut && <Circle cx={12} cy={12} r={14} fill={colors.background} />}
+      {cutOut && <Circle cx={12} cy={12} r={14} fill={colors.surface} />}
       <Circle cx={12} cy={12} r={12} fill={badge.colour} />
       <Path d={badge.glyph} fill={badge.ink} />
     </Svg>

@@ -22,7 +22,7 @@ interface ButtonProps extends Omit<PressableProps, "children"> {
 }
 
 export function Button({ title, variant = "primary", size = "md", loading = false, disabled, icon, style, ...props }: ButtonProps) {
-  const { colors, radii, fonts } = useTheme();
+  const { colors, radii, fonts, shadows } = useTheme();
   const inactive = disabled || loading;
   const textColor =
     variant === "primary" ? colors.onBrand
@@ -32,6 +32,8 @@ export function Button({ title, variant = "primary", size = "md", loading = fals
     : colors.foreground;
   const small = size === "sm";
   const large = size === "lg";
+  // The filled ones stand off the page. The rose ground has no dark, so its ink button keeps the light one's shadow.
+  const filled = variant === "primary" || variant === "inverse" || variant === "ink";
 
   return (
     <Pressable
@@ -42,7 +44,7 @@ export function Button({ title, variant = "primary", size = "md", loading = fals
       accessibilityLabel={title}
       accessibilityState={{ disabled: !!inactive, busy: loading }}
       disabled={inactive}
-      hitSlop={small ? 6 : undefined}
+      hitSlop={small ? 8 : undefined}
       style={(state) => [
         styles.base,
         small ? styles.small : large ? styles.large : { borderRadius: radii.md },
@@ -52,6 +54,7 @@ export function Button({ title, variant = "primary", size = "md", loading = fals
         variant === "secondary" && { backgroundColor: state.pressed ? colors.border : colors.muted },
         variant === "outline" && { borderWidth: 1, borderColor: colors.input, backgroundColor: state.pressed ? colors.muted : "transparent" },
         variant === "ghost" && { minHeight: 36, paddingHorizontal: 4 },
+        filled && !state.pressed && !inactive && { boxShadow: shadows.button },
         inactive && { opacity: 0.6 },
         typeof style === "function" ? style(state) : style,
       ]}
@@ -59,15 +62,15 @@ export function Button({ title, variant = "primary", size = "md", loading = fals
     >
       <View style={styles.row}>
         {loading ? <ActivityIndicator color={textColor} /> : icon}
-        <Text style={{ color: textColor, fontFamily: large ? fonts.sansSemibold : fonts.sansMedium, fontSize: small ? 14 : large ? 16 : 15, lineHeight: large ? 22 : 20, textAlign: "center" }}>{title}</Text>
+        <Text style={{ color: textColor, fontFamily: large ? fonts.sansSemibold : fonts.sansMedium, fontSize: small ? 14 : 16, lineHeight: small ? 20 : 24, textAlign: "center" }}>{title}</Text>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { minHeight: 44, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
-  small: { minHeight: 34, paddingHorizontal: 14, borderRadius: 999 },
-  large: { minHeight: 52, borderRadius: 12 },
-  row: { flexDirection: "row", alignItems: "center", gap: 6 },
+  base: { minHeight: 48, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
+  small: { minHeight: 32, paddingHorizontal: 12, borderRadius: 999 },
+  large: { minHeight: 56, borderRadius: 12 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
 });

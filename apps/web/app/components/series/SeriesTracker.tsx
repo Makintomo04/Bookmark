@@ -3,6 +3,7 @@ import { FC, ReactNode, useEffect, useState } from 'react'
 import Link from 'next/link'
 import useSWR from 'swr'
 import { cn } from '@/lib/utils'
+import { Segmented } from '@/app/components/ui/segmented'
 import { fetcher, swrOptions } from '@/lib/fetcher'
 import { bookHref } from '@/lib/workKey'
 import { positionLabel, progressLabel, trackerGroups, type SeriesEntry, type SeriesTrack } from '@/lib/series'
@@ -135,25 +136,11 @@ const SeriesTracker: FC = () => {
         <p className="text-sm text-muted-foreground">Start a book in a series, or follow one from a book&apos;s page, and you&apos;ll see what&apos;s next here.</p>
       ) : (
         <>
-          <div role="tablist" aria-label="Your series" className="mb-6 inline-flex rounded-full border border-neutral-300 dark:border-neutral-700 p-0.5">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                id={`series-tab-${t.id}`}
-                aria-selected={tab === t.id}
-                aria-controls="series-panel"
-                onClick={() => { setTab(t.id); setCount(null) }}
-                className={cn(
-                  "h-8 px-3 rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  tab === t.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {t.label} <span className="tabular-nums opacity-70">{groups[t.id].length}</span>
-              </button>
-            ))}
-          </div>
+          <Segmented as="tab" fill="phone" label="Your series" controls="series-panel" value={tab} onChange={(t) => { setTab(t); setCount(null) }} className="mb-6" options={TABS.map((t) => ({
+            value: t.id,
+            id: `series-tab-${t.id}`,
+            label: <>{t.label} <span className="tabular-nums opacity-70">{groups[t.id].length}</span></>,
+          }))} />
           <div id="series-panel" role="tabpanel" aria-labelledby={`series-tab-${tab}`}>
             {shown.length === 0 ? (
               <p className="text-sm text-muted-foreground">{EMPTY[tab]}</p>

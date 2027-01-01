@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Switch, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import useSWR from "swr";
 import { DEFAULT_COLOUR } from "@bookmark/shared/profile";
@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Segmented } from "@/components/ui/Segmented";
+import { Switch } from "@/components/ui/Switch";
 import { Text } from "@/components/ui/Text";
 import { TextField } from "@/components/ui/TextField";
 import { ApiError, api } from "@/lib/api";
@@ -317,7 +318,7 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
       <View style={styles.bookRow}>
         <BookCover book={book} width={88} />
         <View style={{ flex: 1, gap: 4 }}>
-          <Text variant="title" style={{ fontSize: 20, lineHeight: 26 }}>{book.title}</Text>
+          <Text variant="lead">{book.title}</Text>
           <AuthorNames author={book.author} />
           {meta ? <Text variant="small">{meta}</Text> : null}
           <BookSeriesPlace bookId={book.id} />
@@ -368,7 +369,7 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
               {pageField}
               <Text variant="muted" style={{ fontSize: 17, flexShrink: 1 }}>{besideNumber}</Text>
             </View>
-            {!percentMode && !noLength && <Text variant="title">{progress}%</Text>}
+            {!percentMode && !noLength && <Text variant="lead">{progress}%</Text>}
           </View>
           {lengthField}
           {!noLength && (
@@ -412,7 +413,7 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
       {isActive && !stopping && (
         <View style={styles.switchRow}>
           <Text style={{ fontFamily: fonts.sansMedium }}>I finished it</Text>
-          <Switch value={finished} onValueChange={toggleFinished} disabled={saving} trackColor={{ true: accent }} accessibilityLabel="I finished it" />
+          <Switch value={finished} onValueChange={toggleFinished} disabled={saving} accessibilityLabel="I finished it" />
         </View>
       )}
 
@@ -447,11 +448,11 @@ function BookEditor({ book, checking }: { book: Book & { rereading?: boolean }; 
             />
             <View style={styles.switchRow}>
               <Text>Contains spoilers</Text>
-              <Switch value={reviewSpoiler} onValueChange={(next) => setDraft((d) => ({ ...d, reviewSpoiler: next }))} disabled={saving || !reviewReady} trackColor={{ true: accent }} accessibilityLabel="Contains spoilers" />
+              <Switch value={reviewSpoiler} onValueChange={(next) => setDraft((d) => ({ ...d, reviewSpoiler: next }))} disabled={saving || !reviewReady} accessibilityLabel="Contains spoilers" />
             </View>
             <View style={styles.switchRow}>
               <Text>Only me</Text>
-              <Switch value={reviewPrivate} onValueChange={(next) => setDraft((d) => ({ ...d, reviewPrivate: next }))} disabled={saving || !reviewReady} trackColor={{ true: accent }} accessibilityLabel="Only me" />
+              <Switch value={reviewPrivate} onValueChange={(next) => setDraft((d) => ({ ...d, reviewPrivate: next }))} disabled={saving || !reviewReady} accessibilityLabel="Only me" />
             </View>
           </View>
           <ReadsLikePicker value={readsLike} onChange={setReadsLike} canReportCliffhanger={canReportCliffhanger} disabled={saving} />

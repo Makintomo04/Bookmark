@@ -65,7 +65,7 @@ const FavouritesRow: FC<FavouritesRowProps> = ({ books, href, readOnly = false, 
     // The heading without a count, so the line reads as this section's and not the next one's.
     return (
       <section aria-labelledby="profile-favourites" className={half ? undefined : "mb-12"}>
-        <h2 id="profile-favourites" className="flex min-h-10 items-center text-lg font-semibold">Favourites</h2>
+        <h2 id="profile-favourites" className="section-title flex min-h-10 items-center">Favourites</h2>
         <p className="mt-1 flex items-start gap-2 text-sm text-muted-foreground">
           <Bookmark size={16} aria-hidden className="mt-0.5 shrink-0" />
           Use the bookmark on any cover to add a favourite

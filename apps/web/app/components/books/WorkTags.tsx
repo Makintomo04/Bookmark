@@ -59,7 +59,7 @@ export const ContentWarnings: FC<{ warnings: TagAggregate["warnings"], readers: 
   if (warnings.length === 0) return null
   const graphic = warnings.filter((w) => w.level === "GRAPHIC").length
   return (
-    <div className={cn("rounded-xl border border-neutral-200 dark:border-neutral-800", className)}>
+    <div className={cn("raised", className)}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

@@ -117,7 +117,7 @@ const UserMenu: FC<UserMenuProps> = ({}) => {
         {showMenu && <>
           {/* Catches clicks outside the dropdown. Both go if the window is narrowed to a phone's width. */}
           <div onClick={close} className="fixed inset-0 z-40 max-md:hidden" aria-hidden />
-          <nav aria-label="Account menu" className="absolute right-0 top-12 z-50 flex w-72 flex-col rounded-xl bg-background pb-1 shadow-lg ring-1 ring-neutral-200 dark:ring-neutral-800 max-md:hidden">
+          <nav aria-label="Account menu" className="floating absolute right-0 top-12 z-50 flex w-72 flex-col rounded-2xl pb-1 max-md:hidden">
             <div className="flex items-center gap-2 p-2">
               {/* Same place as Library: your own profile. */}
               <Link href="/" onClick={close} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-neutral-100 dark:hover:bg-neutral-800">
@@ -127,7 +127,7 @@ const UserMenu: FC<UserMenuProps> = ({}) => {
               </Link>
             </div>
 
-            <Link href="/achievements" onClick={close} className="group mx-4 mb-2 rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 transition hover:bg-neutral-50 dark:hover:bg-neutral-900">
+            <Link href="/achievements" onClick={close} className="raised-link group mx-4 mb-2 p-3">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold">{tier ? `${tier.label} reader` : "Reading tier"}</p>
                 <ChevronRight size={16} className="text-muted-foreground transition group-hover:translate-x-0.5" aria-hidden />

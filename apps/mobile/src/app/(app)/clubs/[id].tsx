@@ -12,6 +12,7 @@ import { ClubVote } from "@/components/clubs/ClubVote";
 import { Avatar } from "@/components/profile/Avatar";
 import { StaffSeal } from "@/components/profile/StaffSeal";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
@@ -93,8 +94,8 @@ export default function ClubScreen() {
         {viewer.muted && !archived && <Notice message={CLUB_MUTED_MESSAGE} />}
       </View>
 
-      <View style={{ gap: 10 }}>
-        <Text variant="title">Reading now</Text>
+      <View style={{ gap: 12 }}>
+        <Text variant="section">Reading now</Text>
         {reading.length > 0
           ? reading.map((c) => <CircleRow key={c.id} circle={c} />)
           : (
@@ -108,8 +109,8 @@ export default function ClubScreen() {
       </View>
 
       {upcoming.length > 0 && (
-        <View style={{ gap: 10 }}>
-          <Text variant="title">Up next</Text>
+        <View style={{ gap: 12 }}>
+          <Text variant="section">Up next</Text>
           {upcoming.map((c) => <CircleRow key={c.id} circle={c} upcoming />)}
         </View>
       )}
@@ -117,8 +118,8 @@ export default function ClubScreen() {
       <ClubVote clubId={club.id} canManage={viewer.canManage} archived={archived} />
 
       {past.length > 0 && (
-        <View style={{ gap: 10 }}>
-          <Text variant="title">Past reads</Text>
+        <View style={{ gap: 12 }}>
+          <Text variant="section">Past reads</Text>
           <View style={styles.grid}>
             {past.map((c) => {
               const cover = <BookCover book={c} width={88} />;
@@ -139,12 +140,12 @@ export default function ClubScreen() {
         <InviteSection clubId={club.id} code={club.inviteCode} name={club.name} full={view.full ?? memberCount >= memberCap} members={memberCount} cap={memberCap} offerPlus={isHost && !viewer.hostPlus} canReset={viewer.canManage} onReset={refresh} />
       )}
 
-      <View style={{ gap: 10 }}>
-        <Text variant="title">Members</Text>
+      <View style={{ gap: 12 }}>
+        <Text variant="section">Members</Text>
         {members.length > MEMBERS_SHOWN && (
           <TextField label="Search members" value={memberQuery} onChangeText={setMemberQuery} autoComplete="off" autoCorrect={false} autoCapitalize="none" />
         )}
-        {memberQuery.trim() && matching.length === 0 && <Text variant="muted">Nobody here by that name.</Text>}
+        {memberQuery.trim() !== "" && matching.length === 0 && <Text variant="muted">Nobody here by that name.</Text>}
         {listed.map((m) => (
           <MemberRow key={m.userId} clubId={club.id} member={m} viewerRole={viewer.role} archived={archived} onChange={refresh} />
         ))}
@@ -171,12 +172,12 @@ export default function ClubScreen() {
 // A book the club is reading or will read. Members open its circle; someone who joined the club after it
 // started (and so isn't in it) sees the book only.
 function CircleRow({ circle, upcoming }: { circle: ClubCircle; upcoming?: boolean }) {
-  const { colors, radii } = useTheme();
+  const { colors } = useTheme();
   const inner = (
     <>
       <BookCover book={circle} width={56} />
       <View style={{ flex: 1, gap: 2 }}>
-        <Text numberOfLines={2} style={{ fontSize: 16 }}>{circle.title}</Text>
+        <Text strong numberOfLines={2}>{circle.title}</Text>
         <Text variant="muted" numberOfLines={1}>{circle.author}</Text>
         <Text variant="small">
           {upcoming ? `Starts ${dayMonth(circle.startsAt)}` : `Started ${dayMonth(circle.startsAt)}`} · {circle.memberCount} {circle.memberCount === 1 ? "reader" : "readers"}
@@ -186,18 +187,8 @@ function CircleRow({ circle, upcoming }: { circle: ClubCircle; upcoming?: boolea
       </View>
     </>
   );
-  const box = [styles.row, { borderRadius: radii.lg, borderColor: colors.border }];
-  if (!circle.isMember) return <View style={box}>{inner}</View>;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={circle.title}
-      onPress={() => router.push(`/circles/${circle.id}`)}
-      style={({ pressed }) => [...box, { backgroundColor: pressed ? colors.muted : "transparent" }]}
-    >
-      {inner}
-    </Pressable>
-  );
+  if (!circle.isMember) return <Card style={styles.row}>{inner}</Card>;
+  return <Card accessibilityLabel={circle.title} onPress={() => router.push(`/circles/${circle.id}`)} style={styles.row}>{inner}</Card>;
 }
 
 function EditClub({ clubId, name: initialName, about: initialAbout, onDone }: { clubId: string; name: string; about: string | null; onDone: (saved: boolean) => void }) {
@@ -261,8 +252,8 @@ function InviteSection({ clubId, code, name, full, members, cap, offerPlus, canR
   };
 
   return (
-    <View style={{ gap: 8 }}>
-      <Text variant="title">Invite readers</Text>
+    <View style={{ gap: 12 }}>
+      <Text variant="section">Invite readers</Text>
       {full ? (
         <>
           <Text variant="muted">{clubFullNote(members, cap)}</Text>
@@ -478,7 +469,7 @@ function LeaveClubButton({ clubId, userId, onLeft }: { clubId: string; userId: s
 // The host leaves by choosing who hosts after them (the web's HandOverDialog with `club`). The
 // longest-standing member is picked to start with.
 function HandOverSheet({ clubId, viewerId, members, onClose, onLeft }: { clubId: string; viewerId: string; members: ClubMember[]; onClose: () => void; onLeft: () => void }) {
-  const { colors, radii } = useTheme();
+  const { colors, on, radii } = useTheme();
   const [chosen, setChosen] = useState<string | null>(members[0]?.userId ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -511,7 +502,7 @@ function HandOverSheet({ clubId, viewerId, members, onClose, onLeft }: { clubId:
                 accessibilityState={{ checked: selected }}
                 accessibilityLabel={readerName(m) || "Reader"}
                 onPress={() => setChosen(m.userId)}
-                style={[styles.choice, { borderRadius: radii.md, borderColor: selected ? colors.foreground : colors.input }]}
+                style={[styles.choice, { borderRadius: radii.md, borderColor: selected ? colors.foreground : on.float.input }]}
               >
                 <Avatar image={m.image} name={m.username} colour={m.favColour} size={32} />
                 <Text numberOfLines={1} style={{ flex: 1 }}>{readerName(m) || "A reader"}</Text>
@@ -532,7 +523,7 @@ function HandOverSheet({ clubId, viewerId, members, onClose, onLeft }: { clubId:
 const styles = StyleSheet.create({
   // Inline in a line of text, so lifted a touch to sit on its middle.
   seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
-  row: { flexDirection: "row", gap: 12, padding: 12, borderWidth: 1, alignItems: "center" },
+  row: { flexDirection: "row", gap: 16, alignItems: "center" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   memberRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   memberName: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },

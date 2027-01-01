@@ -20,10 +20,10 @@ const AppearanceSettings: FC<{ disabled?: boolean }> = ({ disabled = false }) =>
   const value = (mounted && (theme as Theme)) || "dark"
 
   return (
-    <div className="rounded-lg border p-4 flex flex-col gap-5">
+    <div className="raised p-4 flex flex-col gap-5">
       <div>
         <p className="text-sm font-medium">Appearance</p>
-        <p className="text-xs text-muted-foreground">Applies on this device straight away.</p>
+        <p className="text-sm text-muted-foreground">Applies on this device straight away.</p>
       </div>
       <Segmented id="appearance-theme" label="Theme" options={THEME_OPTIONS} value={value} onChange={setTheme} disabled={disabled || !mounted} />
     </div>

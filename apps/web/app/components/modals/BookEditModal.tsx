@@ -2,7 +2,6 @@
 import { FC, useEffect, useState } from 'react'
 import Modal from './Modal'
 import ModalFooter from './ModalFooter'
-import useUser from '@/app/hooks/useUser'
 import { UploadButton } from '@/utils/uploadthing'
 import { notify } from '@/lib/notify'
 import { Label } from '../ui/label'
@@ -17,7 +16,6 @@ import useBookEditModal from '@/app/hooks/useBookEditModal'
 import { GENRES, isOpenLibraryCover } from '@/utils/helpers'
 import { copyCoverLater, refreshAfterBookChange } from '@/app/hooks/refreshAfterBookChange'
 import FormatPicker, { type FormatChoice, formatPayload } from '../books/FormatPicker'
-import { readableInk } from '@/lib/colour'
 import CoverLinkInput from '../books/CoverLinkInput'
 
 interface BookEditModalProps {
@@ -27,9 +25,6 @@ interface BookEditModalProps {
 const colourList = ["#f44336", "#e91e63", "#9c27b0", "#673ab7", "#3f51b5", "#2196f3", "#03a9f4", "#00bcd4", "#009688", "#4caf50", "#8bc34a", "#a4b31e", "#cfbb00", "#ffc107", "#ff9800", "#ff5722", "#795548", "#607d8b"]
 
 const BookEditModal: FC<BookEditModalProps> = ({}) => {
-  const { user } = useUser()
-  const accent = user?.favColour || '#D92D2D'
-  const accentInk = readableInk(accent)
   const bookEditModal = useBookEditModal()
   const { book, isOpen, onClose } = bookEditModal
   // Only refreshes the shelf, so it never needs to load it.
@@ -150,7 +145,7 @@ const BookEditModal: FC<BookEditModalProps> = ({}) => {
             <div className="min-w-max">
               <h2 className='text-sm font-medium mb-2'>Cover</h2>
               <UploadButton
-                appearance={{ button({ ready, isUploading, uploadProgress }) { return { background: accent, color: accentInk } } }}
+                appearance={{ button: "!bg-secondary !text-secondary-foreground", allowedContent: "!text-muted-foreground" }}
                 className='items-start'
                 endpoint="imageUploader"
                 onClientUploadComplete={(res) => {

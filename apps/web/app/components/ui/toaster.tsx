@@ -27,7 +27,7 @@ export default function Toaster() {
       style={{ fontFamily: "inherit", "--width": "500px" } as CSSProperties}
       toastOptions={{
         classNames: {
-          toast: "!rounded-xl !border-border !bg-popover !text-popover-foreground !shadow-lg",
+          toast: "floating !rounded-2xl !border-0 !bg-float !text-foreground !shadow-float",
           title: "!text-sm !font-medium",
           description: "!text-muted-foreground",
           actionButton: "!bg-foreground !text-background !rounded-md !font-medium",

@@ -20,5 +20,5 @@ export function Notice({ tone = "info", message }: { tone?: "error" | "info"; me
 }
 
 const styles = StyleSheet.create({
-  box: { paddingHorizontal: 12, paddingVertical: 10, borderLeftWidth: 3 },
+  box: { paddingHorizontal: 12, paddingVertical: 12, borderLeftWidth: 3 },
 });

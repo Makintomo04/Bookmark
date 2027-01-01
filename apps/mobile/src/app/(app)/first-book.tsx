@@ -7,6 +7,7 @@ import type { FirstBookPicks, StarterBook, StarterSection } from "@bookmark/shar
 import { BookCover } from "@/components/books/BookCover";
 import { AiLabel } from "@/components/ui/AiLabel";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
@@ -36,7 +37,7 @@ export default function FirstBook() {
       )}
       {data && data.sections.length === 0 && (
         <View style={{ gap: 8 }}>
-          <Text variant="title">Nothing to suggest yet</Text>
+          <Text variant="lead">Nothing to suggest yet</Text>
           <Text variant="muted">
             {data.hasGenres ? "Follow a few readers, or browse Discover, and books will turn up here." : "Pick a few genres you like in Settings and the most popular books in them will show here."}
           </Text>
@@ -59,7 +60,7 @@ function Section({ section }: { section: StarterSection }) {
   return (
     <View style={{ gap: 10 }}>
       <View style={{ gap: 2 }}>
-        <Text variant="title" accessibilityRole="header">{section.heading}</Text>
+        <Text variant="section" accessibilityRole="header">{section.heading}</Text>
         <Text variant="muted">{section.blurb}</Text>
       </View>
       <View style={styles.grid}>
@@ -115,6 +116,7 @@ function StarterCard({ book }: { book: StarterBook }) {
         <Button
           title={book.bookId ? (state === "starting" ? "Starting…" : "Start") : "Add"}
           variant={book.bookId ? "primary" : "outline"}
+          size="sm"
           loading={state === "starting"}
           icon={book.bookId ? <BookOpen size={14} color={colors.onBrand} /> : undefined}
           accessibilityLabel={book.bookId ? `Start reading ${book.title}` : `Add ${book.title}`}
@@ -128,8 +130,8 @@ function StarterCard({ book }: { book: StarterBook }) {
 
 function WaysOn({ aiFeatures }: { aiFeatures: boolean }) {
   return (
-    <View style={{ gap: 10 }}>
-      <Text variant="title" accessibilityRole="header">Not seeing it?</Text>
+    <View style={{ gap: 12 }}>
+      <Text variant="section" accessibilityRole="header">Not seeing it?</Text>
       <WayOn icon={Compass} title="Browse Discover" description="Every genre, the team's lists and readers' lists." onPress={() => router.navigate("/discover")} />
       <WayOn
         icon={Feather}
@@ -143,32 +145,33 @@ function WaysOn({ aiFeatures }: { aiFeatures: boolean }) {
 }
 
 function WayOn({ icon: Icon, title, description, ai, onPress }: { icon: typeof Compass; title: string; description: string; ai?: boolean; onPress: () => void }) {
-  const { colors, radii } = useTheme();
+  const { colors } = useTheme();
   return (
-    <Pressable
+    <Card
       accessibilityRole="link"
       accessibilityLabel={`${title}${ai ? ", uses AI" : ""}. ${description}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.way, { borderRadius: radii.lg, borderColor: colors.border, backgroundColor: pressed ? colors.muted : colors.card }]}
+      style={styles.way}
     >
       <Icon size={20} color={colors.brand} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <Text variant="title">{title}</Text>
+          <Text variant="lead">{title}</Text>
           {ai && <AiLabel />}
         </View>
         <Text variant="muted">{description}</Text>
       </View>
       <ChevronRight size={18} color={colors.mutedForeground} />
-    </Pressable>
+    </Card>
   );
 }
 
 const CARD_WIDTH = 104;
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 16 },
+  // Three across from 360pt up.
+  grid: { flexDirection: "row", flexWrap: "wrap", columnGap: 8, rowGap: 16 },
   card: { width: CARD_WIDTH, gap: 4 },
   started: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36 },
-  way: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderWidth: 1 },
+  way: { flexDirection: "row", alignItems: "center", gap: 16 },
 });
