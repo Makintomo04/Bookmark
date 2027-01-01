@@ -28,7 +28,7 @@ export const Switch: FC<{
     )}>
     <Track on={checked} />
     <span className="min-w-0">
-      <span className={cn("flex items-center gap-2 text-sm font-medium", hint && "min-h-7")}>{label}</span>
+      <span className={cn("flex items-center gap-2 font-medium", !end && "text-sm", hint && "min-h-7")}>{label}</span>
       {hint && <span className="block text-sm text-muted-foreground">{hint}</span>}
     </span>
   </button>

@@ -9,7 +9,7 @@ interface BookBlurbProps {
   // Hardcover's one-line pitch. Shown in bold when the description opens with it.
   headline?: string | null
   isLoading: boolean
-  // The book page gives the section its own heading.
+  // The book page gives the section its own heading, and sets it at reading size.
   hideHeading?: boolean
   className?: string
 }
@@ -48,7 +48,7 @@ const BookBlurb: FC<BookBlurbProps> = ({ description, headline, isLoading, hideH
           <p
             id="book-blurb-text"
             ref={textRef}
-            className={cn(!hideHeading && "mt-1.5", "text-sm leading-relaxed text-muted-foreground whitespace-pre-line", !expanded && "line-clamp-4")}
+            className={cn(hideHeading ? "text-base" : "mt-1.5 text-sm leading-relaxed text-muted-foreground", "whitespace-pre-line", !expanded && "line-clamp-4")}
           >
             {headline && description?.startsWith(headline)
               ? <><strong className="font-semibold text-foreground">{headline}</strong><Emphasised text={description.slice(headline.length)} /></>
@@ -60,7 +60,7 @@ const BookBlurb: FC<BookBlurbProps> = ({ description, headline, isLoading, hideH
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
               aria-controls="book-blurb-text"
-              className="mt-1 text-sm font-medium underline underline-offset-4 hover:text-muted-foreground"
+              className="mt-2 text-sm font-medium underline underline-offset-4 hover:text-muted-foreground"
             >
               {expanded ? "Show less" : "Read more"}
             </button>

@@ -418,9 +418,9 @@ html[data-tab-hidden] .toast-countdown::before {
 .profile-glow > .veil { background: rgb(245 245 245 / 0.78); }
 .dark .profile-glow > .veil { background: rgb(20 26 34 / 0.7); }
 /* The page's grey, a step stronger over that light: 4.5:1 or more whatever the cover, a pure white one in dark and a
-   pure black one in light being the worst. */
-body:has(.profile-glow) header { --muted-foreground: 0 0% 33%; }
-.dark body:has(.profile-glow) header { --muted-foreground: 216 16.1% 77%; }
+   pure black one in light being the worst. The site's header is over it, and a book's title (.on-glow). */
+body:has(.profile-glow) header, .on-glow { --muted-foreground: 0 0% 33%; }
+.dark body:has(.profile-glow) header, .dark .on-glow { --muted-foreground: 216 16.1% 77%; }
 
 /* An uploaded banner fades into the page, so the photo and the sentence over it need no box of their own. */
 .profile-banner-fade {

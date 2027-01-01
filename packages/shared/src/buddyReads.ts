@@ -385,6 +385,43 @@ export function circleStanding(circle: { status: string, myProgress: number, mem
   return { finished: false, label: level > 1 ? "You're joint furthest along" : "You're furthest along", summary }
 }
 
+// The one the circles page leads with: the first you're partway through, else the first you've still to start, else
+// the first. They come newest first.
+export function leadCircle<C extends { myProgress: number }>(circles: C[]): C | null {
+  return circles.find((c) => c.myProgress > 0 && c.myProgress < 100) ?? circles.find((c) => c.myProgress <= 0) ?? circles[0] ?? null
+}
+
+// Who you're reading it with: "With Sam, Priya and Maya", and past three, "With Sam, Priya and 4 others".
+export function readingWith(names: (string | null)[]): string {
+  const people = names.map((n) => n || "a reader")
+  if (people.length === 0) return "Just you so far"
+  const shown = people.length > 3 ? [...people.slice(0, 2), `${people.length - 2} others`] : people
+  return `With ${shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`}`
+}
+
+// The part of the one-line summary about everyone else, for where your own place is shown apart from it.
+export function othersStanding(summary: string): string {
+  const at = summary.indexOf(". ")
+  return at === -1 ? "" : summary.slice(at + 2)
+}
+
+// Everyone's place on one line `width` across. Readers close enough to overlap share one spot: you if you're among them,
+// else the furthest along, with the rest counted beside it. `x` is the middle of the avatar, kept inside the line.
+export type AvatarStack<M> = { lead: M, rest: M[], x: number }
+export function stackAvatars<M extends { progress: number, isYou?: boolean }>(members: M[], width: number, { avatar, you }: { avatar: number, you: number }): AvatarStack<M>[] {
+  const xOf = (m: M) => { const half = (m.isYou ? you : avatar) / 2; return Math.min(width - half, Math.max(half, (m.progress / 100) * width)) }
+  const groups: M[][] = []
+  for (const m of [...members].sort((a, b) => a.progress - b.progress)) {
+    const last = groups[groups.length - 1]
+    if (last && xOf(m) - xOf(last[0]) < (avatar + you) / 2) last.push(m)
+    else groups.push([m])
+  }
+  return groups.map((g) => {
+    const lead = g.find((m) => m.isYou) ?? g[g.length - 1]
+    return { lead, rest: g.filter((m) => m !== lead), x: xOf(lead) }
+  })
+}
+
 // Within this many points either side, someone is "just" ahead of or behind you.
 const NEAR = 5
 // Up to this many others are named; past it the line counts them instead.

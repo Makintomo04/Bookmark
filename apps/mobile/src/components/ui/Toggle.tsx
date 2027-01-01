@@ -15,7 +15,7 @@ export function Toggle({ label, hint, value, onChange, disabled }: { label: stri
       style={[styles.toggle, disabled && { opacity: 0.6 }]}
     >
       <View style={{ flex: 1, gap: 4 }}>
-        <Text variant="label">{label}</Text>
+        <Text strong>{label}</Text>
         <Text variant="muted">{hint}</Text>
       </View>
       <SwitchTrack on={value} />

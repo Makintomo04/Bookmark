@@ -108,7 +108,7 @@ export default function SearchReaders() {
 
 const styles = StyleSheet.create({
   // Inline in the name's line, so lifted a touch to sit on its middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
   row: { flexDirection: "row", gap: 12, alignItems: "center", padding: 8 },
   footer: { gap: 16, paddingTop: 12, paddingBottom: 24 },
   invite: { gap: 8, padding: 16, borderWidth: 1, borderStyle: "dashed" },

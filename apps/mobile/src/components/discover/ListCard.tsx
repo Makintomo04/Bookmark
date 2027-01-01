@@ -34,7 +34,7 @@ export function ListCard({ list, width = 220 }: { list: ListSummary; width?: num
 
 const styles = StyleSheet.create({
   // Inline in the text, so lifted a touch to sit on the line's middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
   card: { gap: 8 },
   covers: { flexDirection: "row", gap: 6 },
 });

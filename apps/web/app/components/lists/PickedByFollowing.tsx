@@ -37,7 +37,8 @@ const labelFor = (pick: Pick, onNavigate: () => void) =>
 
 // Book details: the people this reader follows who put the book on a public list or rated it 4+,
 // in their own words. A person, never a score, is the reason to read it.
-const PickedByFollowing: FC<{ book: DiscoverBook }> = ({ book }) => {
+// `plain`: on a card already, so what they said needs none of its own.
+const PickedByFollowing: FC<{ book: DiscoverBook, plain?: boolean }> = ({ book, plain = false }) => {
   const { user } = useUser()
   const closeDetails = useBookDetailsModal((s) => s.onClose)
   const params = new URLSearchParams({ title: book.title, author: book.author })
@@ -67,9 +68,9 @@ const PickedByFollowing: FC<{ book: DiscoverBook }> = ({ book }) => {
   return (
     <section aria-labelledby="picked-by-heading" className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <div className="flex -space-x-1.5">
+        <div className="flex -space-x-2">
           {picks.slice(0, AVATARS_SHOWN).map((pick, i) => (
-            <CuratorAvatar key={pick.person.username ?? i} person={pick.person} size={28} className="ring-2 ring-background" />
+            <CuratorAvatar key={pick.person.username ?? i} person={pick.person} size={32} className="ring-2 ring-layer" />
           ))}
         </div>
         <p id="picked-by-heading" className="min-w-0 text-sm">
@@ -85,7 +86,7 @@ const PickedByFollowing: FC<{ book: DiscoverBook }> = ({ book }) => {
         </p>
       </div>
       {withReasons.map((pick, i) => (
-        <CuratorNote key={pick.person.username ?? i} variant="full" reason={{ text: pick.reason!, by: pick.person }} label={labelFor(pick, closeDetails)} />
+        <CuratorNote key={pick.person.username ?? i} variant="full" reason={{ text: pick.reason!, by: pick.person }} label={labelFor(pick, closeDetails)} className={plain ? "bg-transparent p-0 shadow-none" : undefined} />
       ))}
     </section>
   )

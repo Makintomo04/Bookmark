@@ -92,7 +92,7 @@ export default function JoinCircle() {
 
 const styles = StyleSheet.create({
   // Inline in a line of text, so lifted a touch to sit on its middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
   center: { alignItems: "center", gap: 10 },
   avatars: { flexDirection: "row", gap: -8, marginVertical: 4 },
 });

@@ -10,9 +10,9 @@ const formatCount = (n: number) => n.toLocaleString('en-GB')
 const Group: FC<{ group: ReaderGroup, one: string, many: string }> = ({ group, one, many }) => (
   <div className="flex min-w-0 items-center gap-3">
     {group.people.length > 0 && (
-      <div className="flex -space-x-1.5 shrink-0">
+      <div className="flex -space-x-2 shrink-0">
         {group.people.map((person, i) => (
-          <CuratorAvatar key={person.username ?? i} person={person} size={28} className="ring-2 ring-background" />
+          <CuratorAvatar key={person.username ?? i} person={person} size={32} className="ring-2 ring-layer" />
         ))}
       </div>
     )}

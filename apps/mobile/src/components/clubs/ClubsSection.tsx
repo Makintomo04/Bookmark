@@ -21,10 +21,9 @@ export function ClubsSection() {
   const { data } = useSWR<ClubList>("/api/clubs");
   if (!data) return null;
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: 16 }}>
       <SectionHeading
         title="Clubs"
-        total={data.clubs.length || undefined}
         action={
           <Button
             title="Start a club"
@@ -58,14 +57,14 @@ function ClubRow({ club }: { club: ClubSummary }) {
       style={[styles.row, club.archived && { opacity: 0.75 }]}
     >
       {book && !club.archived ? (
-        <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverImage, cardColour: book.cardColour }} width={52} />
+        <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverImage, cardColour: book.cardColour }} width={48} />
       ) : (
         <View style={[styles.placeholder, { borderRadius: radii.sm, backgroundColor: on.card.muted }]}>
-          <Users size={18} color={colors.mutedForeground} />
+          <Users size={20} color={colors.mutedForeground} />
         </View>
       )}
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text strong numberOfLines={2}>{club.name}</Text>
+      <View style={{ flex: 1, gap: 4 }}>
+        <Text variant="lead" numberOfLines={2}>{club.name}</Text>
         <Text variant="muted" numberOfLines={1}>{line}</Text>
         <Text variant="small">{club.memberCount} {club.memberCount === 1 ? "member" : "members"}{role ? ` · ${role}` : ""}</Text>
       </View>
@@ -75,5 +74,5 @@ function ClubRow({ club }: { club: ClubSummary }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 16, alignItems: "center" },
-  placeholder: { width: 52, aspectRatio: 2 / 3, alignItems: "center", justifyContent: "center" },
+  placeholder: { width: 48, aspectRatio: 2 / 3, alignItems: "center", justifyContent: "center" },
 });

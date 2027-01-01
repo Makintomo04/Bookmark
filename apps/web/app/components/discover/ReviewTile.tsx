@@ -1,15 +1,13 @@
 "use client"
-import { FC, ReactNode } from 'react'
-import Image from 'next/image'
+import { FC } from 'react'
 import Link from 'next/link'
 import { ListOrdered } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { coverColour } from '@/lib/colour'
-import { isOpenLibraryCover } from '@/utils/helpers'
 import type { DiscoverBook } from '@/lib/openLibrary'
 import type { FollowingPick } from '@/lib/lists'
 import AuthorLink from '../AuthorLink'
 import StarRating from '../StarRating'
+import TintTile, { ON_TINT, SHELF_BUTTON_ON_TINT } from '../cards/TintTile'
 import AddToListButton from './AddToListButton'
 import AddToShelfButton from './AddToShelfButton'
 import CoverButton from './CoverButton'
@@ -20,26 +18,7 @@ import Words from './Words'
 const BIG_COVER = "290px"
 const SMALL_COVER = "134px"
 
-// The book's own colour: its cover, blurred until only the colour is left and darkened so white reads over any
-// cover, a white one included. The blur is on a small copy scaled up, which costs a tenth of blurring the full size.
-const Tint: FC<{ book: DiscoverBook, sizes: string }> = ({ book: { title, author, coverUrl }, sizes }) => (
-  <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden brightness-[.4] saturate-[1.7]" style={{ background: coverColour(title, author) }}>
-    {coverUrl && (
-      <span className="absolute -left-[10%] -top-[10%] h-[12%] w-[12%] origin-top-left scale-[10] blur-[3px]">
-        <Image src={coverUrl} alt="" fill sizes={sizes} unoptimized={isOpenLibraryCover(coverUrl)} className="object-cover" />
-      </span>
-    )}
-  </span>
-)
-
-// Always the dark theme inside, whichever the page is in, as the tile's colour is always dark. The faint edge
-// is for a black cover, which would otherwise melt into a dark page.
-const Tile: FC<{ book: DiscoverBook, sizes: string, className?: string, children: ReactNode }> = ({ book, sizes, className, children }) => (
-  <article className={cn("dark relative isolate grid h-full overflow-hidden rounded-xl text-white after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-white/10", className)}>
-    <Tint book={book} sizes={sizes} />
-    {children}
-  </article>
-)
+const tintOf = ({ title, author, coverUrl }: DiscoverBook) => ({ title, author, coverImage: coverUrl })
 
 // What opens a tile: the stars they gave, or for a pick from a list, which list. A pick is only ever one of the two.
 const Verdict: FC<{ pick: FollowingPick, big?: boolean }> = ({ pick: { rating, list }, big }) => {
@@ -52,8 +31,6 @@ const Verdict: FC<{ pick: FollowingPick, big?: boolean }> = ({ pick: { rating, l
   )
 }
 
-const ON_TINT = "dark:border-white/50 dark:hover:bg-white/15"
-
 const reasonOf = ({ reason, person }: FollowingPick) => (reason ? { text: reason, by: person } : null)
 
 // The one that opens the section: their words at the size of a headline. `wide` stands the book beside all of it
@@ -62,11 +39,11 @@ export const BigReviewTile: FC<{ pick: FollowingPick, wide?: boolean }> = ({ pic
   const { book, person } = pick
   const reason = reasonOf(pick)
   return (
-    <Tile
-      book={book}
+    <TintTile
+      book={tintOf(book)}
       sizes={BIG_COVER}
       className={cn(
-        "grid-cols-[8.25rem_minmax(0,1fr)] gap-x-5 gap-y-5 p-5",
+        "h-full grid-cols-[8.25rem_minmax(0,1fr)] gap-x-5 gap-y-5 p-5",
         // In a pair, the stars line up along the top and the covers along the bottom.
         wide ? "content-center" : "content-between",
         wide && "md:grid-cols-[14.5rem_minmax(0,1fr)] md:gap-x-7 md:p-6 xl:grid-cols-[18.125rem_minmax(0,1fr)] xl:p-8",
@@ -93,11 +70,11 @@ export const BigReviewTile: FC<{ pick: FollowingPick, wide?: boolean }> = ({ pic
           <AuthorLink author={book.author} className="block truncate text-sm text-white/90" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <AddToShelfButton book={book} className="dark:border-white/50 dark:[&>button:hover]:bg-white/15 dark:[&>button]:border-white/50" />
+          <AddToShelfButton book={book} className={SHELF_BUTTON_ON_TINT} />
           <AddToListButton book={book} className={ON_TINT} />
         </div>
       </div>
-    </Tile>
+    </TintTile>
   )
 }
 
@@ -107,7 +84,7 @@ export const ReviewTile: FC<{ pick: FollowingPick }> = ({ pick }) => {
   const { book, person } = pick
   const reason = reasonOf(pick)
   return (
-    <Tile book={book} sizes={SMALL_COVER} className="grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-4 p-4 xl:grid-cols-[8.375rem_minmax(0,1fr)] xl:gap-6 xl:p-5">
+    <TintTile book={tintOf(book)} sizes={SMALL_COVER} className="h-full grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-4 p-4 xl:grid-cols-[8.375rem_minmax(0,1fr)] xl:gap-6 xl:p-5">
       <CoverButton book={book} reason={reason} sizes={SMALL_COVER} className="w-full" />
       <div className="flex min-w-0 flex-col gap-2.5">
         <div className="flex min-w-0 items-center gap-2">
@@ -132,6 +109,6 @@ export const ReviewTile: FC<{ pick: FollowingPick }> = ({ pick }) => {
           {reason && <h3 className="mt-0.5 truncate text-[13px] leading-snug text-white/90">{book.title}</h3>}
         </Reviewer>
       </div>
-    </Tile>
+    </TintTile>
   )
 }

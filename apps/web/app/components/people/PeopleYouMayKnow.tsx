@@ -26,7 +26,8 @@ interface Props {
 }
 
 const FEED_SHOWN = 6
-const heading = "text-sm font-medium text-muted-foreground"
+// Find people sits under the search it belongs to; on the feed it's a section of the page.
+const heading = { find: "text-sm font-medium text-muted-foreground", feed: "section-title" }
 
 // People you may know (BOO-81): readers to follow, each with why. The ✕ dismisses someone for good,
 // with Undo. The server decides who may turn up (lib/peopleSuggest.ts).
@@ -63,15 +64,15 @@ const PeopleYouMayKnow: FC<Props> = ({ variant, className }) => {
   }
 
   return (
-    <section aria-labelledby={`pymk-${variant}`} className={cn("flex flex-col gap-3", className)}>
+    <section aria-labelledby={`pymk-${variant}`} className={cn("flex flex-col gap-4", className)}>
       <div className="flex items-center justify-between gap-4">
-        <h2 id={`pymk-${variant}`} className={heading}>People you may know</h2>
+        <h2 id={`pymk-${variant}`} className={heading[variant]}>People you may know</h2>
         {variant === "feed" && (
-          <Link href="/discover?find=people" className="text-xs text-muted-foreground hover:text-foreground hover:underline underline-offset-4">See all</Link>
+          <Link href="/discover?find=people" className="text-sm text-muted-foreground hover:text-foreground hover:underline underline-offset-4">See all</Link>
         )}
       </div>
       {people.length > 0 ? (
-        <ul className="grid sm:grid-cols-2 gap-3">
+        <ul className="grid gap-4 md:grid-cols-2">
           {people.map((person) => {
             const s = state[person.username] ?? { isFollowing: false, requested: false }
             const done = s.isFollowing || s.requested

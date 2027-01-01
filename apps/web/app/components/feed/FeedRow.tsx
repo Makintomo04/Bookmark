@@ -7,19 +7,18 @@ import InitialAvatar, { avatarColour } from '../profile/InitialAvatar'
 import { booksReadOf, tierRingStyle } from '@/lib/readerTier'
 import { useBooksReadFor } from '@/app/hooks/useTierPreview'
 
-// The rows of the feed page, whichever tab: whoever did it on the left, what they did in the middle, and
-// something small on the right (the kind of activity, a dot for a new notification). The bell's menu
-// uses the avatar too, a size down.
+// The rows of the notifications: whoever did it on the left, what they did in the middle, and something small on the
+// right (a dot for a new one). The bell's menu and the feed's cards use the avatar too, smaller.
 
 export type Actor = { username: string; displayName?: string | null; image?: string | null; favColour?: string | null; _count?: { books?: number } }
 
-// Their photo, or their initial on their colour, inside their tier ring.
-export const ActorAvatar: FC<{ actor: Actor; size?: "sm" | "md" }> = ({ actor, size = "md" }) => {
+// Their photo, or their initial on their colour, inside their tier ring. `xs`, in a line of text, is too small for one.
+export const ActorAvatar: FC<{ actor: Actor; size?: "xs" | "sm" | "md" }> = ({ actor, size = "md" }) => {
   const booksReadFor = useBooksReadFor()
-  const px = size === "sm" ? 36 : 40
+  const px = size === "xs" ? 24 : size === "sm" ? 36 : 40
   return (
-    <div className={cn("flex-shrink-0 rounded-full overflow-hidden relative", size === "sm" ? "h-9 w-9" : "h-10 w-10")}
-      style={{ background: avatarColour(actor.favColour), ...tierRingStyle(booksReadFor(actor.username, booksReadOf(actor))) }}>
+    <div className={cn("flex-shrink-0 rounded-full overflow-hidden relative", size === "xs" ? "h-6 w-6" : size === "sm" ? "h-9 w-9" : "h-10 w-10")}
+      style={{ background: avatarColour(actor.favColour), ...(size !== "xs" && tierRingStyle(booksReadFor(actor.username, booksReadOf(actor)))) }}>
       {actor.image
         ? <Image src={actor.image} alt="" fill sizes={`${px}px`} className="object-cover" />
         : <InitialAvatar username={actor.username} favColour={actor.favColour} label="" />}
