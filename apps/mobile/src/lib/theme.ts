@@ -2,7 +2,7 @@ import { useColorScheme } from "react-native";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { brand, dark, hex, light, radius, stage, type ThemeTokens } from "@bookmark/shared/tokens";
+import { brand, dark, hex, light, radius, shadows, stage, type ThemeTokens } from "@bookmark/shared/tokens";
 
 // The app's colours and type, from the same tokens as the web (packages/shared/src/tokens.ts), so the two
 // can't drift. Dark-first: dark until the reader picks Light or Match device in More → Appearance, the
@@ -19,9 +19,11 @@ export const useThemePreference = create<{ preference: ThemePreference; setPrefe
 
 function paletteOf(tokens: ThemeTokens) {
   return {
+    well: hex(tokens.well),
     background: hex(tokens.background),
     foreground: hex(tokens.foreground),
     card: hex(tokens.card),
+    float: hex(tokens.float),
     popover: hex(tokens.popover),
     muted: hex(tokens.muted),
     mutedForeground: hex(tokens["muted-foreground"]),
@@ -61,5 +63,5 @@ export function useTheme() {
   const preference = useThemePreference((s) => s.preference);
   const system = useColorScheme();
   const scheme: "dark" | "light" = preference === "system" ? (system === "light" ? "light" : "dark") : preference;
-  return { scheme, colors: palettes[scheme], fonts, radii };
+  return { scheme, colors: palettes[scheme], shadows: shadows[scheme], fonts, radii };
 }

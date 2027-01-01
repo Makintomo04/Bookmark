@@ -1,12 +1,16 @@
-// Bookmark's colour tokens (design system: claude.ai/artifact/GGo9txbjNoLtEWFUMcUnr8), as HSL channel
-// triples like apps/web/app/globals.css. The web reads them from CSS variables; the mobile app imports
-// them from here. scripts/test/tokens.test.ts in apps/web fails if the two drift apart.
+// Bookmark's design tokens (design system: claude.ai/artifact/GGo9txbjNoLtEWFUMcUnr8): colours, type, space and
+// depth. Colours are HSL channel triples like apps/web/app/globals.css. The web reads them from its CSS; the mobile
+// app imports them from here. scripts/test/tokens.test.ts in apps/web fails if the two drift apart.
 
+// Four layers, each one nearer the reader and lit from above: `well` is sunk into the page (tab tracks, progress
+// bars), `background` is the page, `card` sits on it, `float` hangs over it (menus, modals, toasts).
 export type ThemeTokens = {
+  well: string;
   background: string;
   foreground: string;
   card: string;
   "card-foreground": string;
+  float: string;
   popover: string;
   "popover-foreground": string;
   primary: string;
@@ -27,10 +31,12 @@ export type ThemeTokens = {
 };
 
 export const light: ThemeTokens = {
+  well: "0 0% 92.2%",
   background: "0 0% 100%",
   foreground: "0 0% 3.9%",
   card: "0 0% 100%",
   "card-foreground": "0 0% 3.9%",
+  float: "0 0% 100%",
   popover: "0 0% 98%",
   "popover-foreground": "0 0% 3.9%",
   primary: "0 69.4% 51.4%",
@@ -38,7 +44,7 @@ export const light: ThemeTokens = {
   secondary: "0 0% 96.1%",
   "secondary-foreground": "0 0% 3.9%",
   muted: "0 0% 96.1%",
-  "muted-foreground": "0 0% 42%",
+  "muted-foreground": "0 0% 39%",
   accent: "0 0% 96.1%",
   "accent-foreground": "0 0% 3.9%",
   destructive: "0 73.7% 41.8%",
@@ -51,10 +57,12 @@ export const light: ThemeTokens = {
 };
 
 export const dark: ThemeTokens = {
+  well: "215 30% 7.8%",
   background: "214 25.9% 10.6%",
   foreground: "218 25.6% 91.6%",
-  card: "214 25.9% 10.6%",
+  card: "215.5 26.2% 16.5%",
   "card-foreground": "218 25.6% 91.6%",
+  float: "216.4 25% 22%",
   popover: "216 25.6% 15.3%",
   "popover-foreground": "218 25.6% 91.6%",
   primary: "2 58.9% 51.4%",
@@ -73,6 +81,54 @@ export const dark: ThemeTokens = {
   input: "218 12.3% 47.8%",
   ring: "217 22% 83.9%",
 };
+
+// The shadow that goes with each layer, and the ones books stand on. `book` is a cover in a row or a list, `book-lg`
+// the one large cover on a screen. CSS box-shadow strings, which React Native reads as they are.
+export type ShadowTokens = { well: string; card: string; float: string; book: string; "book-lg": string };
+
+export const shadows: { light: ShadowTokens; dark: ShadowTokens } = {
+  light: {
+    well: "inset 0 1px 2px rgba(10, 10, 10, 0.12)",
+    card: "0 0 0 1px rgba(10, 10, 10, 0.04), 0 1px 2px rgba(10, 10, 10, 0.06), 0 8px 24px -8px rgba(10, 10, 10, 0.12)",
+    float: "0 0 0 1px rgba(10, 10, 10, 0.04), 0 4px 8px rgba(10, 10, 10, 0.06), 0 24px 64px -8px rgba(10, 10, 10, 0.28)",
+    book: "0 1px 2px rgba(10, 10, 10, 0.3), 0 8px 16px -4px rgba(10, 10, 10, 0.35)",
+    "book-lg": "0 2px 4px rgba(10, 10, 10, 0.25), 0 24px 40px -8px rgba(10, 10, 10, 0.45)",
+  },
+  dark: {
+    well: "inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(0, 0, 0, 0.2)",
+    card: "inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(5, 8, 12, 0.4), 0 8px 24px -8px rgba(5, 8, 12, 0.55)",
+    float: "inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 8px rgba(5, 8, 12, 0.4), 0 24px 64px -8px rgba(5, 8, 12, 0.85)",
+    book: "0 1px 2px rgba(5, 8, 12, 0.6), 0 8px 16px -4px rgba(5, 8, 12, 0.65)",
+    "book-lg": "0 2px 4px rgba(5, 8, 12, 0.55), 0 24px 40px -8px rgba(5, 8, 12, 0.8)",
+  },
+};
+
+// Seven type steps, in px. Every line height is a multiple of 4, so blocks of text keep to the grid. `wide` is the
+// size from 640px up on the website; the app stays on the phone size. `tracking` is in ems.
+//
+//   hero     the one big moment, on a few screens only    web .display-hero    app hero
+//   title    the name of the page                         web .page-title      app display
+//   section  the heading of each part of it               web .section-title   app section
+//   lead     what a card is about: a book, a circle       web .lead            app lead
+//   body     reading: reviews, descriptions               web text-base        app body
+//   ui       buttons, fields, rows                        web text-sm          app label, muted
+//   caption  dates and counts                             web text-xs          app small
+//
+// Literata for the first four, Inter for the rest.
+export type TypeStep = { size: number; line: number; tracking?: number; wide?: { size: number; line: number } };
+
+export const typeScale = {
+  hero: { size: 40, line: 48, tracking: -0.02, wide: { size: 56, line: 64 } },
+  title: { size: 32, line: 40, tracking: -0.015, wide: { size: 40, line: 48 } },
+  section: { size: 24, line: 32, tracking: -0.01, wide: { size: 28, line: 36 } },
+  lead: { size: 20, line: 28, tracking: -0.005 },
+  body: { size: 16, line: 24 },
+  ui: { size: 14, line: 20 },
+  caption: { size: 12, line: 16 },
+} as const satisfies Record<string, TypeStep>;
+
+// Space goes up in 8s: 8, 16, 24, 32, 48, 64. 4 and 12 are half steps, for the inside of a control.
+export const onGrid = (px: number) => px % 8 === 0 || Math.abs(px) === 4 || Math.abs(px) === 12;
 
 // One red per role: `brand` is the mark (logo, your progress, stars) and never sits under white text,
 // `fill` is buttons (white text passes 4.5:1 on it), `text` is red words and links (per theme, above).
