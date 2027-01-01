@@ -73,13 +73,13 @@ export const ShelfSection: FC<{ id: string; title: string; count: number; action
     <>
       {display ? <span className={headingClass(true)}>{title}</span> : title}
       {/* On a profile, nothing is no number to put beside a title. */}
-      {!(display && count === 0) && <span className={cn("font-normal text-muted-foreground tabular-nums", display ? "text-[15px]" : "text-sm")}>{count}</span>}
+      {!(display && count === 0) && <span className={cn("font-sans font-normal tracking-normal text-muted-foreground tabular-nums", display ? "text-[15px]" : "text-sm")}>{count}</span>}
     </>
   )
   return (
     <section aria-labelledby={id} className="mt-12 first:mt-0">
-      <div className={cn("flex items-center justify-between gap-4 min-h-10", !collapsed && "mb-5")}>
-        <h2 id={id} className="flex items-baseline gap-2 text-lg font-semibold">
+      <div className={cn("flex items-center justify-between gap-4 min-h-10", !collapsed && "mb-4")}>
+        <h2 id={id} className={cn("flex items-baseline gap-2", display ? "text-lg font-semibold" : "section-title")}>
           {collapsible ? (
             <button type="button" aria-expanded={!collapsed} aria-controls={`${id}-body`} onClick={onToggle}
               className="group -ml-1 inline-flex items-baseline gap-2 rounded-md px-1 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

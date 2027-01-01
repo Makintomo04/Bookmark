@@ -20,6 +20,7 @@ import useBookReads from '@/app/hooks/useBookReads'
 import useCopyLength from '@/app/hooks/useCopyLength'
 import CopyLengthHint, { LENGTH_QUESTION } from '../books/CopyLengthHint'
 import { cn } from '@/lib/utils'
+import { Switch } from '@/app/components/ui/switch'
 import { readableInk } from '@/lib/colour'
 import useUser from '@/app/hooks/useUser'
 import useBooks from '@/app/hooks/useBooks'
@@ -567,24 +568,7 @@ const BookUpdateModal: FC = () => {
     </section>
   )
 
-  const finishedSwitch = (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={finished}
-      onClick={toggleFinished}
-      disabled={isSaving}
-      className="flex items-center gap-3 text-left w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-    >
-      <span
-        className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors", !finished && "bg-neutral-300 dark:bg-neutral-700")}
-        style={finished ? { background: accent } : undefined}
-      >
-        <span className={cn("absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform", finished && "translate-x-5")} />
-      </span>
-      <span className="text-sm font-medium">I finished it</span>
-    </button>
-  )
+  const finishedSwitch = <Switch checked={finished} onChange={toggleFinished} disabled={isSaving} label="I finished it" />
 
   const stopOptions = stopping ? (
     <p className="text-sm">

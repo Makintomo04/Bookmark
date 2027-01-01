@@ -51,10 +51,9 @@ const CircleCard: FC<{ circle: Circle, upcoming?: boolean }> = ({ circle, upcomi
       </div>
     </>
   )
-  const box = "flex gap-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4"
   return circle.isMember ? (
-    <Link href={`/circles/${circle.id}`} className={`${box} hover:bg-neutral-50 dark:hover:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}>{inner}</Link>
-  ) : <div className={box}>{inner}</div>
+    <Link href={`/circles/${circle.id}`} className="raised-link flex gap-4 p-4">{inner}</Link>
+  ) : <div className="raised flex gap-4 p-4">{inner}</div>
 }
 
 const ClubView: FC<{ id: string, initial: View }> = ({ id, initial }) => {
@@ -180,14 +179,14 @@ const ClubView: FC<{ id: string, initial: View }> = ({ id, initial }) => {
           {memberCount} {memberCount === 1 ? "member" : "members"}{viewer.hostPlus ? ` of ${memberCap}` : ""} · Since {moment(club.createdAt).format("MMMM YYYY")}
           {past.length > 0 ? ` · ${past.length} ${past.length === 1 ? "book" : "books"} read` : ""}
         </p>
-        {viewer.muted && !archived && <p role="status" className="max-w-prose rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm text-muted-foreground">{CLUB_MUTED_MESSAGE}</p>}
+        {viewer.muted && !archived && <p role="status" className="raised max-w-prose p-4 text-sm text-muted-foreground">{CLUB_MUTED_MESSAGE}</p>}
       </header>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="flex flex-col gap-10 min-w-0">
-          <section aria-labelledby="reading-heading" className="flex flex-col gap-3">
+          <section aria-labelledby="reading-heading" className="flex flex-col gap-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 id="reading-heading" className="text-lg font-semibold">Reading now</h2>
+              <h2 id="reading-heading" className="section-title">Reading now</h2>
               {viewer.canManage && slots > 0 && (
                 <Link href={`/circles/new?clubId=${id}`} className={primaryButtonClass}><Plus size={16} aria-hidden />Start the next book</Link>
               )}
@@ -202,8 +201,8 @@ const ClubView: FC<{ id: string, initial: View }> = ({ id, initial }) => {
           </section>
 
           {upcoming.length > 0 && (
-            <section aria-labelledby="next-heading" className="flex flex-col gap-3">
-              <h2 id="next-heading" className="text-lg font-semibold">Up next</h2>
+            <section aria-labelledby="next-heading" className="flex flex-col gap-4">
+              <h2 id="next-heading" className="section-title">Up next</h2>
               <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{upcoming.map((c) => <li key={c.id}><CircleCard circle={c} upcoming /></li>)}</ul>
             </section>
           )}
@@ -211,8 +210,8 @@ const ClubView: FC<{ id: string, initial: View }> = ({ id, initial }) => {
           <ClubVoteSection clubId={id} canManage={viewer.canManage} archived={archived} />
 
           {past.length > 0 && (
-            <section aria-labelledby="past-heading" className="flex flex-col gap-3">
-              <h2 id="past-heading" className="text-lg font-semibold">Past reads</h2>
+            <section aria-labelledby="past-heading" className="flex flex-col gap-4">
+              <h2 id="past-heading" className="section-title">Past reads</h2>
               <ul className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6">
                 {past.map((c) => {
                   const cover = <BookCover book={{ title: c.title, author: c.author, coverImage: c.coverImage ?? "", cardColour: c.cardColour }} variant="thumb" sizes="96px" className="w-full shadow-sm" />

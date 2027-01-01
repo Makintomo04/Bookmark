@@ -47,7 +47,7 @@ const slugOf = (param: string) => {
 const DESCRIPTION_MAX = 160
 
 // One heading style for every section on the page.
-const sectionHeading = "font-display text-xl font-semibold"
+const sectionHeading = "section-title"
 // Each section below the title sits on the page itself, under a hairline rule: the space and the rule do the
 // grouping, so the page reads as one calm column rather than a stack of cards.
 const panel = "border-t border-border pt-6 sm:pt-8"

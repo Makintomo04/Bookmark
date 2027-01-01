@@ -2,27 +2,27 @@ import { Children, Fragment, isValidElement, type ComponentType, type ReactNode 
 import { Pressable, StyleSheet, View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import { useTheme } from "@/lib/theme";
-import { cardStyle } from "./Section";
+import { Card } from "./Card";
 import { Text } from "./Text";
 
 // A titled group of rows on one card, divided by hairlines: the settings-style list the More tab is made of,
 // in place of a stack of full-width buttons.
 export function ListGroup({ label, children }: { label?: string; children: ReactNode }) {
-  const { colors, radii } = useTheme();
+  const { on } = useTheme();
   const rows = Children.toArray(children).filter(Boolean);
   // The hairline starts under the words: past the icon, where there is one.
-  const inset = (row: ReactNode) => (isValidElement<{ icon?: unknown }>(row) && row.props.icon === undefined && row.type === ListRow ? 14 : 48);
+  const inset = (row: ReactNode) => (isValidElement<{ icon?: unknown }>(row) && row.props.icon === undefined && row.type === ListRow ? 16 : 52);
   return (
     <View style={{ gap: 8 }}>
-      {label && <Text variant="muted" accessibilityRole="header" style={{ paddingHorizontal: 4 }}>{label}</Text>}
-      <View style={[cardStyle(colors, radii.lg), { overflow: "hidden" }]}>
+      {label && <Text variant="muted" accessibilityRole="header" style={{ paddingHorizontal: 16 }}>{label}</Text>}
+      <Card flush>
         {rows.map((row, i) => (
           <Fragment key={i}>
-            {i > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: inset(row) }} />}
+            {i > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: on.card.border, marginLeft: inset(row) }} />}
             {row}
           </Fragment>
         ))}
-      </View>
+      </Card>
     </View>
   );
 }
@@ -50,7 +50,7 @@ export function ListRow({ icon: Icon, label, value, badge, onPress, tone, chevro
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.muted }]}
     >
       {Icon && <Icon size={20} strokeWidth={1.75} color={tone === "danger" ? colors.danger : colors.mutedForeground} />}
-      <Text style={{ flex: 1, color: ink, fontSize: 15, lineHeight: 20, paddingVertical: 14 }} numberOfLines={2}>{label}</Text>
+      <Text style={{ flex: 1, color: ink, paddingVertical: 12 }} numberOfLines={2}>{label}</Text>
       {badge}
       {value !== undefined && <Text variant="muted">{value}</Text>}
       {chevron && <ChevronRight size={16} color={colors.mutedForeground} />}
@@ -59,5 +59,5 @@ export function ListRow({ icon: Icon, label, value, badge, onPress, tone, chevro
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 52, paddingHorizontal: 14 },
+  row: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 56, paddingHorizontal: 16 },
 });

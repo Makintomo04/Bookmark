@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react-native";
 import { formatPosition, progressWhole } from "@bookmark/shared/progress";
 import { StarRating } from "@/components/books/StarRating";
 import { Button } from "@/components/ui/Button";
-import { cardStyle } from "@/components/ui/Section";
+import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { SHELF_LABELS, formatDay, useBook, type Status } from "@/lib/books";
 import { paceText } from "@/lib/pace";
@@ -43,7 +43,7 @@ function SplitButton({ title, busy, onMain, onChoose }: { title: string; busy: b
 
 // Where the reader's copy stands: their place while reading, their rating once finished.
 function CopyCard({ copyId, status }: { copyId: string; status: Status }) {
-  const { colors, radii, fonts } = useTheme();
+  const { colors, on, radii, fonts } = useTheme();
   const { data: book } = useBook(copyId);
   const going = status === "STARTED" || status === "PAUSED";
   const percent = book ? progressWhole(book) : 0;
@@ -58,7 +58,7 @@ function CopyCard({ copyId, status }: { copyId: string; status: Status }) {
   const action = going ? "Update" : status === "COMPLETED" ? (book && !book.rating ? "Rate it" : "Edit") : "Open";
 
   return (
-    <View style={[styles.card, cardStyle(colors, radii.lg)]}>
+    <Card style={styles.card}>
       <View style={styles.cardRow}>
         <View style={{ flex: 1 }}>
           <Text accessibilityLabel={going ? `You're at ${percent}%` : heading} style={{ fontFamily: fonts.display, fontSize: going ? 30 : 20, lineHeight: going ? 36 : 28, fontVariant: ["tabular-nums"] }}>{going && !book ? " " : heading}</Text>
@@ -73,13 +73,13 @@ function CopyCard({ copyId, status }: { copyId: string; status: Status }) {
         />
       </View>
       {going && (
-        <View style={[styles.track, { backgroundColor: colors.muted }]}>
+        <View style={[styles.track, { backgroundColor: on.card.muted }]}>
           <View style={[styles.fill, { width: `${percent}%`, backgroundColor: colors.brand }]} />
         </View>
       )}
       {status === "COMPLETED" && book?.rating ? <StarRating value={book.rating} size={18} label="Your rating" /> : null}
       {pace ? <Text variant="muted">{pace}</Text> : null}
-    </View>
+    </Card>
   );
 }
 
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   // As much room on the left as the chevron takes on the right, so the words sit in the middle of the button.
   main: { flex: 1, alignItems: "center", justifyContent: "center", paddingLeft: 52, borderTopLeftRadius: 999, borderBottomLeftRadius: 999 },
   chevron: { width: 52, alignItems: "center", justifyContent: "center", borderLeftWidth: 1, borderTopRightRadius: 999, borderBottomRightRadius: 999 },
-  card: { padding: 16, gap: 14 },
+  card: { gap: 16 },
   cardRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   track: { height: 6, borderRadius: 3, overflow: "hidden" },
   fill: { height: 6, borderRadius: 3 },

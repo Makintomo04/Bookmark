@@ -147,7 +147,7 @@ const Page = () => {
   const profileStep = (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
       {/* Live preview of the profile header, which doubles as the photo picker. */}
-      <div className="overflow-hidden rounded-xl border bg-popover">
+      <div className="raised overflow-hidden">
         <div className="flex items-center gap-4 p-4 sm:gap-6 sm:p-6">
           <button
             type="button"
@@ -253,7 +253,7 @@ const Page = () => {
       <button
         type="button"
         onClick={() => { openBookEntry(undefined, { shelf: "STARTED", startCircle: true }); router.push(profileHref) }}
-        className="group flex w-full items-center gap-4 rounded-xl border bg-popover p-5 text-left transition-colors hover:border-input active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6"
+        className="raised-link group flex w-full items-center gap-4 p-4 text-left sm:p-6"
       >
         <Users size={24} strokeWidth={1.75} className="shrink-0 self-start text-brand-text" aria-hidden />
         <span className="min-w-0 flex-1">
@@ -313,7 +313,7 @@ const ShelfOption = ({ icon, title, description, onClick }: { icon: React.ReactN
   <button
     type="button"
     onClick={onClick}
-    className="group flex w-full items-center gap-4 py-4 text-left transition-colors hover:bg-popover active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6"
+    className="group flex w-full items-center gap-4 py-4 text-left transition-colors hover:bg-accent active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6"
   >
     <span className="flex w-6 shrink-0 justify-center self-start pt-0.5 text-muted-foreground">{icon}</span>
     <span className="min-w-0 flex-1">

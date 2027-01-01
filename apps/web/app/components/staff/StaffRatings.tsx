@@ -4,7 +4,7 @@ import Link from 'next/link'
 import useSWR from 'swr'
 import { Loader2 } from 'lucide-react'
 import { fetcher } from '@/lib/fetcher'
-import { cn } from '@/lib/utils'
+import { Segmented } from '@/app/components/ui/segmented'
 import type { HeldEntry, SpikeEntry } from '@/lib/ratingSpikes'
 import { NEW_ACCOUNT_DAYS, SPIKE_WINDOW_DAYS, type SpikeAction } from '@/lib/ratingSpikeRules'
 import { Button } from '../ui/button'
@@ -24,15 +24,7 @@ const StaffRatings = () => {
         Books that got several one-star or five-star ratings, all the same way, from accounts under {NEW_ACCOUNT_DAYS} days old in the last {SPIKE_WINDOW_DAYS} days.
         Holding takes those ratings out of the average and the &ldquo;people you follow&rdquo; signals. Reviews and readers&apos; own shelves are untouched.
       </p>
-      <div className="flex gap-2" role="tablist" aria-label="Which ratings">
-        {(['bursts', 'held'] as const).map((v) => (
-          <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
-            className={cn('inline-flex h-11 pointer-fine:h-9 items-center rounded-full px-4 text-sm font-medium transition',
-              view === v ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-900')}>
-            {v === 'bursts' ? 'Bursts' : 'Held'}
-          </button>
-        ))}
-      </div>
+      <Segmented as="tab" label="Which ratings" options={[{ value: 'bursts', label: 'Bursts' }, { value: 'held', label: 'Held' }]} value={view} onChange={setView} />
       {isLoading && <Loader2 className="animate-spin text-muted-foreground" aria-label="Loading" />}
       {error && <p className="text-sm text-destructive">{error.message}</p>}
       {data && data.length === 0 && <p className="text-muted-foreground">{view === 'bursts' ? 'No unusual bursts of ratings.' : 'No ratings are being held.'}</p>}

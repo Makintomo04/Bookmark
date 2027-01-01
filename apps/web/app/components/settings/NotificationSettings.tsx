@@ -15,17 +15,17 @@ const NotificationSettings: FC<{ disabled?: boolean }> = ({ disabled = false }) 
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-lg border p-4 flex flex-col gap-5">
+      <div className="raised p-4 flex flex-col gap-5">
         <div>
           <p className="text-sm font-medium">Reminders</p>
-          <p className="text-xs text-muted-foreground">All off until you turn them on, and all free.</p>
+          <p className="text-sm text-muted-foreground">All off until you turn them on, and all free.</p>
         </div>
         <ReminderControls settings={settings} save={save} disabled={busy} />
       </div>
-      <div className="rounded-lg border p-4 flex flex-col gap-5">
+      <div className="raised p-4 flex flex-col gap-5">
         <div>
           <p className="text-sm font-medium">Notifications on your phone</p>
-          <p className="text-xs text-muted-foreground">{settings.hasPhone ? "The bell keeps every notification, whichever you switch off here." : "These arrive on your phone once you sign in to the Bookmark app. The bell keeps them all either way."}</p>
+          <p className="text-sm text-muted-foreground">{settings.hasPhone ? "The bell keeps every notification, whichever you switch off here." : "These arrive on your phone once you sign in to the Bookmark app. The bell keeps them all either way."}</p>
         </div>
         {groups.map((group) => (
           <Toggle

@@ -83,7 +83,7 @@ export default function Author() {
       <AuthorLinks name={author.name} links={about?.links ?? []} />
       {data.series && data.series.length > 0 && (
         <View style={{ gap: 12 }}>
-          <Text variant="title">Series</Text>
+          <Text variant="section">Series</Text>
           {data.series.map((s) => (
             <View key={s.key} style={styles.seriesRow}>
               <View style={{ flex: 1, gap: 2 }}>
@@ -98,8 +98,8 @@ export default function Author() {
       {/* Open Library failing leaves our catalogue's books, so only an empty list says so (as the web does). */}
       {data.failed && data.books.length === 0 && <Notice message="Couldn't load this author's books right now. Try again later." />}
       {books && books.length > 0 && (
-        <View style={{ gap: 10 }}>
-          <Text variant="title">Books</Text>
+        <View style={{ gap: 12 }}>
+          <Text variant="section">Books</Text>
           <View style={styles.grid}>
             {books.map((book, i) => (
               <Pressable key={`${book.workKey ?? book.title}-${i}`} accessibilityRole="button" accessibilityLabel={`${book.title}. ${tileAction(book, onShelf(i))}`} onPress={() => openBook(book, onShelf(i))} style={styles.book}>

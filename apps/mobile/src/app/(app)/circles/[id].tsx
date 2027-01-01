@@ -14,6 +14,7 @@ import { FriendsPicker } from "@/components/circles/FriendsPicker";
 import { Avatar } from "@/components/profile/Avatar";
 import { StaffSeal } from "@/components/profile/StaffSeal";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
@@ -74,7 +75,7 @@ export default function CircleScreen() {
             </Pressable>
           )}
           <Text variant="small" style={{ letterSpacing: 1 }}>READING CIRCLE{buddyRead.status !== "ACTIVE" ? ` · ${buddyRead.status === "FINISHED" ? "FINISHED" : "ARCHIVED"}` : ""}</Text>
-          <Text variant="title" style={{ fontSize: 20, lineHeight: 26 }}>{buddyRead.title}</Text>
+          <Text variant="lead">{buddyRead.title}</Text>
           <Text variant="muted">{buddyRead.author}</Text>
           <Text variant="small">Started {formatDay(buddyRead.startsAt)}{viewer.isHost ? " · you host" : ""}</Text>
         </View>
@@ -95,10 +96,10 @@ export default function CircleScreen() {
         />
       )}
 
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 12 }}>
         <View style={styles.between}>
-          <Text variant="title">Where everyone is</Text>
-          <Button title="Update yours" variant="ghost" onPress={() => router.push(`/book/${viewer.bookId}`)} />
+          <Text variant="section">Where everyone is</Text>
+          <Button title="Update yours" variant="ghost" size="sm" onPress={() => router.push(`/book/${viewer.bookId}`)} />
         </View>
         {ordered.map((m) => <MemberRow key={m.userId} circleId={buddyRead.id} member={m} onChange={() => mutate()} />)}
         {hidden > 0 && <Button title={`Show everyone (${hidden} more)`} variant="ghost" style={{ alignSelf: "flex-start" }} onPress={() => setEveryone(true)} />}
@@ -189,10 +190,10 @@ function Schedule({ schedule, progress, canEdit, circleId }: { schedule: BuddyRe
   const { colors } = useTheme();
   if (schedule.length === 0 && !canEdit) return null;
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: 12 }}>
       <View style={styles.between}>
-        <Text variant="title">Schedule</Text>
-        {canEdit && <Button title={schedule.length ? "Edit" : "Add a schedule"} variant="ghost" onPress={() => router.push(`/circles/schedule/${circleId}`)} />}
+        <Text variant="section">Schedule</Text>
+        {canEdit && <Button title={schedule.length ? "Edit" : "Add a schedule"} variant="ghost" size="sm" onPress={() => router.push(`/circles/schedule/${circleId}`)} />}
       </View>
       {schedule.length === 0 && <Text variant="muted">No schedule. Add checkpoints so everyone knows how far to read by when.</Text>}
       {schedule.map((s, i) => {
@@ -217,7 +218,7 @@ function Discussion({ circleId, comments, progress, isHost, onReply, onChange }:
   const locked = comments.filter((c) => c.locked).length;
   return (
     <View style={{ gap: 12 }}>
-      <Text variant="title">Discussion</Text>
+      <Text variant="section">Discussion</Text>
       {comments.length === 0 && <Text variant="muted">No comments yet. Say something about where you are; others see it once they reach the same point.</Text>}
       {locked > 0 && <Text variant="small">{locked === 1 ? "One comment is" : `${locked} comments are`} ahead of you at {formatPercent(progress)}. Read on to unlock {locked === 1 ? "it" : "them"}.</Text>}
       {comments.map((c) => <Comment key={c.id} circleId={circleId} comment={c} isHost={isHost} onReply={onReply} onChange={onChange} />)}
@@ -226,17 +227,19 @@ function Discussion({ circleId, comments, progress, isHost, onReply, onChange }:
 }
 
 function Comment({ circleId, comment, isHost, onReply, onChange, nested }: { circleId: string; comment: SerializedComment; isHost: boolean; onReply: (c: UnlockedComment) => void; onChange: () => void; nested?: boolean }) {
-  const { colors, radii, fonts } = useTheme();
+  const { colors, on, fonts } = useTheme();
   const [mode, setMode] = useState<"view" | "menu" | "edit" | "report" | "reported">("view");
-  const box = [styles.comment, { borderRadius: radii.md, backgroundColor: nested ? "transparent" : colors.card, borderColor: colors.border }, nested && styles.nested];
+  // A comment is a card, and its replies hang off a line inside it.
+  const Box = nested ? View : Card;
+  const box = [styles.comment, nested && [styles.nested, { borderLeftColor: on.card.border }]];
 
   if (comment.locked) {
     return (
-      <View style={[box, styles.lockedRow]} accessible accessibilityLabel={`Locked comment at ${formatPercent(comment.position)}`}>
+      <Box style={[box, styles.lockedRow]} accessible accessibilityLabel={`Locked comment at ${formatPercent(comment.position)}`}>
         <View style={[styles.dot, { backgroundColor: comment.authorColour }]} />
         <Lock size={14} color={colors.mutedForeground} />
         <Text variant="muted" style={{ flex: 1 }}>Locked until {formatPercent(comment.position)}{comment.replyCount ? ` · ${comment.replyCount} ${comment.replyCount === 1 ? "reply" : "replies"}` : ""}</Text>
-      </View>
+      </Box>
     );
   }
 
@@ -249,7 +252,7 @@ function Comment({ circleId, comment, isHost, onReply, onChange, nested }: { cir
   };
 
   return (
-    <View style={box}>
+    <Box style={box}>
       <View style={styles.commentHead}>
         {!comment.deleted && <Avatar image={comment.author?.image} name={comment.author?.username} colour={comment.author?.favColour} size={24} />}
         <Text style={{ fontFamily: fonts.sansSemibold, fontSize: 14 }}>{name ?? "Comment removed"}</Text>
@@ -277,17 +280,17 @@ function Comment({ circleId, comment, isHost, onReply, onChange, nested }: { cir
                 accessibilityRole="button"
                 accessibilityLabel={`${emoji} ${summary?.count ?? 0}${summary?.mine ? ", yours" : ""}`}
                 onPress={() => react(emoji)}
-                style={[styles.reaction, { borderColor: summary?.mine ? colors.brandFill : colors.border }]}
+                style={[styles.reaction, { borderColor: summary?.mine ? colors.brandFill : on.card.border }]}
               >
                 <Text style={{ fontSize: 13 }}>{emoji}{summary ? ` ${summary.count}` : ""}</Text>
               </Pressable>
             );
           })}
-          {!nested && <Button title="Reply" variant="ghost" onPress={() => onReply(comment)} />}
+          {!nested && <Button title="Reply" variant="ghost" size="sm" onPress={() => onReply(comment)} />}
         </View>
       )}
       {comment.replies.map((r) => <Comment key={r.id} circleId={circleId} comment={r} isHost={isHost} onReply={onReply} onChange={onChange} nested />)}
-    </View>
+    </Box>
   );
 }
 
@@ -394,7 +397,7 @@ function LengthPrompt({ bookId, place, onSaved }: { bookId: string; place: Progr
   };
   return (
     <View style={{ gap: 8 }}>
-      <Text variant="title">{place.unit === "MINUTES" ? `You’re ${formatMinutes(place.current)} in` : `You’re on page ${place.current}`}</Text>
+      <Text variant="lead">{place.unit === "MINUTES" ? `You’re ${formatMinutes(place.current)} in` : `You’re on page ${place.current}`}</Text>
       <CopyLength unit={place.unit} listed={place.total} value={value} onChange={setValue} onUsePercent={() => router.push(`/book/${bookId}`)} disabled={saving} error={error} />
       <Button title="Save" loading={saving} onPress={save} />
     </View>
@@ -501,11 +504,11 @@ const styles = StyleSheet.create({
   memberRow: { flexDirection: "row", gap: 12, alignItems: "center" },
   track: { height: 6, borderRadius: 3, overflow: "hidden" },
   fill: { height: 6, borderRadius: 3 },
-  comment: { gap: 8, padding: 12, borderWidth: StyleSheet.hairlineWidth },
-  nested: { borderWidth: 0, borderLeftWidth: 2, paddingVertical: 4, paddingRight: 0, marginLeft: 4 },
+  comment: { gap: 8 },
+  nested: { borderLeftWidth: 2, paddingVertical: 4, paddingLeft: 12, marginLeft: 4 },
   lockedRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  commentHead: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" },
+  commentHead: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   reactions: { flexDirection: "row", flexWrap: "wrap", gap: 6, alignItems: "center" },
   reaction: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, minHeight: 30, justifyContent: "center" },
   actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center" },

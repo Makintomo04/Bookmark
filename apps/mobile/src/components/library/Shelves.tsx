@@ -5,8 +5,7 @@ import { Check, ChevronRight, Plus } from "lucide-react-native";
 import { formatPosition, progressWhole } from "@bookmark/shared/progress";
 import { SHELF_STATUS, type ShelfKey } from "@bookmark/shared/shelfFilter";
 import { BookCover } from "@/components/books/BookCover";
-import { Button } from "@/components/ui/Button";
-import { cardStyle } from "@/components/ui/Section";
+import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { shelfSelection, type Book, type Library, type PickedBook } from "@/lib/books";
 import { useTheme } from "@/lib/theme";
@@ -63,7 +62,7 @@ export function Shelves({ library, accent, selection, onAdd }: { library: Librar
         shelf="reading"
         total={counts.reading}
         selection={selection}
-        action={onAdd && !selection.selecting ? <Button title="Add" variant="outline" size="sm" icon={<Plus size={16} color={colors.foreground} />} accessibilityLabel="Add a book" onPress={onAdd} /> : undefined}
+        action={onAdd && !selection.selecting ? <AddRound onPress={onAdd} /> : undefined}
       >
         {shelves.reading.length === 0 ? (
           <View style={{ gap: 6 }}>
@@ -88,6 +87,16 @@ export function Shelves({ library, accent, selection, onAdd }: { library: Librar
   );
 }
 
+// A plus on its own: "Add" beside the heading and "See all" ran off a 360pt screen.
+function AddRound({ onPress }: { onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Add a book" onPress={onPress} hitSlop={6} style={({ pressed }) => [styles.add, { borderColor: colors.input, backgroundColor: pressed ? colors.muted : "transparent" }]}>
+      <Plus size={16} color={colors.foreground} />
+    </Pressable>
+  );
+}
+
 // `total` is the whole shelf, so Select all picks every book on it (fetched then), not just the ones showing.
 // Out of select mode the same corner opens the shelf's own screen.
 function Section({ title, shelf, total, selection, action, children }: { title: string; shelf: ShelfKey; total: number; selection: BookSelection; action?: React.ReactNode; children: React.ReactNode }) {
@@ -109,7 +118,7 @@ function Section({ title, shelf, total, selection, action, children }: { title: 
     <View style={{ gap: 12 }}>
       <View style={styles.heading} accessibilityRole="header">
         <View style={styles.titleRow}>
-          <Text variant="title">{title}</Text>
+          <Text variant="section">{title}</Text>
           <Text variant="muted">{count(total)}</Text>
         </View>
         {selection.selecting && total > 0 && (
@@ -121,7 +130,8 @@ function Section({ title, shelf, total, selection, action, children }: { title: 
         {!selection.selecting && total > 0 && (
           <Pressable accessibilityRole="link" accessibilityLabel={`See all ${count(total)} in ${title}`} onPress={() => openShelf(shelf)} hitSlop={10} style={[styles.seeAll, !action && { marginLeft: "auto" }]}>
             <Text variant="muted">See all</Text>
-            <ChevronRight size={16} color={colors.mutedForeground} />
+            {/* No room for it beside the plus on a 360pt screen. */}
+            {!action && <ChevronRight size={16} color={colors.mutedForeground} />}
           </Pressable>
         )}
       </View>
@@ -131,26 +141,26 @@ function Section({ title, shelf, total, selection, action, children }: { title: 
 }
 
 function ReadingCard({ book, accent, rereading, selection }: { book: Book; accent: string; rereading: boolean; selection: BookSelection }) {
-  const { colors, radii } = useTheme();
+  const { on } = useTheme();
   const percent = progressWhole(book);
   return (
-    <Pressable
+    <Card
       accessibilityRole="button"
       accessibilityLabel={`${book.title} by ${book.author}, ${percent}%`}
       accessibilityState={selection.selecting ? { selected: selection.picked.has(book.id) } : undefined}
       onPress={() => (selection.selecting ? selection.toggle(book) : openBook(book))}
-      style={({ pressed }) => [styles.card, cardStyle(colors, radii.lg, pressed, colors.muted)]}
+      style={styles.card}
     >
       <Pick book={book} selection={selection} accent={accent}><BookCover book={book} width={64} /></Pick>
       <View style={{ flex: 1, gap: 4 }}>
-        <Text variant="title" style={{ fontSize: 16, lineHeight: 22 }} numberOfLines={2}>{book.title}</Text>
+        <Text strong numberOfLines={2}>{book.title}</Text>
         <Text variant="muted" numberOfLines={1}>{book.author}{rereading ? " · rereading" : ""}</Text>
-        <View style={[styles.track, { backgroundColor: colors.muted }]}>
+        <View style={[styles.track, { backgroundColor: on.card.muted }]}>
           <View style={[styles.fill, { width: `${percent}%`, backgroundColor: accent }]} />
         </View>
         <Text variant="small">{formatPosition(book, { percent: false })} · {percent}%</Text>
       </View>
-    </Pressable>
+    </Card>
   );
 }
 
@@ -220,9 +230,10 @@ function Pick({ book, selection, accent, children }: { book: Book; selection: Bo
 const styles = StyleSheet.create({
   check: { position: "absolute", top: 6, right: 6, width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: "#ffffff", alignItems: "center", justifyContent: "center" },
   heading: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 34 },
-  titleRow: { flexDirection: "row", alignItems: "baseline", gap: 8 },
+  titleRow: { flexDirection: "row", alignItems: "baseline", gap: 8, flexShrink: 1 },
+  add: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   seeAll: { flexDirection: "row", alignItems: "center", gap: 2 },
-  card: { flexDirection: "row", gap: 14, padding: 12, alignItems: "center" },
+  card: { flexDirection: "row", gap: 16, alignItems: "center" },
   track: { height: 4, borderRadius: 2, overflow: "hidden", marginTop: 8 },
   fill: { height: 4, borderRadius: 2 },
   more: { borderWidth: 1, alignItems: "center", justifyContent: "center", gap: 6 },

@@ -14,7 +14,7 @@ const InlineJoinPrompt: FC<{ heading: string; onClose: () => void }> = ({ headin
   useEffect(() => { ref.current?.focus() }, [])
   const back = hereForCallback()
   return (
-    <div ref={ref} tabIndex={-1} role="group" aria-labelledby="inline-join-heading" className="basis-full mt-2 flex flex-col gap-3 rounded-xl border border-neutral-200 p-4 outline-none dark:border-neutral-800">
+    <div ref={ref} tabIndex={-1} role="group" aria-labelledby="inline-join-heading" className="raised basis-full mt-2 flex flex-col gap-3 p-4 outline-none">
       <div className="flex flex-col gap-1">
         <p id="inline-join-heading" className="font-semibold">{heading}</p>
         <p className="text-sm text-muted-foreground">It&apos;s free. Once you&apos;re set up, you&apos;ll come back here.</p>

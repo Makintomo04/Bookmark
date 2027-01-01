@@ -101,7 +101,7 @@ const WIDTHS = [92, 100, 86, 97, 90, 100, 88, 95, 84]
 
 // Nothing waiting: the newest books in the catalogue on a shelf, each opening in the catalogue editor.
 const Shelf = ({ newBooks: { books, thisWeek } }: { newBooks: NewBooks }) => books.length < 3 ? null : (
-  <section aria-labelledby="new-books" className="relative isolate -mx-4 mt-7 overflow-hidden bg-popover sm:mx-0 sm:mt-11 sm:rounded-2xl">
+  <section aria-labelledby="new-books" className="raised relative isolate -mx-4 mt-7 overflow-hidden max-sm:rounded-none sm:mx-0 sm:mt-11">
     <div aria-hidden className="absolute -inset-12 -z-10 flex opacity-90 blur-[46px] saturate-125 dark:opacity-60">
       {books.map((b) => <CoverWash key={b.workId} book={b} className="flex-1" />)}
     </div>
@@ -116,7 +116,7 @@ const Shelf = ({ newBooks: { books, thisWeek } }: { newBooks: NewBooks }) => boo
       ))}
     </ul>
     <div aria-hidden className="h-2.5 bg-neutral-300 dark:bg-neutral-700" />
-    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 bg-popover px-4 pb-5 pt-4 sm:px-10 sm:pb-6 sm:pt-5">
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 bg-card px-4 pb-5 pt-4 sm:px-10 sm:pb-6 sm:pt-5">
       <h2 id="new-books" className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em]">{thisWeek ? 'New in the catalogue this week' : 'Latest in the catalogue'}</h2>
       <p className="text-[15px] text-muted-foreground">Pick one that looks wrong and put it right.</p>
       <Link href="/staff/catalogue" className={cn(linkClass, 'text-sm sm:ml-auto')}>Open the catalogue</Link>

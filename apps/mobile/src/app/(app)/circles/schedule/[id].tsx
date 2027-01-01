@@ -41,7 +41,7 @@ export default function EditSchedule() {
 
   return (
     <Screen>
-      <Text variant="title">{view.buddyRead.title}</Text>
+      <Text variant="lead">{view.buddyRead.title}</Text>
       {error && <Notice tone="error" message={error} />}
       <ScheduleEditor rows={rows} onChange={setRows} disabled={saving} />
       <Button title="Save schedule" loading={saving} onPress={save} />

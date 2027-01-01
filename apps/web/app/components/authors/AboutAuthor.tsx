@@ -37,8 +37,8 @@ const AboutAuthor: FC<{ name: string; about: AuthorAbout; bookCount: number | nu
   if (!photoUrl && bio.length === 0 && !bookCount && links.length === 0) return null
 
   return (
-    <section aria-labelledby="about-author-heading" className="rounded-2xl border border-neutral-200 p-5 dark:border-neutral-800 sm:p-6">
-      <h2 id="about-author-heading" className="mb-4 text-lg font-semibold">About the author</h2>
+    <section aria-labelledby="about-author-heading" className="raised p-4 sm:p-6">
+      <h2 id="about-author-heading" className="lead mb-4">About the author</h2>
       <div className="flex items-center gap-4">
         <AuthorPhoto name={name} photoUrl={photoUrl} size={72} onFail={() => setPhotoFailed(true)} />
         <div className="min-w-0">

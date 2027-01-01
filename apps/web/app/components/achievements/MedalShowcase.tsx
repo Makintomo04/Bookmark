@@ -24,8 +24,8 @@ const MedalShowcase: FC<MedalShowcaseProps> = ({ earned, href, stacked = false }
   return (
     <section aria-labelledby="medal-showcase-heading" className="mt-5">
       {/* The same heading as Reviews and Authors you follow, which sit above it in the profile's column. */}
-      <div className="mb-5 flex min-h-10 items-center justify-between gap-4">
-        <h2 id="medal-showcase-heading" className="text-lg font-semibold">Top medals</h2>
+      <div className="mb-4 flex min-h-10 items-center justify-between gap-4">
+        <h2 id="medal-showcase-heading" className="section-title">Top medals</h2>
         <SeeAllLink href={href} />
       </div>
       <ul className={stacked ? "grid grid-cols-1 gap-2" : "grid grid-cols-1 gap-2 min-[480px]:grid-cols-3"}>
@@ -33,7 +33,7 @@ const MedalShowcase: FC<MedalShowcaseProps> = ({ earned, href, stacked = false }
           <li key={m.key}>
             <Link
               href={href}
-              className="flex items-center gap-3 rounded-xl border border-neutral-200 p-3 transition hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-neutral-800 dark:hover:bg-neutral-900"
+              className="raised-link flex items-center gap-3 p-3"
             >
               <Medal achievementKey={m.key} earned className="w-10 shrink-0" />
               <span className="min-w-0">

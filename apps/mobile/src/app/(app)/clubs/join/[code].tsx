@@ -7,6 +7,7 @@ import { BookCover } from "@/components/books/BookCover";
 import { Avatar } from "@/components/profile/Avatar";
 import { StaffSeal } from "@/components/profile/StaffSeal";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
@@ -24,7 +25,7 @@ const dayMonth = (date: string) => new Date(date).toLocaleDateString("en-GB", { 
 
 export default function JoinClub() {
   const { code } = useLocalSearchParams<{ code: string }>();
-  const { colors, radii } = useTheme();
+  const { colors } = useTheme();
   const { mutate } = useSWRConfig();
   const { data, error, isLoading } = useSWR<ClubInvite>(`/api/clubs/join?code=${encodeURIComponent(code ?? "")}`);
   const [joining, setJoining] = useState(false);
@@ -79,10 +80,10 @@ export default function JoinClub() {
       </View>
 
       {(data.current || data.next) && (
-        <View style={[styles.books, { borderRadius: radii.lg, borderColor: colors.border }]}>
+        <Card style={styles.books}>
           {data.current && <BookLine label="READING NOW" book={data.current} />}
           {data.next && <BookLine label="UP NEXT" book={data.next} />}
-        </View>
+        </Card>
       )}
 
       <Text variant="muted" style={{ textAlign: "center" }}>
@@ -122,6 +123,6 @@ const styles = StyleSheet.create({
   seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
   center: { alignItems: "center", gap: 10 },
   avatars: { flexDirection: "row", gap: -8, marginVertical: 4 },
-  books: { gap: 14, padding: 14, borderWidth: 1 },
+  books: { gap: 16 },
   bookLine: { flexDirection: "row", alignItems: "center", gap: 12 },
 });

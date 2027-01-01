@@ -10,46 +10,47 @@
 }
  
 /* Values follow the Bookmark design system (claude.ai/artifact/GGo9txbjNoLtEWFUMcUnr8).
-   primary = brand-fill, popover = surface-1, secondary/muted/accent = surface-2,
-   input = border-control (3:1 for control edges), ring = focus-ring (neutral, never red). */
+   primary = brand-fill, secondary/muted/accent = a quiet fill, input = border-control (3:1 for control edges), ring = focus-ring (neutral, never red). */
 @layer base {
   :root {
     --well: 0 0% 92.2%;
-    --background: 0 0% 100%;
+    --background: 0 0% 96.1%;
     --foreground: 0 0% 3.9%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 3.9%;
+    --card-up: 0 0% 100%;
     --float: 0 0% 100%;
-    --popover: 0 0% 98%;
-    --popover-foreground: 0 0% 3.9%;
     --primary: 0 69.4% 51.4%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 96.1%;
+    --secondary: 0 0% 92.5%;
     --secondary-foreground: 0 0% 3.9%;
-    --muted: 0 0% 96.1%;
+    --muted: 0 0% 92.5%;
     --muted-foreground: 0 0% 39%;
-    --accent: 0 0% 96.1%;
+    --accent: 0 0% 92.5%;
     --accent-foreground: 0 0% 3.9%;
     --destructive: 0 73.7% 41.8%;
     --destructive-foreground: 0 0% 100%;
     --danger: 0 73.7% 41.8%;
     --brand-text: 0 66.7% 46.1%;
-    --border: 0 0% 89.8%;
+    --border: 0 0% 87.8%;
     --input: 0 0% 54.1%;
     --ring: 0 0% 32.2%;
     --radius: 0.5rem;
-    /* Depth: one shadow for each layer, and two for books to stand on. The layers are described in
+    /* Depth: a shadow for each layer, one under buttons, and two for books to stand on. The layers are described in
        packages/shared/src/tokens.ts, which the app reads. */
     --shadow-well: inset 0 1px 2px rgba(10, 10, 10, 0.12);
     --shadow-card: 0 0 0 1px rgba(10, 10, 10, 0.04), 0 1px 2px rgba(10, 10, 10, 0.06), 0 8px 24px -8px rgba(10, 10, 10, 0.12);
+    --shadow-up: 0 0 0 1px rgba(10, 10, 10, 0.04), 0 2px 4px rgba(10, 10, 10, 0.06), 0 16px 32px -8px rgba(10, 10, 10, 0.2);
     --shadow-float: 0 0 0 1px rgba(10, 10, 10, 0.04), 0 4px 8px rgba(10, 10, 10, 0.06), 0 24px 64px -8px rgba(10, 10, 10, 0.28);
+    --shadow-button: 0 1px 2px rgba(10, 10, 10, 0.2), 0 8px 16px -8px rgba(10, 10, 10, 0.4);
     --shadow-book: 0 1px 2px rgba(10, 10, 10, 0.3), 0 8px 16px -4px rgba(10, 10, 10, 0.35);
     --shadow-book-lg: 0 2px 4px rgba(10, 10, 10, 0.25), 0 24px 40px -8px rgba(10, 10, 10, 0.45);
-    /* Tailwind's neutral scale as RGB channels, so the dark theme can tint it (tailwind.config.ts). */
+    /* Tailwind's neutral scale as RGB channels, so the dark theme can tint it (tailwind.config.ts). 100 to 300 are a
+       step darker than Tailwind's: its 100 is the page's own grey, so a hover or a fill in it wouldn't show. */
     --neutral-50: 250 250 250;
-    --neutral-100: 245 245 245;
-    --neutral-200: 229 229 229;
-    --neutral-300: 212 212 212;
+    --neutral-100: 236 236 236;
+    --neutral-200: 224 224 224;
+    --neutral-300: 206 206 206;
     --neutral-400: 163 163 163;
     --neutral-500: 115 115 115;
     --neutral-600: 82 82 82;
@@ -65,9 +66,8 @@
     --foreground: 218 25.6% 91.6%;
     --card: 215.5 26.2% 16.5%;
     --card-foreground: 218 25.6% 91.6%;
+    --card-up: 216.4 26.9% 20.4%;
     --float: 216.4 25% 22%;
-    --popover: 216 25.6% 15.3%;
-    --popover-foreground: 218 25.6% 91.6%;
     --primary: 2 58.9% 51.4%;
     --primary-foreground: 0 0% 100%;
     --secondary: 217 22.3% 20.2%;
@@ -85,7 +85,9 @@
     --ring: 217 22% 83.9%;
     --shadow-well: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(0, 0, 0, 0.2);
     --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(5, 8, 12, 0.4), 0 8px 24px -8px rgba(5, 8, 12, 0.55);
+    --shadow-up: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 4px rgba(5, 8, 12, 0.4), 0 16px 32px -8px rgba(5, 8, 12, 0.7);
     --shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 8px rgba(5, 8, 12, 0.4), 0 24px 64px -8px rgba(5, 8, 12, 0.85);
+    --shadow-button: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(5, 8, 12, 0.4), 0 8px 16px -8px rgba(5, 8, 12, 0.6);
     --shadow-book: 0 1px 2px rgba(5, 8, 12, 0.6), 0 8px 16px -4px rgba(5, 8, 12, 0.65);
     --shadow-book-lg: 0 2px 4px rgba(5, 8, 12, 0.55), 0 24px 40px -8px rgba(5, 8, 12, 0.8);
     /* Ink blue: the neutral scale leans navy, so the many neutral-* classes follow the ground. */
@@ -101,6 +103,9 @@
     --neutral-900: 29 37 49;
     --neutral-950: 16 21 28;
   }
+
+  /* The colour of whatever something is lying on, for the ring that cuts one avatar out of the next (ring-layer). */
+  :root, .dark { --layer: hsl(var(--background)); }
 }
 
 @layer components {
@@ -125,6 +130,60 @@
   .lead {
     @apply font-display text-[1.25rem] leading-[1.75rem] font-semibold tracking-[-0.005em];
     text-wrap: pretty;
+  }
+
+  /* The layers over the page. raised: a card. raised-link: a card that's one big link or button, which comes up to
+     meet the pointer. floating: what hangs over the page (dialogs, menus, toasts). Use these and not a border: the
+     fill and the shadow are what say it's a card. */
+  .raised, .raised-link {
+    @apply rounded-2xl bg-card text-card-foreground shadow-card;
+    --layer: hsl(var(--card));
+  }
+  .raised-link {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+    transition: background-color 0.16s ease-out, box-shadow 0.16s ease-out, transform 0.16s ease-out;
+  }
+  @media (hover: hover) {
+    .raised-link:hover { @apply bg-card-up shadow-up motion-safe:-translate-y-0.5; }
+  }
+  .raised-link:active { @apply translate-y-0 shadow-card; }
+  .floating {
+    @apply bg-float text-foreground shadow-float;
+    --layer: hsl(var(--float));
+  }
+
+  /* In the dark each layer is lighter than the one under it, so it brings its own greys: the page's would be the same
+     colour as the card they're on, and its hovers and hairlines would vanish. onLayer in packages/shared/src/tokens.ts,
+     which tokens.test.ts holds these to; the neutral-* classes follow. */
+  .dark .raised, .dark .raised-link {
+    --secondary: 216.4 23% 23.9%;
+    --muted: 216.4 23% 23.9%;
+    --accent: 216.4 23% 23.9%;
+    --border: 216.4 23% 23.9%;
+    --neutral-800: 47 58 75;
+    --neutral-900: 40 49 63;
+  }
+  .dark .floating {
+    --well: 216 28% 14.1%;
+    --card: 215.6 24.2% 25.9%;
+    --card-up: 216 23% 30%;
+    --secondary: 215.6 21.9% 28.6%;
+    --muted: 215.6 21.9% 28.6%;
+    --muted-foreground: 216 16.1% 72%;
+    --accent: 215.6 21.9% 28.6%;
+    --border: 215.6 21.9% 28.6%;
+    --input: 218 12.3% 54%;
+    --neutral-700: 80 94 116;
+    --neutral-800: 57 70 89;
+  }
+  /* A card in a dialog. */
+  .dark .floating .raised, .dark .floating .raised-link {
+    --secondary: 216 23% 32%;
+    --muted: 216 23% 32%;
+    --accent: 216 23% 32%;
+    --border: 216 23% 32%;
+    --neutral-800: 63 77 100;
+    --neutral-900: 57 70 89;
   }
 }
  
@@ -356,7 +415,7 @@ html[data-tab-hidden] .toast-countdown::before {
   mask-image: linear-gradient(#000 35%, transparent 96%);
 }
 .profile-glow > .wash { inset: -90px; filter: blur(60px) saturate(1.4); opacity: 0.75; }
-.profile-glow > .veil { background: rgb(255 255 255 / 0.74); }
+.profile-glow > .veil { background: rgb(245 245 245 / 0.78); }
 .dark .profile-glow > .veil { background: rgb(20 26 34 / 0.7); }
 /* The page's grey, a step stronger over that light: 4.5:1 or more whatever the cover, a pure white one in dark and a
    pure black one in light being the worst. */

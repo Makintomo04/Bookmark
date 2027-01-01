@@ -9,6 +9,7 @@ import { BookCover } from "@/components/books/BookCover";
 import { SpiceFlames } from "@/components/books/Spice";
 import { Avatar } from "@/components/profile/Avatar";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { AiLabel } from "@/components/ui/AiLabel";
 import { Notice } from "@/components/ui/Notice";
@@ -262,10 +263,10 @@ export default function AskTheShelf() {
 }
 
 function ResultCard({ result }: { result: Result }) {
-  const { colors, radii } = useTheme();
+  const { colors, on, radii } = useTheme();
   const [showWarnings, setShowWarnings] = useState(false);
   return (
-    <View style={[styles.card, { borderRadius: radii.lg, borderColor: colors.border }]}>
+    <Card style={styles.card}>
       <View style={styles.row}>
         <Pressable accessibilityElementsHidden importantForAccessibility="no" disabled={!hasBookPage(result)} onPress={() => openBookPage(result)}>
           <BookCover book={{ title: result.title, author: result.author, coverImage: result.coverUrl }} width={64} />
@@ -291,7 +292,7 @@ function ResultCard({ result }: { result: Result }) {
         </View>
       </View>
       {result.reason && (
-        <View style={[styles.reason, { borderRadius: radii.md, backgroundColor: colors.muted }]}>
+        <View style={[styles.reason, { borderRadius: radii.md, backgroundColor: on.card.muted }]}>
           <AiLabel />
           <Text style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>{result.reason}</Text>
         </View>
@@ -316,13 +317,13 @@ function ResultCard({ result }: { result: Result }) {
       <View style={{ alignItems: "flex-start" }}>
         <Button title="Add to my shelf" variant="ghost" onPress={() => addBook(result)} />
       </View>
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   examples: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
-  card: { borderWidth: 1, padding: 12, gap: 10 },
+  card: { gap: 12 },
   reason: { flexDirection: "row", gap: 8, padding: 10, alignItems: "flex-start" },
 });

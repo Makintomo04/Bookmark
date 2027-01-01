@@ -21,7 +21,7 @@ import { fieldClass, staffSend } from './staffApi'
 // Everything on the console that opens a report draws this: its cover, what was said and by whom, and what can be
 // done about it. The choices, their words and their keys are in lib/staffQueueRules.ts.
 
-const panelClass = 'grid scroll-mt-4 overflow-hidden bg-popover max-sm:-mx-4 sm:grid-cols-[216px_minmax(0,1fr)] sm:rounded-2xl focus:outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-300'
+const panelClass = 'raised grid scroll-mt-4 overflow-hidden max-sm:-mx-4 max-sm:rounded-none sm:grid-cols-[216px_minmax(0,1fr)] focus:outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-300'
 const quietButton = 'bg-neutral-200 text-foreground hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700'
 export const linkClass = 'rounded-sm font-medium text-brand-text underline-offset-[3px] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 

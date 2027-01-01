@@ -232,7 +232,7 @@ const CatchMeUp: FC<{ bookId: string, accent: string, accentInk: string }> = ({ 
 
   if (prompting && view.kind === 'idle') {
     return (
-      <section aria-label="Catch me up" className="relative flex flex-col gap-3 rounded-2xl border p-4">
+      <section aria-label="Catch me up" className="raised relative flex flex-col gap-3 p-4">
         <button type="button" onClick={() => setDismissed(true)} aria-label="Not now" className="absolute right-2 top-2 grid size-8 place-items-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <X size={16} aria-hidden />
         </button>
@@ -254,7 +254,7 @@ const CatchMeUp: FC<{ bookId: string, accent: string, accentInk: string }> = ({ 
   }
 
   return (
-    <section aria-label="Catch me up" className={cn('flex flex-col gap-3', view.kind !== 'idle' && view.kind !== 'upgrade' && 'rounded-2xl border p-4')}>
+    <section aria-label="Catch me up" className={cn('flex flex-col gap-3', view.kind !== 'idle' && view.kind !== 'upgrade' && 'raised p-4')}>
       {view.kind === 'idle' ? buttons : body}
       {view.kind !== 'idle' && view.kind !== 'recap' && view.kind !== 'loading' && buttons}
       {withPlus}

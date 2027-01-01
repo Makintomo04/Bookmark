@@ -8,6 +8,7 @@ import { notify, apiError } from '@/lib/notify'
 import { ArrowLeft, Check, Lock, Plus, Search, X } from 'lucide-react'
 import type { Book } from '@prisma/client'
 import { cn } from '@/lib/utils'
+import { Segmented } from '@/app/components/ui/segmented'
 import { sameBook } from '@/lib/workKey'
 import useBooks from '@/app/hooks/useBooks'
 import useBuddyReads from '@/app/hooks/useBuddyReads'
@@ -205,20 +206,14 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
           <div className="flex items-center justify-between gap-3">
             <h2 id="circle-book" className="text-sm font-medium">Book</h2>
             {picking && (
-              <div role="tablist" aria-label="Choose a book from" className="inline-flex rounded-full bg-neutral-100 dark:bg-neutral-900 p-0.5">
-                {([["search", "Search"], ["shelf", "Your shelf"]] as const).map(([value, label]) => (
-                  <button key={value} type="button" role="tab" aria-selected={source === value} onClick={() => switchSource(value)} className={cn("h-10 px-4 pointer-fine:h-7 pointer-fine:px-3 rounded-full text-xs font-medium transition", source === value ? "bg-background dark:bg-neutral-700 shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-                    {label}
-                  </button>
-                ))}
-              </div>
+              <Segmented as="tab" size="sm" label="Choose a book from" options={[{ value: "search", label: "Search" }, { value: "shelf", label: "Your shelf" }]} value={source} onChange={switchSource} />
             )}
           </div>
 
           {!picking ? (
             // The pick, folded down so the date and schedule sit right under it.
             // On phones the button drops under the title, so the title keeps its width.
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 p-3 sm:flex">
+            <div className="raised grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 p-3 sm:flex">
               <BookCover book={chosen ?? { title: found!.title, author: found!.author, coverImage: found!.coverUrl || "", cardColour: null }} variant="thumb" sizes="56px" className="row-span-2 w-14 shrink-0 sm:row-span-1" />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium leading-snug line-clamp-2">{chosenTitle}</span>
@@ -352,7 +347,7 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
               </div>
               <ol className="flex flex-col gap-3 sm:gap-2">
                 {rows.map((r, i) => (
-                  <li key={i} className="grid grid-cols-[88px_minmax(0,1fr)_auto] gap-2 rounded-lg border border-neutral-200 dark:border-neutral-800 p-3 sm:grid-cols-[minmax(0,1fr)_88px_150px_44px] pointer-fine:sm:grid-cols-[minmax(0,1fr)_88px_150px_36px] sm:items-center sm:rounded-none sm:border-0 sm:p-0">
+                  <li key={i} className="grid grid-cols-[88px_minmax(0,1fr)_auto] gap-2 max-sm:raised max-sm:p-3 sm:grid-cols-[minmax(0,1fr)_88px_150px_44px] pointer-fine:sm:grid-cols-[minmax(0,1fr)_88px_150px_36px] sm:items-center">
                     <ClearableInput aria-label={`Checkpoint ${i + 1} name`} value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} maxLength={LABEL_MAX} placeholder="Chapters 1–5" wrapperClassName="col-span-2 sm:col-span-1" className={inputClass} />
                     <label className="row-start-2 flex flex-col gap-1 sm:row-start-auto">
                       <span className="text-xs text-muted-foreground sm:sr-only">Up to</span>

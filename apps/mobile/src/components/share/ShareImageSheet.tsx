@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Platform, Share, StyleSheet, Switch, View } from "react-native";
+import { ActivityIndicator, Platform, Share, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import * as MediaLibrary from "expo-media-library";
 import * as Sharing from "expo-sharing";
@@ -8,6 +8,7 @@ import { Check, Download, Link2, Share2 } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Sheet } from "@/components/ui/Sheet";
+import { Switch } from "@/components/ui/Switch";
 import { Text } from "@/components/ui/Text";
 import { downloadShareCard } from "@/lib/shareCards";
 import { useTheme } from "@/lib/theme";
@@ -39,7 +40,7 @@ type Status = { kind: "idle" } | { kind: "saving" } | { kind: "saved" } | { kind
 const withRatings = (path: string, hide: boolean) => (hide ? `${path}${path.includes("?") ? "&" : "?"}ratings=hide` : path);
 
 export function ShareImageSheet({ image, onClose }: { image: ShareImage; onClose: () => void }) {
-  const { colors, radii } = useTheme();
+  const { colors, on, radii } = useTheme();
   const [hideRatings, setHideRatings] = useState(false);
   const [uri, setUri] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -91,13 +92,13 @@ export function ShareImageSheet({ image, onClose }: { image: ShareImage; onClose
     <Sheet title={image.title} onClose={onClose}>
       <View style={{ gap: 16 }}>
         {native && (
-          <View style={[styles.preview, { aspectRatio: image.aspect, maxHeight: image.aspect < 1 ? 360 : undefined, borderRadius: radii.lg, backgroundColor: colors.muted, borderColor: colors.border }]}>
+          <View style={[styles.preview, { aspectRatio: image.aspect, maxHeight: image.aspect < 1 ? 360 : undefined, borderRadius: radii.lg, backgroundColor: on.float.muted, borderColor: on.float.border }]}>
             {uri ? (
               <Image source={{ uri }} cachePolicy="none" style={StyleSheet.absoluteFill} contentFit="contain" accessibilityLabel={`Preview of ${image.title}`} />
             ) : loadError ? (
               <Text variant="muted" style={{ textAlign: "center", padding: 16 }}>{loadError}</Text>
             ) : (
-              <ActivityIndicator color={colors.mutedForeground} accessibilityLabel="Making the image" />
+              <ActivityIndicator color={on.float.mutedForeground} accessibilityLabel="Making the image" />
             )}
           </View>
         )}

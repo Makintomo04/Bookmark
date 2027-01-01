@@ -39,7 +39,7 @@ export function SeriesTracker({ accent }: { accent: string }) {
   return (
     <View style={{ gap: 12 }}>
       <View style={styles.heading} accessibilityRole="header">
-        <Text variant="title">Series</Text>
+        <Text variant="section">Series</Text>
         <Text variant="muted">{data.series.length}</Text>
       </View>
       {data.series.length === 0 ? (

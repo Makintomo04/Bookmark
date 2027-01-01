@@ -30,7 +30,7 @@ const BuddyReadCard: FC<{ buddyRead: BuddyReadSummary }> = ({ buddyRead }) => {
   return (
     <Link
       href={`/circles/${buddyRead.id}`}
-      className="flex gap-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="raised-link flex gap-4 p-4"
     >
       <BookCover book={cover(buddyRead)} variant="thumb" sizes="64px" className="w-16 shrink-0 self-start shadow-sm" />
       <div className="min-w-0 flex-1 flex flex-col gap-3">
@@ -65,7 +65,7 @@ const BuddyReadCard: FC<{ buddyRead: BuddyReadSummary }> = ({ buddyRead }) => {
 
 // The same card while it loads: cover, title and author, the track, where you are.
 const BuddyReadCardSkeleton: FC = () => (
-  <div className="flex gap-4 rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
+  <div className="raised flex gap-4 p-4">
     <Skeleton className="aspect-[2/3] w-16 shrink-0 self-start" />
     <div className="flex min-w-0 flex-1 flex-col gap-3">
       <div>
@@ -132,11 +132,11 @@ const BuddyReadsList: FC = () => {
       {isError && !buddyReads && <FetchErrorState error={isError} what="your reading circles" onRetry={() => mutate()} />}
 
       {invites.length > 0 && (
-        <section aria-labelledby="invites-heading" className="flex flex-col gap-3">
-          <h2 id="invites-heading" className="text-lg font-semibold">Invites</h2>
+        <section aria-labelledby="invites-heading" className="flex flex-col gap-4">
+          <h2 id="invites-heading" className="section-title">Invites</h2>
           <ul className="flex flex-col gap-3">
             {invites.map((invite) => (
-              <li key={invite.id} className="flex flex-wrap items-center gap-4 rounded-xl border border-neutral-200 dark:border-neutral-800 p-3">
+              <li key={invite.id} className="raised flex flex-wrap items-center gap-4 p-3">
                 <BookCover book={cover(invite.buddyRead)} variant="thumb" sizes="48px" className="w-12 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="font-medium leading-snug line-clamp-2">{invite.buddyRead.title}</p>
@@ -172,16 +172,16 @@ const BuddyReadsList: FC = () => {
       ) : (
         <>
           {active.length > 0 && (
-            <section aria-labelledby="active-heading" className="flex flex-col gap-2">
-              <h2 id="active-heading" className="text-lg font-semibold">Reading now</h2>
+            <section aria-labelledby="active-heading" className="flex flex-col gap-4">
+              <h2 id="active-heading" className="section-title">Reading now</h2>
               <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {active.map((b) => <li key={b.id}><BuddyReadCard buddyRead={b} /></li>)}
               </ul>
             </section>
           )}
           {finished.length > 0 && (
-            <section aria-labelledby="finished-heading" className="flex flex-col gap-2">
-              <h2 id="finished-heading" className="text-lg font-semibold">Finished</h2>
+            <section aria-labelledby="finished-heading" className="flex flex-col gap-4">
+              <h2 id="finished-heading" className="section-title">Finished</h2>
               <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {finished.map((b) => <li key={b.id}><BuddyReadCard buddyRead={b} /></li>)}
               </ul>

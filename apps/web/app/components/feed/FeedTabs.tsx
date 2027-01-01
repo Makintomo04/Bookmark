@@ -2,6 +2,7 @@
 import { FC } from 'react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
+import { segmentClass, segmentTrackClass } from '@/app/components/ui/segmented'
 import useNotifications from '@/app/hooks/useNotifications'
 import ActivityFeed from './ActivityFeed'
 import NotificationsList from '../notifications/NotificationsList'
@@ -19,7 +20,7 @@ const FeedTabs: FC<{ tab: FeedTab }> = ({ tab }) => {
 
   return (
     <>
-      <nav role="tablist" aria-label="Feed" className="mb-4 grid grid-cols-2 border-b border-neutral-200 dark:border-neutral-800">
+      <nav role="tablist" aria-label="Feed" className={cn(segmentTrackClass, "mb-6 grid grid-cols-2")}>
         {tabs.map((t) => (
           <Link
             key={t.key}
@@ -28,14 +29,11 @@ const FeedTabs: FC<{ tab: FeedTab }> = ({ tab }) => {
             role="tab"
             aria-selected={tab === t.key}
             aria-controls={`feed-${t.key}`}
-            className={cn(
-              "-mb-px inline-flex h-10 items-center justify-center gap-1.5 border-b-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              tab === t.key ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
+            className={segmentClass(tab === t.key)}
           >
             {t.label}
             {t.count ? (
-              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-fill px-1 text-[11px] font-semibold leading-none tabular-nums text-white">
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-fill px-1 text-xs font-semibold leading-none tabular-nums text-white">
                 <span className="sr-only">, </span>{t.count > 9 ? "9+" : t.count}<span className="sr-only"> unread</span>
               </span>
             ) : null}

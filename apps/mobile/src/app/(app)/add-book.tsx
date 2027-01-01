@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Switch, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Search } from "lucide-react-native";
 import { formatPayload, runningTimeOf, type FormatChoice } from "@bookmark/shared/bookFormat";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Segmented } from "@/components/ui/Segmented";
+import { Switch } from "@/components/ui/Switch";
 import { Text } from "@/components/ui/Text";
 import { TextField } from "@/components/ui/TextField";
 import { ApiError, api } from "@/lib/api";
@@ -168,7 +169,7 @@ function ShelfStep({ draft, setDraft, initialShelf, startCircle, clubId, onBack 
       <View style={styles.bookRow}>
         <BookCover book={{ title: draft.title || "Untitled", author: draft.author, coverImage: draft.coverUrl }} width={88} />
         <View style={{ flex: 1, gap: 4 }}>
-          <Text variant="title" style={{ fontSize: 20, lineHeight: 26 }}>{draft.title || "New book"}</Text>
+          <Text variant="lead">{draft.title || "New book"}</Text>
           <Text variant="muted">{draft.author}</Text>
           {draft.pages ? <Text variant="small">{draft.pages} pages</Text> : null}
         </View>

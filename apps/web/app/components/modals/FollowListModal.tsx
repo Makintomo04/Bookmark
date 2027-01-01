@@ -13,6 +13,7 @@ import { useSWRConfig } from 'swr'
 import { notify } from '@/lib/notify'
 import { followButtonLabel } from '@/lib/followRules'
 import { cn } from '@/lib/utils'
+import { Segmented } from '@/app/components/ui/segmented'
 import type { FollowListKind, FollowListUser } from '@/lib/follows'
 import Modal from './Modal'
 import Loader from '../Loader'
@@ -171,24 +172,10 @@ const FollowListModal: FC = () => {
 
   const bodyContent = (
     <div className="w-full self-start px-6 pb-6">
-      <div role="tablist" aria-label="Connections" className="grid grid-cols-2 border-b border-neutral-200 dark:border-neutral-800">
-        {KINDS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={kind === k}
-            onClick={() => setKind(k)}
-            className={cn(
-              "-mb-px h-10 border-b-2 text-sm font-medium capitalize transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              kind === k ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {counts[k] !== undefined && <span className="tabular-nums">{counts[k]} </span>}
-            {k === "followers" && counts[k] === 1 ? "follower" : k}
-          </button>
-        ))}
-      </div>
+      <Segmented as="tab" fill label="Connections" value={kind} onChange={setKind} options={KINDS.map((k) => ({
+        value: k,
+        label: <span>{counts[k] !== undefined && <span className="tabular-nums">{counts[k]} </span>}{k === "followers" ? (counts[k] === 1 ? "Follower" : "Followers") : "Following"}</span>,
+      }))} />
       <div role="tabpanel" className="pt-2">
         {/* Keyed so switching tab or profile starts from a clean list. */}
         <FollowList key={`${username}:${kind}`} username={username} kind={kind} onNavigate={onClose} />

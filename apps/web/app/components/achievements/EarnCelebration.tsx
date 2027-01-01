@@ -84,7 +84,7 @@ const EarnCelebration: FC = () => {
             <p id="also-earned" className="text-xs font-medium text-muted-foreground">Also earned</p>
             <ul className="mt-2 flex flex-col gap-2" aria-labelledby="also-earned">
               {others.map((m) => (
-                <li key={m.key} className="flex items-center gap-3 rounded-xl border border-neutral-200 p-2 pr-3 dark:border-neutral-800">
+                <li key={m.key} className="raised flex items-center gap-3 p-2 pr-3">
                   <Medal achievementKey={m.achievementKey} earned pill={String(m.value)} pillClassName="bg-neutral-900 text-white dark:bg-black" className="mb-2 w-11 shrink-0" />
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold">{m.title}</span>

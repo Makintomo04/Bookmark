@@ -24,7 +24,7 @@ const PublicShelf: FC<PublicShelfProps> = ({ books, shelf, accentColour }) => {
     <>
       <ShelfToolbar books={books} filter={filter} onChange={setFilter} />
       {narrowed && (
-        <h2 className="mb-5 text-lg font-semibold tabular-nums">
+        <h2 className="section-title mb-4 sm:mb-6 tabular-nums">
           {matches.length === 1 ? "1 book matches" : `${matches.length.toLocaleString('en-GB')} books match`}
         </h2>
       )}

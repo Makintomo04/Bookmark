@@ -92,7 +92,7 @@ const Section: FC<{ section: StarterSection, under: boolean }> = ({ section, und
   const Heading = under ? 'h3' : 'h2'
   return (
     <section aria-labelledby={`first-book-${section.source}`}>
-      <Heading id={`first-book-${section.source}`} className="text-lg font-semibold">{section.heading}</Heading>
+      <Heading id={`first-book-${section.source}`} className="section-title">{section.heading}</Heading>
       <p className="mt-1 text-sm text-muted-foreground">{section.blurb}</p>
       <div className={`mt-4 ${gridClass}`}>
         {section.books.map((book) => (
@@ -154,8 +154,8 @@ const SavedBookCard: FC<{ book: StarterBook }> = ({ book }) => {
 
 // Two ways on. Ask the shelf says it's AI before anyone clicks, and that it's off until they turn it on.
 const WaysOn: FC<{ aiFeatures: boolean }> = ({ aiFeatures }) => (
-  <section aria-labelledby="first-book-more" className="flex flex-col gap-3">
-    <h2 id="first-book-more" className="text-lg font-semibold">Not seeing it?</h2>
+  <section aria-labelledby="first-book-more" className="flex flex-col gap-4">
+    <h2 id="first-book-more" className="section-title">Not seeing it?</h2>
     <div className="grid gap-3 md:grid-cols-2">
       <WayOn href="/discover" icon={<Compass size={20} aria-hidden />} title="Browse Discover">
         Every genre, the team&apos;s lists and readers&apos; lists.
@@ -171,7 +171,7 @@ const WaysOn: FC<{ aiFeatures: boolean }> = ({ aiFeatures }) => (
 const WayOn: FC<{ href: string, icon: React.ReactNode, title: string, label?: React.ReactNode, children: React.ReactNode }> = ({ href, icon, title, label, children }) => (
   <Link
     href={href}
-    className="group flex items-center gap-4 rounded-2xl border border-neutral-300 dark:border-neutral-700 p-5 transition hover:bg-neutral-50 dark:hover:bg-neutral-900/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+    className="raised-link group flex items-center gap-4 p-4 sm:p-6"
   >
     <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">{icon}</span>
     <span className="min-w-0 flex-1">

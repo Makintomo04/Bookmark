@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { ChevronDown, ChevronUp, ShieldAlert } from "lucide-react-native";
 import { joinLabels } from "@bookmark/shared/genres";
 import { MOOD_LABEL, WARNING_LEVEL_LABEL, readsLike, shownMoods, type TagAggregate } from "@bookmark/shared/workTags";
+import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { Text } from "@/components/ui/Text";
 import { capitalise } from "@/lib/bookPageCopy";
@@ -43,7 +44,7 @@ export function AboutBook({ description, genres }: { description: string | null;
 
 // What readers say it's like to read: moods, pace and ending, and what to be warned about.
 export function WhatItsLike({ tags }: { tags: TagAggregate | undefined }) {
-  const { colors, radii, fonts } = useTheme();
+  const { colors, fonts } = useTheme();
   const [open, setOpen] = useState(false);
   if (!tags) return null;
   const moods = shownMoods(tags.moods, tags.readers, MOODS_SHOWN).map((m) => MOOD_LABEL[m.mood]);
@@ -62,23 +63,23 @@ export function WhatItsLike({ tags }: { tags: TagAggregate | undefined }) {
         </View>
       )}
       {warnings.length > 0 && (
-        <View style={[styles.warnings, { borderColor: colors.input, borderRadius: radii.md }]}>
+        <Card flush>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={count} accessibilityHint={open ? "Hides them" : "Shows them"} onPress={() => setOpen(!open)} style={styles.warningsHead}>
             <ShieldAlert size={18} color={colors.mutedForeground} />
-            <Text style={{ flex: 1, fontFamily: fonts.sansMedium, fontSize: 15 }}>{count}</Text>
+            <Text style={{ flex: 1, fontFamily: fonts.sansMedium }}>{count}</Text>
             <Chevron size={18} color={colors.mutedForeground} />
           </Pressable>
           {open && (
             <View style={styles.warningsList}>
               {warnings.map((w) => (
                 <View key={w.topic} style={styles.warning}>
-                  <Text style={{ flex: 1, fontSize: 15 }}>{w.topic}</Text>
+                  <Text style={{ flex: 1 }}>{w.topic}</Text>
                   <Text variant="muted">{capitalise(WARNING_LEVEL_LABEL[w.level])}</Text>
                 </View>
               ))}
             </View>
           )}
-        </View>
+        </Card>
       )}
     </Block>
   );
@@ -86,8 +87,7 @@ export function WhatItsLike({ tags }: { tags: TagAggregate | undefined }) {
 
 const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
-  warnings: { borderWidth: 1 },
-  warningsHead: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48, paddingHorizontal: 14 },
-  warningsList: { paddingHorizontal: 14, paddingBottom: 12, gap: 8 },
+  warningsHead: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, paddingHorizontal: 16 },
+  warningsList: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
   warning: { flexDirection: "row", alignItems: "baseline", gap: 12 },
 });

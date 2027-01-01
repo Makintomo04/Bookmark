@@ -125,7 +125,7 @@ const NotificationBell: FC<NotificationBellProps> = ({}) => {
           </div>
         ))}
         {/* Pinned to the foot of the menu however far it's scrolled: every notification, on the feed page's tab. */}
-        <div className="sticky bottom-0 -mx-1 mt-1 border-t border-border bg-popover p-1">
+        <div className="sticky bottom-0 -mx-1 mt-1 border-t border-border bg-float p-1">
           <DropdownMenuItem asChild className="justify-center rounded-md py-2 text-sm font-medium cursor-pointer">
             <Link href={feedTabHref("notifications")} onClick={() => { followedLink.current = true }}>See all notifications</Link>
           </DropdownMenuItem>

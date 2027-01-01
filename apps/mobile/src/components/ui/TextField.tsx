@@ -89,9 +89,9 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
 });
 
 const styles = StyleSheet.create({
-  wrap: { gap: 6 },
+  wrap: { gap: 8 },
   box: { flexDirection: "row", alignItems: "center", minHeight: 48, borderWidth: 1, paddingHorizontal: 12 },
   input: { flex: 1, alignSelf: "stretch", fontSize: 16, paddingHorizontal: 0 },
-  eye: { paddingLeft: 10, alignSelf: "stretch", justifyContent: "center" },
+  eye: { paddingLeft: 12, alignSelf: "stretch", justifyContent: "center" },
   hint: { flexDirection: "row", alignItems: "center", gap: 4 },
 });
