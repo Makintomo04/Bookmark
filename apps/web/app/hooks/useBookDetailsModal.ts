@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { DiscoverBook } from '@/lib/openLibrary';
 import type { Reason } from '@/lib/listRules';
+import { noteTappedCover } from '@/lib/coverFlight';
 
 interface IBookDetailsModalStore {
   isOpen: boolean;
@@ -15,7 +16,10 @@ export const useBookDetailsModal = create<IBookDetailsModalStore>((set) => ({
   isOpen: false,
   book: null,
   reason: null,
-  onOpen: (book, reason = null) => set({ isOpen: true, book, reason }),
+  onOpen: (book, reason = null) => {
+    noteTappedCover(book.title)
+    set({ isOpen: true, book, reason })
+  },
   onClose: () => set({ isOpen: false, book: null, reason: null }),
 }));
 

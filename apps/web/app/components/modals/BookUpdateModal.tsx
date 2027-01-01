@@ -753,6 +753,7 @@ const BookUpdateModal: FC = () => {
       disabled={isSaving}
       closeOnBackdrop={!hasChanges}
       size="l"
+      coverFlight
     />
   )
 }

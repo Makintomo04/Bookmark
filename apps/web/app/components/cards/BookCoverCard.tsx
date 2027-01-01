@@ -68,7 +68,7 @@ const BookCoverCard: FC<BookCoverCardProps> = ({ book, accentColour, readOnly = 
     return (
       <div onClick={onActivate} className="group relative cursor-pointer rounded-md">
         {/* The outline sits just off the cover, in the page's own text colour (white on dark). */}
-        <div className={cn("relative rounded-md transition", selected === null && "md:group-hover:ring-2 md:group-hover:ring-foreground md:group-hover:ring-offset-2 md:group-hover:ring-offset-background group-has-[h3_button:focus-visible]:ring-2 group-has-[h3_button:focus-visible]:ring-foreground group-has-[h3_button:focus-visible]:ring-offset-2 group-has-[h3_button:focus-visible]:ring-offset-background")}>
+        <div data-cover-with className={cn("relative rounded-md transition", selected === null && "md:group-hover:ring-2 md:group-hover:ring-foreground md:group-hover:ring-offset-2 md:group-hover:ring-offset-background group-has-[h3_button:focus-visible]:ring-2 group-has-[h3_button:focus-visible]:ring-foreground group-has-[h3_button:focus-visible]:ring-offset-2 group-has-[h3_button:focus-visible]:ring-offset-background")}>
           <BookCover
             book={book}
             sizes="(min-width: 1280px) 180px, (min-width: 1024px) 20vw, (min-width: 640px) 30vw, 45vw"
@@ -112,7 +112,7 @@ const BookCoverCard: FC<BookCoverCardProps> = ({ book, accentColour, readOnly = 
       className="group flex flex-col gap-3 rounded-lg cursor-pointer has-[h3_button:focus-visible]:ring-2 has-[h3_button:focus-visible]:ring-ring has-[h3_button:focus-visible]:ring-offset-4 has-[h3_button:focus-visible]:ring-offset-background"
     >
       {/* Someone else's book lifts a touch on hover, as Discover's covers do, since there's no overlay to show. */}
-      <div className={cn("relative", readOnly && "transition md:group-hover:-translate-y-0.5 md:group-hover:opacity-90")}>
+      <div data-cover-with className={cn("relative", readOnly && "transition md:group-hover:-translate-y-0.5 md:group-hover:opacity-90")}>
         <BookCover
           book={book}
           sizes="(min-width: 1280px) 180px, (min-width: 1024px) 20vw, (min-width: 640px) 30vw, 45vw"
