@@ -1,0 +1,18 @@
+/* The books hanging round a private profile (FloatingBooks.tsx). Each is two pictures of one book: all of it bound in
+   undyed cloth, which the reader's colour is multiplied through as a dye, and over that what isn't cloth, the pages,
+   the gilt and the labels. It comes out as one flat picture, so moving it costs nothing. The outer box is moved by the
+   cursor and the inner one drifts by itself, up and down and tilting at two speeds, so it never looks like a loop. */
+.floating-book { position: absolute; translate: -50% -50%; will-change: transform; }
+.floating-book > span {
+  position: absolute;
+  inset: 0;
+  background: var(--trim) 0 0 / 100% 100% no-repeat, var(--book) 0 0 / 100% 100% no-repeat, var(--dye);
+  background-blend-mode: normal, multiply;
+  -webkit-mask: var(--book) 0 0 / 100% 100% no-repeat;
+  mask: var(--book) 0 0 / 100% 100% no-repeat;
+  animation: floating-book-bob var(--bob) ease-in-out var(--start) infinite alternate, floating-book-sway var(--sway) ease-in-out var(--start) infinite alternate;
+}
+@keyframes floating-book-bob { from { translate: 0 -7px; } to { translate: 0 8px; } }
+@keyframes floating-book-sway { from { rotate: -2deg; } to { rotate: 2.4deg; } }
+@media (prefers-reduced-motion: reduce) { .floating-book > span { animation: none; } }
+

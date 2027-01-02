@@ -7,7 +7,7 @@ import type { LineBook } from '@/lib/openingLine'
 
 export type WashBook = Pick<LineBook, 'title' | 'author' | 'coverImage' | 'cardColour'>
 
-// A cover as light: stretched over its parent for the CSS around it to blur (.profile-glow, .book-tile). The smallest
+// A cover as light: stretched over its parent for the CSS around it to blur (.book-tile). The smallest
 // copy is plenty, as nothing in it can be made out. A book with no cover gives the colour it's drawn in instead,
 // which is also what shows while the picture loads.
 const CoverWash: FC<{ book: WashBook; className?: string }> = ({ book, className }) => (
@@ -22,11 +22,10 @@ const CoverWash: FC<{ book: WashBook; className?: string }> = ({ book, className
 // checks count it when they measure the contrast (e2e/helpers.ts).
 export const Veil: FC = () => <span aria-hidden className="veil absolute inset-0" />
 
-// The light at the top of a profile, from the book they're reading, and of a book's own page. `quiet` under a banner they uploaded, which is
-// the picture there. The page's wrapper is what it's placed against (u/[username]/page.tsx, books/[slug]/page.tsx), and it runs up behind the
-// site's header.
-export const ProfileGlow: FC<{ book: WashBook | null; quiet?: boolean }> = ({ book, quiet = false }) => book && (
-  <div aria-hidden className={cn("profile-glow", quiet && "opacity-80 dark:opacity-60")}><CoverWash book={book} /><Veil /></div>
+// The light at the top of a book's own page (books/[slug]/page.tsx), from its cover. The page's wrapper is what it's
+// placed against, and it runs up behind the site's header. A profile's is in the reader's colour (ProfileGlow.tsx).
+export const CoverGlow: FC<{ book: WashBook }> = ({ book }) => (
+  <div aria-hidden className="cover-glow"><CoverWash book={book} /><Veil /></div>
 )
 
 export default CoverWash
