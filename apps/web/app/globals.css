@@ -562,7 +562,9 @@ body:has(.cover-glow) header, .on-glow { --muted-foreground: 0 0% 33%; }
    Its words use the tile's own two inks, not the page's muted grey. */
 .book-tile { isolation: isolate; --tile-ink: #0a0a0a; --tile-soft: #262626; --tile-line: rgb(10 10 10 / 0.28); color: var(--tile-ink); }
 .dark .book-tile { --tile-ink: #f5f7fa; --tile-soft: #f5f7fa; --tile-line: rgb(228 232 239 / 0.28); }
-.book-tile > .tile-back { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; }
+/* On an iPhone, overflow: hidden cuts the blurred cover square and only the layer over it round, so its colour shows in
+   the corners. clip-path cuts both at once. The 0.75rem is the tile's rounded-xl. */
+.book-tile > .tile-back { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; clip-path: inset(0 round 0.75rem); }
 .book-tile > .tile-back > .wash { inset: -50px; filter: blur(28px) saturate(1.9); }
 .book-tile > .tile-back > .veil { background: linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.76)); }
 .dark .book-tile > .tile-back > .veil { background: linear-gradient(180deg, rgb(20 26 34 / 0.62), rgb(20 26 34 / 0.72)); }
