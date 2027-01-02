@@ -21,9 +21,19 @@ test("development without an SMTP host uses the Ethereal test inbox", () => {
   assert.equal(mailTransportFor({ NODE_ENV: "test" }), "ethereal");
 });
 
-test("the end-to-end outbox is used outside production only", () => {
+test("the end-to-end outbox is used in development, never on a real production site", () => {
   assert.equal(mailTransportFor({ NODE_ENV: "development", MAIL_OUTBOX_DIR: "e2e/.outbox" }), "outbox");
   assert.equal(mailTransportFor({ NODE_ENV: "development", MAIL_OUTBOX_DIR: "e2e/.outbox", EMAIL_SERVER_HOST: "smtp.example.com" }), "outbox");
   assert.equal(mailTransportFor({ NODE_ENV: "production", MAIL_OUTBOX_DIR: "e2e/.outbox", EMAIL_SERVER_HOST: "smtp.example.com" }), "smtp");
   assert.throws(() => mailTransportFor({ NODE_ENV: "production", MAIL_OUTBOX_DIR: "e2e/.outbox" }), /EMAIL_SERVER_HOST/);
+  for (const NEXTAUTH_URL of ["https://bookmark.example", "https://localhost.example", "http://localhost.example:3040", "https://bookmark.example/?next=http://localhost:3040", "not a url", ""]) {
+    assert.equal(mailTransportFor({ NODE_ENV: "production", MAIL_OUTBOX_DIR: "e2e/.outbox", EMAIL_SERVER_HOST: "smtp.example.com", NEXTAUTH_URL }), "smtp", NEXTAUTH_URL);
+  }
+});
+
+test("the end-to-end tests' own production build, served on localhost, uses the outbox when it's set", () => {
+  const local = { NODE_ENV: "production", NEXTAUTH_URL: "http://localhost:3040" };
+  assert.equal(mailTransportFor({ ...local, MAIL_OUTBOX_DIR: "e2e/.outbox" }), "outbox");
+  assert.equal(mailTransportFor({ ...local, EMAIL_SERVER_HOST: "smtp.example.com" }), "smtp");
+  assert.throws(() => mailTransportFor(local), /EMAIL_SERVER_HOST/);
 });

@@ -8,9 +8,11 @@ let transporterPromise: Promise<Transporter> | null = null;
 // production (which on Vercel includes preview deployments) refuses instead, so verification,
 // password-reset and magic-link emails can never silently go to a throwaway inbox.
 // MAIL_OUTBOX_DIR (the end-to-end tests, e2e/README.md) writes each message to a JSON file there instead
-// of sending it. Production ignores it, so a stray setting can't swallow real mail.
-export function mailTransportFor(env: { NODE_ENV?: string; EMAIL_SERVER_HOST?: string; MAIL_OUTBOX_DIR?: string }): "smtp" | "ethereal" | "outbox" {
-  if (env.MAIL_OUTBOX_DIR && env.NODE_ENV !== "production") return "outbox";
+// of sending it. The tests run a production build, so production allows it too, but only for a site whose
+// own address is http://localhost: on a real one it's ignored, so a stray setting can't swallow real mail.
+export function mailTransportFor(env: { NODE_ENV?: string; EMAIL_SERVER_HOST?: string; MAIL_OUTBOX_DIR?: string; NEXTAUTH_URL?: string }): "smtp" | "ethereal" | "outbox" {
+  const onLocalhost = /^http:\/\/localhost(:\d+)?\/?$/.test(env.NEXTAUTH_URL ?? "");
+  if (env.MAIL_OUTBOX_DIR && (env.NODE_ENV !== "production" || onLocalhost)) return "outbox";
   if (env.EMAIL_SERVER_HOST) return "smtp";
   if (env.NODE_ENV === "production") {
     throw new Error("EMAIL_SERVER_HOST is not set: production can't send verification, password-reset or sign-in emails.");

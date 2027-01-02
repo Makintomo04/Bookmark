@@ -24,6 +24,12 @@ export function newReader(tag: string): Reader {
   }
 }
 
+// What every book cover is in the tests. They come from Open Library, which can take 15 seconds or never answer. A
+// browser opens only six connections to a site, so slow covers hold up the page's own scripts and the pages after it.
+const COVER = `<svg xmlns="http://www.w3.org/2000/svg" width="2" height="3"><rect width="2" height="3" fill="#555"/></svg>`
+const COVERS = "https://covers.openlibrary.org/"
+const isCover = (url: URL) => url.href.startsWith(COVERS) || (url.pathname === "/_next/image" && !!url.searchParams.get("url")?.startsWith(COVERS))
+
 // A browser context for one reader, with the project's viewport and its own client IP: the app's rate
 // limits (lib/rateLimit.ts) key on x-forwarded-for, so readers and reruns don't share a budget.
 export async function readerContext(browser: Browser, testInfo: TestInfo) {
@@ -34,12 +40,7 @@ export async function readerContext(browser: Browser, testInfo: TestInfo) {
     extraHTTPHeaders: { "x-forwarded-for": ip },
   })
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL })
-  // Next's dev badge ("1 Issue") sits over the bottom left, where a phone-width sheet has its buttons. Readers never see it.
-  await context.addInitScript(() => {
-    const hide = () => document.head.append(Object.assign(document.createElement("style"), { textContent: "nextjs-portal { display: none !important }" }))
-    if (document.head) hide()
-    else document.addEventListener("DOMContentLoaded", hide)
-  })
+  await context.route(isCover, (route) => route.fulfill({ contentType: "image/svg+xml", body: COVER }))
   return context
 }
 
@@ -80,7 +81,7 @@ export async function register(page: Page, reader: Reader) {
 
 // Step 1 of onboarding: the username, then `Continue` (or `Save and continue` when arriving from an invite).
 export async function chooseUsername(page: Page, reader: Reader) {
-  await expect(page.getByRole("heading", { name: "Set up your profile" })).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByRole("heading", { name: "Set up your profile" })).toBeVisible()
   await page.getByLabel("Username").fill(reader.username)
   await expect(page.getByText(`Available · your profile will be /u/${reader.username}`)).toBeVisible()
   await page.getByRole("button", { name: /^(Save and )?[Cc]ontinue$/ }).click()
@@ -159,6 +160,10 @@ export async function expectNoSidewaysScroll(page: Page) {
 
 // Serious and critical WCAG 2 A/AA problems fail the run; minor and moderate ones are logged.
 export async function expectAccessible(page: Page, testInfo: TestInfo, name: string) {
+  // Text that's still fading in measures as too faint. Endless animations, such as a pulse, never finish, so they don't count.
+  await expect.poll(() => page.evaluate(() => document.getAnimations()
+    .filter((a) => a.playState === "running" && a.timeline === document.timeline && a.effect?.getComputedTiming().endTime !== Infinity).length,
+  ), { message: `${name}: entrance animations to finish` }).toBe(0)
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()
   await testInfo.attach(`axe-${name}.json`, { body: JSON.stringify(results.violations, null, 2), contentType: "application/json" })
   const blocking = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical")
