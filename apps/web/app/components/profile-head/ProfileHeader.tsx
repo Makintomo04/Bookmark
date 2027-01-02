@@ -123,7 +123,7 @@ const Stat: FC<{ stat: ProfileStat }> = ({ stat }) => {
     <>
       {/* Three on a phone, so followers and following stay on one line. */}
       {faces.length > 0 && (
-        <span aria-hidden className="flex shrink-0 -space-x-[7px]">
+        <span aria-hidden className="flex shrink-0 -space-x-2">
           {faces.map((face, i) => <MemberAvatar key={i} {...face} size={26} className={cn("rounded-full ring-2 ring-background", i > 2 && "max-sm:hidden")} />)}
         </span>
       )}
@@ -142,7 +142,7 @@ const ProfileLinks: FC<{ links: string[] }> = ({ links }) => (
   <ul aria-label="Links" className="flex flex-wrap gap-2">
     {links.map((link) => (
       <li key={link}>
-        <a href={link} target="_blank" rel="me nofollow ugc noopener noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground/10 px-3 text-sm font-medium text-foreground transition hover:bg-foreground/[.16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <a href={link} target="_blank" rel="me nofollow ugc noopener noreferrer" className="inline-flex h-8 items-center gap-2 rounded-full bg-foreground/10 px-3 text-sm font-medium text-foreground transition hover:bg-foreground/[.16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Link2 size={14} aria-hidden /> {profileLinkLabel(link)}
         </a>
       </li>
@@ -152,8 +152,8 @@ const ProfileLinks: FC<{ links: string[] }> = ({ links }) => (
 
 // How far the header rides up over an uploaded banner at each width, and how far the sentence then sits down from the
 // top of the photo, clear of the picture's brightest part.
-const OVER_BANNER = "-mt-[74px] md:-mt-[134px] lg:-mt-[198px]"
-const UNDER_PICTURE = "md:pt-7 lg:pt-10"
+const OVER_BANNER = "-mt-[72px] md:-mt-[136px] lg:-mt-[200px]"
+const UNDER_PICTURE = "md:pt-6 lg:pt-10"
 
 // Their uploaded picture, fading into the page from halfway down (BOO-118). Profiles without one have no banner at
 // all: the opening line and the light behind it (ProfileGlow) are the top of the page.
@@ -190,18 +190,18 @@ export const ProfileIdentity: FC<ProfileHeaderProps> = ({ username, displayName,
           <Nameplate username={username} booksRead={booksRead} clear={!image && !!onAddPhoto}>
             {(staffBadge || badgeKind) && <>{staffBadge && <StaffSeal kind={staffBadge} name={name} size={17} words />}{badgeKind && <SupporterBadge kind={badgeKind} />}</>}
           </Nameplate>
-          {short && <p className="mt-2 font-display text-lg leading-[1.35] [overflow-wrap:anywhere] md:hidden">{bio}</p>}
+          {short && <p className="mt-2 font-display text-base [overflow-wrap:anywhere] md:hidden">{bio}</p>}
         </div>
       </div>
 
-      <div className={cn("grid min-w-0 content-start gap-[18px] md:self-center lg:gap-5", over && UNDER_PICTURE)}>
+      <div className={cn("grid min-w-0 content-start gap-4 md:self-center lg:gap-6", over && UNDER_PICTURE)}>
         <OpeningLine name={name} opening={opening} own={own} />
         {bio && (
-          <p className={cn("max-w-[680px] font-display [overflow-wrap:anywhere] [text-wrap:pretty]", short ? "hidden text-xl leading-[1.4] md:block lg:text-2xl" : "text-[17px] leading-normal lg:text-[19px]")}>{bio}</p>
+          <p className={cn("max-w-[680px] font-display [overflow-wrap:anywhere] [text-wrap:pretty]", short ? "hidden text-xl md:block lg:text-2xl" : "text-base lg:text-xl")}>{bio}</p>
         )}
         {links && links.length > 0 && <ProfileLinks links={links} />}
         {follows && follows.length > 0 && <FollowsLine authors={follows} />}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3.5 lg:gap-x-7 lg:pt-1">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 lg:gap-x-8">
           {/* First, so they start the line under the words rather than turn up after the counts. The first button takes the
               width on a phone (Edit profile, Follow); the menu and the share icon come after. */}
           {(actions || share) && (

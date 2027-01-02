@@ -55,7 +55,7 @@ const RestrictedProfile: FC<RestrictedProfileProps> = ({ profile, reason, viewer
               </Nameplate>
             </div>
           </div>
-          <div className="grid min-w-0 content-start gap-[18px] md:self-center lg:gap-5">
+          <div className="grid min-w-0 content-start gap-4 md:self-center lg:gap-6">
             <OpeningHeading long={line.length > LONG}>{line}</OpeningHeading>
             <p className="max-w-xl text-balance text-sm text-muted-foreground">{copy.body}</p>
             {/* Blocked, there's only the menu, which keeps its size. */}

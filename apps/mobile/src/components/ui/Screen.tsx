@@ -5,7 +5,9 @@ import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { useTheme } from "@/lib/theme";
 
 const WIDEST = 560;
-const GUTTER = 16;
+// The space at each side of a page. A sideways row reaches past it, to the phone's own edge: otherwise the row cuts off
+// the shadow of its first and last book.
+export const GUTTER = 16;
 
 // A screen's page ground, inside the safe area, scrolling and clear of the keyboard. Content is capped
 // at a readable width on tablets and the web build, with the 16px gutter phones get.

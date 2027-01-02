@@ -45,7 +45,7 @@ const YearLine: FC<YearLineProps> = ({ books, count, href, children }) => {
   )
   return (
     <>
-      <p className="font-display text-[25px] font-semibold leading-[2.25] tracking-[-0.02em] lg:text-[36px]">
+      <p className="font-display text-2xl font-semibold !leading-[56px] tracking-[-0.02em] lg:text-[32px] lg:!leading-[72px]">
         <span className="mr-[.2em] whitespace-nowrap">{fmt(count)} {count === 1 ? "book" : "books"}</span>
         {shown.map((book, i) => (
           <InlineCover key={book.id} book={book} onPoint={(b) => setPointed(b && book)}
@@ -53,10 +53,10 @@ const YearLine: FC<YearLineProps> = ({ books, count, href, children }) => {
         ))}
         {more(phoneExtra, "inline-flex lg:hidden")}{more(extra, "hidden lg:inline-flex")}
       </p>
-      <div className="mt-2 flex min-h-9 min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+      <div className="mt-2 flex min-h-9 min-w-0 items-center gap-2 text-sm text-muted-foreground">
         {pointed ? (
           <>
-            <span className="min-w-0 truncate font-display text-[15px] font-semibold text-foreground">{pointed.title}</span>
+            <span className="min-w-0 truncate font-display text-base font-semibold text-foreground">{pointed.title}</span>
             <span className="shrink-0 truncate max-sm:hidden">by {pointed.author}</span>
             {pointed.rating ? <Stars value={pointed.rating} size={15} className="text-foreground" /> : null}
           </>
@@ -91,14 +91,14 @@ export const OwnYear: FC = () => {
       <button type="button" onClick={() => setEditing(true)} aria-label={`Change your ${year} reading goal`} className="grid size-9 place-items-center rounded-full transition hover:bg-neutral-100 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-neutral-900"><Pencil size={14} aria-hidden /></button>
     </span>
   ) : (
-    <button type="button" onClick={() => setEditing(true)} className={cn("inline-flex min-h-9 items-center gap-1.5", linkClass)}><Target size={15} aria-hidden />Set a goal for {year}</button>
+    <button type="button" onClick={() => setEditing(true)} className={cn("inline-flex min-h-9 items-center gap-2", linkClass)}><Target size={15} aria-hidden />Set a goal for {year}</button>
   )
   return (
     <section aria-labelledby="profile-year">
       <Heading action={count > 0 && <Link href="/stats" className={cn("shrink-0 text-sm text-muted-foreground", linkClass)}>All your stats</Link>}>{count > 0 ? `Your ${year} so far` : `${year} so far`}</Heading>
       {count > 0
         ? <YearLine books={finished} count={count} href="/stats">{goalLine}</YearLine>
-        : <><p className="font-display text-lg leading-snug">Your first finished book will start this row.</p><div className="mt-2 text-sm text-muted-foreground">{goalLine}</div></>}
+        : <><p className="font-display text-xl">Your first finished book will start this row.</p><div className="mt-2 text-sm text-muted-foreground">{goalLine}</div></>}
       {editing && <GoalForm year={year} goal={goal} onSaved={() => mutate()} onClose={() => setEditing(false)} className="mt-3" />}
     </section>
   )
@@ -116,6 +116,6 @@ interface TheirYearProps {
 export const TheirYear: FC<TheirYearProps> = ({ name, year, goalMet, href }) => year.count > 0 && (
   <section aria-labelledby="profile-year">
     <Heading>{headingFor(name, `${year.of} so far`)}</Heading>
-    <YearLine books={year.books} count={year.count} href={href}>{goalMet && <span className="inline-flex items-center gap-1.5"><Target size={15} aria-hidden />Goal met</span>}</YearLine>
+    <YearLine books={year.books} count={year.count} href={href}>{goalMet && <span className="inline-flex items-center gap-2"><Target size={15} aria-hidden />Goal met</span>}</YearLine>
   </section>
 )

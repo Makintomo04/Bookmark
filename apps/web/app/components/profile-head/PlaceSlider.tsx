@@ -74,19 +74,19 @@ const PlaceSlider: FC<PlaceSliderProps> = ({ book, mates, onPercent, onUpdate, s
   const pins = gatherMates(mates)
   return (
     <div>
-      <div className={cn("relative", pins.length > 0 && "pt-9")}>
+      <div className={cn("relative", pins.length > 0 && "pt-10")}>
         {pins.map((pin) => (
           // The track's ends are half a thumb in from the slider's, so a pin is placed on the same line the thumb runs on.
           <span key={pin.at} title={pin.mates.map((m) => `${m.name}, ${Math.round(m.progress)}%`).join('\n')}
             className="absolute top-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `calc(11px + (100% - 22px) * ${pin.at / 100})` }}>
-            <span className="flex -space-x-2.5">
+            <span className="flex -space-x-2">
               {pin.mates.slice(0, 3).map((m) => (
                 <span key={m.userId} className="relative size-[26px] overflow-hidden rounded-full ring-2 ring-background">
                   {m.image ? <Image src={m.image} alt="" fill sizes="26px" className="object-cover" /> : <InitialAvatar username={m.username ?? m.name} favColour={m.favColour} />}
                 </span>
               ))}
             </span>
-            <span aria-hidden className="h-2 w-0.5 bg-current opacity-60" />
+            <span aria-hidden className="h-3 w-0.5 bg-current opacity-60" />
             <span className="sr-only">{pin.mates.map((m) => `${m.name} is ${Math.round(m.progress)}% through`).join(', ')}</span>
           </span>
         ))}
@@ -99,7 +99,7 @@ const PlaceSlider: FC<PlaceSliderProps> = ({ book, mates, onPercent, onUpdate, s
         <p className="min-w-0 text-sm tabular-nums" aria-hidden>{!moved && percent === 0 ? "Not started" : scale.say(at)}</p>
         <button type="button" onClick={save} disabled={saving}
           className={cn(
-            "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg px-[18px] text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--tile-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-fine:h-10",
+            "inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--tile-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-fine:h-10",
             moved ? "bg-brand-fill text-white hover:bg-brand-fill-hover" : "bg-foreground text-background hover:opacity-90",
           )}>
           {saving && <Loader2 size={15} aria-hidden className="animate-spin" />}{ended ? "Finish" : moved ? "Save" : "Update"}<span className="sr-only"> progress for {book.title}</span>

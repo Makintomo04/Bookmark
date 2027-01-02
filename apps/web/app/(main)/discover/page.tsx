@@ -90,7 +90,7 @@ const BookmarkPicks = ({ lists, featured }: { lists: ListSummary[], featured?: L
       {/* The team can feature a reader's list too. */}
       <p className="mt-1 text-sm text-muted-foreground">Lists put together {lead.isPick ? "" : "or chosen "}by the Bookmark team.</p>
       {/* On phones the rest scroll sideways under the large one; with room, they fill in around it. */}
-      <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-12">
+      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-12">
         <ListStrip list={lead} lead label={lead.id === featured?.id ? lead.featuredLabel : null} className={cn(spanClass(layout.lead), layout.lead.rows === 2 && "lg:row-span-2", layout.pair && "self-start")} />
         <div className="scrollbar-none -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-1 scroll-px-4 sm:contents">
           {more.map((list, i) => (
@@ -146,7 +146,7 @@ const Page = async () => {
             </div>
           }
         >
-          <div className="flex flex-col gap-14 sm:gap-[4.5rem]">
+          <div className="flex flex-col gap-12 sm:gap-16">
             {genreBooks ? (
               <Suspense fallback={<FrontTableSkeleton title={GENRE_TABLE_TITLE} byline={genreByline(genres)} />}>
                 <GenreTable picks={genreBooks} list={tableList} />
@@ -164,7 +164,7 @@ const Page = async () => {
 
             <section aria-labelledby="genres-heading">
               <h2 id="genres-heading" className={discoverHeadingClass}>Browse by genre</h2>
-              <div className="mt-5">
+              <div className="mt-4">
                 <GenreShelf genres={favouritesFirst(GENRES, viewer?.favGenres)} />
               </div>
             </section>
@@ -184,7 +184,7 @@ const Page = async () => {
               <section aria-labelledby="community-heading">
                 <h2 id="community-heading" className={discoverHeadingClass}>From readers</h2>
                 <p className="mt-1 text-sm text-muted-foreground">Lists made by the Bookmark community. Like one? Follow the reader behind it.</p>
-                <div className="scrollbar-none -mx-4 mt-5 flex snap-x gap-4 overflow-x-auto px-4 pb-1 scroll-px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0">
+                <div className="scrollbar-none -mx-4 mt-6 flex snap-x gap-4 overflow-x-auto px-4 pb-1 scroll-px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0">
                   {community.slice(0, COMMUNITY_SHOWN).map((list) => <ListStrip key={list.id} list={list} className="w-56 shrink-0 snap-start sm:w-auto" />)}
                 </div>
                 {community.length > COMMUNITY_SHOWN && (
@@ -197,10 +197,10 @@ const Page = async () => {
 
             {/* Staff only: findLists returns nothing for anyone else. */}
             {reported.length > 0 && (
-              <section aria-labelledby="review-heading" className="rounded-2xl border border-danger/30 p-5">
+              <section aria-labelledby="review-heading" className="rounded-2xl border border-danger/30 p-4 sm:p-6">
                 <h2 id="review-heading" className="lead">Reported lists</h2>
                 <p className="mt-1 text-sm text-muted-foreground">Lists with open reports, seen only by the Bookmark team. Deal with them in the <Link href="/staff/reports" className="font-medium text-foreground underline underline-offset-4">reports queue</Link>, so each report is closed and logged.</p>
-                <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
                   {reported.map((list) => <ListCard key={list.id} list={list} />)}
                 </div>
               </section>

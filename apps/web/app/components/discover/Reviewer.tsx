@@ -15,10 +15,10 @@ interface ReviewerProps {
 
 // Who said it, under their words: their picture and their name.
 const Reviewer: FC<ReviewerProps> = ({ by, children, className }) => (
-  <div className={cn("flex min-w-0 items-center gap-2.5", className)}>
+  <div className={cn("flex min-w-0 items-center gap-2", className)}>
     <CuratorAvatar person={by} size={36} />
     <div className="min-w-0 flex-1">
-      <p className="flex min-w-0 items-center gap-1 font-semibold leading-tight">
+      <p className="flex min-w-0 items-center gap-1 font-semibold">
         {by.username
           ? <Link href={`/u/${by.username}`} className="truncate rounded-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{readerName(by)}</Link>
           : "A reader"}

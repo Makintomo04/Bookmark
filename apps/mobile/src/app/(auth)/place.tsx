@@ -53,7 +53,7 @@ export default function Place() {
 
 const styles = StyleSheet.create({
   title: { color: stage.ink, marginTop: 4 },
-  titleShort: { fontSize: 27, lineHeight: 32, marginTop: 0 },
+  titleShort: { fontSize: 28, lineHeight: 36, marginTop: 0 },
   book: { marginTop: 24 },
   at: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 16, marginTop: 16 },
   percent: { color: stage.ink, fontSize: 78, lineHeight: 92, letterSpacing: -3.4, marginLeft: -3, fontVariant: ["lining-nums"] },

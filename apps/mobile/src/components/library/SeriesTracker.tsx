@@ -5,6 +5,7 @@ import useSWR from "swr";
 import { positionLabel, progressLabel, trackerGroups, type SeriesEntry, type SeriesTrack } from "@bookmark/shared/series";
 import { BookCover } from "@/components/books/BookCover";
 import { Segmented } from "@/components/ui/Segmented";
+import { GUTTER } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useLibrary } from "@/lib/books";
 import { openBook } from "@/lib/discover";
@@ -64,7 +65,8 @@ export function SeriesTracker({ accent }: { accent: string }) {
               data={shown}
               keyExtractor={(t) => t.key}
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 12 }}
+              style={{ marginHorizontal: -GUTTER }}
+              contentContainerStyle={{ gap: 12, paddingHorizontal: GUTTER }}
               renderItem={({ item }) => <NextCard track={item} accent={accent} />}
             />
           ) : (
@@ -86,7 +88,7 @@ function NextCard({ track, accent }: { track: SeriesTrack; accent: string }) {
       onPress={() => openEntry(entry)}
       style={{ width: 112, gap: 4 }}
     >
-      <BookCover book={{ title: entry.title, author: entry.author, coverImage: entry.coverUrl }} width={112} />
+      <BookCover lift book={{ title: entry.title, author: entry.author, coverImage: entry.coverUrl }} width={112} />
       <Text variant="small" numberOfLines={1}>{where}</Text>
       <Text numberOfLines={2} style={{ fontSize: 14 }}>{entry.title}</Text>
       {entry.status === "STARTED" && <Text variant="small">Reading now</Text>}
@@ -98,7 +100,7 @@ function SeriesRow({ track }: { track: SeriesTrack }) {
   const { colors } = useTheme();
   const progress = progressLabel(track);
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       <View style={styles.rowTop}>
         <Text style={{ flex: 1, fontSize: 16 }} numberOfLines={2}>{track.name} <Text variant="muted">by {track.author}</Text></Text>
         {progress ? <Text variant="small">{track.finished ? "All read" : progress}</Text> : null}

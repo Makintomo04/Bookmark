@@ -26,8 +26,9 @@ export function BookCover({ book, width, lift, style }: {
       )}
     </View>
   );
-  // On a view of its own: the cover cuts off what's outside it.
-  return lift ? <View style={{ borderRadius: radii.sm, boxShadow: shadows.book }}>{cover}</View> : cover;
+  // On a view of its own: the cover cuts off what's outside it. It has the cover's size, or a column would stretch it and
+  // the shadow would show past the book.
+  return lift ? <View style={{ width, height: width * 1.5, borderRadius: radii.sm, boxShadow: shadows.book }}>{cover}</View> : cover;
 }
 
 function BookFallback({ title, author, colour, width }: { title: string; author: string; colour?: string | null; width: number }) {

@@ -84,7 +84,7 @@ const StaffSeal: FC<{ kind: StaffBadgeKind; size: number | string; name?: string
       </button>
       {open && (
         <span role="status" className="floating absolute left-0 top-full z-20 mt-2 w-56 rounded-xl p-3 text-left text-sm font-normal">
-          <span className="flex items-center gap-1.5 font-semibold text-foreground">{draw(18)}{badge.who(name)}</span>
+          <span className="flex items-center gap-2 font-semibold text-foreground">{draw(18)}{badge.who(name)}</span>
           <span className="mt-1 block text-muted-foreground">{badge.about}</span>
         </span>
       )}
