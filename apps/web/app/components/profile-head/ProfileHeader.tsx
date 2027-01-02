@@ -11,7 +11,8 @@ import type { SupporterBadgeKind } from '@/lib/supporter'
 import type { StaffBadgeKind } from '@/lib/staffBadge'
 import { profileLinkLabel, readerName } from '@/lib/profile'
 import MemberAvatar from '../buddy-reads/MemberAvatar'
-import { IDENTITY_GRID, IDENTITY_TOP } from './Band'
+import { IDENTITY_GRID, IDENTITY_PHOTO, IDENTITY_TOP } from './Band'
+import Nameplate from './Nameplate'
 import OpeningLine from './OpeningLine'
 import ProfilePhoto from './ProfilePhoto'
 import StaffSeal from './StaffSeal'
@@ -56,13 +57,13 @@ interface ProfileHeaderProps {
   onAddPhoto?: () => void
   // For the photo's frame only (ProfilePhoto): the header never says how many books someone has read.
   booksRead: number
-  // A Bookmark Plus account: says so, in words, after the handle.
+  // A Bookmark Plus account: says so, in words, under the handle.
   supporter?: boolean
   // A founder on Plus: the badge reads "Founding Reader".
   founding?: boolean
   // Which supporter badge, when the profile has one. Takes over from supporter/founding.
   badge?: SupporterBadgeKind | null
-  // "Bookmark team" or "Librarian" (lib/staffBadge.ts): a seal beside the name, as on their other pages.
+  // "Bookmark team" or "Librarian" (lib/staffBadge.ts): the seal their name has on other pages, with what it means.
   staffBadge?: StaffBadgeKind | null
   // The first authors they follow, under the bio.
   follows?: { name: string; slug: string }[]
@@ -98,20 +99,23 @@ const BADGE: Record<SupporterBadgeKind, { label: string; title: string }> = {
   supporter: { label: "Supporter", title: "Supports Bookmark with Plus" },
 }
 
-// The Plus badge beside the name: a pill in the brand colour, linking to what Plus is.
+// The Plus badge under the handle, set like the seal beside it and linking to what Plus is.
 const SupporterBadge: FC<{ kind: SupporterBadgeKind }> = ({ kind }) => (
   <Link
     href="/plus"
     title={BADGE[kind].title}
-    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 align-middle text-xs font-medium text-brand-fill transition hover:bg-brand/15 dark:text-brand"
+    className="inline-flex shrink-0 items-center gap-1.5 rounded-full underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
   >
-    <Crown size={12} aria-hidden /> {BADGE[kind].label}
+    <Crown size={15} aria-hidden /> {BADGE[kind].label}
   </Link>
 )
 
 // 44px tall on touch screens, compact with a mouse (see the pointer-fine variant in tailwind.config.ts).
 export const primaryButtonClass = "inline-flex items-center justify-center gap-2 h-11 pointer-fine:h-9 px-4 rounded-md text-sm font-medium bg-foreground text-background hover:opacity-90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
 export const secondaryButtonClass = "inline-flex items-center justify-center gap-2 h-11 pointer-fine:h-9 px-4 rounded-md text-sm font-medium border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
+// For the buttons in a profile's header, over its light (ProfileGlow), where an outline in the page's greys is lost: the
+// same button filled with a little of the ink, so it shows whatever the colour behind it.
+export const tonalButtonClass = "inline-flex shrink-0 items-center justify-center gap-2 h-11 pointer-fine:h-9 px-4 rounded-md text-sm font-semibold bg-foreground/10 hover:bg-foreground/[.16] dark:bg-foreground/[.17] dark:hover:bg-foreground/25 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
 
 const Stat: FC<{ stat: ProfileStat }> = ({ stat }) => {
   const faces = stat.faces ?? []
@@ -166,8 +170,8 @@ export const ProfileBanner: FC<{ banner?: string | null }> = ({ banner }) => {
 // sentence.
 const SHORT_BIO = 70
 
-// Who they are (BOO-118): a big photo on the left with their handle under it, and beside it the opening line, their
-// bio, links, who follows whom, and the buttons. On a phone the photo comes first, with the handle and a short bio
+// Who they are (BOO-118): a big photo on the left with their handle on its frame, and beside it the opening line, their
+// bio, links, the buttons, and who follows whom. On a phone the photo comes first, with the handle and a short bio
 // beside it. `children` come last.
 export const ProfileIdentity: FC<ProfileHeaderProps> = ({ username, displayName, opening, own = false, bio, links, image, banner, colour, stats, actions, share, children, onAvatarClick, onAddPhoto, booksRead, supporter, founding, badge, staffBadge, follows }) => {
   const badgeKind: SupporterBadgeKind | null = badge ?? (supporter ? (founding ? "founding" : "supporter") : null)
@@ -180,17 +184,12 @@ export const ProfileIdentity: FC<ProfileHeaderProps> = ({ username, displayName,
 
   return (
     <header data-identity className={cn("relative", IDENTITY_GRID, over ? OVER_BANNER : IDENTITY_TOP)}>
-      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-4 md:grid-cols-1 md:content-start md:gap-[18px]">
+      <div className={IDENTITY_PHOTO}>
         <ProfilePhoto image={image} name={name} colour={colour} booksRead={booksRead} square={!!badgeKind} onOpen={onAvatarClick} onAdd={onAddPhoto} />
         <div className="min-w-0">
-          {/* The handle is the /u/ address and how friends find them; the seal and the Plus badge go with it. */}
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-muted-foreground">
-            <span className="inline-flex min-w-0 items-center gap-1.5">
-              {staffBadge && <StaffSeal kind={staffBadge} name={name} size={20} className="shrink-0" />}
-              <span className={cn("min-w-0 break-all", username.length > 20 ? "text-[12.5px] md:text-sm" : "text-sm")}>@{username}</span>
-            </span>
-            {badgeKind && <SupporterBadge kind={badgeKind} />}
-          </p>
+          <Nameplate username={username} booksRead={booksRead} clear={!image && !!onAddPhoto}>
+            {(staffBadge || badgeKind) && <>{staffBadge && <StaffSeal kind={staffBadge} name={name} size={17} words />}{badgeKind && <SupporterBadge kind={badgeKind} />}</>}
+          </Nameplate>
           {short && <p className="mt-2 font-display text-lg leading-[1.35] [overflow-wrap:anywhere] md:hidden">{bio}</p>}
         </div>
       </div>
@@ -203,17 +202,18 @@ export const ProfileIdentity: FC<ProfileHeaderProps> = ({ username, displayName,
         {links && links.length > 0 && <ProfileLinks links={links} />}
         {follows && follows.length > 0 && <FollowsLine authors={follows} />}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3.5 lg:gap-x-7 lg:pt-1">
-          {counts.length > 0
-            ? <p className="flex flex-wrap items-center gap-x-4 gap-y-1 lg:gap-x-6">{counts.map((stat) => <Stat key={stat.label} stat={stat} />)}</p>
-            : own && (
-              <Link href="/discover?find=people" className={cn(secondaryButtonClass, "rounded-full")}><UserPlus size={15} aria-hidden />Find friends</Link>
-            )}
-          {/* The first button takes the width on a phone (Edit profile, Follow); the menu and the share icon come after. */}
+          {/* First, so they start the line under the words rather than turn up after the counts. The first button takes the
+              width on a phone (Edit profile, Follow); the menu and the share icon come after. */}
           {(actions || share) && (
-            <div className="flex min-w-[min(100%,200px)] flex-1 items-center gap-2 md:flex-none [&>*:first-child]:flex-1 md:[&>*:first-child]:w-52 md:[&>*:first-child]:flex-none">
+            <div className="flex w-full items-center gap-2 md:w-auto [&>*:first-child]:flex-1 md:[&>*:first-child]:w-40 md:[&>*:first-child]:flex-none">
               {actions}{share}
             </div>
           )}
+          {counts.length > 0
+            ? <p className="flex flex-wrap items-center gap-x-4 gap-y-1 lg:gap-x-6">{counts.map((stat) => <Stat key={stat.label} stat={stat} />)}</p>
+            : own && (
+              <Link href="/discover?find=people" className={tonalButtonClass}><UserPlus size={15} aria-hidden />Find friends</Link>
+            )}
         </div>
         {children}
       </div>

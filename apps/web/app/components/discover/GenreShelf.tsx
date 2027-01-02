@@ -14,8 +14,9 @@ const FAN = ["-rotate-[8deg] translate-y-3", "translate-y-0", "rotate-[8deg] tra
 
 // The genres as books on a shelf. On a wide screen they stand up, and the one under the pointer (or the
 // keyboard) opens to show its covers; on a phone they lie flat with their covers tucked in the end. Either
-// way each is a link, one tap from its page. The first starts open: a reader's favourites come first.
-const GenreShelf: FC<{ genres: Genre[] }> = ({ genres }) => {
+// way each is a link, one tap from its page. The first starts open: a reader's favourites come first. `onPhone` shows
+// only that many on a phone, for a page where they aren't the main thing.
+const GenreShelf: FC<{ genres: Genre[]; onPhone?: number }> = ({ genres, onPhone }) => {
   const [open, setOpen] = useState(0)
 
   return (
@@ -23,7 +24,7 @@ const GenreShelf: FC<{ genres: Genre[] }> = ({ genres }) => {
       {genres.map((genre, i) => {
         const isOpen = i === open
         return (
-          <li key={genre.slug} className={cn("min-w-0", isOpen ? "lg:h-[17rem] lg:flex-1" : cn("lg:w-[42px] lg:shrink-0", HEIGHTS[i % HEIGHTS.length]))}>
+          <li key={genre.slug} className={cn("min-w-0", onPhone !== undefined && i >= onPhone && "max-sm:hidden", isOpen ? "lg:h-[17rem] lg:flex-1" : cn("lg:w-[42px] lg:shrink-0", HEIGHTS[i % HEIGHTS.length]))}>
             <Link
               href={`/discover/genre/${genre.slug}`}
               onMouseEnter={() => setOpen(i)}

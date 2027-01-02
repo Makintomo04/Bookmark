@@ -17,7 +17,7 @@ const Header: FC = () => {
     <Container>
       {/* 56px, with the contents in its lower 40px: pages start 16px below the bar, so the space above the logo and
           avatar matches the space below them. The bar is a way around, so it gives the page its height back.
-          In front of the light a profile's top runs behind it (profile-head/CoverWash.tsx), the account menu included. */}
+          In front of the light a profile's top runs behind it (profile-head/ProfileGlow.tsx), the account menu included. */}
       <header className='relative z-40 h-14 pt-4 flex items-center justify-between'>
         <Link href="/" className="flex items-center gap-2 sm:gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Image src='/logo.svg' width={24} height={24} alt='' className="size-5 sm:size-6" />

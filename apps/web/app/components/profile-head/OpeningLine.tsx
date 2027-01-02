@@ -3,6 +3,7 @@ import { FC, ReactNode, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { endsItself, isLongLine, sentenceTitle, type LineBook, type Opening } from '@/lib/openingLine'
 import InlineCover from './InlineCover'
+import OpeningHeading from './OpeningHeading'
 import Stars from './Stars'
 
 interface OpeningLineProps {
@@ -57,17 +58,10 @@ const OpeningLine: FC<OpeningLineProps> = ({ name, opening, own = false }) => {
     sentence = <>{name} is between books{waiting.length > 0 && <>, with {covers(waiting)} waiting</>}.</>
     spoken = `${name} is between books${waiting.length ? `, with ${list(waiting)} waiting` : ""}.`
   }
-  const long = isLongLine(name, title)
 
   return (
     <div className="min-w-0">
-      <h1 aria-label={spoken} className={cn(
-        "font-display font-semibold tracking-[-0.025em] [overflow-wrap:anywhere] lg:tracking-[-0.035em]",
-        long ? "text-[29px] leading-[1.28] md:text-[34px] lg:-mt-1.5 lg:text-[46px] lg:leading-[1.18]"
-          : "text-[36px] leading-[1.22] max-[359px]:text-[32px] md:text-[42px] lg:-mt-2.5 lg:text-[62px] lg:leading-[1.16]",
-      )}>
-        {sentence}
-      </h1>
+      <OpeningHeading long={isLongLine(name, title)} spoken={spoken}>{sentence}</OpeningHeading>
       {/* Its height is held from md up, where pointing at a cover fills it, so nothing under it moves. */}
       {(last || now || waiting.length > 0) && (
         <p className={cn("mt-3 flex min-h-6 min-w-0 items-center gap-1.5 text-sm text-muted-foreground lg:mt-5", !last && !now && "max-md:hidden")}>

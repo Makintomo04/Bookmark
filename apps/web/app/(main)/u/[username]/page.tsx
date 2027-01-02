@@ -92,7 +92,7 @@ export default async function Page(props: PageProps) {
   if (data.access === "restricted") {
     // A reader who blocked the viewer looks the same as one that doesn't exist.
     if (data.reason === "unavailable") notFound()
-    content = (
+    return (
       <RestrictedProfile
         profile={data.profile}
         reason={data.reason}
@@ -153,7 +153,7 @@ export default async function Page(props: PageProps) {
   }
 
   return (
-    // The light at a profile's top is placed against this, and runs up behind the site's header (CoverWash.tsx).
+    // The light at a profile's top is placed against this, and runs up behind the site's header (ProfileGlow.tsx).
     <div className="relative pt-4 pb-24 min-h-[calc(100vh_-_180px)] bg-background">
       <Container>{content}</Container>
     </div>

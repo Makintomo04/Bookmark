@@ -22,7 +22,7 @@ export async function followsBack(viewerId: string, ownerId: string): Promise<bo
 // every restricted page needs, in one place.
 export async function restrictedViewerFlags(viewerId: string, ownerId: string, relation: Relation) {
   const [requested, followsYou] = await Promise.all([hasRequested(viewerId, ownerId), followsBack(viewerId, ownerId)]);
-  return { isFollowing: relation.isFollower, requested, followsYou };
+  return { id: viewerId, isFollowing: relation.isFollower, requested, followsYou };
 }
 
 // Do the two follow each other? Two lookups rather than the whole list, for one pair.

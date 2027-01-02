@@ -10,6 +10,8 @@ export type ProfileLayout = 'bands' | 'classic'
 // RestrictedProfile and the loading shape).
 export const IDENTITY_GRID = "grid min-w-0 gap-[18px] md:grid-cols-[160px_minmax(0,1fr)] md:gap-x-9 lg:grid-cols-[192px_minmax(0,1fr)] lg:gap-x-11"
 export const IDENTITY_TOP = "pt-3 md:pt-6 lg:pt-[34px]"
+// The photo and what's fixed to it (Nameplate). From md up they're one piece, with nothing between them.
+export const IDENTITY_PHOTO = "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-4 md:grid-cols-1 md:content-start md:gap-0"
 export const PHOTO_SIZE = "size-24 md:size-40 lg:size-48"
 
 // The profile's grid (ProfileSections), for your own and for other people's; the loading shape uses the same one. One

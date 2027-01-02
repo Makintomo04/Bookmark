@@ -2,7 +2,9 @@
 import { FC, useState } from 'react'
 import { Check, Share2 } from 'lucide-react'
 import { notify } from '@/lib/notify'
+import { cn } from '@/lib/utils'
 import { copyText } from '@/lib/copyText'
+import { tonalButtonClass } from './ProfileHeader'
 
 interface ShareProfileButtonProps {
   username: string
@@ -37,11 +39,10 @@ const ShareProfileButton: FC<ShareProfileButtonProps> = ({ username }) => {
 
   const label = copied ? "Copied" : "Share profile"
   return (
-    // An icon beside the display name, quiet until hovered; the label is for screen readers and the tooltip.
+    // The last of the header's buttons; the label is for screen readers and the tooltip.
     <button type="button" onClick={share} aria-label={label} title={label}
-      // 44px on touch screens (the design system's minimum), compact with a mouse.
-      className="inline-flex size-11 pointer-fine:size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-neutral-100 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-neutral-800">
-      {copied ? <Check size={18} aria-hidden /> : <Share2 size={18} aria-hidden />}
+      className={cn(tonalButtonClass, "w-11 px-0 pointer-fine:w-9")}>
+      {copied ? <Check size={16} aria-hidden /> : <Share2 size={16} aria-hidden />}
     </button>
   )
 }

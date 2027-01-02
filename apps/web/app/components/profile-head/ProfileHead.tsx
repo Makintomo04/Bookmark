@@ -13,9 +13,9 @@ import useEditProfileModal from '@/app/hooks/useEditProfileModal'
 import useBookEntryModal from '@/app/hooks/useBookEntryModal'
 import useReadingCircles from '@/app/hooks/useReadingCircles'
 import ProfileSkeleton, { TilesSkeleton } from './ProfileSkeleton'
-import ProfileHeader, { secondaryButtonClass } from './ProfileHeader'
+import ProfileHeader, { tonalButtonClass } from './ProfileHeader'
 import ProfileSections from './ProfileSections'
-import { ProfileGlow } from './CoverWash'
+import ProfileGlow from './ProfileGlow'
 import ReadingGoalWidget from './ReadingGoalWidget'
 import ContinueReading from './ContinueReading'
 import { PickTiles, UpNextList } from './NextLists'
@@ -175,7 +175,7 @@ const ProfileHead: FC<ProfileHeadProps> = ({ layout = 'bands', opening: served }
     ],
     share: <ShareProfileButton username={user.username} />,
     // One button: adding a book is in the site header and on your shelf, not beside your name (BOO-97).
-    actions: <button type="button" onClick={editProfileModal.onOpen} className={secondaryButtonClass}>Edit profile</button>,
+    actions: <button type="button" onClick={editProfileModal.onOpen} className={tonalButtonClass}>Edit profile</button>,
   }
 
   // Until your shelf arrives, its place: which book you're on comes with the page, but not how far through it you are.
@@ -212,7 +212,7 @@ const ProfileHead: FC<ProfileHeadProps> = ({ layout = 'bands', opening: served }
 
   return (
     <>
-      <ProfileGlow book={opening.reading[0] ?? opening.waiting[0] ?? opening.last} quiet={!!uploadedBanner(user.banner)} />
+      <ProfileGlow colour={user.favColour} quiet={!!uploadedBanner(user.banner)} />
       {/* In front of the glow, and no more than that: a z-index here would shut the Update sheet and Select's bar in
           with it, under the tab bar. */}
       <div className="relative">

@@ -7,7 +7,7 @@ import { Ban, MoreHorizontal } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu'
 import ConfirmModal from '../modals/ConfirmModal'
-import { secondaryButtonClass } from './ProfileHeader'
+import { tonalButtonClass } from './ProfileHeader'
 
 interface ProfileMenuProps {
   username: string
@@ -42,7 +42,7 @@ const ProfileMenu: FC<ProfileMenuProps> = ({ username, isBlocked }) => {
     <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" aria-label="More options" disabled={isLoading} className={cn(secondaryButtonClass, "px-2.5")}>
+        <button type="button" aria-label="More options" disabled={isLoading} className={cn(tonalButtonClass, "w-11 px-0 pointer-fine:w-9")}>
           <MoreHorizontal size={16} aria-hidden />
         </button>
       </DropdownMenuTrigger>

@@ -10,8 +10,9 @@ import { STAFF_BADGE, type StaffBadgeKind } from '@/lib/staffBadge'
 // name is who the popover says holds the role. cutOut draws a ring in the page colour round the seal, to
 // lift it off an avatar. pressable={false} for a seal inside a link (a notification row), where a button
 // can't go: it only marks the role. shine sweeps a band of light across it once as the page settles, then on
-// hover or press, never on a loop: looping shimmer belongs to the gold, platinum and diamond tier frames.
-const StaffSeal: FC<{ kind: StaffBadgeKind; size: number | string; name?: string | null; cutOut?: boolean; shine?: boolean; pressable?: boolean; className?: string }> = ({ kind, size, name, cutOut, shine, pressable = true, className }) => {
+// hover or press, never on a loop: looping shimmer belongs to the gold, platinum and diamond tier frames. words says
+// what the role is beside the seal, as part of the button.
+const StaffSeal: FC<{ kind: StaffBadgeKind; size: number | string; name?: string | null; cutOut?: boolean; shine?: boolean; pressable?: boolean; words?: boolean; className?: string }> = ({ kind, size, name, cutOut, shine, pressable = true, words, className }) => {
   const badge = STAFF_BADGE[kind]
   const [open, setOpen] = useState(false)
   // Bumped on arrival, hover and press, so the sweep's element remounts and plays again.
@@ -77,9 +78,9 @@ const StaffSeal: FC<{ kind: StaffBadgeKind; size: number | string; name?: string
         aria-label={badge.label}
         aria-expanded={open}
         title={badge.title}
-        className="inline-flex rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex items-center gap-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {seal}
+        {seal}{words && badge.label}
       </button>
       {open && (
         <span role="status" className="absolute left-0 top-full z-20 mt-2 w-56 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-background p-3 text-left text-sm font-normal shadow-lg">

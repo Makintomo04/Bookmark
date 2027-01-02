@@ -36,7 +36,7 @@ export default async function Page(props: PageProps) {
   let content
   if (data.access === "restricted") {
     if (data.reason === "unavailable") notFound()
-    content = (
+    return (
       <RestrictedProfile
         profile={data.profile}
         reason={data.reason}

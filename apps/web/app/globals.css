@@ -327,16 +327,34 @@ html[data-tab-hidden] .toast-countdown::before {
   height: 820px;
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 35%, transparent 96%);
-  mask-image: linear-gradient(#000 35%, transparent 96%);
+  -webkit-mask-image: linear-gradient(#000, rgb(0 0 0 / 0.86) 24%, rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.16) 76%, transparent);
+  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.86) 24%, rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.16) 76%, transparent);
+  /* Their colour (lib/profileLight.ts) behind the photo, the one beside it on the right, and a darker pool of it under
+     the words, each falling away as a blur does. How light each is belongs to the page and not the colour, so every
+     profile is lit the same. Over them the site's header has a strip nearer the page's own colour (--light-nav), as its
+     links are small and its mark is red, which is lost on red. */
+  --light-near: oklch(0.9 calc(var(--light-chroma) * 0.56) var(--light-hue));
+  --light-far: oklch(0.92 calc(var(--light-chroma) * 0.44) var(--light-beside));
+  --light-under: oklch(0.955 calc(var(--light-chroma) * 0.3) var(--light-hue));
+  --light-nav: rgb(255 255 255 / 0.55);
+  background:
+    linear-gradient(var(--light-nav), color-mix(in oklab, var(--light-nav) 94%, transparent) 50px, color-mix(in oklab, var(--light-nav) 62%, transparent) 110px, color-mix(in oklab, var(--light-nav) 24%, transparent) 180px, transparent 250px),
+    radial-gradient(56% 60% at 20% 24%, var(--light-near), color-mix(in oklab, var(--light-near) 80%, transparent) 26%, color-mix(in oklab, var(--light-near) 40%, transparent) 54%, color-mix(in oklab, var(--light-near) 11%, transparent) 80%, transparent),
+    radial-gradient(50% 56% at 88% 16%, var(--light-far), color-mix(in oklab, var(--light-far) 80%, transparent) 26%, color-mix(in oklab, var(--light-far) 40%, transparent) 54%, color-mix(in oklab, var(--light-far) 11%, transparent) 80%, transparent),
+    var(--light-under);
 }
-.profile-glow > .wash { inset: -90px; filter: blur(60px) saturate(1.4); opacity: 0.75; }
-.profile-glow > .veil { background: rgb(255 255 255 / 0.74); }
-.dark .profile-glow > .veil { background: rgb(20 26 34 / 0.7); }
-/* The page's grey, a step stronger over that light: 4.5:1 or more whatever the cover, a pure white one in dark and a
-   pure black one in light being the worst. */
-body:has(.profile-glow) header { --muted-foreground: 0 0% 33%; }
-.dark body:has(.profile-glow) header { --muted-foreground: 216 16.1% 77%; }
+.dark .profile-glow {
+  --light-near: oklch(0.395 calc(var(--light-chroma) * 1.02) var(--light-hue));
+  --light-far: oklch(0.365 calc(var(--light-chroma) * 0.94) var(--light-beside));
+  --light-under: oklch(0.265 calc(var(--light-chroma) * 0.62) var(--light-hue));
+  --light-nav: rgb(20 26 34 / 0.55);
+}
+/* The page's grey, stronger over that light, and the site's links stronger again. Whatever the colour, the links are 7:1
+   or more, and everything else in the profile's header 4.5:1 with room to spare. */
+body:has(.profile-glow) header { --muted-foreground: 0 0% 25%; }
+body:has(.profile-glow) header[data-identity] { --muted-foreground: 0 0% 31%; }
+.dark body:has(.profile-glow) header { --muted-foreground: 217 20% 84%; }
+.dark body:has(.profile-glow) header[data-identity] { --muted-foreground: 216 18% 79%; }
 
 /* An uploaded banner fades into the page, so the photo and the sentence over it need no box of their own. */
 .profile-banner-fade {
