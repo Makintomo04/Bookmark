@@ -10,12 +10,12 @@ import { Button } from '../ui/button'
 
 const SHOWN = 5
 
-// A book page's card of the friends who have it, and where each has got to (the app's Friends). Nothing without one.
+// A book page's list of the friends who have it, and where each has got to (the app's Friends). Nothing without one.
 const FriendsOnBook: FC<{ friends: FriendOnBook[] }> = ({ friends }) => {
   const [all, setAll] = useState(false)
   if (friends.length === 0) return null
   return (
-    <section aria-labelledby="friends-heading" className="raised flex flex-col gap-4 p-4 sm:p-6">
+    <section aria-labelledby="friends-heading" className="flex flex-col gap-4">
       <h2 id="friends-heading" className="font-semibold">Friends on this book</h2>
       <ul className="flex flex-col gap-3">
         {(all ? friends : friends.slice(0, SHOWN)).map((friend, i) => {

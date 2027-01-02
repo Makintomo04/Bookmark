@@ -22,7 +22,7 @@ const AchievementsView: FC = () => {
   const selected = achievements.find((a) => a.key === selectedKey) ?? null
 
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-12 md:gap-16">
       <TierCarousel achievements={achievements} />
       <UpNext achievements={achievements} onSelect={setSelectedKey} />
       <MedalList achievements={achievements} onSelect={setSelectedKey} />

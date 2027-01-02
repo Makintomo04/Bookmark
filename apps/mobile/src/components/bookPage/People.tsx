@@ -46,6 +46,7 @@ function CircleCard({ circle, me }: { circle: BookCircle; me: string | undefined
       accessibilityRole="link"
       accessibilityLabel={`Reading circle: ${names}. ${places}.${waiting ? ` ${waiting}.` : ""}`}
       onPress={() => router.push(`/circles/${circle.id}`)}
+      flat
       style={styles.card}
     >
       <View style={styles.names}>
@@ -74,10 +75,10 @@ export function Friends({ friends, inCircle, onStartCircle }: { friends: FriendO
     <Block title={inCircle.size > 0 ? "Other friends" : "Friends on this book"}>
       {rest.length === 0 && <Text variant="muted">None of your friends have this one yet. Start a circle and read it together.</Text>}
       {rest.length > 0 && (
-        <Card style={styles.card}>
+        <View style={styles.card}>
           {shown.map((friend, i) => <FriendRow key={friend.person.username ?? i} friend={friend} />)}
           {rest.length > shown.length && <Button title={`Show all ${rest.length}`} variant="secondary" onPress={() => setAll(true)} />}
-        </Card>
+        </View>
       )}
       {onStartCircle && <Button title="Start a reading circle" variant="outline" icon={<UsersRound size={20} color={colors.foreground} />} onPress={onStartCircle} />}
     </Block>
@@ -85,7 +86,7 @@ export function Friends({ friends, inCircle, onStartCircle }: { friends: FriendO
 }
 
 function FriendRow({ friend }: { friend: FriendOnBook }) {
-  const { colors, shadows } = useTheme();
+  const { colors } = useTheme();
   const { person, percent } = friend;
   const name = readerName(person) || "A reader";
   const open = () => person.username && router.push(`/u/${encodeURIComponent(person.username)}`);
@@ -100,7 +101,7 @@ function FriendRow({ friend }: { friend: FriendOnBook }) {
           {person.staffBadge ? <StaffSeal kind={person.staffBadge} size={16} pressable={false} style={styles.seal} /> : null} {friendLine(friend)}
         </Text>
         {percent ? (
-          <View style={[styles.bar, { backgroundColor: colors.well, boxShadow: shadows.well }]}>
+          <View style={[styles.bar, { backgroundColor: colors.border }]}>
             <View style={{ height: 8, borderRadius: 4, width: `${percent}%`, backgroundColor: person.favColour || DEFAULT_COLOUR }} />
           </View>
         ) : null}

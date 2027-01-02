@@ -151,7 +151,7 @@ export default function BookPageScreen() {
                 <CoverShelf books={similar.books.map((b, i) => ({ key: b.workKey ?? b.pageWorkId ?? String(i), title: b.title, author: b.author, coverUrl: b.coverUrl }))} onPress={(i) => openBookPage(similar.books[i])} />
               </Block>
             )}
-            <ListGroup>
+            <ListGroup flat>
               {lead && <ListRow label={`More by ${lead}`} onPress={() => router.push(authorPath(lead) as never)} />}
               <ListRow label="Editions and details" value={page.editionCount ? page.editionCount.toLocaleString("en-GB") : undefined} onPress={() => setSheet("details")} />
               <ListRow label="Report a problem" onPress={() => setSheet("report")} />

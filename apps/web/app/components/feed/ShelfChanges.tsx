@@ -17,13 +17,14 @@ const ShelfChanges: FC<{ items: Activity[] }> = ({ items }) => {
   // One more is shown rather than counted.
   const shown = all || items.length <= SHOWN + 1 ? items : items.slice(0, SHOWN)
   return (
-    <div className="raised px-4">
+    // Its first cover level with the top of the heading beside it: the room over each row is taken back.
+    <div className="md:-my-2">
       <ul className="divide-y divide-border">
         {shown.map((activity) => {
           const book = activity.book!
           const href = bookHref(book)
           return (
-            <li key={activity.id} className="flex min-h-16 items-center gap-3 py-2">
+            <li key={activity.id} className="flex min-h-16 items-center gap-4 py-2">
               <BookCover book={book} variant="blank" sizes="32px" small className="w-8 shrink-0 rounded-sm shadow-book" />
               <p className="line-clamp-2 min-w-0 flex-1 break-words text-sm text-muted-foreground">
                 <Link href={profileHref(activity.user.username)} className={`font-semibold text-foreground ${linkClass}`}>{readerName(activity.user)}</Link>
