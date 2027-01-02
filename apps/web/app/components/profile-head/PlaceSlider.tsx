@@ -101,7 +101,7 @@ const PlaceSlider: FC<PlaceSliderProps> = ({ book, mates, onPercent, onUpdate, s
         <p className="min-w-0 text-sm tabular-nums" aria-hidden>{!moved && percent === 0 ? "Not started" : scale.say(at)}</p>
         <button type="button" onClick={save} disabled={saving}
           className={cn(
-            "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg px-[18px] text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--tile-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-fine:h-10",
+            "inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--tile-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-fine:h-10",
             moved ? "bg-brand-fill text-white hover:bg-brand-fill-hover" : "bg-foreground text-background hover:opacity-90",
           )}>
           {saving && <Loader2 size={15} aria-hidden className="animate-spin" />}{ended ? "Finish" : moved ? "Save" : "Update"}<span className="sr-only"> progress for {book.title}</span>

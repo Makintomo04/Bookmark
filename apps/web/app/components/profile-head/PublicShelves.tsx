@@ -39,10 +39,10 @@ const TAB_KEY = 'bookmark:their-shelf-tab'
 const CompactRow: FC<{ book: Book }> = ({ book }) => (
   <div className="flex items-center gap-3 raised p-3">
     <BookDetailsButton book={book} duplicate className="w-10 shrink-0 transition hover:opacity-90">
-      <BookCover book={book} variant="thumb" sizes="40px" className="shadow-sm" />
+      <BookCover book={book} variant="thumb" sizes="40px" className="shadow-book" />
     </BookDetailsButton>
     <div className="min-w-0 flex-1">
-      <BookDetailsButton book={book} className="line-clamp-1 font-medium leading-snug hover:underline underline-offset-2">{book.title}</BookDetailsButton>
+      <BookDetailsButton book={book} className="line-clamp-1 font-medium hover:underline underline-offset-2">{book.title}</BookDetailsButton>
       <p className="truncate text-sm text-muted-foreground"><AuthorLink author={book.author} /></p>
     </div>
     {book.rating ? <StarRating value={book.rating} readOnly size={14} label="Rating" className="shrink-0" /> : null}

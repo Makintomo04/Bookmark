@@ -30,7 +30,7 @@ const FollowingPicks = async ({ viewerId }: { viewerId: string }) => {
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-neutral-100 dark:bg-neutral-900"><Users size={20} aria-hidden /></span>
           <div className="min-w-0 flex-1">
             <p className="font-medium">Recommendations here come from people, not an algorithm.</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">Follow a few readers whose taste you trust, and the books they list and love will show up here with their reasons.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Follow a few readers whose taste you trust, and the books they list and love will show up here with their reasons.</p>
           </div>
           <Link href="/discover?find=people" className={secondaryButtonClass}>Find people to follow</Link>
         </div>
@@ -59,9 +59,9 @@ const FollowingPicks = async ({ viewerId }: { viewerId: string }) => {
   return (
     <section aria-labelledby="following-heading">
       <Heading />
-      <div className="mt-5">
+      <div className="mt-4">
         {big && (
-          <ul className={cn("grid grid-cols-1 gap-3 lg:gap-4", featured === 3 && "md:grid-cols-2 lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] lg:grid-rows-2", featured === 2 && "md:grid-cols-2")}>
+          <ul className={cn("grid grid-cols-1 gap-4", featured === 3 && "md:grid-cols-2 lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] lg:grid-rows-2", featured === 2 && "md:grid-cols-2")}>
             <li className={cn("min-w-0", featured === 3 && "md:col-span-2 lg:col-span-1 lg:row-span-2")}>
               <BigReviewTile pick={big} wide={featured !== 2} />
             </li>

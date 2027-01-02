@@ -11,7 +11,7 @@ import useRowPaging from '@/app/hooks/useRowPaging'
 import DiscoverBookCard from './DiscoverBookCard'
 
 const arrowClass = "grid size-8 place-items-center rounded-full border border-neutral-300 dark:border-neutral-700 transition hover:bg-neutral-100 dark:hover:bg-neutral-900 disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-const changeClass = "inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-sm font-medium border border-neutral-300 dark:border-neutral-700 transition hover:bg-neutral-100 dark:hover:bg-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+const changeClass = "inline-flex items-center gap-2 h-8 px-3 rounded-full text-sm font-medium border border-neutral-300 dark:border-neutral-700 transition hover:bg-neutral-100 dark:hover:bg-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 // How far a mouse has to travel before a press becomes a drag, so a slightly shaky click still clicks.
 const DRAG_THRESHOLD = 5
 
@@ -97,7 +97,7 @@ const GenrePicks: FC<{ className?: string, onHide: () => void }> = ({ className,
         // Covers are images; without this the browser starts dragging the picture instead of the row.
         onDragStart={(e) => e.preventDefault()}
         className={cn(
-          "mt-4 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-x-5 overflow-x-auto scroll-px-4 sm:scroll-px-0 pb-2 sm:cursor-grab [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          "mt-4 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-x-4 overflow-x-auto scroll-px-4 sm:scroll-px-0 pb-2 sm:cursor-grab [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
           isDragging ? "cursor-grabbing select-none sm:cursor-grabbing" : "snap-x snap-mandatory"
         )}
       >
@@ -119,7 +119,7 @@ const GenrePicks: FC<{ className?: string, onHide: () => void }> = ({ className,
       <button
         type="button"
         onClick={onHide}
-        className="mt-3 inline-flex items-center gap-1.5 rounded-md text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mt-3 inline-flex items-center gap-2 rounded-md text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <EyeOff size={14} aria-hidden />Hide these suggestions
       </button>

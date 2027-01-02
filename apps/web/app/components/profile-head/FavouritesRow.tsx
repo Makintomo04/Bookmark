@@ -44,12 +44,12 @@ const FavouriteTile: FC<{ book: Book, readOnly: boolean }> = ({ book, readOnly }
   return (
     <button type="button" onClick={open} aria-label={`${book.title} by ${book.author}`}
       className="group relative block w-full min-w-0 rounded-md text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background md:hover:ring-2 md:hover:ring-foreground md:hover:ring-offset-2 md:hover:ring-offset-background">
-      <BookCover book={book} variant="thumb" sizes="(min-width: 1280px) 220px, 25vw" className="w-full shadow-sm" />
+      <BookCover book={book} variant="thumb" sizes="(min-width: 1280px) 220px, 25vw" className="w-full shadow-book" />
       {/* Inside the cover's bottom edge, on a fade so it reads over any art; hover and keyboard focus only, as a
           touch screen has no hover. */}
       <span aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 hidden rounded-b-md bg-gradient-to-t from-black/85 via-black/60 to-transparent px-2.5 pb-2.5 pt-8 opacity-0 transition duration-150 md:block md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
-        <span className="line-clamp-2 text-sm font-semibold leading-snug text-white">{book.title}</span>
+        className="pointer-events-none absolute inset-x-0 bottom-0 hidden rounded-b-md bg-gradient-to-t from-black/85 via-black/60 to-transparent px-3 pb-3 pt-8 opacity-0 transition duration-150 md:block md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
+        <span className="line-clamp-2 text-sm font-semibold text-white">{book.title}</span>
       </span>
     </button>
   )
@@ -67,7 +67,7 @@ const FavouritesRow: FC<FavouritesRowProps> = ({ books, href, readOnly = false, 
       <section aria-labelledby="profile-favourites" className={half ? undefined : "mb-12"}>
         <h2 id="profile-favourites" className="section-title flex min-h-10 items-center">Favourites</h2>
         <p className="mt-1 flex items-start gap-2 text-sm text-muted-foreground">
-          <Bookmark size={16} aria-hidden className="mt-0.5 shrink-0" />
+          <Bookmark size={16} aria-hidden className="h-5 shrink-0" />
           Use the bookmark on any cover to add a favourite
         </p>
       </section>

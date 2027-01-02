@@ -62,7 +62,7 @@ const FavouritesShelf: FC<{ books: Book[]; href: string; yours?: boolean; long?:
               {Array.from({ length: TOP_FAVOURITES }, (_, i) => <span key={i} className={spaceClass} />)}
             </div>
             <div className="absolute inset-0 grid place-content-center justify-items-center gap-3 px-6 text-center">
-              <p className="max-w-[19ch] bg-background px-3 font-display text-lg leading-snug sm:max-w-none sm:text-xl">Which books do you always recommend?</p>
+              <p className="max-w-[19ch] bg-background px-3 font-display text-xl sm:max-w-none">Which books do you always recommend?</p>
               <Link href={href} className={cn(secondaryButtonClass, "bg-background")}>Choose favourites</Link>
             </div>
           </div>

@@ -92,7 +92,7 @@ const OwnShelf: FC = () => {
       <div className="mb-3 hidden items-center gap-2 sm:flex">
         <ShelfSearch />
         <button type="button" onClick={() => bookEntryModal.onOpen()}
-          className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-neutral-300 px-4 text-sm font-medium transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-neutral-700 dark:hover:bg-neutral-900">
+          className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-neutral-300 px-4 text-sm font-medium transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-neutral-700 dark:hover:bg-neutral-900">
           <Plus size={16} aria-hidden />Add a book
         </button>
       </div>

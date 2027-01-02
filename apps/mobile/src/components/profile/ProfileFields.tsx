@@ -20,7 +20,7 @@ export const SWATCH_NAMES: Record<string, string> = {
 export function ColourPicker({ value, onChange }: { value: string; onChange: (colour: string) => void }) {
   const { colors } = useTheme();
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 12 }}>
       <Text variant="label">Your colour</Text>
       <View accessibilityRole="radiogroup" style={styles.swatches}>
         {SWATCHES.map((swatch) => (
@@ -61,7 +61,7 @@ export function BannerUpload({ banner, onChange }: { banner: string | null; onCh
   };
 
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       <Text variant="label">Banner · optional</Text>
       <Text variant="small">A picture across the top of your profile. Without one, it's a strip of your colour.</Text>
       <View style={styles.bannerButtons}>
@@ -96,7 +96,7 @@ export function PhotoPicker({ image, name, colour, onChange, compact }: { image:
 
   if (compact) {
     return (
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: 8 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={image ? "Change profile picture" : "Add a profile picture"} onPress={choose} disabled={uploading} style={{ alignSelf: "flex-start" }}>
           <Avatar image={image} name={name} colour={colour} size={72} ring />
           <View style={[styles.camera, { backgroundColor: colors.foreground }]}>
@@ -116,7 +116,7 @@ export function PhotoPicker({ image, name, colour, onChange, compact }: { image:
           {uploading ? <ActivityIndicator size="small" color={colors.background} /> : <Camera size={14} color={colors.background} />}
         </View>
       </Pressable>
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flex: 1 }}>
         <Button title={image ? "Change photo" : "Add a photo"} variant="link" disabled={uploading} onPress={choose} />
         {image && <Button title="Remove photo" variant="ghost" disabled={uploading} onPress={() => onChange(null)} />}
         {error && <Text variant="small" style={{ color: colors.danger }}>{error}</Text>}
@@ -153,7 +153,7 @@ export const usernameHint = (name: string, availability: Availability) =>
   : `Your profile will be /u/${name || "…"}`;
 
 const styles = StyleSheet.create({
-  swatches: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  swatches: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   swatch: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   bannerButtons: { flexDirection: "row", alignItems: "center", gap: 8 },
   photoRow: { flexDirection: "row", alignItems: "center", gap: 16 },

@@ -16,7 +16,7 @@ interface OpeningLineProps {
 // Held to the word beside it, so a line never ends on a cover or starts with "side.".
 const Held: FC<{ children: ReactNode }> = ({ children }) => <span className="whitespace-nowrap">{children}</span>
 
-const Titled: FC<{ children: string }> = ({ children }) => <span className="min-w-0 truncate font-display text-[15px] font-semibold text-foreground">{children}</span>
+const Titled: FC<{ children: string }> = ({ children }) => <span className="min-w-0 truncate font-display text-base font-semibold text-foreground">{children}</span>
 
 // A first word longer than this is left free to break, or it would run off a narrow phone.
 const WORD_HELD = 14
@@ -64,7 +64,7 @@ const OpeningLine: FC<OpeningLineProps> = ({ name, opening, own = false }) => {
       <OpeningHeading long={isLongLine(name, title)} spoken={spoken}>{sentence}</OpeningHeading>
       {/* Its height is held from md up, where pointing at a cover fills it, so nothing under it moves. */}
       {(last || now || waiting.length > 0) && (
-        <p className={cn("mt-3 flex min-h-6 min-w-0 items-center gap-1.5 text-sm text-muted-foreground lg:mt-5", !last && !now && "max-md:hidden")}>
+        <p className={cn("mt-3 flex min-h-6 min-w-0 items-center gap-2 text-sm text-muted-foreground lg:mt-4", !last && !now && "max-md:hidden")}>
           {pointed ? (
             <><Titled>{pointed.title}</Titled><span className="shrink-0 truncate max-sm:hidden">by {pointed.author}</span></>
           ) : last ? (

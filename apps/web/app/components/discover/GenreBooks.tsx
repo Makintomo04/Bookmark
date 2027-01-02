@@ -11,11 +11,11 @@ const GRID = "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-8"
 
 // Shaped like a DiscoverBookCard: cover, two-line title, author, then the shelf and list buttons.
 export const BookCardSkeleton: FC = () => (
-  <div className="flex min-w-0 flex-col gap-2.5">
+  <div className="flex min-w-0 flex-col gap-3">
     <Skeleton className="aspect-[2/3] w-full" />
     <div>
-      <SkeletonLine className="h-[19.25px]" bar="h-3.5 w-full" />
-      <SkeletonLine className="h-[19.25px]" bar="h-3.5 w-2/3" />
+      <SkeletonLine className="h-5" bar="h-3.5 w-full" />
+      <SkeletonLine className="h-5" bar="h-3.5 w-2/3" />
       <SkeletonLine className="h-4" bar="h-3 w-1/2" />
     </div>
     <div className="flex items-center gap-1">

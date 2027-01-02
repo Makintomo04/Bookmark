@@ -11,7 +11,7 @@ import { ListMeta } from './ListCard'
 // section, filling the height of the two rows beside it. `label` is what the team called it when they featured it.
 const ListStrip: FC<{ list: ListSummary, lead?: boolean, label?: string | null, className?: string }> = ({ list, lead, label, className }) => (
   <Link href={`/lists/${list.id}`} className={cn("group flex min-w-0 flex-col rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4", className)}>
-    <div className={cn("flex gap-0.5 overflow-hidden rounded-[10px]", lead ? "h-52 lg:h-auto lg:min-h-[20rem] lg:flex-1" : "h-32")}>
+    <div className={cn("flex gap-px overflow-hidden rounded-[10px]", lead ? "h-52 lg:h-auto lg:min-h-[20rem] lg:flex-1" : "h-32")}>
       {list.items.length === 0 ? (
         <p className="grid flex-1 place-items-center bg-neutral-100 text-sm text-muted-foreground dark:bg-neutral-900">No books yet</p>
       ) : list.items.map((item, i) => (
@@ -31,7 +31,7 @@ const ListStrip: FC<{ list: ListSummary, lead?: boolean, label?: string | null, 
         </div>
       ))}
     </div>
-    <p className={cn("mt-3 font-display font-semibold leading-snug line-clamp-2 underline-offset-4 group-hover:underline", lead && "text-2xl")}>{list.title}</p>
+    <p className={cn("mt-3 font-display font-semibold line-clamp-2 underline-offset-4 group-hover:underline", lead ? "text-2xl" : "text-base")}>{list.title}</p>
     {label && <p className="mt-1 text-sm text-foreground/80">{label}</p>}
     <ListMeta list={list} />
   </Link>

@@ -95,12 +95,12 @@ const SmallCurrent: FC<TileProps & { pair?: boolean }> = ({ book, circle, reread
   return (
     <SmallTile book={book} href={hrefOf(book)} circle={circle} reread={reread} pair={pair} corner={<Menu book={book} onFinished={() => onUpdate('rate')} favourite />}>
       <button type="button" onClick={() => onUpdate()}
-        className="block w-full rounded-md pt-1 text-left text-[13px] after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring">
+        className="block w-full rounded-md pt-1 text-left text-xs after:absolute md:text-sm after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring">
         <span className="flex items-center justify-between gap-2 whitespace-nowrap">
           <span className="min-w-0 truncate tabular-nums">{at}<span className={cn(!pair && "max-md:hidden")}>{of}</span></span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 font-medium"><Pencil size={13} aria-hidden />Update<span className="sr-only"> progress for {book.title}</span></span>
+          <span className="inline-flex shrink-0 items-center gap-1 font-medium"><Pencil size={13} aria-hidden />Update<span className="sr-only"> progress for {book.title}</span></span>
         </span>
-        <span role="progressbar" aria-label={`${book.title} progress`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} className="mt-[7px] block h-1 overflow-hidden rounded-full bg-[color:var(--tile-line)]">
+        <span role="progressbar" aria-label={`${book.title} progress`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} className="mt-2 block h-1 overflow-hidden rounded-full bg-[color:var(--tile-line)]">
           <span className="block h-full rounded-full bg-[color:var(--tile-ink)] transition-transform duration-500 ease-out motion-reduce:transition-none" style={{ transform: `translateX(${progress - 100}%)` }} />
         </span>
       </button>
@@ -199,7 +199,7 @@ export const Lately: FC<LatelyProps> = ({ name, books, finished, review, shared,
       const { series, book } = extras.next!
       return <SmallTile key={kind} book={{ ...book, coverImage: book.coverUrl ?? "", cardColour: null }} over={`Next in ${series}`} pair={tall} wide><TileShelfButton book={book} /></SmallTile>
     }
-    return <SmallTile key={kind} book={last!} over={<span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">Last finished{last!.rating ? <Stars value={last!.rating} size={13} /> : null}</span>} pair={tall} wide><TileShelfButton book={discoverBookOf(last!)} /></SmallTile>
+    return <SmallTile key={kind} book={last!} over={<span className="flex flex-wrap items-center gap-x-2 gap-y-1">Last finished{last!.rating ? <Stars value={last!.rating} size={13} /> : null}</span>} pair={tall} wide><TileShelfButton book={discoverBookOf(last!)} /></SmallTile>
   }
   const leadTile = lead && { ...tile(lead), circle: fill.includes('circle') ? undefined : markOf(lead), alone: beside === 0 }
   return (

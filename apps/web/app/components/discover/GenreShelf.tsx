@@ -20,11 +20,11 @@ const GenreShelf: FC<{ genres: Genre[]; onPhone?: number }> = ({ genres, onPhone
   const [open, setOpen] = useState(0)
 
   return (
-    <ul className={cn("grid gap-1.5 sm:grid-cols-2 lg:flex lg:h-[18rem] lg:items-end lg:gap-1 lg:border-b-[10px]", ledgeClass)}>
+    <ul className={cn("grid gap-2 sm:grid-cols-2 lg:flex lg:h-[18rem] lg:items-end lg:gap-1 lg:border-b-[10px]", ledgeClass)}>
       {genres.map((genre, i) => {
         const isOpen = i === open
         return (
-          <li key={genre.slug} className={cn("min-w-0", onPhone !== undefined && i >= onPhone && "max-sm:hidden", isOpen ? "lg:h-[17rem] lg:flex-1" : cn("lg:w-[42px] lg:shrink-0", HEIGHTS[i % HEIGHTS.length]))}>
+          <li key={genre.slug} className={cn("min-w-0", onPhone !== undefined && i >= onPhone && "max-sm:hidden", isOpen ? "lg:h-[17rem] lg:flex-1" : cn("lg:w-10 lg:shrink-0", HEIGHTS[i % HEIGHTS.length]))}>
             <Link
               href={`/discover/genre/${genre.slug}`}
               onMouseEnter={() => setOpen(i)}
@@ -35,7 +35,7 @@ const GenreShelf: FC<{ genres: Genre[]; onPhone?: number }> = ({ genres, onPhone
               {/* The rounding of a spine: light along one edge, dark along the other. */}
               <span aria-hidden className={cn("absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.16),transparent_22%,transparent_78%,rgb(0_0_0/0.22))]", isOpen ? "lg:hidden" : "lg:bg-[linear-gradient(90deg,rgb(255_255_255/0.16),transparent_22%,transparent_78%,rgb(0_0_0/0.22))]")} />
               <span className="lg:hidden"><GenreArt genre={genre} /></span>
-              <span className={cn("relative font-display text-lg font-semibold leading-tight", isOpen ? "lg:p-5 lg:text-[28px]" : "lg:whitespace-nowrap lg:px-[9px] lg:py-4 lg:text-base lg:leading-6 lg:[writing-mode:vertical-rl]")}>
+              <span className={cn("relative font-display text-xl font-semibold leading-7", isOpen ? "lg:p-6 lg:text-[28px] lg:leading-9" : "lg:whitespace-nowrap lg:px-2 lg:py-4 lg:text-base lg:leading-6 lg:[writing-mode:vertical-rl]")}>
                 {genre.label}
                 {isOpen && <span aria-hidden className="mt-2 hidden font-sans text-sm font-medium underline-offset-4 group-hover:underline lg:block">Browse all</span>}
               </span>

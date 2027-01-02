@@ -30,14 +30,14 @@ const toneClass = {
 // "9 of 12": what's done above the bar, what's left (or that it's met) under it.
 const ExtraGoal: FC<{ label: string; done: string; value: number; target: number; note: string; colour: string }> = ({ label, done, value, target, note, colour }) => (
   <div>
-    <div className="flex items-baseline justify-between gap-2 text-[11px] leading-none">
+    <div className="flex items-baseline justify-between gap-2 text-xs leading-none">
       <span className="font-medium">{label}</span>
       <span className="tabular-nums text-muted-foreground">{done}</span>
     </div>
     <div role="progressbar" aria-label={`${label}: ${done}. ${note}`} aria-valuemin={0} aria-valuemax={target} aria-valuenow={Math.min(value, target)} className="mt-1 h-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
       <div className="h-full rounded-full transition-transform duration-700 ease-out" style={{ transform: `translateX(${Math.min(100, (value / target) * 100) - 100}%)`, background: colour }} />
     </div>
-    <p className={cn("mt-1 text-[11px] leading-none tabular-nums", value >= target ? "font-medium text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>{note}</p>
+    <p className={cn("mt-1 text-xs leading-none tabular-nums", value >= target ? "font-medium text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>{note}</p>
   </div>
 )
 
@@ -71,9 +71,9 @@ const CATCH_UP_MAX = 4
 const GoalSkeleton: FC<{ variant: NonNullable<ReadingGoalWidgetProps['variant']> }> = ({ variant }) => {
   if (variant === 'block') {
     return (
-      <div aria-hidden className="mt-5 flex items-start gap-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 p-4">
+      <div aria-hidden className="mt-4 flex items-start gap-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 p-4">
         <Skeleton className="size-10 shrink-0 rounded-full" />
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
           <Skeleton className="h-4 w-3/5" />
           <Skeleton className="h-3 w-2/5" />
           <Skeleton className="mt-3 h-3 w-4/5" />
@@ -85,16 +85,16 @@ const GoalSkeleton: FC<{ variant: NonNullable<ReadingGoalWidgetProps['variant']>
   if (variant === 'bar') return <GoalBarSkeleton />
   if (variant === 'lines') {
     return (
-      <div aria-hidden className="mt-3 flex flex-col gap-1.5 py-0.5">
+      <div aria-hidden className="mt-3 flex flex-col gap-2">
         <Skeleton className="h-4 w-4/5" />
         <Skeleton className="h-3 w-3/5" />
       </div>
     )
   }
   return (
-    <div aria-hidden className="raised mt-4 flex items-center gap-x-3 py-2 pl-2.5 pr-1.5">
+    <div aria-hidden className="raised mt-4 flex items-center gap-x-3 py-2 pl-3 pr-2">
       <Skeleton className="size-9 shrink-0 rounded-full" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <Skeleton className="h-4 w-2/5" />
         <Skeleton className="h-3 w-1/4" />
       </div>
@@ -128,7 +128,7 @@ const ReadingGoalWidget: FC<ReadingGoalWidgetProps> = ({ variant = 'strip' }) =>
 
   if (!target && variant === 'bar') {
     return (
-      <button type="button" onClick={startEditing} className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <button type="button" onClick={startEditing} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Target size={15} aria-hidden />
         Set a {year} reading goal
       </button>
@@ -140,7 +140,7 @@ const ReadingGoalWidget: FC<ReadingGoalWidgetProps> = ({ variant = 'strip' }) =>
       <button
         type="button"
         onClick={startEditing}
-        className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 px-4 py-3 text-sm text-muted-foreground hover:text-foreground hover:border-neutral-400 dark:hover:border-neutral-600 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 px-4 py-3 text-sm text-muted-foreground hover:text-foreground hover:border-neutral-400 dark:hover:border-neutral-600 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Target size={15} aria-hidden />
         Set a {year} reading goal
@@ -176,7 +176,7 @@ const ReadingGoalWidget: FC<ReadingGoalWidgetProps> = ({ variant = 'strip' }) =>
         strokeDasharray={`${ratio * RING_LENGTH} ${RING_LENGTH}`}
         className="transition-[stroke-dasharray] duration-700"
       />
-      <text x="26" y="26" dy="0.35em" textAnchor="middle" transform="rotate(90 26 26)" className="fill-foreground text-[13px] font-semibold tabular-nums">
+      <text x="26" y="26" dy="0.35em" textAnchor="middle" transform="rotate(90 26 26)" className="fill-foreground text-xs font-semibold tabular-nums">
         {Math.round(ratio * 100)}
       </text>
     </svg>
@@ -209,7 +209,7 @@ const ReadingGoalWidget: FC<ReadingGoalWidgetProps> = ({ variant = 'strip' }) =>
       ? (completedThisYear > target ? `${fmt(completedThisYear - target)} over` : "Goal reached")
       : gap < 0 ? `${fmt(-gap)} behind` : "On track"
     return (
-      <section aria-label={`${year} reading goal`} className="mt-5">
+      <section aria-label={`${year} reading goal`} className="mt-4">
         <div className="flex items-center justify-between gap-3 text-sm">
           <Link href="/stats" className="min-w-0 truncate tabular-nums underline-offset-2 hover:underline">{fmt(completedThisYear)} of {fmt(target)} books in {year}</Link>
           <span className="-mr-2 flex shrink-0 items-center text-muted-foreground tabular-nums">{pace}{editButton}</span>
@@ -233,27 +233,27 @@ const ReadingGoalWidget: FC<ReadingGoalWidgetProps> = ({ variant = 'strip' }) =>
   const twoLines = (
     <div className="flex items-start gap-3">
       {ring(40)}
-      <div className="min-w-0 flex-1 leading-snug">
+      <div className="min-w-0 flex-1">
         <p className="text-sm font-medium tabular-nums">{fmt(completedThisYear)} of {fmt(target)} in {year} · {token}</p>
         {nextStep && <p className="text-xs text-muted-foreground">{nextStep}</p>}
         <p className="mt-2 border-t border-neutral-200 dark:border-neutral-800 pt-2 text-xs tabular-nums text-muted-foreground">{second}</p>
       </div>
-      <div className="-mr-2 -mt-1.5">{editButton}</div>
+      <div className="-mr-2 -mt-2">{editButton}</div>
     </div>
   )
 
   if (variant === 'block') {
-    return <section aria-label={`${year} reading goal`} className="mt-5 rounded-xl bg-neutral-100 dark:bg-neutral-900 p-4">{twoLines}</section>
+    return <section aria-label={`${year} reading goal`} className="mt-4 rounded-xl bg-neutral-100 dark:bg-neutral-900 p-4">{twoLines}</section>
   }
   if (variant === 'lines') {
     return (
       <section aria-label={`${year} reading goal`} className="mt-3 flex items-start gap-2">
-        <div className="min-w-0 flex-1 leading-snug">
+        <div className="min-w-0 flex-1">
           <p className="text-sm tabular-nums"><span className="font-medium">{fmt(completedThisYear)} of {fmt(target)}</span> · {token}{nextStep && <span className="text-muted-foreground"> · {nextStep}</span>}</p>
           <p className="text-xs tabular-nums text-muted-foreground">{second}</p>
           {streakLine && <p className="text-xs tabular-nums text-muted-foreground">{streakLine}</p>}
         </div>
-        <div className="-mr-2 -mt-1.5">{editButton}</div>
+        <div className="-mr-2 -mt-2">{editButton}</div>
       </section>
     )
   }
@@ -276,9 +276,9 @@ const ReadingGoalWidget: FC<ReadingGoalWidgetProps> = ({ variant = 'strip' }) =>
   // One slim strip: the ring, the year in words, and this month (and pages, on Plus) as small bars on the
   // right. On a phone the month drops into the second line instead.
   return (
-    <section aria-label={`${year} reading goal`} className="raised mt-4 flex items-center gap-x-3 py-2 pl-2.5 pr-1.5">
+    <section aria-label={`${year} reading goal`} className="raised mt-4 flex items-center gap-x-3 py-2 pl-3 pr-2">
       {ring(36)}
-      <div className="min-w-0 flex-1 leading-tight">{yearLine}</div>
+      <div className="min-w-0 flex-1">{yearLine}</div>
       <div className="hidden sm:flex shrink-0 flex-col gap-3 w-52">
         {monthGoal.perMonth > 0 && (
           <ExtraGoal label={month} done={`${fmt(progress.thisMonth)} read`} value={progress.thisMonth} target={monthGoal.perMonth}
