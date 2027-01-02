@@ -1,23 +1,27 @@
 "use client"
 import { useEffect } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { crumbLabel, isBookPath, writeCameFrom } from '@/lib/cameFrom'
+import { sectionStop, steppedTo, updateTrail, visit, withAddress } from '@/lib/trail'
 
-// The page title updates a moment after the address does, so the label is read once it has settled.
-const TITLE_SETTLE_MS = 400
-
-// Notes each page you visit (other than a book's own) so a book page's breadcrumb can lead back to it.
+// Notes each main section you visit, so the next page's crumbs can lead back to it, and keeps the current page's
+// address up to date as its search or filters change. Every other page names itself, with its Crumbs or a
+// TrailStop (Crumbs.tsx).
 const RouteTrail = () => {
   const pathname = usePathname()
   const search = useSearchParams()?.toString() ?? ""
 
   useEffect(() => {
-    if (!pathname || isBookPath(pathname)) return
+    if (!pathname) return
     const path = search ? `${pathname}?${search}` : pathname
-    writeCameFrom({ path, label: crumbLabel(path, "") })
-    const timer = setTimeout(() => writeCameFrom({ path, label: crumbLabel(path, document.title) }), TITLE_SETTLE_MS)
-    return () => clearTimeout(timer)
+    const section = sectionStop(path)
+    updateTrail((trail) => section ? visit(trail, section) : withAddress(trail, path))
   }, [pathname, search])
+
+  useEffect(() => {
+    const onPop = () => updateTrail((trail) => steppedTo(trail, window.location.pathname))
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   return null
 }

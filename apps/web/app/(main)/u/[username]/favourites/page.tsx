@@ -1,14 +1,13 @@
 import { Metadata } from 'next'
 import { handleOf, profileHandle } from '@/lib/handle'
 import { readerName } from '@/lib/profile'
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { ChevronLeft } from 'lucide-react'
 import type { Book } from '@prisma/client'
 import getCurrentUser from '@/app/actions/getCurrentUser'
 import { restrictedViewerFlags } from '@/lib/friends'
 import { getProfileView, getPublicProfile } from '@/lib/publicProfile'
 import Container from '@/app/components/Container'
+import Crumbs from '@/app/components/Crumbs'
 import RestrictedProfile from '@/app/components/profile-head/RestrictedProfile'
 import FavouritesGrid from '@/app/components/profile-head/FavouritesGrid'
 import StaffSeal from '@/app/components/profile-head/StaffSeal'
@@ -47,9 +46,7 @@ export default async function Page(props: PageProps) {
     const { profile } = data
     content = (
       <>
-        <Link href={`/u/${encodeURIComponent(profile.username)}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground">
-          <ChevronLeft size={16} aria-hidden />{readerName(profile)}
-        </Link>
+        <Crumbs label={`${readerName(profile)}’s favourites`} parent={{ path: `/u/${encodeURIComponent(profile.username)}`, label: readerName(profile) }} />
         <h1 className="page-title mt-2 mb-8 break-words">
           {readerName(profile)}&rsquo;s favourites
           {profile.staffBadge && <StaffSeal kind={profile.staffBadge} name={readerName(profile)} size={26} className="ml-2 align-[-2px]" />}

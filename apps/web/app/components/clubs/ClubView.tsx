@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import axios from 'axios'
 import moment from 'moment'
-import { Check, ChevronLeft, Link2, MoreHorizontal, Plus } from 'lucide-react'
+import { Check, Link2, MoreHorizontal, Plus } from 'lucide-react'
 import { notify, apiError } from '@/lib/notify'
 import { readerName } from '@/lib/profile'
 import { isUpgradeRequired } from '@/lib/entitlements'
@@ -24,6 +24,7 @@ import UpgradePrompt from '../plus/UpgradePrompt'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu'
 import { ClearableInput } from '@/app/components/ui/clearable-input'
 import ClubVoteSection from './ClubVoteSection'
+import Crumbs from '@/app/components/Crumbs'
 
 type Circle = View["reading"][number]
 
@@ -155,9 +156,7 @@ const ClubView: FC<{ id: string, initial: View }> = ({ id, initial }) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/circles" className="-mt-2 inline-flex h-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft size={16} aria-hidden />Reading circles
-      </Link>
+      <Crumbs label={club.name} parent={{ path: "/circles", label: "Reading circles" }} className="mb-0 -mt-2" />
 
       <header className="flex flex-col gap-2">
         <p className="text-sm font-medium text-muted-foreground">Club{archived ? " · archived" : ""}</p>

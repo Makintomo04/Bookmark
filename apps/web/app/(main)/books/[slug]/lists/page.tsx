@@ -1,8 +1,7 @@
 import { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { ChevronLeft } from 'lucide-react'
 import Container from '@/app/components/Container'
+import Crumbs from '@/app/components/Crumbs'
 import ListCard from '@/app/components/discover/ListCard'
 import getCurrentUser from '@/app/actions/getCurrentUser'
 import { bookPageData } from '@/lib/bookPage'
@@ -51,9 +50,7 @@ const Page = async (props: PageProps) => {
     <div className="mt-6 sm:mt-8">
       <Container className="flex flex-col gap-6">
         <div>
-          <Link href={href} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ChevronLeft size={16} aria-hidden /><span className="truncate">{data.book.title}</span>
-          </Link>
+          <Crumbs label={`Lists with ${data.book.title}`} parent={{ path: href, label: data.book.title }} />
           <h1 className="page-title mt-3 break-words">Lists with {data.book.title}</h1>
           <p className="mt-2 text-muted-foreground">Made by members of the Bookmark community.</p>
         </div>

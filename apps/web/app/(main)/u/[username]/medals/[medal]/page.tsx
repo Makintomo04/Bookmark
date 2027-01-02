@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { findEarnedMedal } from '@bookmark/shared/medalShare'
 import Container from '@/app/components/Container'
+import { TrailStop } from '@/app/components/Crumbs'
 import MedalBand from '@/app/components/achievements/MedalBand'
 import getCurrentUser from '@/app/actions/getCurrentUser'
 import { getProfileView } from '@/lib/publicProfile'
@@ -58,6 +59,7 @@ export default async function Page(props: PageProps) {
 
   return (
     <div className="mt-8 sm:mt-12">
+      <TrailStop label={milestone.title} />
       <Container className="max-w-md">
         <article className="raised overflow-hidden text-center">
           <MedalBand achievementKey={achievement.key} value={milestone.value} eyebrow={own ? 'Your medal' : `${name}'s medal`} className="mb-6" />

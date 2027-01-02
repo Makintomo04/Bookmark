@@ -1,7 +1,6 @@
 import { Metadata } from 'next'
-import Link from 'next/link'
-import { ChevronLeft } from 'lucide-react'
 import Container from '@/app/components/Container'
+import Crumbs from '@/app/components/Crumbs'
 import { UpcomingGrid } from '@/app/components/discover/Upcoming'
 import getCurrentUser from '@/app/actions/getCurrentUser'
 import { zoneOf } from '@/lib/jobs/common'
@@ -25,9 +24,7 @@ const Page = async () => {
     <div className="mt-6 sm:mt-8">
       <Container className="flex flex-col gap-8">
         <div>
-          <Link href="/discover" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ChevronLeft size={16} aria-hidden />Discover
-          </Link>
+          <Crumbs label="Upcoming" parent={{ path: "/discover", label: "Discover" }} />
           <h1 className="mt-3 page-title">Upcoming</h1>
           <p className="mt-1 max-w-2xl text-muted-foreground">
             Books on the way, soonest first. {viewer ? "Authors and series you follow come first. " : ""}Put one on Want to read and we&apos;ll tell you the morning it comes out.
