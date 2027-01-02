@@ -38,7 +38,7 @@ export default function Feed() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.mutedForeground} />}
         ListHeaderComponent={
-          <View style={{ gap: 40 }}>
+          <View style={{ gap: 48 }}>
             <View style={{ gap: 16 }}>
               <AppBar />
               <Text variant="display" accessibilityRole="header">Feed</Text>
@@ -71,17 +71,21 @@ export default function Feed() {
 }
 
 function Group({ group }: { group: FeedGroup<Activity> }) {
+  const entries = [...group.reviews, ...group.books];
   return (
-    <View style={{ gap: 16 }}>
+    // The rows of a list bring their own room, so they start closer to the heading than a cover does.
+    <View style={{ gap: entries.length > 0 ? 24 : 8 }}>
       {group.label && <Text variant="section" accessibilityRole="header">{group.label}</Text>}
-      {[...group.reviews, ...group.books].map((activity) => <ActivityCard key={activity.id} activity={activity} />)}
-      {group.shelf.length > 0 && <ShelfChanges items={group.shelf} />}
+      <View style={{ gap: 32 }}>
+        {entries.map((activity) => <ActivityCard key={activity.id} activity={activity} />)}
+        {group.shelf.length > 0 && <ShelfChanges items={group.shelf} />}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { width: "100%", maxWidth: 560, alignSelf: "center", paddingHorizontal: 16, paddingTop: 24, paddingBottom: 40, gap: 40 },
+  content: { width: "100%", maxWidth: 560, alignSelf: "center", paddingHorizontal: 16, paddingTop: 24, paddingBottom: 40, gap: 48 },
   empty: { gap: 4, padding: 24, borderWidth: 1, borderStyle: "dashed", borderRadius: 16 },
 });

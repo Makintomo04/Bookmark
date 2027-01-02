@@ -4,8 +4,10 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 // Half a cover (2:3) down from the row's top padding, where the arrows sit, for each size of card the rows use:
-// 64px wide (compact), 112px (a series), and 128px, 144px from sm (a book page's More by and Readers also liked).
-const ARROW_TOP = { compact: "top-[52px]", default: "top-[88px]", large: "top-[100px] sm:top-[112px]" }
+// 64px wide (compact), 112px (a book page's Readers also liked), 128px (a series), and 128px, 144px from sm (More by).
+const ARROW_TOP = { compact: "top-[52px]", default: "top-[88px]", series: "top-[100px]", large: "top-[100px] sm:top-[112px]" }
+// Loose on the page, a series' covers have their shadows between them, which need the room.
+const GAP = { compact: "gap-3", default: "gap-4", series: "gap-6", large: "gap-4" }
 
 // A row of book covers to swipe through: a series' books, or a book page's More by and Readers also liked.
 // It opens at the item marked aria-current, if any, so book 7 of a long series isn't off the edge on a phone.
@@ -23,7 +25,6 @@ const CoverCarousel: FC<{
   shelf?: boolean
 }> = ({ label, children, size = "default", previousLabel = "Previous books", nextLabel = "More books", ordered = true, shelf = false }) => {
   const row = useRef<HTMLOListElement & HTMLUListElement>(null)
-  const compact = size === "compact"
   const List = ordered ? "ol" : "ul"
   const [more, setMore] = useState({ left: false, right: false })
 
@@ -67,7 +68,7 @@ const CoverCarousel: FC<{
   return (
     <div className="relative">
       <List ref={row} aria-label={label} onScroll={measure}
-        className={cn("flex overflow-x-auto px-4 scroll-px-4", compact ? "gap-3" : "gap-4", shelf ? "items-end pt-2" : "-mx-4 pb-2 pt-1", "snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", fade)}>
+        className={cn("flex overflow-x-auto px-4 scroll-px-4", GAP[size], shelf ? "items-end pt-2" : "-mx-4 pb-2 pt-1", "snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", fade)}>
         {children}
       </List>
       {/* Mouse and trackpad only: touch swipes the row itself. Keyboard users tab through the books. */}

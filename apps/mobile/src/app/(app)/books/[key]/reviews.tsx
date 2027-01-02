@@ -1,7 +1,7 @@
 import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import useSWRInfinite from "swr/infinite";
-import { ReviewRow } from "@/components/bookPage/Reviews";
+import { ReviewLine, ReviewRow } from "@/components/bookPage/Reviews";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Text } from "@/components/ui/Text";
@@ -31,7 +31,7 @@ export default function BookReviewsScreen() {
         data={reviews}
         keyExtractor={(r) => r.id}
         contentContainerStyle={styles.content}
-        ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
+        ItemSeparatorComponent={ReviewLine}
         ListHeaderComponent={total ? <Text variant="muted" style={{ marginBottom: 16 }}>{total === 1 ? "1 review" : `${total.toLocaleString("en-GB")} reviews`}</Text> : undefined}
         ListEmptyComponent={isLoading ? <ActivityIndicator color={colors.mutedForeground} /> : error ? (
           <View style={{ gap: 8 }}>

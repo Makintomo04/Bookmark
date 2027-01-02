@@ -4,7 +4,6 @@ import Svg, { Path } from "react-native-svg";
 import { brand } from "@bookmark/shared/tokens";
 import { PACE_LABEL, SPICE_LABEL, SPICE_MAX, type TagAggregate } from "@bookmark/shared/workTags";
 import { SpiceFlames } from "@/components/books/Spice";
-import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import type { RatingSummary } from "@/lib/bookPage";
 import { capitalise, ratingsText } from "@/lib/bookPageCopy";
@@ -13,7 +12,7 @@ import { useTheme } from "@/lib/theme";
 // The book at a glance: its rating, how spicy and how fast, each only once readers have said. An answer from a
 // few readers so far is marked early, as everywhere else.
 export function Facts({ rating, tags }: { rating: RatingSummary | null; tags: TagAggregate | undefined }) {
-  const { on } = useTheme();
+  const { colors } = useTheme();
   const spice = tags?.spiceApplies ? tags.spice.level ?? tags.spice.early : null;
   const pace = tags?.pace ? tags.pace.value ?? tags.pace.early : null;
   const early = (settled: unknown) => (settled == null ? " · early" : "");
@@ -33,20 +32,20 @@ export function Facts({ rating, tags }: { rating: RatingSummary | null; tags: Ta
     facts.push({ key: "pace", top: <Text strong>{capitalise(PACE_LABEL[pace])}</Text>, under: `Pace${early(tags?.pace.value)}`, label: `${capitalise(PACE_LABEL[pace])} pace${tags?.pace.value == null ? ", from a few readers so far" : ""}` });
   }
   if (facts.length === 0) return null;
-  // One alone is a line of its own: a card would be mostly empty.
+  // One alone is a line of its own, with its words beside it.
   if (facts.length === 1) {
     const [{ top, under, label }] = facts;
     return <View accessible accessibilityLabel={label} style={styles.alone}>{top}<Text variant="muted">{under}</Text></View>;
   }
   return (
-    <Card style={styles.row}>
+    <View style={styles.row}>
       {facts.map((fact, i) => (
-        <View key={fact.key} accessible accessibilityLabel={fact.label} style={[styles.fact, i > 0 && { borderLeftWidth: 1, borderLeftColor: on.card.border }]}>
+        <View key={fact.key} accessible accessibilityLabel={fact.label} style={[styles.fact, i > 0 && { borderLeftWidth: 1, borderLeftColor: colors.border }]}>
           <View style={styles.top}>{fact.top}</View>
           <Text variant="small">{fact.under}</Text>
         </View>
       ))}
-    </Card>
+    </View>
   );
 }
 

@@ -66,7 +66,7 @@ export default async function Page(props: PageProps) {
 
   return (
     <div className="mt-8 sm:mt-12 pb-24">
-      <Container>{content}</Container>
+      <Container className="isolate">{content}</Container>
     </div>
   )
 }

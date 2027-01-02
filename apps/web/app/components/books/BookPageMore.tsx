@@ -63,7 +63,7 @@ const Row: FC<{ id: string, heading: string, books: DiscoverBook[], seeAll?: str
   <section aria-labelledby={id} className="flex flex-col gap-4">
     <div className="flex items-baseline justify-between gap-4">
       <h2 id={id} className={headingClassName}>{heading}</h2>
-      {seeAll && <Link href={seeAll} className="text-sm font-medium text-brand-text hover:underline underline-offset-2">See all</Link>}
+      {seeAll && <Link href={seeAll} className="shrink-0 text-sm font-medium text-brand-text hover:underline underline-offset-2">See all</Link>}
     </div>
     <CoverCarousel label={heading} size="large" ordered={false}>
       {books.map((book, i) => <li key={book.workKey ?? book.hardcoverId ?? i} className={CARD}><CoverLink book={book} /></li>)}
