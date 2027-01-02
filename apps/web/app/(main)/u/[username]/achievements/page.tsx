@@ -45,7 +45,7 @@ export default async function Page(props: PageProps) {
   if (data.access === "restricted") {
     // A reader who blocked the viewer looks the same as one that doesn't exist.
     if (data.reason === "unavailable") notFound()
-    content = (
+    return (
       <RestrictedProfile
         profile={data.profile}
         reason={data.reason}
