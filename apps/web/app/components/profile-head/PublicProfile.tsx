@@ -21,7 +21,7 @@ import ProfileAuthors from './ProfileAuthors'
 import PublicShelves from './PublicShelves'
 import { BANDS_REVIEWS, FULL, LOW_MAIN, LOW_SIDE, PROFILE_GRID, SIDE, WIDE, type ProfileLayout } from './Band'
 import { Lately } from './ContinueReading'
-import { ProfileGlow } from './CoverWash'
+import ProfileGlow from './ProfileGlow'
 import FavouritesShelf from './FavouritesShelf'
 import { WantList } from './NextLists'
 import { TheirYear } from './YearSoFar'
@@ -114,7 +114,7 @@ const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, faces, layout 
     children: viewer && justJoined && !viewer.isFollowing ? <WelcomeBack username={profile.username} name={name} /> : null,
   }
 
-  const glow = <ProfileGlow book={opening.reading[0] ?? opening.waiting[0] ?? opening.last} quiet={!!uploadedBanner(profile.banner)} />
+  const glow = <ProfileGlow colour={profile.favColour} quiet={!!uploadedBanner(profile.banner)} />
 
   if (bands) {
     const userHref = `/u/${encodeURIComponent(profile.username)}`
