@@ -1,7 +1,6 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronLeft } from 'lucide-react'
 import moment from 'moment'
 import getCurrentUser from '@/app/actions/getCurrentUser'
 import { handleOf, profileHandle } from '@/lib/handle'
@@ -9,6 +8,7 @@ import { readerName } from '@/lib/profile'
 import { bookHref } from '@/lib/workKey'
 import { getReviewContext, reviewCommentsFor } from '@/lib/reviewComments'
 import Container from '@/app/components/Container'
+import Crumbs from '@/app/components/Crumbs'
 import BookCover from '@/app/components/cards/BookCover'
 import StarRating from '@/app/components/StarRating'
 import ReviewText from '@/app/components/feed/ReviewText'
@@ -54,9 +54,10 @@ export default async function Page(props: PageProps) {
     <div className="mt-8 sm:mt-12 pb-24">
       <Container>
         <div className="max-w-2xl">
-          <Link href={`/u/${encodeURIComponent(owner.username ?? '')}/reviews`} className="inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground">
-            <ChevronLeft size={16} aria-hidden />{isSelf ? "Your reviews" : `${readerName(owner)}’s reviews`}
-          </Link>
+          <Crumbs
+            label={isSelf ? `Your review of ${book.title}` : `${readerName(owner)}’s review`}
+            parent={{ path: `/u/${encodeURIComponent(owner.username ?? '')}/reviews`, label: isSelf ? "Your reviews" : `${readerName(owner)}’s reviews` }}
+          />
 
           <header className="mt-6 flex gap-6">
             <div className="w-24 shrink-0 self-start">

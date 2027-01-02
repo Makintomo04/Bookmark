@@ -7,6 +7,7 @@ import { booksReadOf, tierRingStyle } from '@/lib/readerTier'
 import { notFound } from 'next/navigation'
 import { EyeOff, Flag, Lock } from 'lucide-react'
 import Container from '@/app/components/Container'
+import { TrailStop } from '@/app/components/Crumbs'
 import DiscoverBookCard from '@/app/components/discover/DiscoverBookCard'
 import PickBadge from '@/app/components/discover/PickBadge'
 import ChoiceBadge from '@/app/components/discover/ChoiceBadge'
@@ -54,6 +55,7 @@ const Page = async (props: PageProps) => {
 
   return (
     <div className="mt-8 sm:mt-12">
+      <TrailStop label={list.title} />
       <Container className="flex flex-col gap-10">
         <header className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">

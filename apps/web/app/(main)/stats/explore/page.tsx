@@ -1,8 +1,8 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ChevronLeft } from 'lucide-react'
 import Container from '@/app/components/Container'
+import Crumbs from '@/app/components/Crumbs'
 import getCurrentUser from '@/app/actions/getCurrentUser'
 import { explorerFinishes } from '@/lib/stats'
 import { listStatViews } from '@/lib/statViews'
@@ -32,9 +32,7 @@ const Page = async (props: PageProps) => {
 
   const header = (
     <>
-      <Link href="/stats" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft size={16} aria-hidden />Your reading stats
-      </Link>
+      <Crumbs label="Explore your stats" parent={{ path: "/stats", label: "Stats" }} />
       <h1 className="page-title mt-3">Explore your stats</h1>
       <p className="mt-2 mb-8 text-muted-foreground">Pick any dates, set two periods side by side, and narrow it down by format, genre, mood, spice, author or re-reads.</p>
     </>
