@@ -10,12 +10,12 @@ import { PROFILE_HINT, PROFILE_OPTIONS } from "@bookmark/shared/settingsCopy";
 import type { ProfileVisibility } from "@bookmark/shared/enums";
 import { ColourPicker, PhotoPicker, usernameHint, useUsernameAvailability } from "@/components/profile/ProfileFields";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { ListGroup } from "@/components/ui/ListGroup";
 import { Notice } from "@/components/ui/Notice";
 import { Ribbon, ribbonReach } from "@/components/ui/Ribbon";
 import { Screen } from "@/components/ui/Screen";
-import { cardStyle } from "@/components/ui/Section";
 import { Segmented } from "@/components/ui/Segmented";
 import { Text } from "@/components/ui/Text";
 import { TextField } from "@/components/ui/TextField";
@@ -87,7 +87,7 @@ function Progress({ step }: { step: Step }) {
 // ---- 1. Profile -------------------------------------------------------------------------------
 
 function ProfileStep({ me, quick, onDone }: { me: Me; quick: boolean; onDone: () => void }) {
-  const { colors, radii, fonts } = useTheme();
+  const { colors, fonts } = useTheme();
   const refreshUser = useAuth((s) => s.refreshUser);
   // Only the quick way in asks here; otherwise it's the next step's question.
   const { data: settings } = useSWR<Settings>(quick ? "/api/user/privacy" : null);
@@ -134,11 +134,11 @@ function ProfileStep({ me, quick, onDone }: { me: Me; quick: boolean; onDone: ()
 
       {/* A live preview of the top of their profile: the strip every profile has until they upload a banner
           (BOO-99), the picture over it, and the name it will go by. */}
-      <View style={[cardStyle(colors, radii.lg), { overflow: "hidden" }]}>
-        <View style={[styles.preview, { backgroundColor: bannerTint(colour, colors.popover) }]} />
+      <Card flush>
+        <View style={[styles.preview, { backgroundColor: bannerTint(colour, colors.card) }]} />
         <View style={styles.previewBody}>
           <View style={styles.previewPhoto}><PhotoPicker compact image={image} name={name} colour={colour} onChange={setImage} /></View>
-          <View style={{ gap: 2 }}>
+          <View style={{ gap: 4 }}>
             {image && (
               <Pressable accessibilityRole="button" onPress={() => setImage(null)} hitSlop={8} style={styles.removePhoto}>
                 <Text variant="muted">Remove photo</Text>
@@ -148,7 +148,7 @@ function ProfileStep({ me, quick, onDone }: { me: Me; quick: boolean; onDone: ()
             <Text variant="muted" numberOfLines={1}>@{name || "username"}</Text>
           </View>
         </View>
-      </View>
+      </Card>
 
       <TextField
         label="Username"
@@ -162,7 +162,7 @@ function ProfileStep({ me, quick, onDone }: { me: Me; quick: boolean; onDone: ()
         hintTone={availability === "taken" ? "danger" : availability === "available" ? "good" : "muted"}
       />
       {quick ? (
-        <View style={{ gap: 6 }}>
+        <View style={{ gap: 8 }}>
           <Segmented label="Who can see your profile" options={PROFILE_OPTIONS} value={visibility} onChange={setChosen} disabled={saving} />
           <Text variant="small">{PROFILE_HINT[visibility]}</Text>
         </View>
@@ -237,16 +237,16 @@ function CommunityStep({ onDone }: { onDone: () => void }) {
         <Text variant="muted">We{"’"}ll use this to suggest books to start your shelf. Everything else starts on sensible defaults you can change in Settings.</Text>
       </View>
       {error && <Notice tone="error" message={error} />}
-      <View style={{ gap: 10 }}>
-        <View style={{ gap: 2 }}>
-          <Text variant="title">Genres you love</Text>
+      <View style={{ gap: 12 }}>
+        <View style={{ gap: 4 }}>
+          <Text variant="lead">Genres you love</Text>
           <Text variant="muted">Pick as many as you like.</Text>
         </View>
         <View style={styles.chips}>
           {GENRES.map((genre) => <Chip key={genre.slug} label={genre.label} selected={draft.favGenres.includes(genre.slug)} disabled={saving} onPress={() => toggle(genre.slug)} />)}
         </View>
       </View>
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: 8 }}>
         <Segmented label="Who can see your profile" options={PROFILE_OPTIONS} value={draft.profileVisibility} onChange={(v) => setDraft({ ...draft, profileVisibility: v })} disabled={saving} />
         <Text variant="small">{PROFILE_HINT[draft.profileVisibility]}</Text>
       </View>
@@ -308,24 +308,23 @@ function StartStep() {
 
 // What the landing page promises, so it leads: a card of its own with the brand's edge, above the list of other ways in.
 function CircleOption({ onPress }: { onPress: () => void }) {
-  const { colors, radii, fonts } = useTheme();
+  const { colors } = useTheme();
   const title = "Start a reading circle";
   const description = "Read one book with friends: pick it, share one link, and talk about it as you go.";
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Card
       accessibilityLabel={`${title}, recommended`}
       accessibilityHint={description}
       onPress={onPress}
-      style={({ pressed }) => [styles.circle, cardStyle(colors, radii.lg, pressed, colors.muted), { borderColor: `${colors.brandFill}99` }]}
+      style={[styles.circle, { borderColor: `${colors.brandFill}99` }]}
     >
       <UsersRound size={20} strokeWidth={1.75} color={colors.brandText} style={[styles.top, { marginTop: 4 }]} />
-      <View style={{ flex: 1, gap: 6 }}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28 }}>{title}</Text>
+      <View style={{ flex: 1, gap: 4 }}>
+        <Text variant="lead">{title}</Text>
         <Text variant="muted">{description}</Text>
       </View>
       <ChevronRight size={16} color={colors.mutedForeground} />
-    </Pressable>
+    </Card>
   );
 }
 
@@ -340,7 +339,7 @@ function Option({ icon: Icon, title, description, onPress }: { icon: typeof Book
       style={({ pressed }) => [styles.option, pressed && { backgroundColor: colors.muted }]}
     >
       <Icon size={20} strokeWidth={1.75} color={colors.mutedForeground} style={styles.top} />
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flex: 1, gap: 4 }}>
         <Text style={{ fontFamily: fonts.sansMedium }}>{title}</Text>
         <Text variant="muted">{description}</Text>
       </View>
@@ -380,7 +379,7 @@ function GoalOption() {
     <View style={styles.goal}>
       <View style={styles.goalHead}>
         <Target size={20} strokeWidth={1.75} color={colors.mutedForeground} style={styles.top} />
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: 4 }}>
           <Text style={{ fontFamily: fonts.sansMedium }}>Set a {year} reading goal</Text>
           <Text variant="muted" accessibilityLiveRegion="polite">{saved ? `${saved} books this year. Change it any time.` : "How many books this year?"}</Text>
         </View>
@@ -400,24 +399,24 @@ function GoalOption() {
 
 const styles = StyleSheet.create({
   preview: { height: 72 },
-  previewBody: { paddingHorizontal: 16, paddingBottom: 16, gap: 10 },
+  previewBody: { paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
   // The picture rises into the banner, as on a profile.
-  previewPhoto: { marginTop: -36 },
+  previewPhoto: { marginTop: -32 },
   removePhoto: { position: "absolute", right: 0, top: -30 },
   progress: { flexDirection: "row", alignItems: "center", gap: 16, marginBottom: 8 },
-  step: { flexGrow: 1, gap: 20 },
-  intro: { gap: 6 },
+  step: { flexGrow: 1, gap: 24 },
+  intro: { gap: 8 },
   // The step's way on, at the foot of the screen when the step is short.
   foot: { marginTop: "auto", paddingTop: 8, gap: 8 },
   skip: { alignSelf: "center", paddingVertical: 8 },
   signedInAs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "flex-end" },
-  circle: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 14, paddingVertical: 18 },
+  circle: { flexDirection: "row", alignItems: "center", gap: 16, borderWidth: 1 },
   // Lined up with ListGroup's hairlines, which start past a 20pt icon.
-  option: { flexDirection: "row", alignItems: "center", gap: 14, padding: 14 },
-  goal: { padding: 14, gap: 12 },
-  goalHead: { flexDirection: "row", gap: 14 },
-  goalInset: { marginLeft: 34 },
+  option: { flexDirection: "row", alignItems: "center", gap: 16, padding: 16 },
+  goal: { padding: 16, gap: 12 },
+  goalHead: { flexDirection: "row", gap: 16 },
+  goalInset: { marginLeft: 36 },
   // An icon beside two lines sits by the first.
   top: { alignSelf: "flex-start", marginTop: 1 },
 });

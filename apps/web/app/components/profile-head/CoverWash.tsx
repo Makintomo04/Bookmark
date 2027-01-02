@@ -22,4 +22,10 @@ const CoverWash: FC<{ book: WashBook; className?: string }> = ({ book, className
 // checks count it when they measure the contrast (e2e/helpers.ts).
 export const Veil: FC = () => <span aria-hidden className="veil absolute inset-0" />
 
+// The light at the top of a book's own page (books/[slug]/page.tsx), from its cover. The page's wrapper is what it's
+// placed against, and it runs up behind the site's header. A profile's is in the reader's colour (ProfileGlow.tsx).
+export const CoverGlow: FC<{ book: WashBook }> = ({ book }) => (
+  <div aria-hidden className="cover-glow"><CoverWash book={book} /><Veil /></div>
+)
+
 export default CoverWash

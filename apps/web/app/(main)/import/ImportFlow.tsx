@@ -6,6 +6,7 @@ import { BookCheck, CalendarOff, Check, Copy, CopyX, ExternalLink, Feather, File
 import type { Status } from '@prisma/client'
 import { Button } from '@/app/components/ui/button'
 import { ClearableInput } from '@/app/components/ui/clearable-input'
+import { Segmented } from '@/app/components/ui/segmented'
 import Medal from '@/app/components/achievements/Medal'
 import { cn } from '@/lib/utils'
 import type { ImportJobView } from '@/lib/import/job'
@@ -227,7 +228,7 @@ const UploadStep: FC<UploadProps> = ({ onFile, onList, list, onListChange: setLi
     <>
       <header>
         <h1 className="page-title">Bring your library with you</h1>
-        <p className="mt-3 text-muted-foreground max-w-prose">
+        <p className="mt-2 text-muted-foreground max-w-prose">
           Bring your shelves, star ratings, reviews and every reading date from Goodreads or StoryGraph.
           You&apos;ll see a preview before anything is added, and your data leaves whenever you do.
         </p>
@@ -238,14 +239,14 @@ const UploadStep: FC<UploadProps> = ({ onFile, onList, list, onListChange: setLi
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); take(e.dataTransfer.files?.[0]) }}
         className={cn(
-          "rounded-xl border-2 border-dashed p-8 sm:p-12 flex flex-col items-center text-center gap-4 transition-colors",
-          dragging ? "border-primary bg-primary/5" : "border-muted-foreground/30"
+          "flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed bg-well p-8 text-center shadow-well transition-colors sm:p-12",
+          dragging ? "border-foreground" : "border-muted-foreground/30"
         )}
       >
         {busy ? <Loader2 size={36} className="animate-spin text-muted-foreground" aria-hidden /> : <FileUp size={36} className="text-muted-foreground" aria-hidden />}
         <div>
-          <p className="font-medium">{busy ? "Reading your file…" : "Drop your export here"}</p>
-          <p className="text-sm text-muted-foreground">A .csv file, up to 5 MB</p>
+          <p className="lead">{busy ? "Reading your file…" : "Drop your export here"}</p>
+          <p className="mt-1 text-sm text-muted-foreground">A .csv file, up to 5 MB</p>
         </div>
         <input
           ref={input}
@@ -260,17 +261,17 @@ const UploadStep: FC<UploadProps> = ({ onFile, onList, list, onListChange: setLi
         </Button>
       </div>
 
-      <section aria-labelledby="how-to" className="flex flex-col gap-3">
-        <h2 id="how-to" className="text-sm font-medium text-muted-foreground">Where to find your export</h2>
-        <ul className="grid gap-3 sm:grid-cols-3">
+      <section aria-labelledby="how-to" className="flex flex-col gap-4">
+        <h2 id="how-to" className="lead">Where to find your export</h2>
+        <ul className="grid gap-4 sm:grid-cols-3">
           {HOW_TO.map((h) => (
-            <li key={h.source} className="rounded-lg border p-4 flex flex-col">
-              <p className="font-medium">{h.source}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{h.steps}</p>
+            <li key={h.source} className="raised p-4 flex flex-col">
+              <p className="font-semibold">{h.source}</p>
+              <p className="mb-4 mt-1 text-sm text-muted-foreground">{h.steps}</p>
               {h.href && (
-                <Button asChild size="sm" variant="outline" className="mt-3 self-start gap-1.5">
+                <Button asChild size="sm" variant="outline" className="mt-auto self-start gap-2">
                   <a href={h.href} target="_blank" rel="noopener noreferrer">
-                    Open {h.source} export <ExternalLink size={13} aria-hidden />
+                    Open {h.source} <ExternalLink size={13} aria-hidden />
                     <span className="sr-only">(opens in a new tab)</span>
                   </a>
                 </Button>
@@ -314,9 +315,9 @@ const PasteList: FC<{
   }
 
   return (
-    <section aria-labelledby="paste" className="flex flex-col gap-4 rounded-xl border p-5 sm:p-6">
+    <section aria-labelledby="paste" className="raised flex flex-col gap-4 p-4 sm:p-6">
       <div>
-        <h2 id="paste" className="text-lg font-semibold">Or paste a list</h2>
+        <h2 id="paste" className="lead">Or paste a list</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Keep your books in a notes app? Paste the list here, one book a line. Authors help but aren&apos;t needed, and headings like
           &ldquo;Read&rdquo; or &ldquo;TBR&rdquo; put the books under them on that shelf. We find each book with search, and any we can&apos;t find are left out.
@@ -332,22 +333,15 @@ const PasteList: FC<{
         spellCheck={false}
         className="w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm font-mono placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium mb-2">Books without a shelf go to</legend>
-        <div className="flex flex-wrap gap-2">
-          {([["NOT_STARTED", "Want to read"], ["COMPLETED", "Finished"]] as const).map(([value, label]) => (
-            <label key={value} className={cn("cursor-pointer rounded-full border px-3 py-1 text-sm", defaultStatus === value ? "border-primary bg-primary/10" : "hover:bg-muted")}>
-              <input type="radio" name="list-default" value={value} checked={defaultStatus === value} onChange={() => setDefaultStatus(value)} className="sr-only" />
-              {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div className="flex flex-col items-start gap-2">
+        <span id="list-default" className="text-sm font-medium">Books without a shelf go to</span>
+        <Segmented labelledBy="list-default" options={[{ value: "NOT_STARTED", label: "Want to read" }, { value: "COMPLETED", label: "Finished" }]} value={defaultStatus} onChange={setDefaultStatus} />
+      </div>
       {aiAvailable && (
         <label className="flex gap-3 items-start text-sm cursor-pointer">
           <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} className="mt-1 h-4 w-4 accent-[hsl(var(--primary))]" />
           <span>
-            <span className="font-medium inline-flex items-center gap-1.5">Use AI to pick out the books <Feather size={13} className="text-brand" aria-hidden /></span>
+            <span className="font-medium inline-flex items-center gap-2">Use AI to pick out the books <Feather size={13} className="text-brand" aria-hidden /></span>
             <span className="block text-muted-foreground">
               Better with messy lists: it skips notes to self and copies each title and author out of its line, word for word. It never adds a book that isn&apos;t in your list.
             </span>
@@ -370,14 +364,14 @@ const PasteList: FC<{
 const ProgressBar: FC<{ value: number; max: number }> = ({ value, max }) => {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0
   return (
-    <div className="h-2 w-full rounded-full bg-muted overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+    <div className="h-2 w-full overflow-hidden rounded-full bg-well shadow-well" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
       <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${pct}%` }} />
     </div>
   )
 }
 
 const ProgressStep: FC<{ title: string; detail: string; value: number; max: number; job?: ImportJobView }> = ({ title, detail, value, max, job }) => (
-  <section className="flex flex-col gap-5 py-8" aria-live="polite">
+  <section className="flex flex-col gap-6 py-8" aria-live="polite">
     <div className="flex items-center gap-3">
       <Loader2 className="animate-spin text-muted-foreground" aria-hidden />
       <h1 className="page-title">{title}</h1>
@@ -396,8 +390,8 @@ const ProgressStep: FC<{ title: string; detail: string; value: number; max: numb
 // ---- Preview -----------------------------------------------------------------------------
 
 const Stat: FC<{ value: number; label: string; className?: string }> = ({ value, label, className }) => (
-  <div className={cn("rounded-lg border p-4", className)}>
-    <p className="text-2xl font-semibold tabular-nums">{fmt(value)}</p>
+  <div className={cn("raised p-4", className)}>
+    <p className="section-title tabular-nums">{fmt(value)}</p>
     <p className="text-sm text-muted-foreground">{label}</p>
   </div>
 )
@@ -444,7 +438,7 @@ const FileNotesList: FC<{ notes: FileNotes | null; undatedFinished: number }> = 
     <ul className="flex flex-col gap-3 text-sm">
       {items.map((item) => (
         <li key={item.key} className="flex gap-3">
-          <item.icon size={18} className="mt-0.5 flex-shrink-0 text-muted-foreground" aria-hidden />
+          <item.icon size={18} className="h-5 flex-shrink-0 text-muted-foreground" aria-hidden />
           <span>
             {item.text}
             {item.detail && <span className="block mt-1 text-muted-foreground">{item.detail}</span>}
@@ -473,18 +467,18 @@ const PreviewStep: FC<{ job: ImportJobView; onConfirm: () => Promise<void>; onCa
         <h1 className="page-title mt-1">Ready to import {plural(job.toImport, "book")}</h1>
       </header>
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         {SHELVES.map((s) => <Stat key={s.status} value={job.byStatus[s.status] ?? 0} label={s.label} />)}
       </div>
 
       <ul className="flex flex-col gap-3 text-sm">
         <li className="flex gap-3">
-          <BookCheck size={18} className="mt-0.5 flex-shrink-0 text-emerald-600" aria-hidden />
+          <BookCheck size={18} className="h-5 flex-shrink-0 text-emerald-600" aria-hidden />
           <span><strong className="tabular-nums">{fmt(job.matched)}</strong> matched, with covers and book details.</span>
         </li>
         {unsure > 0 && (
           <li className="flex gap-3">
-            <HelpCircle size={18} className="mt-0.5 flex-shrink-0 text-amber-600" aria-hidden />
+            <HelpCircle size={18} className="h-5 flex-shrink-0 text-amber-600" aria-hidden />
             <span>
               <strong className="tabular-nums">{fmt(unsure)}</strong> {unsure === 1 ? "match" : "matches"} to check below. Any you don&apos;t check {unsure === 1 ? "is" : "are"} {isList ? "left out" : "added as typed"}.
             </span>
@@ -492,7 +486,7 @@ const PreviewStep: FC<{ job: ImportJobView; onConfirm: () => Promise<void>; onCa
         )}
         {unmatched > 0 && (
           <li className="flex gap-3">
-            <Search size={18} className="mt-0.5 flex-shrink-0 text-amber-600" aria-hidden />
+            <Search size={18} className="h-5 flex-shrink-0 text-amber-600" aria-hidden />
             <span>
               {isList
                 ? <><strong className="tabular-nums">{fmt(unmatched)}</strong> we couldn&apos;t find. They&apos;ll be left out, and you&apos;ll get the list to copy afterwards.</>
@@ -503,7 +497,7 @@ const PreviewStep: FC<{ job: ImportJobView; onConfirm: () => Promise<void>; onCa
         )}
         {duplicates > 0 && (
           <li className="flex gap-3">
-            <CopyX size={18} className="mt-0.5 flex-shrink-0 text-muted-foreground" aria-hidden />
+            <CopyX size={18} className="h-5 flex-shrink-0 text-muted-foreground" aria-hidden />
             <span>
               <strong className="tabular-nums">{fmt(duplicates)}</strong> skipped as already on your shelf{job.duplicates.file > 0 && ` or listed twice`}.
               {job.samples.duplicates.length > 0 && <span className="block mt-1 text-muted-foreground">{job.samples.duplicates.join("; ")}{duplicates > job.samples.duplicates.length && "…"}</span>}
@@ -544,14 +538,14 @@ const ReviewList: FC<{ job: ImportJobView; onChange: (job: ImportJobView) => voi
   const [shown, setShown] = useState(8)
   const rows = job.uncertain
   return (
-    <section aria-labelledby="review" className="flex flex-col gap-3">
+    <section aria-labelledby="review" className="flex flex-col gap-4">
       <div>
-        <h2 id="review" className="text-lg font-semibold">{plural(rows.length, "match", "matches")} to check</h2>
+        <h2 id="review" className="section-title">{plural(rows.length, "match", "matches")} to check</h2>
         <p className="text-sm text-muted-foreground">
           We weren&apos;t sure about these. Confirm the suggestion, pick another, or {job.source === "list" ? "leave the book out" : "add the book as it is in your file"}.
         </p>
       </div>
-      <ul className="flex flex-col divide-y rounded-lg border">
+      <ul className="raised flex flex-col divide-y">
         {rows.slice(0, shown).map((row) => <ReviewRow key={row.index} jobId={job.id} row={row} onChange={onChange} isList={job.source === "list"} />)}
       </ul>
       {rows.length > shown && (
@@ -606,7 +600,7 @@ const ReviewRow: FC<{ jobId: string; row: UncertainRow; onChange: (job: ImportJo
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" disabled={busy} onClick={() => send({ choice: "accept" })} className="gap-1.5 flex-1 sm:flex-none">
+        <Button type="button" size="sm" disabled={busy} onClick={() => send({ choice: "accept" })} className="gap-2 flex-1 sm:flex-none">
           <Check size={14} aria-hidden /> That&apos;s right
         </Button>
         <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setOpen((o) => !o)} className="flex-1 sm:flex-none" aria-expanded={open}>
@@ -675,7 +669,7 @@ const WorkSearch: FC<{ id: string; initialQuery: string; others?: ImportCandidat
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           wrapperClassName="flex-1"
-          className="h-full w-full rounded-md border bg-background px-3 py-1.5 text-sm"
+          className="h-full w-full rounded-md border bg-background px-3 py-2 text-sm"
         />
         <Button type="submit" size="sm" disabled={searching || busy}>{searching ? <Loader2 size={14} className="animate-spin" aria-label="Searching" /> : "Search"}</Button>
       </form>
@@ -736,7 +730,7 @@ const SummaryStep: FC<{ job: ImportJobView; onChange: (job: ImportJobView) => vo
 
       {result.medals.length > 0 && (
         <section aria-labelledby="medals">
-          <h2 id="medals" className="text-lg font-semibold mb-4">Medals your history earned</h2>
+          <h2 id="medals" className="section-title mb-4">Medals your history earned</h2>
           <ul className="grid grid-cols-3 sm:grid-cols-5 gap-x-3 gap-y-6">
             {result.medals.map((m) => (
               <li key={m.key} className="flex flex-col items-center text-center gap-3">
@@ -810,15 +804,15 @@ const LeftOutList: FC<{ books: { title: string; author: string }[] }> = ({ books
   }
 
   return (
-    <section aria-labelledby="left-out" className="flex flex-col gap-3">
+    <section aria-labelledby="left-out" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex-1 min-w-[12rem]">
-          <h2 id="left-out" className="text-lg font-semibold">{plural(books.length, "book")} we couldn&apos;t find</h2>
+          <h2 id="left-out" className="section-title">{plural(books.length, "book")} we couldn&apos;t find</h2>
           <p className="text-sm text-muted-foreground">These weren&apos;t added. Copy them to add by hand, or fix a spelling and paste them in again.</p>
         </div>
-        <Button type="button" size="sm" variant="outline" onClick={copy} className="gap-1.5"><Copy size={14} aria-hidden /> Copy list</Button>
+        <Button type="button" size="sm" variant="outline" onClick={copy} className="gap-2"><Copy size={14} aria-hidden /> Copy list</Button>
       </div>
-      <ul className="flex flex-col divide-y rounded-lg border text-sm">
+      <ul className="raised flex flex-col divide-y text-sm">
         {books.slice(0, shown).map((b, i) => <li key={i} className="px-3 py-2 sm:px-4">{asLine(b)}</li>)}
       </ul>
       {books.length > shown && (
@@ -833,12 +827,12 @@ const UnmatchedList: FC<{ job: ImportJobView; onChange: (job: ImportJobView) => 
   const [shown, setShown] = useState(10)
 
   return (
-    <section aria-labelledby="unmatched" className="flex flex-col gap-3">
+    <section aria-labelledby="unmatched" className="flex flex-col gap-4">
       <div>
-        <h2 id="unmatched" className="text-lg font-semibold">{plural(unmatched.length, "book")} without a match</h2>
+        <h2 id="unmatched" className="section-title">{plural(unmatched.length, "book")} without a match</h2>
         <p className="text-sm text-muted-foreground">They&apos;re on your shelves as you entered them. Find a match to add a cover, or keep them as they are.</p>
       </div>
-      <ul className="flex flex-col divide-y rounded-lg border">
+      <ul className="raised flex flex-col divide-y">
         {unmatched.slice(0, shown).map((u) => <UnmatchedRow key={u.bookId} jobId={job.id} entry={u} onChange={onChange} />)}
       </ul>
       {unmatched.length > shown && (

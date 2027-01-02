@@ -7,6 +7,7 @@ import useClubs, { type ClubSummary } from '@/app/hooks/useClubs'
 import { askToUpgrade } from '@/app/hooks/useUpgradePrompt'
 import { notify } from '@/lib/notify'
 import BookCover from '../cards/BookCover'
+import { cardGridClass } from '../cards/grid'
 import { secondaryButtonClass } from '../profile-head/ProfileHeader'
 import { SkeletonLine } from '../ui/skeleton'
 
@@ -17,17 +18,17 @@ const ClubCard: FC<{ club: ClubSummary }> = ({ club }) => {
   return (
     <Link
       href={`/clubs/${club.id}`}
-      className="flex gap-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="raised-link flex gap-4 p-4"
     >
       {book && !club.archived ? (
-        <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverImage ?? "", cardColour: book.cardColour }} variant="thumb" sizes="48px" className="w-12 shrink-0 self-start shadow-sm" />
+        <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverImage ?? "", cardColour: book.cardColour }} variant="thumb" sizes="48px" small className="w-12 shrink-0 self-start rounded-sm shadow-book" />
       ) : (
         <span aria-hidden className="flex aspect-[2/3] w-12 shrink-0 items-center justify-center self-start rounded-sm bg-neutral-100 dark:bg-neutral-900 text-muted-foreground">
           <Users size={18} />
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="font-semibold leading-snug line-clamp-2">{club.name}</p>
+        <h3 className="lead line-clamp-2 break-words pb-[0.1em]">{club.name}</h3>
         <p className="text-sm text-muted-foreground truncate" suppressHydrationWarning>
           {club.archived ? "Archived" : book ? (book.upcoming ? `Next: ${book.title}, from ${moment(book.startsAt).format("D MMMM")}` : `Reading ${book.title}`) : "No book yet"}
         </p>
@@ -48,10 +49,10 @@ const ClubsSection: FC = () => {
   const refuse = () => (hosting?.upgrade ? askToUpgrade("canHostUnlimited") : notify.info(hosting?.message ?? "You can't start another club right now."))
 
   return (
-    <section aria-labelledby="clubs-heading" aria-busy={!clubs} className="flex flex-col gap-3">
+    <section aria-labelledby="clubs-heading" aria-busy={!clubs} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="clubs-heading" className="text-lg font-semibold">Clubs</h2>
+          <h2 id="clubs-heading" className="section-title">Clubs</h2>
           {clubs?.length === 0 && (
             <p className="mt-1 max-w-xl text-sm text-muted-foreground">
               A club reads one book after another with the same people. Members join once with one link and are added to every new book.
@@ -74,7 +75,7 @@ const ClubsSection: FC = () => {
         </div>
       )}
       {!!clubs?.length && (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <ul className={cardGridClass}>
           {clubs.map((c) => <li key={c.id}><ClubCard club={c} /></li>)}
         </ul>
       )}

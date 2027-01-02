@@ -5,6 +5,7 @@ import { signOut } from 'next-auth/react'
 import { notify } from '@/lib/notify'
 import useUser from '@/app/hooks/useUser'
 import { Button } from '../ui/button'
+import SettingsSection, { ActionRow } from './SettingsSection'
 
 // Deleting needs the username typed back, so it can't happen from one stray click.
 const DeleteAccount: FC = () => {
@@ -30,21 +31,17 @@ const DeleteAccount: FC = () => {
   }
 
   return (
-    <div className="rounded-lg border border-danger/30 p-4">
+    <SettingsSection title="Delete account" line="Permanently remove your account, books, notes, goals and followers.">
       {!confirming ? (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium">Delete account</p>
-            <p className="text-xs text-muted-foreground">Permanently remove your account, books, notes, goals and followers.</p>
-          </div>
-          <Button type="button" variant="outline" className="shrink-0 border-danger/60 text-danger hover:bg-danger/10 hover:text-danger" onClick={() => setConfirming(true)}>
+        <ActionRow label="This can't be undone" hint="You'll type your username to confirm.">
+          <Button type="button" variant="outline" className="border-danger/60 text-danger hover:bg-danger/10 hover:text-danger" onClick={() => setConfirming(true)}>
             Delete account
           </Button>
-        </div>
+        </ActionRow>
       ) : (
-        <div className="flex flex-col gap-3">
-          <p className="text-sm font-medium">Delete your account for good?</p>
-          <p className="text-xs text-muted-foreground">
+        <div className="flex flex-col gap-4">
+          <p className="font-medium">Delete your account for good?</p>
+          <p className="text-sm text-muted-foreground">
             This can&apos;t be undone. Your shelf, notes, lists and the rest of your account go with it. Comments you posted in reading circles stay, shown as a former member&apos;s, and circles you host pass to the reader who&apos;s been in them longest. Type <span className="font-semibold text-foreground">{user.username}</span> to confirm.
           </p>
           <input
@@ -65,7 +62,7 @@ const DeleteAccount: FC = () => {
           </div>
         </div>
       )}
-    </div>
+    </SettingsSection>
   )
 }
 

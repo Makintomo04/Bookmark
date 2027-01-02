@@ -10,39 +10,47 @@
 }
  
 /* Values follow the Bookmark design system (claude.ai/artifact/GGo9txbjNoLtEWFUMcUnr8).
-   primary = brand-fill, popover = surface-1, secondary/muted/accent = surface-2,
-   input = border-control (3:1 for control edges), ring = focus-ring (neutral, never red). */
+   primary = brand-fill, secondary/muted/accent = a quiet fill, input = border-control (3:1 for control edges), ring = focus-ring (neutral, never red). */
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --well: 0 0% 92.2%;
+    --background: 0 0% 96.1%;
     --foreground: 0 0% 3.9%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 98%;
-    --popover-foreground: 0 0% 3.9%;
+    --card-up: 0 0% 100%;
+    --float: 0 0% 100%;
     --primary: 0 69.4% 51.4%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 96.1%;
+    --secondary: 0 0% 92.5%;
     --secondary-foreground: 0 0% 3.9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 42%;
-    --accent: 0 0% 96.1%;
+    --muted: 0 0% 92.5%;
+    --muted-foreground: 0 0% 39%;
+    --accent: 0 0% 92.5%;
     --accent-foreground: 0 0% 3.9%;
     --destructive: 0 73.7% 41.8%;
     --destructive-foreground: 0 0% 100%;
     --danger: 0 73.7% 41.8%;
     --brand-text: 0 66.7% 46.1%;
-    --border: 0 0% 89.8%;
+    --border: 0 0% 87.8%;
     --input: 0 0% 54.1%;
     --ring: 0 0% 32.2%;
     --radius: 0.5rem;
-    /* shadow-float: only layers that float above the page (modals, menus, toasts). */
-    --shadow-float: 0 12px 32px rgba(10, 10, 10, 0.12);
-    /* Tailwind's neutral scale as RGB channels, so the dark theme can tint it (tailwind.config.ts). */
+    /* Depth: a shadow for each layer, one under buttons, and two for books to stand on. The layers are described in
+       packages/shared/src/tokens.ts, which the app reads. */
+    --shadow-well: inset 0 1px 2px rgba(10, 10, 10, 0.12);
+    --shadow-card: 0 0 0 1px rgba(10, 10, 10, 0.04), 0 1px 2px rgba(10, 10, 10, 0.06), 0 8px 24px -8px rgba(10, 10, 10, 0.12);
+    --shadow-up: 0 0 0 1px rgba(10, 10, 10, 0.04), 0 2px 4px rgba(10, 10, 10, 0.06), 0 16px 32px -8px rgba(10, 10, 10, 0.2);
+    --shadow-float: 0 0 0 1px rgba(10, 10, 10, 0.04), 0 4px 8px rgba(10, 10, 10, 0.06), 0 24px 64px -8px rgba(10, 10, 10, 0.28);
+    --shadow-button: 0 1px 2px rgba(10, 10, 10, 0.2), 0 8px 16px -8px rgba(10, 10, 10, 0.4);
+    --shadow-book: 0 1px 2px rgba(10, 10, 10, 0.3), 0 8px 16px -4px rgba(10, 10, 10, 0.35);
+    --shadow-book-lg: 0 2px 4px rgba(10, 10, 10, 0.25), 0 24px 40px -8px rgba(10, 10, 10, 0.45);
+    /* Tailwind's neutral scale as RGB channels, so the dark theme can tint it (tailwind.config.ts). 100 to 300 are a
+       step darker than Tailwind's: its 100 is the page's own grey, so a hover or a fill in it wouldn't show. */
     --neutral-50: 250 250 250;
-    --neutral-100: 245 245 245;
-    --neutral-200: 229 229 229;
-    --neutral-300: 212 212 212;
+    --neutral-100: 236 236 236;
+    --neutral-200: 224 224 224;
+    --neutral-300: 206 206 206;
     --neutral-400: 163 163 163;
     --neutral-500: 115 115 115;
     --neutral-600: 82 82 82;
@@ -53,12 +61,13 @@
   }
 
   .dark {
+    --well: 215 30% 7.8%;
     --background: 214 25.9% 10.6%;
     --foreground: 218 25.6% 91.6%;
-    --card: 214 25.9% 10.6%;
+    --card: 215.5 26.2% 16.5%;
     --card-foreground: 218 25.6% 91.6%;
-    --popover: 216 25.6% 15.3%;
-    --popover-foreground: 218 25.6% 91.6%;
+    --card-up: 216.4 26.9% 20.4%;
+    --float: 216.4 25% 22%;
     --primary: 2 58.9% 51.4%;
     --primary-foreground: 0 0% 100%;
     --secondary: 217 22.3% 20.2%;
@@ -69,12 +78,18 @@
     --accent-foreground: 218 25.6% 91.6%;
     --destructive: 0 73.7% 41.8%;
     --destructive-foreground: 0 0% 100%;
-    --danger: 0 90.7% 70.8%;
+    --danger: 2 90.7% 73%;
     --brand-text: 3 83.6% 73.7%;
     --border: 217 22.3% 20.2%;
     --input: 218 12.3% 47.8%;
     --ring: 217 22% 83.9%;
-    --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.6);
+    --shadow-well: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+    --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(5, 8, 12, 0.4), 0 8px 24px -8px rgba(5, 8, 12, 0.55);
+    --shadow-up: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 4px rgba(5, 8, 12, 0.4), 0 16px 32px -8px rgba(5, 8, 12, 0.7);
+    --shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 8px rgba(5, 8, 12, 0.4), 0 24px 64px -8px rgba(5, 8, 12, 0.85);
+    --shadow-button: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(5, 8, 12, 0.4), 0 8px 16px -8px rgba(5, 8, 12, 0.6);
+    --shadow-book: 0 1px 2px rgba(5, 8, 12, 0.6), 0 8px 16px -4px rgba(5, 8, 12, 0.65);
+    --shadow-book-lg: 0 2px 4px rgba(5, 8, 12, 0.55), 0 24px 40px -8px rgba(5, 8, 12, 0.8);
     /* Ink blue: the neutral scale leans navy, so the many neutral-* classes follow the ground. */
     --neutral-50: 243 245 248;
     --neutral-100: 228 232 239;
@@ -88,18 +103,139 @@
     --neutral-900: 29 37 49;
     --neutral-950: 16 21 28;
   }
+
+  /* The colour of whatever something is lying on, for the ring that cuts one avatar out of the next (ring-layer). */
+  :root, .dark { --layer: hsl(var(--background)); }
 }
 
 @layer components {
-  /* display-l: the h1 on every page. */
-  .page-title {
-    @apply font-display text-[30px] leading-9 font-semibold tracking-[-0.015em] sm:text-4xl sm:leading-[42px];
+  /* The top four of the seven type steps (typeScale in packages/shared/src/tokens.ts, which tokens.test.ts holds these
+     to). The other three are Tailwind's own: text-base to read, text-sm for controls and rows, text-xs for captions. */
+  /* hero: one big moment, on a few pages only. */
+  .display-hero {
+    @apply font-display text-[2.5rem] leading-[3rem] font-semibold tracking-[-0.02em] sm:text-[3.5rem] sm:leading-[4rem];
     text-wrap: balance;
   }
-  /* display-xl: the landing and Plus heroes, Wrapped covers. One per page at most. */
-  .display-hero {
-    @apply font-display text-[40px] leading-[44px] font-semibold tracking-[-0.02em] sm:text-[56px] sm:leading-[60px];
+  /* title: the h1 on every page. */
+  .page-title {
+    @apply font-display text-[2rem] leading-[2.5rem] font-semibold tracking-[-0.015em] sm:text-[2.5rem] sm:leading-[3rem];
     text-wrap: balance;
+  }
+  /* section: the heading of each part of a page. */
+  .section-title {
+    @apply font-display text-[1.5rem] leading-[2rem] font-semibold tracking-[-0.01em] sm:text-[1.75rem] sm:leading-[2.25rem];
+    text-wrap: balance;
+  }
+  /* lead: what a card is about, such as a book's title or a circle's name. */
+  .lead {
+    @apply font-display text-[1.25rem] leading-[1.75rem] font-semibold tracking-[-0.005em];
+    text-wrap: pretty;
+  }
+
+  /* The layers over the page. raised: a card. raised-link: a card that's one big link or button, which comes up to
+     meet the pointer. floating: what hangs over the page (dialogs, menus, toasts). Use these and not a border: the
+     fill and the shadow are what say it's a card. */
+  .raised, .raised-link {
+    @apply rounded-2xl bg-card text-card-foreground shadow-card;
+    --layer: hsl(var(--card));
+  }
+  .raised-link {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+    transition: background-color 0.16s ease-out, box-shadow 0.16s ease-out, transform 0.16s ease-out;
+  }
+  @media (hover: hover) {
+    .raised-link:hover { @apply bg-card-up shadow-up motion-safe:-translate-y-0.5; }
+  }
+  .raised-link:active { @apply translate-y-0 shadow-card; }
+  .floating {
+    @apply bg-float text-foreground shadow-float;
+    --layer: hsl(var(--float));
+  }
+  /* What a dialog opens over (Modal.tsx): the page softens and dims but keeps its colours, where a flat black turned
+     covers, and the light on a profile, to mud. The dialog lets only a trace of it through: with this little blur, any
+     more and a profile's opening line can be read behind the form. tokens.test.ts holds its words and field edges to
+     what can be read over any page: the worst is a white page in the dark and a black one in light. */
+  /* Safari before 18 only knows the -webkit- name, and not with a variable in it. Autoprefixer takes that name out
+     again unless it's told not to. */
+  .scrim {
+    /* autoprefixer: ignore next */
+    -webkit-backdrop-filter: blur(6px) saturate(1.4) brightness(0.8);
+    backdrop-filter: blur(6px) saturate(1.4) brightness(0.8);
+  }
+  .dark .scrim {
+    /* autoprefixer: ignore next */
+    -webkit-backdrop-filter: blur(6px) saturate(1.4) brightness(0.55);
+    backdrop-filter: blur(6px) saturate(1.4) brightness(0.55);
+  }
+  .scrim > .floating { --input: 0 0% 49%; background: hsl(var(--float) / 0.97); }
+  /* In the dark a dialog is the colour of the page's cards, with a card's greys on it. Float is a step lighter, which
+     suits a menu: over a dimmed page, something this big glared. */
+  .dark .scrim > .floating {
+    --float: 215.5 26.2% 16.5%;
+    --well: 215 30% 7.8%;
+    --card: 216.4 26.9% 20.4%;
+    --card-up: 216.4 25% 22%;
+    --secondary: 216.4 23% 23.9%;
+    --muted: 216.4 23% 23.9%;
+    --accent: 216.4 23% 23.9%;
+    --border: 216.4 23% 23.9%;
+    --neutral-700: 67 80 100;
+    --neutral-800: 47 58 75;
+    --neutral-900: 40 49 63;
+    background: hsl(var(--float) / 0.97);
+  }
+  /* Plain black and a solid dialog for anyone who asks their device for less transparency. */
+  @media (prefers-reduced-transparency: reduce) {
+    .scrim, .dark .scrim {
+      /* autoprefixer: ignore next */
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: rgb(0 0 0 / 0.6);
+    }
+    .scrim > .floating, .dark .scrim > .floating { background: hsl(var(--float)); }
+  }
+
+  /* In the dark each layer is lighter than the one under it, so it brings its own greys: the page's would be the same
+     colour as the card they're on, and its hovers and hairlines would vanish. onLayer in packages/shared/src/tokens.ts,
+     which tokens.test.ts holds these to; the neutral-* classes follow. */
+  .dark .raised, .dark .raised-link {
+    --secondary: 216.4 23% 23.9%;
+    --muted: 216.4 23% 23.9%;
+    --accent: 216.4 23% 23.9%;
+    --border: 216.4 23% 23.9%;
+    --neutral-800: 47 58 75;
+    --neutral-900: 40 49 63;
+  }
+  .dark .floating {
+    --well: 216 28% 14.1%;
+    --card: 215.6 24.2% 25.9%;
+    --card-up: 216 23% 30%;
+    --secondary: 215.6 21.9% 28.6%;
+    --muted: 215.6 21.9% 28.6%;
+    --muted-foreground: 216 16.1% 72%;
+    --accent: 215.6 21.9% 28.6%;
+    --border: 215.6 21.9% 28.6%;
+    --input: 218 12.3% 54%;
+    --danger: 5 92% 78%;
+    --neutral-700: 80 94 116;
+    --neutral-800: 57 70 89;
+  }
+  /* A card in a menu, then in a dialog. */
+  .dark .floating .raised, .dark .floating .raised-link {
+    --secondary: 216 23% 32%;
+    --muted: 216 23% 32%;
+    --accent: 216 23% 32%;
+    --border: 216 23% 32%;
+    --neutral-800: 63 77 100;
+    --neutral-900: 57 70 89;
+  }
+  .dark .scrim > .floating .raised, .dark .scrim > .floating .raised-link {
+    --secondary: 215.6 21.9% 28.6%;
+    --muted: 215.6 21.9% 28.6%;
+    --accent: 215.6 21.9% 28.6%;
+    --border: 215.6 21.9% 28.6%;
+    --neutral-800: 57 70 89;
+    --neutral-900: 47 58 75;
   }
 }
  
@@ -130,6 +266,25 @@
     }
     :root:has([data-replaces-tab-bar]) [data-tab-bar] {
       display: none;
+    }
+  }
+
+  /* Dropdowns draw their own chevron (Lucide's, in muted-foreground): the browser's sits hard against the right edge
+     and no padding moves it. The words and the chevron each stand 12px in from their edge (4px of the chevron's is
+     inside its own box). :not([multiple]) also lifts this over px-* classes, so it holds on every dropdown. In forced
+     colours the browser keeps its own arrow, as it picks one that can be seen. */
+  @media (forced-colors: none) {
+    select:not([multiple]) {
+      appearance: none;
+      padding-left: 0.75rem;
+      padding-right: 2rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23636363' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-position: right 0.5rem center;
+      background-repeat: no-repeat;
+      background-size: 1rem;
+    }
+    .dark select:not([multiple]) {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa5b6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     }
   }
 }
@@ -175,6 +330,13 @@ progress[value],progress[value]::-webkit-progress-bar  {
 progress::-moz-progress-bar { background: black; }
 progress::-webkit-progress-value { background: black; }
 progress { color: black;width: 100%; }
+
+/* A cover that's in a book modal, or on its way there or back (lib/coverFlight.ts): its place on the page stays
+   empty. Clipped rather than hidden or faded, so a button in it keeps the keyboard's focus and no transition runs. */
+[data-cover-away] { clip-path: inset(50%); }
+/* Hovering its button waits until it's back, and focusing it takes effect at once. Otherwise the place it's flying to
+   lifts or grows on the way. */
+:is(button, [role="button"]):has([data-cover-away]) { pointer-events: none; transition: none; }
 
 /* Loader animations (app/components/Loader.tsx) */
 @keyframes loader-fill {
@@ -336,7 +498,7 @@ html[data-tab-hidden] .toast-countdown::before {
   --light-near: oklch(0.9 calc(var(--light-chroma) * 0.56) var(--light-hue));
   --light-far: oklch(0.92 calc(var(--light-chroma) * 0.44) var(--light-beside));
   --light-under: oklch(0.955 calc(var(--light-chroma) * 0.3) var(--light-hue));
-  --light-nav: rgb(255 255 255 / 0.55);
+  --light-nav: rgb(245 245 245 / 0.55);
   background:
     linear-gradient(var(--light-nav), color-mix(in oklab, var(--light-nav) 94%, transparent) 50px, color-mix(in oklab, var(--light-nav) 62%, transparent) 110px, color-mix(in oklab, var(--light-nav) 24%, transparent) 180px, transparent 250px),
     radial-gradient(56% 60% at 20% 24%, var(--light-near), color-mix(in oklab, var(--light-near) 80%, transparent) 26%, color-mix(in oklab, var(--light-near) 40%, transparent) 54%, color-mix(in oklab, var(--light-near) 11%, transparent) 80%, transparent),
@@ -355,6 +517,24 @@ body:has(.profile-glow) header { --muted-foreground: 0 0% 25%; }
 body:has(.profile-glow) header[data-identity] { --muted-foreground: 0 0% 31%; }
 .dark body:has(.profile-glow) header { --muted-foreground: 217 20% 84%; }
 .dark body:has(.profile-glow) header[data-identity] { --muted-foreground: 216 18% 79%; }
+
+/* A book's own page (CoverGlow): the same place, lit by its cover. */
+.cover-glow {
+  position: absolute;
+  inset: -56px 0 auto;
+  height: 820px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 35%, transparent 96%);
+  mask-image: linear-gradient(#000 35%, transparent 96%);
+}
+.cover-glow > .wash { inset: -90px; filter: blur(60px) saturate(1.4); opacity: 0.75; }
+.cover-glow > .veil { background: rgb(245 245 245 / 0.78); }
+.dark .cover-glow > .veil { background: rgb(20 26 34 / 0.7); }
+/* The page's grey, a step stronger over that light: 4.5:1 or more whatever the cover, a pure white one in dark and a
+   pure black one in light being the worst. The site's header is over it, and a book's title (.on-glow). */
+body:has(.cover-glow) header, .on-glow { --muted-foreground: 0 0% 33%; }
+.dark body:has(.cover-glow) header, .dark .on-glow { --muted-foreground: 216 16.1% 77%; }
 
 /* An uploaded banner fades into the page, so the photo and the sentence over it need no box of their own. */
 .profile-banner-fade {

@@ -64,7 +64,7 @@ export const ColumnChart: FC<ColumnChartProps> = ({ data, label, unit, className
       <div className="flex gap-2">
         {/* Axis: zero, half and the ceiling. */}
         {!direct && (
-          <div aria-hidden className={cn('relative w-8 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground', plot)}>
+          <div aria-hidden className={cn('relative w-8 shrink-0 text-right text-xs tabular-nums text-muted-foreground', plot)}>
             <span className="absolute right-0 top-0 -translate-y-1/2">{fmt(top)}</span>
             {top > 1 && <span className="absolute right-0 top-1/2 -translate-y-1/2">{fmt(top / 2)}</span>}
             <span className="absolute right-0 bottom-0 translate-y-1/2">0</span>
@@ -84,7 +84,7 @@ export const ColumnChart: FC<ColumnChartProps> = ({ data, label, unit, className
               const anchor = i < data.length / 4 ? 'left-0' : i >= (data.length * 3) / 4 ? 'right-0' : 'left-1/2 -translate-x-1/2'
               const column: ReactNode = (
                 <>
-                  <span aria-hidden className={cn('relative flex items-end justify-center border-b border-input px-[1.5px]', plot)}>
+                  <span aria-hidden className={cn('relative flex items-end justify-center border-b border-input px-px', plot)}>
                     {d.value > 0 && (
                       <span
                         className={cn('relative block w-full max-w-14 rounded-t-[3px]', mark(d.value === peak))}
@@ -101,13 +101,13 @@ export const ColumnChart: FC<ColumnChartProps> = ({ data, label, unit, className
                       {tip}
                     </span>
                   </span>
-                  <span aria-hidden className={cn('mt-2 block truncate text-center text-[11px] text-muted-foreground sm:text-xs', d.href && d.value > 0 && 'group-hover/bar:text-foreground')}>
+                  <span aria-hidden className={cn('mt-2 block truncate text-center text-xs text-muted-foreground', d.href && d.value > 0 && 'group-hover/bar:text-foreground')}>
                     {d.short ? <><span className="sm:hidden">{d.short}</span><span className="hidden sm:inline">{d.label}</span></> : d.label}
                   </span>
                 </>
               )
               return (
-                <li key={d.label} className={cn('group/bar min-w-0 flex-1', d.gapBefore && 'ml-3 sm:ml-5')}>
+                <li key={d.label} className={cn('group/bar min-w-0 flex-1', d.gapBefore && 'ml-3 sm:ml-4')}>
                   {/* A bar with books behind it opens them. */}
                   {d.href && d.value > 0
                     ? <Link href={d.href} aria-label={tip} className={cn('block', focusRing)}>{column}</Link>
@@ -135,7 +135,7 @@ export const RankedBars: FC<RankedBarsProps> = ({ data, label, unit }) => {
   const peak = peakOf(data.map((d) => d.value))
   return (
     <figure>
-      <ol aria-label={label} className="space-y-3.5">
+      <ol aria-label={label} className="space-y-4">
         {data.map((d) => (
           <li key={d.label}>
             <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -144,7 +144,7 @@ export const RankedBars: FC<RankedBarsProps> = ({ data, label, unit }) => {
                 : <span className="truncate font-medium">{d.label}</span>}
               <span className="shrink-0 tabular-nums text-muted-foreground">{d.detail ?? `${fmt(d.value)} ${unit}`}</span>
             </div>
-            <div aria-hidden className={cn('mt-1.5 h-1.5 rounded-r-[3px]', mark(d.value === peak))} style={{ width: `${(d.value / max) * 100}%` }} />
+            <div aria-hidden className={cn('mt-2 h-1.5 rounded-r-[3px]', mark(d.value === peak))} style={{ width: `${(d.value / max) * 100}%` }} />
           </li>
         ))}
       </ol>
@@ -164,9 +164,9 @@ export const YearTable: FC<{ years: YearRow[] }> = ({ years }) => {
   const most = { books: Math.max(1, ...years.map((y) => y.books)), pages: Math.max(1, ...years.map((y) => y.pages)) }
   const head = 'pb-1 text-sm font-normal text-muted-foreground'
   const cell = (value: number, max: number) => (
-    <td className="py-3 pl-5 align-top">
+    <td className="py-3 pl-4 align-top">
       <span className="block text-sm tabular-nums">{fmt(value)}</span>
-      <span aria-hidden className={cn('mt-1.5 block h-1.5 rounded-r-[3px]', value > 0 && mark(value === max))} style={{ width: `${(value / max) * 100}%` }} />
+      <span aria-hidden className={cn('mt-2 block h-1.5 rounded-r-[3px]', value > 0 && mark(value === max))} style={{ width: `${(value / max) * 100}%` }} />
     </td>
   )
   return (
@@ -174,7 +174,7 @@ export const YearTable: FC<{ years: YearRow[] }> = ({ years }) => {
       <caption className="sr-only">Books finished and pages read per year</caption>
       <colgroup><col className="w-12 sm:w-16" /><col /><col /></colgroup>
       <thead>
-        <tr><td /><th scope="col" className={cn(head, 'pl-5')}>Books per year</th><th scope="col" className={cn(head, 'pl-5')}>Pages per year</th></tr>
+        <tr><td /><th scope="col" className={cn(head, 'pl-4')}>Books per year</th><th scope="col" className={cn(head, 'pl-4')}>Pages per year</th></tr>
       </thead>
       <tbody className="divide-y divide-border">
         {years.map((y) => (

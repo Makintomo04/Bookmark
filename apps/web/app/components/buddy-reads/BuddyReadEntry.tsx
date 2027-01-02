@@ -35,7 +35,7 @@ const BuddyReadEntry: FC<BuddyReadEntryProps> = ({ book, onNavigate }) => {
             onClick={onNavigate}
             className="flex items-center gap-3 rounded-lg bg-neutral-100 dark:bg-neutral-900 px-3 py-2 text-sm hover:bg-neutral-200 dark:hover:bg-neutral-800 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="flex -space-x-1.5">
+            <span className="flex -space-x-2">
               {b.members.slice(0, 4).map((m) => (
                 <MemberAvatar key={m.userId} username={m.username} image={m.image} favColour={m.favColour} size={22} className="ring-2 ring-neutral-100 dark:ring-neutral-900" />
               ))}
@@ -48,7 +48,7 @@ const BuddyReadEntry: FC<BuddyReadEntryProps> = ({ book, onNavigate }) => {
         )
       })}
       {open.length === 0 && (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           {/* At the hosting limit the button asks first (BOO-94), rather than opening a form that says no. */}
           {gate.blocked ? (
             <button type="button" onClick={gate.refuse} className={`${secondaryButtonClass} w-fit`}>

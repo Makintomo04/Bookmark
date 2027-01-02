@@ -29,7 +29,7 @@ const TabBar: FC = () => {
   const profile = user.username ? `/u/${encodeURIComponent(user.username)}` : "/"
 
   return (
-    <nav aria-label="Main" data-tab-bar className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Main" data-tab-bar className="fixed inset-x-0 bottom-0 z-30 bg-card shadow-[0_-1px_0_hsl(var(--border)),0_-8px_24px_-8px_rgb(5_8_12/0.3)] pb-[env(safe-area-inset-bottom)] md:hidden">
       <ul className="grid grid-cols-5">
         {TABS.map(({ key, label, icon: Icon, href: base }) => {
           const href = key === "library" ? profile : base
@@ -37,7 +37,7 @@ const TabBar: FC = () => {
             <li key={key}>
               {/* "page" on the tab's own page, "true" on one inside its section. */}
               <Link href={href} aria-current={active !== key ? undefined : pathname === href ? "page" : "true"}
-                className={cn("flex h-14 flex-col items-center justify-center gap-[3px] text-[11px] font-medium leading-[14px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                className={cn("flex h-14 flex-col items-center justify-center gap-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                   active === key ? "text-foreground" : "text-muted-foreground")}>
                 <Icon size={24} aria-hidden />
                 {label}

@@ -1,8 +1,9 @@
 "use client";
-import { FC, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { FC, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import useCoverFlight from './useCoverFlight';
 
 // One shell for every modal (BOO-98): a sheet from the bottom on a phone, a dialog in the middle from sm up.
 // S for a question or a prompt, M for a form, L for searching and browsing (a full-height sheet on a phone).
@@ -27,11 +28,14 @@ interface ModalProps {
   // Off for a modal with no links that's opened just before a page change and should follow the reader there
   // (the reminders sheet, offered as a join sends you on to the circle).
   closeOnNavigate?: boolean;
+  // The cover the reader tapped flies into the one in the body as it opens, and back as it closes.
+  coverFlight?: boolean;
 }
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
-// How long the way out takes; the way in is 200ms (300ms for a sheet), both in the classes below.
+// How long the way out takes; the way in is 200ms (300ms for a sheet), both in the classes below. Those are
+// motion-safe like the animation itself, whose own 150ms wins over a plain duration.
 const EXIT_MS = 150
 // How far a sheet is dragged down by its handle before letting go closes it.
 const DRAG_CLOSE_PX = 80
@@ -57,7 +61,7 @@ function lockPageScroll() {
   }
 }
 
-const Modal: FC<ModalProps> = ({isOpen = false,onClose,title,subtitle,body,footer,disabled,closeOnBackdrop = true,size = "m",bare = false,headerAction,closeOnNavigate = true}) => {
+const Modal: FC<ModalProps> = ({isOpen = false,onClose,title,subtitle,body,footer,disabled,closeOnBackdrop = true,size = "m",bare = false,headerAction,closeOnNavigate = true,coverFlight = false}) => {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -104,10 +108,12 @@ const Modal: FC<ModalProps> = ({isOpen = false,onClose,title,subtitle,body,foote
   }, [pathname, isOpen, closeOnNavigate])
 
   // Freeze the page behind, otherwise a swipe on the header, footer or past the end of the body scrolls the page.
-  useEffect(() => {
+  // Before the cover's flight is measured: the page's scrollbar goes, and everything centred moves over a little.
+  useLayoutEffect(() => {
     if (!isOpen) return
     return lockPageScroll()
   }, [isOpen])
+  useCoverFlight(dialogRef, { enabled: coverFlight, isOpen, rendered })
 
   useEffect(() => {
     if (!isOpen) return
@@ -190,8 +196,8 @@ const Modal: FC<ModalProps> = ({isOpen = false,onClose,title,subtitle,body,foote
     <div
       onClick={closeOnBackdrop ? handleClose : undefined}
       className={cn(
-        "fixed inset-0 z-50 flex h-dvh items-end justify-center overflow-hidden overscroll-contain bg-black/60 outline-none sm:items-center sm:p-4",
-        closing ? "motion-safe:animate-out motion-safe:fade-out-0 fill-mode-forwards duration-150" : "motion-safe:animate-in motion-safe:fade-in-0 duration-200",
+        "fixed inset-0 z-50 flex h-dvh items-end justify-center overflow-hidden overscroll-contain scrim outline-none sm:items-center sm:p-4",
+        closing ? "motion-safe:animate-out motion-safe:fade-out-0 fill-mode-forwards duration-150" : "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200",
       )}
     >
       <div
@@ -201,17 +207,17 @@ const Modal: FC<ModalProps> = ({isOpen = false,onClose,title,subtitle,body,foote
         aria-labelledby={view.title ? titleId : undefined}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        // surface-1 with shadow-float and radius-lg, as the design system has for floating layers. On a phone it
+        // On a phone it
         // rises from the bottom edge at its own height (L: the full height, with the page peeking above); the
         // bottom padding clears the home bar.
         className={cn(
-          "relative flex w-full flex-col overflow-hidden rounded-t-2xl bg-popover text-popover-foreground shadow-float outline-none sm:max-w-full sm:rounded-2xl",
+          "floating relative flex w-full flex-col overflow-hidden rounded-t-2xl outline-none sm:max-w-full sm:rounded-2xl",
           "pb-[env(safe-area-inset-bottom)] sm:h-auto sm:max-h-[85dvh] sm:pb-0",
           size === "l" ? "h-[calc(100dvh-1rem)]" : "max-h-[85dvh]",
           WIDTH[size],
           closing
             ? "motion-safe:animate-out motion-safe:slide-out-to-bottom-full sm:motion-safe:slide-out-to-bottom-2 sm:motion-safe:fade-out-0 fill-mode-forwards duration-150"
-            : "motion-safe:animate-in motion-safe:slide-in-from-bottom-full duration-300 ease-out sm:motion-safe:slide-in-from-bottom-2 sm:motion-safe:fade-in-0 sm:duration-200",
+            : "motion-safe:animate-in motion-safe:slide-in-from-bottom-full motion-safe:duration-300 ease-out sm:motion-safe:slide-in-from-bottom-2 sm:motion-safe:fade-in-0 sm:duration-200",
         )}
       >
         {bare ? (
@@ -220,7 +226,7 @@ const Modal: FC<ModalProps> = ({isOpen = false,onClose,title,subtitle,body,foote
             <div {...dragHandlers} aria-hidden className="absolute inset-x-0 top-0 z-10 flex h-6 touch-none justify-center pt-2 sm:hidden">
               <span className="h-1 w-9 rounded-full bg-white/60" />
             </div>
-            <button type="button" aria-label="Close" className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-popover/80 text-foreground transition hover:bg-popover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={handleClose}>
+            <button type="button" aria-label="Close" className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-float/80 text-foreground transition hover:bg-float focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={handleClose}>
               <X size={20} aria-hidden />
             </button>
           </>
@@ -230,10 +236,10 @@ const Modal: FC<ModalProps> = ({isOpen = false,onClose,title,subtitle,body,foote
             <div aria-hidden className="flex justify-center pt-2 sm:hidden">
               <span className="h-1 w-9 rounded-full bg-neutral-300 dark:bg-neutral-700" />
             </div>
-            <div className="flex items-center gap-2 pl-6 pr-3.5 pt-2 sm:pt-4">
+            <div className="flex items-center gap-2 pl-6 pr-4 pt-2 sm:pt-4">
               <div className="min-w-0 flex-1">
-                <h2 id={titleId} className="text-lg font-semibold leading-[26px] text-balance">{view.title}</h2>
-                {view.subtitle && <p className="truncate text-[13px] leading-5 text-muted-foreground">{view.subtitle}</p>}
+                <h2 id={titleId} className="lead">{view.title}</h2>
+                {view.subtitle && <p className="truncate text-sm text-muted-foreground">{view.subtitle}</p>}
               </div>
               {view.headerAction}
               <button type="button" aria-label="Close" className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={handleClose}>

@@ -24,6 +24,7 @@ import {
 import { FEATURE_COPY } from "@bookmark/shared/entitlements";
 import { Text } from "@/components/ui/Text";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { useAuth } from "@/lib/auth";
 import { webUrl } from "@/lib/config";
 import { useTheme } from "@/lib/theme";
@@ -38,7 +39,7 @@ const monthOptions = (year: number, today: { year: number; month: number }) => [
 ];
 
 function Pills<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { key: T; label: string; plus?: boolean }[]; onChange: (key: T) => void }) {
-  const { colors } = useTheme();
+  const { colors, on } = useTheme();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills} accessibilityLabel={label}>
       {options.map((o) => {
@@ -50,9 +51,9 @@ function Pills<T extends string | number>({ label, value, options, onChange }: {
             accessibilityState={{ selected: current }}
             accessibilityLabel={o.plus ? `${o.label}, Plus` : o.label}
             onPress={() => onChange(o.key)}
-            style={[styles.pill, { borderColor: colors.border }, current && { backgroundColor: colors.foreground, borderColor: colors.foreground }]}
+            style={[styles.pill, { borderColor: on.card.input }, current && { backgroundColor: colors.foreground, borderColor: colors.foreground }]}
           >
-            <Text variant="label" style={{ color: current ? colors.background : colors.mutedForeground }}>{o.label}</Text>
+            <Text variant="label" style={{ color: current ? colors.background : colors.foreground }}>{o.label}</Text>
             {o.plus && <Crown size={12} color={current ? colors.background : colors.mutedForeground} />}
           </Pressable>
         );
@@ -66,8 +67,7 @@ function Pills<T extends string | number>({ label, value, options, onChange }: {
 // Midnight is free; the other designs are Plus (`wrapDesigns` from /api/stats).
 // `today`: this year and month in the profile's time zone, from /api/stats (the server counts finishes in it);
 // the phone's own calendar only if the server didn't send it. `years`: the years with stats, for how far back.
-export function WrapCardPicker({ accent, wrapDesigns, today: given, years }: { accent: string; wrapDesigns: boolean; today?: { year: number; month: number }; years: number[] }) {
-  const { colors } = useTheme();
+export function WrapCardPicker({ wrapDesigns, today: given, years }: { wrapDesigns: boolean; today?: { year: number; month: number }; years: number[] }) {
   const username = useAuth((s) => s.user?.username ?? null);
   const today = useMemo(() => given ?? cardToday(Intl.DateTimeFormat().resolvedOptions().timeZone), [given]);
   const yearOptions = useMemo(() => cardYears(today, years), [today, years]);
@@ -104,9 +104,9 @@ export function WrapCardPicker({ accent, wrapDesigns, today: given, years }: { a
   };
 
   return (
-    <View style={[styles.box, { backgroundColor: colors.muted, borderLeftColor: accent }]}>
-      <View style={{ gap: 2 }}>
-        <Text variant="label">Wrap cards</Text>
+    <Card style={styles.box}>
+      <View style={{ gap: 4 }}>
+        <Text variant="lead">Wrap cards</Text>
         <Text variant="muted">Every cover you finished, or your numbers, sized for TikTok, Reels and Instagram.</Text>
       </View>
       <Pills label="Year" value={year} onChange={pickYear} options={yearOptions.map((y) => ({ key: y, label: String(y) }))} />
@@ -135,12 +135,12 @@ export function WrapCardPicker({ accent, wrapDesigns, today: given, years }: { a
           }}
         />
       )}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { gap: 12, padding: 16, borderRadius: 12, borderLeftWidth: 3 },
+  box: { gap: 16 },
   pills: { gap: 8 },
-  pill: { flexDirection: "row", gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center" },
+  pill: { flexDirection: "row", gap: 8, minHeight: 40, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, alignItems: "center", justifyContent: "center" },
 });

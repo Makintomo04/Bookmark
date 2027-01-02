@@ -26,12 +26,16 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
 
-const base = "inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+const base = "inline-flex items-center justify-center gap-2 h-8 px-3 rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 const outline = "border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900"
 // size "icon": a round button that opens the shelves, where there's no room for the words.
 const round = "size-9 px-0"
-// size "lg": the one filled, 44px action at the head of a book's page, where everything else waits in the "…" menu.
-const large = "h-11 px-5 text-sm bg-foreground text-background hover:opacity-90"
+// size "lg": a filled, 44px action where a book has a tile or a panel to itself.
+const large = "h-11 px-4 text-sm bg-foreground text-background hover:opacity-90"
+// size "xl": the one thing to do at the head of a book's page, in red, where everything else waits in the "…" menu.
+// Once it's on a shelf there's nothing left to commit to, so it's a raised button that says which.
+const main = "h-12 gap-2 px-6 text-base bg-brand-fill text-white shadow-button hover:bg-brand-fill-hover"
+const shelved = "h-12 gap-2 px-6 text-base bg-card-up text-foreground shadow-card hover:shadow-up"
 
 // Which shelf the reader already has the book on, named as the shelf headings name them.
 const SHELF_LABELS: Record<string, string> = {
@@ -56,8 +60,9 @@ type Shelf = (typeof SHELVES)[number]["status"]
 
 // Signed out it asks to join: in place through `onJoin` inside a dialog (book details), else the join sheet.
 // `short`: "Add" alone, for a narrow list whose heading already says Want to read (someone else's profile).
-const AddToShelfButton: FC<{ book: DiscoverBook, className?: string, size?: "sm" | "lg" | "icon", short?: boolean, onJoin?: (heading: string) => void }> = ({ book, className, size = "sm", short = false, onJoin }) => {
+const AddToShelfButton: FC<{ book: DiscoverBook, className?: string, size?: "sm" | "lg" | "xl" | "icon", short?: boolean, onJoin?: (heading: string) => void }> = ({ book, className, size = "sm", short = false, onJoin }) => {
   const lg = size === "lg"
+  const xl = size === "xl"
   const icon = size === "icon"
   const router = useRouter()
   const { user, isLoading: userLoading } = useUser()
@@ -70,14 +75,14 @@ const AddToShelfButton: FC<{ book: DiscoverBook, className?: string, size?: "sm"
   // Until we know who's looking and what's on their shelf, a quiet placeholder the button's size (BOO-92):
   // guessing "Want to read" and then flipping to "Finished" tells a reader the wrong thing about their own book.
   if (userLoading || (user?.id && books === undefined && !shelfError)) {
-    return <span aria-busy="true" aria-label="Checking your shelf" className={cn(base, "w-[118px] bg-neutral-100 dark:bg-neutral-900 motion-safe:animate-pulse", lg && "h-11 w-40", icon && round, short && "w-16", className)} />
+    return <span aria-busy="true" aria-label="Checking your shelf" className={cn(base, "w-[118px] bg-neutral-100 dark:bg-neutral-900 motion-safe:animate-pulse", lg && "h-11 w-40", xl && "h-12 w-48", icon && round, short && "w-16", className)} />
   }
 
   // Signed out, it asks to join at this moment, naming the book, and brings them back here afterwards.
   if (!user?.id) {
     const heading = `Join to add ${book.title} to your shelf`
     return (
-      <button type="button" onClick={() => (onJoin ? onJoin(heading) : askToJoin(heading))} aria-label={icon ? `Add ${book.title} to Want to read` : undefined} className={cn(base, lg ? large : outline, icon && round, className)}>
+      <button type="button" onClick={() => (onJoin ? onJoin(heading) : askToJoin(heading))} aria-label={icon ? `Add ${book.title} to Want to read` : undefined} className={cn(base, xl ? main : lg ? large : outline, icon && round, className)}>
         <Plus size={size === "sm" ? 14 : 16} aria-hidden />{short ? <>Add<span className="sr-only"> {book.title}</span></> : !icon && "Want to read"}
       </button>
     )
@@ -103,7 +108,7 @@ const AddToShelfButton: FC<{ book: DiscoverBook, className?: string, size?: "sm"
         <DropdownMenuTrigger
           disabled={isAdding}
           aria-label={`${book.title} is on ${SHELF_LABELS[onShelf.status] ?? "your shelf"}. Change shelf`}
-          className={cn(base, "px-2.5 gap-1 whitespace-nowrap disabled:opacity-60", lg ? large : "text-muted-foreground bg-neutral-100 dark:bg-neutral-900 hover:text-foreground hover:bg-neutral-200 dark:hover:bg-neutral-800", icon && cn(round, "text-foreground"), className)}
+          className={cn(base, "px-3 gap-1 whitespace-nowrap disabled:opacity-60", xl ? shelved : lg ? large : "text-muted-foreground bg-neutral-100 dark:bg-neutral-900 hover:text-foreground hover:bg-neutral-200 dark:hover:bg-neutral-800", icon && cn(round, "text-foreground"), className)}
         >
           {!icon && (SHELF_LABELS[onShelf.status] ?? "On your shelf")}
           {isAdding ? <Loader2 size={14} className="animate-spin" aria-hidden /> : icon ? <Check size={16} aria-hidden /> : !short && <ChevronDown size={14} aria-hidden />}
@@ -195,13 +200,13 @@ const AddToShelfButton: FC<{ book: DiscoverBook, className?: string, size?: "sm"
   }
 
   return (
-    <div className={cn("inline-flex items-stretch rounded-full", lg ? "bg-foreground text-background" : "border border-neutral-300 dark:border-neutral-700", className)}>
+    <div className={cn("inline-flex items-stretch rounded-full", xl ? "bg-brand-fill text-white shadow-button" : lg ? "bg-foreground text-background" : "border border-neutral-300 dark:border-neutral-700", className)}>
       <button
         type="button"
         onClick={() => addTo("NOT_STARTED")}
         disabled={isAdding}
         aria-label={`Add ${book.title} to Want to read`}
-        className={cn(base, "h-[30px] rounded-r-none pl-3 pr-2 whitespace-nowrap hover:bg-neutral-100 dark:hover:bg-neutral-900 disabled:opacity-60", lg && "h-11 flex-1 pl-5 text-sm hover:bg-transparent hover:opacity-90")}
+        className={cn(base, "h-[30px] rounded-r-none pl-3 pr-2 whitespace-nowrap hover:bg-neutral-100 dark:hover:bg-neutral-900 disabled:opacity-60", lg && "h-11 flex-1 pl-4 text-sm hover:bg-transparent hover:opacity-90", xl && "h-12 flex-1 gap-2 pl-6 pr-4 text-base hover:bg-brand-fill-hover dark:hover:bg-brand-fill-hover")}
       >
         {isAdding && <Loader2 size={14} className="animate-spin" aria-hidden />}
         {isAdding ? "Adding…" : "Want to read"}
@@ -210,7 +215,7 @@ const AddToShelfButton: FC<{ book: DiscoverBook, className?: string, size?: "sm"
         <DropdownMenuTrigger
           disabled={isAdding}
           aria-label={`Choose a shelf for ${book.title}`}
-          className={cn(base, "h-[30px] rounded-l-none px-1 border-l border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900 disabled:opacity-60", lg && "h-11 w-11 px-0 border-background/20 dark:border-background/20 hover:bg-transparent hover:opacity-90")}
+          className={cn(base, "h-[30px] rounded-l-none px-1 border-l border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900 disabled:opacity-60", lg && "h-11 w-11 px-0 border-background/20 dark:border-background/20 hover:bg-transparent hover:opacity-90", xl && "size-12 border-white/25 px-0 hover:bg-brand-fill-hover dark:border-white/25 dark:hover:bg-brand-fill-hover")}
         >
           <ChevronDown size={14} aria-hidden />
         </DropdownMenuTrigger>

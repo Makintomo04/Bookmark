@@ -76,7 +76,7 @@ export function SpicePicker({ value, onChange, disabled }: { value: SpiceLevel |
 }
 
 const styles = StyleSheet.create({
-  flames: { flexDirection: "row", gap: 2 },
+  flames: { flexDirection: "row", gap: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 });

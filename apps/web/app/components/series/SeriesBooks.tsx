@@ -29,7 +29,7 @@ const SeriesBooks: FC<{ track: SeriesTrack }> = ({ track }) => (
             {href
               ? <Link href={href} className="block font-medium leading-snug line-clamp-2 hover:underline underline-offset-2">{entry.title}</Link>
               : <p className="font-medium leading-snug line-clamp-2">{entry.title}</p>}
-            {upNext && <p className="mt-0.5 text-xs font-medium">Up next</p>}
+            {upNext && <p className="mt-1 text-xs font-medium">Up next</p>}
           </div>
           <AddToShelfButton
             book={{ workKey: entry.workKey, title: entry.title, author: entry.author, pages: null, coverUrl: entry.coverUrl }}

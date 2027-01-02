@@ -3,6 +3,7 @@ import { FC, ReactNode, useEffect, useState } from 'react'
 import Link from 'next/link'
 import useSWR from 'swr'
 import { cn } from '@/lib/utils'
+import { Segmented } from '@/app/components/ui/segmented'
 import { fetcher, swrOptions } from '@/lib/fetcher'
 import { bookHref } from '@/lib/workKey'
 import { positionLabel, progressLabel, trackerGroups, type SeriesEntry, type SeriesTrack } from '@/lib/series'
@@ -44,7 +45,7 @@ const NextCard: FC<{ track: SeriesTrack }> = ({ track }) => {
     <div className="relative">
       <BookCover book={{ title: entry.title, author: entry.author, coverImage: entry.coverUrl || "", cardColour: null }} sizes="(min-width: 1280px) 180px, (min-width: 640px) 25vw, 45vw" />
       {position && (
-        <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+        <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-black/70 px-2 leading-5 text-xs font-semibold text-white backdrop-blur-sm">
           {position}
         </span>
       )}
@@ -54,10 +55,10 @@ const NextCard: FC<{ track: SeriesTrack }> = ({ track }) => {
     <li className="flex flex-col gap-3 min-w-0">
       {href ? <Link href={href} tabIndex={-1} aria-hidden className="transition md:hover:-translate-y-0.5 md:hover:opacity-90">{cover}</Link> : cover}
       <div className="min-w-0">
-        <EntryLink entry={entry} className="block text-[15px] font-semibold leading-snug line-clamp-2">
+        <EntryLink entry={entry} className="block text-sm font-semibold line-clamp-2">
           {position && <span className="sr-only">{position}: </span>}{entry.title}
         </EntryLink>
-        <p className="mt-0.5 text-sm text-muted-foreground truncate"><AuthorLink author={entry.author} /></p>
+        <p className="mt-1 text-sm text-muted-foreground truncate"><AuthorLink author={entry.author} /></p>
         <p title={track.name} className="mt-1 text-xs text-muted-foreground truncate">{track.name}</p>
       </div>
       <div className="mt-auto">
@@ -135,25 +136,11 @@ const SeriesTracker: FC = () => {
         <p className="text-sm text-muted-foreground">Start a book in a series, or follow one from a book&apos;s page, and you&apos;ll see what&apos;s next here.</p>
       ) : (
         <>
-          <div role="tablist" aria-label="Your series" className="mb-6 inline-flex rounded-full border border-neutral-300 dark:border-neutral-700 p-0.5">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                id={`series-tab-${t.id}`}
-                aria-selected={tab === t.id}
-                aria-controls="series-panel"
-                onClick={() => { setTab(t.id); setCount(null) }}
-                className={cn(
-                  "h-8 px-3 rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  tab === t.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {t.label} <span className="tabular-nums opacity-70">{groups[t.id].length}</span>
-              </button>
-            ))}
-          </div>
+          <Segmented as="tab" fill="phone" label="Your series" controls="series-panel" value={tab} onChange={(t) => { setTab(t); setCount(null) }} className="mb-6" options={TABS.map((t) => ({
+            value: t.id,
+            id: `series-tab-${t.id}`,
+            label: <>{t.label} <span className="tabular-nums opacity-70">{groups[t.id].length}</span></>,
+          }))} />
           <div id="series-panel" role="tabpanel" aria-labelledby={`series-tab-${tab}`}>
             {shown.length === 0 ? (
               <p className="text-sm text-muted-foreground">{EMPTY[tab]}</p>

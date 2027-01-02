@@ -29,7 +29,7 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const Highlighted: FC<{ text: string; terms: string[] }> = ({ text, terms }) => {
   if (terms.length === 0) return <>{text}</>
   const parts = text.split(new RegExp(`(\\b(?:${terms.map(escape).join('|')})\\w*)`, 'i'))
-  return <>{parts.map((part, i) => (i % 2 === 1 ? <mark key={i} className="rounded bg-brand/15 px-0.5 text-foreground">{part}</mark> : part))}</>
+  return <>{parts.map((part, i) => (i % 2 === 1 ? <mark key={i} className="rounded bg-brand/15 px-px text-foreground">{part}</mark> : part))}</>
 }
 
 // Every note the reader has written, newest first, with a box that filters them by the words they
@@ -120,7 +120,7 @@ const NoteSearch: FC = () => {
       {page && page.notes.length > 0 && (
         <ul className={`flex flex-col gap-3 transition-opacity ${loading ? 'opacity-60' : ''}`}>
           {page.notes.map((n) => (
-            <li key={n.id} className="rounded-2xl border border-neutral-200 p-4 dark:border-neutral-800">
+            <li key={n.id} className="raised p-4">
               {n.title && <p className="mb-1 text-sm font-semibold">{n.title}</p>}
               <p className="whitespace-pre-wrap text-sm leading-relaxed"><Highlighted text={n.snippet} terms={n.matched} /></p>
               <p className="mt-2 text-xs text-muted-foreground">

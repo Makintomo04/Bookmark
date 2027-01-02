@@ -6,10 +6,10 @@ import { BadgeCheck, ChartColumn, ChevronRight, Download, Gift, LogOut, Settings
 import { isWrappedSeason } from "@bookmark/shared/wrappedSeason";
 import { DEFAULT_COLOUR, readerName } from "@bookmark/shared/profile";
 import { Avatar } from "@/components/profile/Avatar";
+import { Card } from "@/components/ui/Card";
 import { AppBar } from "@/components/ui/AppBar";
 import { ListGroup, ListRow } from "@/components/ui/ListGroup";
 import { Screen } from "@/components/ui/Screen";
-import { cardStyle } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { useAuth } from "@/lib/auth";
 import { webUrl } from "@/lib/config";
@@ -23,7 +23,7 @@ import { StaffSeal } from "@/components/profile/StaffSeal";
 // The rest of the web's user menu: who you're signed in as, your reading, the account (settings, Plus,
 // import), and the legal pages. Grouped lists, as in a phone's settings.
 export default function More() {
-  const { colors, radii, fonts } = useTheme();
+  const { colors } = useTheme();
   const { user, signOut } = useAuth();
   // The session keeps only who you are; /api/user (cached by the profile tab) has your picture and role.
   const { data: me } = useSWR<{ username?: string | null; displayName?: string | null; name?: string | null; image?: string | null; favColour?: string | null; role?: string | null; isStaff?: boolean | null; hideStaffBadge?: boolean | null }>("/api/user");
@@ -36,22 +36,22 @@ export default function More() {
       <AppBar />
       <Text variant="display" accessibilityRole="header">More</Text>
 
-      <Pressable
+      <Card
         accessibilityRole="link"
         accessibilityLabel={`Your profile, signed in as ${username ? `@${username}` : user?.email}`}
         onPress={() => router.navigate("/")}
-        style={({ pressed }) => [styles.me, cardStyle(colors, radii.lg, pressed, colors.muted)]}
+        style={styles.me}
       >
-        <Avatar image={me?.image ?? null} name={username ?? user?.email ?? "?"} colour={me?.favColour || DEFAULT_COLOUR} size={48} />
-        <View style={{ flex: 1, gap: 2 }}>
+        <Avatar image={me?.image ?? null} name={username ?? user?.email ?? "?"} colour={me?.favColour || DEFAULT_COLOUR} size={56} />
+        <View style={{ flex: 1, gap: 4 }}>
           <View style={styles.name}>
-            <Text numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 18, lineHeight: 24 }}>{me ? readerName(me) : username ?? ""}</Text>
+            <Text variant="lead" numberOfLines={1} style={{ flexShrink: 1 }}>{me ? readerName(me) : username ?? ""}</Text>
             {ownSeal && <StaffSeal kind={ownSeal} size={16} pressable={false} />}
           </View>
           <Text variant="muted" numberOfLines={1}>{username ? `@${username}` : user?.email}</Text>
         </View>
         <ChevronRight size={16} color={colors.mutedForeground} />
-      </Pressable>
+      </Card>
 
       <View style={styles.groups}>
         <ListGroup label="Your reading">
@@ -97,9 +97,9 @@ function FooterLink({ label, path }: { label: string; path: string }) {
 }
 
 const styles = StyleSheet.create({
-  me: { flexDirection: "row", alignItems: "center", gap: 14, padding: 14 },
-  name: { flexDirection: "row", alignItems: "center", gap: 6 },
+  me: { flexDirection: "row", alignItems: "center", gap: 16 },
+  name: { flexDirection: "row", alignItems: "center", gap: 8 },
   groups: { gap: 24, marginTop: 8 },
-  footer: { gap: 8, marginTop: 8, alignItems: "flex-start" },
-  links: { flexDirection: "row", alignItems: "center", gap: 10 },
+  footer: { gap: 8, marginTop: 16, alignItems: "flex-start" },
+  links: { flexDirection: "row", alignItems: "center", gap: 12 },
 });

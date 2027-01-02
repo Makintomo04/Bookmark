@@ -57,7 +57,7 @@ export function CheckInbox({ message, note, onResend, resentMessage = "Sent agai
       <View style={styles.actions}>
         {children}
         <Button title="Send it again" variant={children ? "ghost" : "outline"} style={children ? styles.link : undefined} loading={sending} disabled={waiting} onPress={resend} />
-        <Button title="Use a different email" variant="ghost" style={styles.link} onPress={onChangeEmail} />
+        <Button title="Use a different email" variant="link" style={styles.link} onPress={onChangeEmail} />
       </View>
     </Screen>
   );

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { useAuth } from "@/lib/auth";
 import { webUrl } from "@/lib/config";
 import { useTheme } from "@/lib/theme";
@@ -19,7 +20,7 @@ function recentMonths(now = new Date()) {
 
 // A monthly Wrap card (the web's MonthlyWrapCards on /stats), free for everyone: pick a month, then save
 // the 1080×1920 story image from /api/wrap/monthly to Photos or share it.
-export function MonthlyWrapCard({ accent }: { accent: string }) {
+export function MonthlyWrapCard() {
   const { colors } = useTheme();
   const username = useAuth((s) => s.user?.username ?? null);
   const months = useMemo(() => recentMonths(), []);
@@ -30,9 +31,9 @@ export function MonthlyWrapCard({ accent }: { accent: string }) {
   const stamp = `${year}-${String(month).padStart(2, "0")}`;
 
   return (
-    <View style={[styles.box, { backgroundColor: colors.muted, borderLeftColor: accent }]}>
-      <View style={{ gap: 2 }}>
-        <Text variant="label">Monthly Wrap card</Text>
+    <Card style={styles.box}>
+      <View style={{ gap: 4 }}>
+        <Text variant="lead">Monthly Wrap card</Text>
         <Text variant="muted">One month of reading, ready for your story.</Text>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills} accessibilityLabel="Month">
@@ -60,12 +61,12 @@ export function MonthlyWrapCard({ accent }: { accent: string }) {
           }}
         />
       )}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { gap: 12, padding: 16, borderRadius: 12, borderLeftWidth: 3 },
+  box: { gap: 16 },
   pills: { gap: 8 },
   pill: { minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center" },
 });

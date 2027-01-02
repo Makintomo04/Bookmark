@@ -86,11 +86,11 @@ const CompactBookCard: FC<CompactBookCardProps> = ({ book, selected = null, acce
       aria-label={`${title} by ${author}. Update progress`}
       onClick={handleOpenBookModal}
       onKeyDown={handleKeyDown}
-      style={selected ? { borderColor: accentColour || undefined, boxShadow: `0 0 0 1px ${accentColour || 'hsl(var(--foreground))'}` } : undefined}
-      className={cn("cursor-pointer flex gap-3 items-center p-3 rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800/50 transition relative outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        selected && "border-foreground bg-neutral-100 dark:bg-neutral-800/50")}
+      style={selected ? { boxShadow: `0 0 0 2px ${accentColour || 'hsl(var(--foreground))'}` } : undefined}
+      className={cn("raised-link cursor-pointer relative flex items-center gap-4 p-3",
+        selected && "bg-card-up")}
     >
-      <BookCover book={book} variant="thumb" sizes="48px" className="w-10 flex-shrink-0 rounded" />
+      <BookCover book={book} variant="thumb" sizes="48px" small className="w-12 flex-shrink-0 rounded-sm shadow-book" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 min-w-0">
           <p className="truncate font-semibold text-sm">{title}</p>
@@ -105,7 +105,7 @@ const CompactBookCard: FC<CompactBookCardProps> = ({ book, selected = null, acce
             : status === Status.NOT_INTERESTED ? <EyeOff size={14} aria-label="Will not read" className="text-muted-foreground flex-shrink-0" />
             : <Check size={14} className="text-muted-foreground flex-shrink-0" />}
           {rating ? (
-            <div className="flex items-center gap-0.5">
+            <div className="flex items-center gap-1">
               <Star size={12} fill="currentColor" aria-hidden />
               <p className="text-xs">{rating}</p>
             </div>
@@ -117,7 +117,7 @@ const CompactBookCard: FC<CompactBookCardProps> = ({ book, selected = null, acce
             <p className="text-xs text-muted-foreground truncate">Recommended by {recommendedByOf(book)}</p>
           )}
           {shelfLabel && (
-            <span className="shrink-0 rounded-full bg-neutral-200 dark:bg-neutral-800 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{shelfLabel}</span>
+            <span className="shrink-0 rounded-full bg-neutral-200 dark:bg-neutral-800 px-2 leading-5 text-xs font-medium text-muted-foreground">{shelfLabel}</span>
           )}
           {(status === Status.STARTED || status === Status.PAUSED) && (
             <div
@@ -126,7 +126,7 @@ const CompactBookCard: FC<CompactBookCardProps> = ({ book, selected = null, acce
               aria-valuenow={progress}
               aria-valuemin={0}
               aria-valuemax={100}
-              className="h-1 flex-1 min-w-0 rounded-full bg-neutral-200 dark:bg-neutral-700 overflow-hidden"
+              className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-well shadow-well"
             >
               {/* Greyed out while paused, as on the cover card. */}
               <div
@@ -140,7 +140,7 @@ const CompactBookCard: FC<CompactBookCardProps> = ({ book, selected = null, acce
       {selected !== null ? (
         <span aria-hidden
           style={selected && accentColour ? { background: accentColour, borderColor: accentColour, color: readableInk(accentColour) } : undefined}
-          className={cn("mx-1.5 size-6 flex-shrink-0 flex items-center justify-center rounded-full border-2 transition",
+          className={cn("mx-2 size-6 flex-shrink-0 flex items-center justify-center rounded-full border-2 transition",
             selected ? "border-foreground bg-foreground text-background" : "border-neutral-400 dark:border-neutral-500")}>
           {selected && <Check size={14} strokeWidth={3} />}
         </span>

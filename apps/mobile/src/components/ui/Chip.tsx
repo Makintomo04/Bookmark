@@ -20,13 +20,13 @@ export function Chip({ label, selected, ...props }: Omit<PressableProps, "childr
     >
       <View style={styles.row}>
         {selected && <Check size={14} color={colors.background} />}
-        <Text style={{ fontFamily: fonts.sansMedium, fontSize: 14, color: selected ? colors.background : colors.foreground }}>{label}</Text>
+        <Text style={{ fontFamily: fonts.sansMedium, fontSize: 14, lineHeight: 20, color: selected ? colors.background : colors.foreground }}>{label}</Text>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  chip: { minHeight: 36, borderRadius: 999, borderWidth: 1, paddingHorizontal: 14, justifyContent: "center" },
+  chip: { minHeight: 40, borderRadius: 999, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 8, justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", gap: 4 },
 });

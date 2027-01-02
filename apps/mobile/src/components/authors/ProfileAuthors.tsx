@@ -10,8 +10,8 @@ import { FOLLOWED_AUTHORS_KEY, type FollowedAuthor } from "@/lib/authors";
 export function ProfileAuthors({ authors, isSelf = false }: { authors: { name: string; slug: string }[]; isSelf?: boolean }) {
   if (authors.length === 0 && !isSelf) return null;
   return (
-    <View style={{ gap: 10 }}>
-      <Text variant="title" accessibilityRole="header">
+    <View style={{ gap: 12 }}>
+      <Text variant="section" accessibilityRole="header">
         {isSelf ? "Authors you follow" : "Authors they follow"} <Text variant="muted">{authors.length}</Text>
       </Text>
       {authors.length === 0 ? (

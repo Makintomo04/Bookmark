@@ -24,9 +24,9 @@ const Page = async (props: PageProps) => {
 
   return (
     <div className="mt-8 sm:mt-12">
-      {/* The page's own width, but on the same left edge as the header and every other app page. */}
+      {/* The whole page wide, like a circle's page, so the side column ends where the header does. */}
       <Container>
-        <div className="max-w-5xl"><ClubView id={params.id} initial={view} /></div>
+        <ClubView id={params.id} initial={view} />
       </Container>
     </div>
   )

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Platform, Pressable, Share, StyleSheet, Switch, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, Share, StyleSheet, View } from "react-native";
 import useSWR from "swr";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -8,6 +8,9 @@ import * as WebBrowser from "expo-web-browser";
 import { BookCheck, CalendarOff, Check, CopyX, ExternalLink, Feather, FileUp, HelpCircle, Search } from "lucide-react-native";
 import { Medal } from "@/components/achievements/Medal";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Segmented } from "@/components/ui/Segmented";
+import { Switch } from "@/components/ui/Switch";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
@@ -228,7 +231,7 @@ const HOW_TO: { source: string; steps: string; href?: string }[] = [
 ];
 
 function UploadStep({ onPick, onList, draft, onDraft }: { onPick: () => Promise<void>; onList: (list: ListUpload) => Promise<void>; draft: string; onDraft: (text: string) => void }) {
-  const { colors } = useTheme();
+  const { colors, shadows } = useTheme();
   const [busy, setBusy] = useState(false);
   const take = async () => {
     if (busy) return;
@@ -238,31 +241,31 @@ function UploadStep({ onPick, onList, draft, onDraft }: { onPick: () => Promise<
 
   return (
     <>
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 8 }}>
         <Text variant="display">Bring your library with you</Text>
-        <Text variant="muted">
+        <Text style={{ color: colors.mutedForeground }}>
           Bring your shelves, star ratings, reviews and every reading date from Goodreads or StoryGraph.
           You'll see a preview before anything is added, and your data leaves whenever you do.
         </Text>
       </View>
 
-      <View style={[styles.drop, { borderColor: colors.input }]}>
-        {busy ? <ActivityIndicator size="large" color={colors.mutedForeground} /> : <FileUp size={36} color={colors.mutedForeground} />}
-        <View style={{ alignItems: "center" }}>
-          <Text variant="label">{busy ? "Reading your file…" : "Choose your export"}</Text>
+      <View style={[styles.drop, { borderColor: colors.input, backgroundColor: colors.well, boxShadow: shadows.well }]}>
+        {busy ? <ActivityIndicator size="large" color={colors.mutedForeground} /> : <FileUp size={40} color={colors.mutedForeground} />}
+        <View style={{ alignItems: "center", gap: 4 }}>
+          <Text variant="lead">{busy ? "Reading your file…" : "Choose your export"}</Text>
           <Text variant="muted">A .csv file, up to 5 MB</Text>
         </View>
         <Button title="Choose file" disabled={busy} onPress={() => void take()} />
       </View>
 
-      <View style={{ gap: 10 }}>
-        <Text variant="small" style={{ letterSpacing: 1, fontWeight: "600" }}>WHERE TO FIND YOUR EXPORT</Text>
+      <View style={{ gap: 16, marginTop: 32, marginBottom: 16 }}>
+        <Text variant="section" accessibilityRole="header">Where to find your export</Text>
         {HOW_TO.map((h) => (
-          <View key={h.source} style={[styles.box, { borderColor: colors.border }]}>
-            <Text variant="label">{h.source}</Text>
+          <Card key={h.source} style={styles.box}>
+            <Text variant="lead">{h.source}</Text>
             <Text variant="muted">{h.steps}</Text>
             {h.href && (
-              <View style={{ alignItems: "flex-start" }}>
+              <View style={{ alignItems: "flex-start", marginTop: 8 }}>
                 <Button
                   title={`Open ${h.source} export`}
                   variant="outline"
@@ -271,7 +274,7 @@ function UploadStep({ onPick, onList, draft, onDraft }: { onPick: () => Promise<
                 />
               </View>
             )}
-          </View>
+          </Card>
         ))}
       </View>
 
@@ -299,9 +302,9 @@ function PasteList({ text, setText, onSubmit, disabled }: { text: string; setTex
   };
 
   return (
-    <View style={[styles.box, { borderColor: colors.border, gap: 14 }]}>
+    <Card style={{ gap: 16 }}>
       <View style={{ gap: 4 }}>
-        <Text variant="title">Or paste a list</Text>
+        <Text variant="lead">Or paste a list</Text>
         <Text variant="muted">
           Keep your books in a notes app? Paste the list here, one book a line. Authors help but aren't needed, and headings like
           "Read" or "TBR" put the books under them on that shelf. We find each book with search, and any we can't find are left out.
@@ -317,22 +320,15 @@ function PasteList({ text, setText, onSubmit, disabled }: { text: string; setTex
         autoCapitalize="none"
         style={{ minHeight: 160, textAlignVertical: "top" }}
       />
-      <View style={{ gap: 8 }}>
-        <Text variant="label">Books without a shelf go to</Text>
-        <View style={{ flexDirection: "row", gap: 8 }}>
-          {([["NOT_STARTED", "Want to read"], ["COMPLETED", "Finished"]] as const).map(([value, label]) => (
-            <Button key={value} title={label} variant={defaultStatus === value ? "primary" : "outline"} onPress={() => setDefaultStatus(value)} accessibilityState={{ selected: defaultStatus === value }} />
-          ))}
-        </View>
-      </View>
+      <Segmented label="Books without a shelf go to" options={[{ value: "NOT_STARTED", label: "Want to read" }, { value: "COMPLETED", label: "Finished" }]} value={defaultStatus} onChange={setDefaultStatus} />
       {ai?.available && (
         <View style={styles.row}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Text variant="label">Use AI to pick out the books</Text>
               <Feather size={13} color={colors.brand} />
             </View>
-            <Text variant="small">Better with messy lists: it skips notes to self and copies each title and author out of its line, word for word. It never adds a book that isn't in your list.</Text>
+            <Text variant="muted">Better with messy lists: it skips notes to self and copies each title and author out of its line, word for word. It never adds a book that isn't in your list.</Text>
           </View>
           <Switch value={aiOn} onValueChange={setUseAi} accessibilityLabel="Use AI to pick out the books" />
         </View>
@@ -343,7 +339,7 @@ function PasteList({ text, setText, onSubmit, disabled }: { text: string; setTex
         disabled={disabled || lines === 0}
         onPress={() => void submit()}
       />
-    </View>
+    </Card>
   );
 }
 
@@ -382,7 +378,7 @@ function ProgressStep({ title, detail, value, max, job }: { title: string; detai
 function Note({ icon, children, detail }: { icon: ReactNode; children: ReactNode; detail?: string }) {
   return (
     <View style={styles.note}>
-      <View style={{ marginTop: 2 }}>{icon}</View>
+      <View style={{ marginTop: 4 }}>{icon}</View>
       <View style={{ flex: 1, gap: 4 }}>
         <Text>{children}</Text>
         {detail ? <Text variant="muted">{detail}</Text> : null}
@@ -438,7 +434,7 @@ function PreviewStep({ job, onConfirm, onCancel, onChange }: { job: Job; onConfi
   const readByAi = job.notes?.listReadBy === "model" || job.notes?.listReadBy === "mixed";
 
   return (
-    <View style={{ gap: 20 }}>
+    <View style={{ gap: 24 }}>
       <View style={{ gap: 4 }}>
         <Text variant="muted">{isList ? SOURCE_LABEL.list : `${SOURCE_LABEL[job.source] ?? job.source} export`}{job.fileName ? ` · ${job.fileName}` : ""}{readByAi ? " · read with AI" : ""}</Text>
         <Text variant="display">Ready to import {plural(job.toImport, "book")}</Text>
@@ -446,25 +442,25 @@ function PreviewStep({ job, onConfirm, onCancel, onChange }: { job: Job; onConfi
 
       <View style={styles.stats}>
         {SHELVES.map((s) => (
-          <View key={s.status} style={[styles.stat, { borderColor: colors.border }]}>
-            <Text style={{ fontSize: 22, fontWeight: "700" }}>{fmt(job.byStatus[s.status] ?? 0)}</Text>
+          <Card key={s.status} style={styles.stat}>
+            <Text variant="section" style={{ fontVariant: ["tabular-nums"] }}>{fmt(job.byStatus[s.status] ?? 0)}</Text>
             <Text variant="muted">{s.label}</Text>
-          </View>
+          </Card>
         ))}
       </View>
 
       <View style={{ gap: 12 }}>
         <Note icon={<BookCheck size={18} color="#16a34a" />}>
-          <Text style={{ fontWeight: "700" }}>{fmt(job.matched)}</Text> matched on Open Library, with covers and work details.
+          <Text strong>{fmt(job.matched)}</Text> matched on Open Library, with covers and work details.
         </Note>
         {unsure > 0 && (
           <Note icon={<HelpCircle size={18} color="#d97706" />}>
-            <Text style={{ fontWeight: "700" }}>{fmt(unsure)}</Text> {unsure === 1 ? "match" : "matches"} to check below. Any you don't check {unsure === 1 ? "is" : "are"} {isList ? "left out" : "added as typed"}.
+            <Text strong>{fmt(unsure)}</Text> {unsure === 1 ? "match" : "matches"} to check below. Any you don't check {unsure === 1 ? "is" : "are"} {isList ? "left out" : "added as typed"}.
           </Note>
         )}
         {job.unmatched > 0 && (
           <Note icon={<Search size={18} color="#d97706" />} detail={job.samples.unmatched.length ? `${job.samples.unmatched.join("; ")}${job.unmatched > job.samples.unmatched.length ? "…" : ""}` : undefined}>
-            <Text style={{ fontWeight: "700" }}>{fmt(job.unmatched)}</Text>{isList
+            <Text strong>{fmt(job.unmatched)}</Text>{isList
               ? " we couldn't find. They'll be left out, and you'll get the list to copy afterwards."
               : " without a match. They're still imported, and you can match them afterwards."}
           </Note>
@@ -476,7 +472,7 @@ function PreviewStep({ job, onConfirm, onCancel, onChange }: { job: Job; onConfi
         )}
         {duplicates > 0 && (
           <Note icon={<CopyX size={18} color={colors.mutedForeground} />} detail={job.samples.duplicates.length ? `${job.samples.duplicates.join("; ")}${duplicates > job.samples.duplicates.length ? "…" : ""}` : undefined}>
-            <Text style={{ fontWeight: "700" }}>{fmt(duplicates)}</Text> skipped as already on your shelf{job.duplicates.file > 0 ? " or listed twice" : ""}.
+            <Text strong>{fmt(duplicates)}</Text> skipped as already on your shelf{job.duplicates.file > 0 ? " or listed twice" : ""}.
           </Note>
         )}
       </View>
@@ -487,7 +483,7 @@ function PreviewStep({ job, onConfirm, onCancel, onChange }: { job: Job; onConfi
 
       <Text variant="muted">Imported books won't appear in your followers' feeds, and only books you finished this year count toward this year's goal.</Text>
 
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 12 }}>
         <Button
           title={`Import ${plural(job.toImport, "book")}`}
           loading={busy}
@@ -504,23 +500,23 @@ function PreviewStep({ job, onConfirm, onCancel, onChange }: { job: Job; onConfi
 
 // Matches the matcher wasn't sure of: one tap each, before anything is filed. Unchecked rows import as typed.
 function ReviewList({ job, onChange }: { job: Job; onChange: (job: Job) => void }) {
-  const { colors } = useTheme();
+  const { on } = useTheme();
   const [shown, setShown] = useState(8);
   const rows = job.uncertain;
   return (
     <View style={{ gap: 12 }}>
       <View style={{ gap: 4 }}>
-        <Text variant="title">{plural(rows.length, "match", "matches")} to check</Text>
+        <Text variant="section">{plural(rows.length, "match", "matches")} to check</Text>
         <Text variant="muted">Open Library wasn't sure about these. Confirm the suggestion, pick another, or {job.source === "list" ? "leave the book out" : "add the book as it is in your file"}.</Text>
       </View>
-      <View style={[styles.list, { borderColor: colors.border }]}>
+      <Card flush>
         {rows.slice(0, shown).map((row, i) => (
-          <View key={row.index} style={i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }}>
+          <View key={row.index} style={i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: on.card.border }}>
             <ReviewRow jobId={job.id} row={row} onChange={onChange} isList={job.source === "list"} />
           </View>
         ))}
-      </View>
-      {rows.length > shown && <Button title="Show more" variant="ghost" onPress={() => setShown((n) => n + 20)} />}
+      </Card>
+      {rows.length > shown && <Button title="Show more" variant="link" onPress={() => setShown((n) => n + 20)} />}
     </View>
   );
 }
@@ -625,7 +621,7 @@ function WorkSearch({ initialQuery, others = [], busy, onPick }: { initialQuery:
   const shown = [...others, ...(results ?? []).filter((r) => !others.some((o) => o.workKey === r.workKey))];
 
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 12 }}>
       <TextField label="Search Open Library" value={query} onChangeText={setQuery} returnKeyType="search" onSubmitEditing={() => void search(query)} autoCorrect={false} />
       <Button title="Search" variant="outline" loading={searching} disabled={busy} onPress={() => void search(query)} />
       {searchFailed && <Notice tone="error" message="The search didn't go through. Try again." />}
@@ -667,7 +663,7 @@ function SummaryStep({ job, onChange, onAnother }: { job: Job; onChange: (job: J
 
   return (
     <View style={{ gap: 24 }}>
-      <View style={{ alignItems: "center", gap: 10, paddingVertical: 12 }}>
+      <View style={{ alignItems: "center", gap: 12, paddingVertical: 12 }}>
         <View style={[styles.done, { backgroundColor: "rgba(22,163,74,0.15)" }]}><Check size={28} color="#16a34a" /></View>
         <Text variant="display" style={{ textAlign: "center" }}>{headline}</Text>
         <Text variant="muted" style={{ textAlign: "center" }}>
@@ -677,8 +673,8 @@ function SummaryStep({ job, onChange, onAnother }: { job: Job; onChange: (job: J
       </View>
 
       {result.medals.length > 0 && (
-        <View style={{ gap: 14 }}>
-          <Text variant="title">Medals your history earned</Text>
+        <View style={{ gap: 16 }}>
+          <Text variant="section">Medals your history earned</Text>
           <View style={styles.medals}>
             {result.medals.map((m) => (
               <View key={m.key} style={styles.medal}>
@@ -687,7 +683,7 @@ function SummaryStep({ job, onChange, onAnother }: { job: Job; onChange: (job: J
               </View>
             ))}
           </View>
-          <Button title="See all achievements" variant="ghost" onPress={() => router.push("/achievements")} />
+          <Button title="See all achievements" variant="link" onPress={() => router.push("/achievements")} />
         </View>
       )}
 
@@ -738,46 +734,46 @@ function useCovers(job: Job, onChange: (job: Job) => void) {
 
 // A pasted list only: the books search couldn't find, left off the shelf. The share sheet copies them.
 function LeftOutList({ books }: { books: { title: string; author: string }[] }) {
-  const { colors } = useTheme();
+  const { on } = useTheme();
   const [shown, setShown] = useState(10);
   const asLine = (b: { title: string; author: string }) => (b.author === "Unknown" ? b.title : `${b.title} by ${b.author}`);
   return (
     <View style={{ gap: 12 }}>
       <View style={{ gap: 4 }}>
-        <Text variant="title">{plural(books.length, "book")} we couldn't find</Text>
+        <Text variant="section">{plural(books.length, "book")} we couldn't find</Text>
         <Text variant="muted">These weren't added. Copy them to add by hand, or fix a spelling and paste them in again.</Text>
       </View>
-      <View style={[styles.list, { borderColor: colors.border }]}>
+      <Card flush>
         {books.slice(0, shown).map((b, i) => (
-          <View key={i} style={[{ padding: 12 }, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
+          <View key={i} style={[{ padding: 12 }, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: on.card.border }]}>
             <Text>{asLine(b)}</Text>
           </View>
         ))}
-      </View>
-      {books.length > shown && <Button title="Show more" variant="ghost" onPress={() => setShown((n) => n + 50)} />}
+      </Card>
+      {books.length > shown && <Button title="Show more" variant="link" onPress={() => setShown((n) => n + 50)} />}
       <Button title="Copy or share the list" variant="outline" onPress={() => void Share.share({ message: books.map(asLine).join("\n") })} />
     </View>
   );
 }
 
 function UnmatchedList({ job, onChange }: { job: Job; onChange: (job: Job) => void }) {
-  const { colors } = useTheme();
+  const { on } = useTheme();
   const unmatched = job.result!.unmatched;
   const [shown, setShown] = useState(10);
   return (
     <View style={{ gap: 12 }}>
       <View style={{ gap: 4 }}>
-        <Text variant="title">{plural(unmatched.length, "book")} without a match</Text>
+        <Text variant="section">{plural(unmatched.length, "book")} without a match</Text>
         <Text variant="muted">They're on your shelves as you entered them. Find a match to add a cover, or keep them as they are.</Text>
       </View>
-      <View style={[styles.list, { borderColor: colors.border }]}>
+      <Card flush>
         {unmatched.slice(0, shown).map((u, i) => (
-          <View key={u.bookId} style={i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }}>
+          <View key={u.bookId} style={i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: on.card.border }}>
             <UnmatchedRow jobId={job.id} entry={u} onChange={onChange} />
           </View>
         ))}
-      </View>
-      {unmatched.length > shown && <Button title="Show more" variant="ghost" onPress={() => setShown((n) => n + 20)} />}
+      </Card>
+      {unmatched.length > shown && <Button title="Show more" variant="link" onPress={() => setShown((n) => n + 20)} />}
     </View>
   );
 }
@@ -801,7 +797,7 @@ function UnmatchedRow({ jobId, entry, onChange }: { jobId: string; entry: { book
   };
 
   return (
-    <View style={{ padding: 12, gap: 10 }}>
+    <View style={{ padding: 12, gap: 12 }}>
       <View>
         <Text variant="label">{entry.title}</Text>
         <Text variant="muted">{entry.author}</Text>
@@ -823,17 +819,16 @@ function UnmatchedRow({ jobId, entry, onChange }: { jobId: string; entry: { book
 }
 
 const styles = StyleSheet.create({
-  drop: { borderWidth: 2, borderStyle: "dashed", borderRadius: 16, padding: 28, alignItems: "center", gap: 14 },
-  box: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 6 },
+  drop: { borderWidth: 2, borderStyle: "dashed", borderRadius: 16, padding: 32, marginTop: 8, alignItems: "center", gap: 16 },
+  box: { gap: 8 },
   track: { height: 8, borderRadius: 4, overflow: "hidden" },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   note: { flexDirection: "row", gap: 12 },
-  stats: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  stat: { flexBasis: "30%", flexGrow: 1, borderWidth: 1, borderRadius: 12, padding: 12 },
-  list: { borderWidth: 1, borderRadius: 12, overflow: "hidden" },
+  stats: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  stat: { flexBasis: "30%", flexGrow: 1 },
   actions: { gap: 8 },
-  candidate: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 10, padding: 8 },
+  candidate: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 8, padding: 8 },
   done: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
-  medals: { flexDirection: "row", flexWrap: "wrap", rowGap: 18 },
+  medals: { flexDirection: "row", flexWrap: "wrap", rowGap: 16 },
   medal: { width: "33.3%", alignItems: "center", gap: 8, paddingHorizontal: 4 },
 });

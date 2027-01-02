@@ -73,13 +73,13 @@ const onSubmit:SubmitHandler<FieldValues> = async (data) => {
       title="Create your account"
       lede={<><span className="inline-block">Already have an account?</span> <Link href={withCallback("/signin", callbackPath)} className={authLinkClass}>Sign in</Link></>}
     >
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         {serverError && (
           <AuthNotice>
             {serverError} {serverError.includes("already exists") && <Link href={withCallback("/signin", callbackPath)} className="font-semibold underline">Sign in</Link>}
           </AuthNotice>
         )}
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
           <div className="flex flex-col gap-2">
             <label htmlFor="email" className="text-sm font-medium">Email</label>
             <Input

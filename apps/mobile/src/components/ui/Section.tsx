@@ -20,7 +20,7 @@ export function SectionHeading({ title, total, onSeeAll, seeAllLabel, action }: 
   return (
     <View style={styles.heading}>
       <View style={styles.title} accessibilityRole="header">
-        <Text variant="title">{title}</Text>
+        <Text variant="section" style={{ flexShrink: 1 }}>{title}</Text>
         {total !== undefined && <Text variant="muted">{count(total)}</Text>}
       </View>
       {action}
@@ -40,13 +40,8 @@ export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
   return <View style={[{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border }, style]} />;
 }
 
-// A raised surface: the popover fill with the border, the web's card.
-export function cardStyle(colors: { popover: string; border: string }, radius: number, pressed = false, pressedFill?: string): ViewStyle {
-  return { backgroundColor: pressed && pressedFill ? pressedFill : colors.popover, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius };
-}
-
 const styles = StyleSheet.create({
-  heading: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 34 },
+  heading: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 32 },
   title: { flex: 1, flexDirection: "row", alignItems: "baseline", gap: 8 },
-  seeAll: { flexDirection: "row", alignItems: "center", gap: 2 },
+  seeAll: { flexDirection: "row", alignItems: "center", gap: 4 },
 });

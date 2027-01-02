@@ -41,6 +41,7 @@ import { CARD_KINDS, CARD_KIND_LABEL, CARD_SIZES, cardFileName, cardPath, type C
 import { ShareImageSheet } from "@/components/share/ShareImageSheet";
 import { ColumnChart, RankedBars, type Datum } from "@/components/stats/Charts";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { DateField } from "@/components/ui/DateField";
 import { Notice } from "@/components/ui/Notice";
@@ -90,12 +91,12 @@ export default function StatsExplore() {
   if (error instanceof ApiError && isUpgradeRequired(error.body)) {
     return (
       <Screen>
-        <View style={[styles.upsell, { borderColor: colors.border }]}>
+        <Card style={styles.upsell}>
           <Crown size={22} color={colors.brand} />
-          <Text variant="title">{FEATURE_COPY.statsExplorer.title}</Text>
+          <Text variant="section">{FEATURE_COPY.statsExplorer.title}</Text>
           <Text variant="muted">{FEATURE_COPY.statsExplorer.message}</Text>
           <Button title="See Bookmark Plus" onPress={() => router.push("/plus")} />
-        </View>
+        </Card>
         <Text variant="small" style={{ textAlign: "center" }}>Your stats screen, your Wrapped and every monthly and yearly card stay free.</Text>
       </Screen>
     );
@@ -184,7 +185,7 @@ export default function StatsExplore() {
         </Group>
       )}
 
-      <View style={[styles.section, { borderColor: colors.border }]}>
+      <Card style={styles.section}>
         <Group label="Dates">
           {RANGE_PRESETS.map((p) => <Chip key={p} label={RANGE_PRESET_LABEL[p]} selected={p === activePreset} onPress={() => setRange(presetRange(p, today))} />)}
         </Group>
@@ -206,7 +207,7 @@ export default function StatsExplore() {
           <Text variant="label" style={{ color: colors.brandText }}>{showFilters ? "Hide filters" : hasFilters(filters) ? "Filters (on)" : "Filters"}</Text>
         </Pressable>
         {showFilters && (
-          <View style={{ gap: 14 }}>
+          <View style={{ gap: 16 }}>
             <Group label="Format">{EXPLORER_FORMATS.map((f) => <Chip key={f} label={FORMAT_LABEL[f]} selected={filters.formats.includes(f)} onPress={() => setFilters({ formats: toggle(filters.formats, f) })} />)}</Group>
             <Group label="Reads">{REREAD_CHOICES.map((r) => <Chip key={r} label={REREAD_LABEL[r]} selected={filters.rereads === r} onPress={() => setFilters({ rereads: r })} />)}</Group>
             <Group label="Spice">{SPICE_LEVELS.map((s) => <Chip key={s} label={String(s)} accessibilityLabel={`Spice ${s}`} selected={filters.spice.includes(s)} onPress={() => setFilters({ spice: toggle(filters.spice, s).sort((a, b) => a - b) })} />)}</Group>
@@ -219,19 +220,19 @@ export default function StatsExplore() {
 
         <TextField label="Save this view as" value={viewName} onChangeText={setViewName} maxLength={SAVED_VIEW_NAME_MAX} placeholder="Audiobooks this year" error={viewError} />
         <Button title="Save view" variant="outline" loading={saving} disabled={!viewName.trim()} onPress={saveView} />
-      </View>
+      </Card>
 
       {error ? <Notice tone="error" message={error instanceof ApiError ? error.message : "We couldn't work that out. Try again in a moment."} /> : null}
       {csvError ? <Notice tone="error" message={csvError} /> : null}
 
-      <View style={{ gap: 4, opacity: isLoading ? 0.6 : 1 }}>
-        <Text variant="title">{period.label}</Text>
+      <View style={{ gap: 4, marginTop: 16, opacity: isLoading ? 0.6 : 1 }}>
+        <Text variant="section">{period.label}</Text>
         {compare && <Text variant="muted">Against {compare.label}</Text>}
       </View>
 
       <View style={styles.tiles}>
-        <Tile label="Books read" value={fmt(period.books)} then={compare && fmt(compare.books)} />
-        <Tile label="Pages read" value={fmt(period.pages)} then={compare && fmt(compare.pages)} />
+        <Tile lead label="Books read" value={fmt(period.books)} then={compare && fmt(compare.books)} />
+        <Tile lead label="Pages read" value={fmt(period.pages)} then={compare && fmt(compare.pages)} />
         <Tile label="Hours listened" value={fmt(Math.round(period.minutes / 60))} then={compare && fmt(Math.round(compare.minutes / 60))} />
         <Tile label="Re-reads" value={fmt(period.rereads)} then={compare && fmt(compare.rereads)} />
         <Tile label="Did not finish" value={period.dnfRate === null ? "–" : `${Math.round(period.dnfRate * 100)}%`} then={compare && (compare.dnfRate === null ? "–" : `${Math.round(compare.dnfRate * 100)}%`)} />
@@ -239,20 +240,20 @@ export default function StatsExplore() {
       </View>
 
       {CHARTS.map((chart) => (
-        <View key={chart} style={[styles.section, { borderColor: colors.border }]}>
+        <Card key={chart} style={styles.section}>
           <View style={styles.line}>
-            <Text variant="title">{EXPLORER_CHART_LABEL[chart]}</Text>
+            <Text variant="lead">{EXPLORER_CHART_LABEL[chart]}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel={`Share ${EXPLORER_CHART_LABEL[chart].toLowerCase()} as CSV`} hitSlop={8} onPress={() => shareCsv(chart)} style={styles.csv}>
               <Download size={14} color={colors.mutedForeground} />
-              <Text variant="small">CSV</Text>
+              <Text variant="muted">CSV</Text>
             </Pressable>
           </View>
           <ChartFor chart={chart} period={period} accent={accent} heading={compare ? period.label : undefined} />
           {compare && <ChartFor chart={chart} period={compare} accent={colors.mutedForeground} heading={compare.label} />}
-        </View>
+        </Card>
       ))}
 
-      <RangeCard range={current.range} label={period.label} accent={accent} />
+      <RangeCard range={current.range} label={period.label} />
 
       <Text variant="small" style={{ textAlign: "center" }}>
         Counted from the same reads as your stats screen{options.undated ? `; ${plural(options.undated, "finish", "finishes")} without a date can't fall in any range` : ""}.
@@ -309,20 +310,18 @@ function ChartFor({ chart, period, accent, heading }: { chart: ExplorerChart; pe
   );
 }
 
-function Tile({ label, value, then }: { label: string; value: string; then?: string | null }) {
-  const { colors } = useTheme();
+function Tile({ label, value, then, lead }: { label: string; value: string; then?: string | null; lead?: boolean }) {
   return (
-    <View style={[styles.tile, { borderColor: colors.border }]} accessible accessibilityLabel={`${label}: ${value}${then ? `, ${then} before` : ""}`}>
+    <Card style={styles.tile} accessible accessibilityLabel={`${label}: ${value}${then ? `, ${then} before` : ""}`}>
       <Text variant="muted">{label}</Text>
-      <Text style={{ fontSize: 26, lineHeight: 32, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{value}</Text>
-      {then ? <Text variant="small">{then} before</Text> : null}
-    </View>
+      <Text variant={lead ? "display" : "section"} style={{ fontVariant: ["tabular-nums"] }}>{value}</Text>
+      {then ? <Text variant="muted">{then} before</Text> : null}
+    </Card>
   );
 }
 
 // A Wrap card for the explorer's dates, through the same share sheet as the stats screen's cards.
-function RangeCard({ range, label, accent }: { range: DateRange; label: string; accent: string }) {
-  const { colors } = useTheme();
+function RangeCard({ range, label }: { range: DateRange; label: string }) {
   const username = useAuth((s) => s.user?.username ?? null);
   const [kind, setKind] = useState<CardKind>("grid");
   const [open, setOpen] = useState(false);
@@ -331,8 +330,8 @@ function RangeCard({ range, label, accent }: { range: DateRange; label: string; 
   const profileUrl = username ? webUrl(`/u/${encodeURIComponent(username)}`) : webUrl("/");
   const title = rangeCardTitle(range);
   return (
-    <View style={[styles.box, { backgroundColor: colors.muted, borderLeftColor: accent }]}>
-      <Text variant="label">A Wrap card for these dates</Text>
+    <Card style={styles.box}>
+      <Text variant="lead">A Wrap card for these dates</Text>
       <Text variant="muted">Every cover you finished in {label}, or your numbers. Private books are left out, and so are the filters.</Text>
       <View style={styles.chips}>{CARD_KINDS.map((k) => <Chip key={k} label={CARD_KIND_LABEL[k]} selected={k === kind} onPress={() => setKind(k)} />)}</View>
       <Button title="Make my card" onPress={() => setOpen(true)} />
@@ -349,19 +348,19 @@ function RangeCard({ range, label, accent }: { range: DateRange; label: string; 
           }}
         />
       )}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  upsell: { borderWidth: 1, borderStyle: "dashed", borderRadius: 16, padding: 20, gap: 10 },
-  section: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 14 },
+  upsell: { padding: 24, gap: 16 },
+  section: { gap: 16 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   row: { flexDirection: "row", gap: 8 },
-  viewRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  tile: { flexBasis: "47%", flexGrow: 1, borderWidth: 1, borderRadius: 16, padding: 14, gap: 4 },
+  viewRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  tiles: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  tile: { flexBasis: "47%", flexGrow: 1, gap: 4 },
   line: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
   csv: { flexDirection: "row", alignItems: "center", gap: 4 },
-  box: { gap: 12, padding: 16, borderRadius: 12, borderLeftWidth: 3 },
+  box: { gap: 16 },
 });

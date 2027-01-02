@@ -24,13 +24,13 @@ const Nameplate: FC<NameplateProps> = ({ username, booksRead, clear = false, chi
     <p style={{ "--plate": `linear-gradient(100deg, ${nameplateStops(booksRead).join(", ")})`, "--plate-ink": PLATE_INK } as CSSProperties}
       className={cn(
         "font-semibold [overflow-wrap:anywhere]",
-        "md:relative md:mx-auto md:w-fit md:max-w-full md:rounded-lg md:bg-[image:var(--plate)] md:px-3.5 md:py-1.5 md:text-center md:leading-5 md:text-[color:var(--plate-ink)] md:shadow-[0_5px_16px_rgb(0_0_0/0.3),inset_0_1px_0_rgb(255_255_255/0.7),inset_0_-1px_0_rgb(0_0_0/0.16)]",
-        username.length > LONG_HANDLE ? "text-sm md:text-xs md:leading-[18px]" : "text-base md:text-sm",
-        clear ? "md:-mt-1.5" : "md:-mt-[17px]",
+        "md:relative md:mx-auto md:w-fit md:max-w-full md:rounded-lg md:bg-[image:var(--plate)] md:px-3 md:py-1 md:text-center md:text-[color:var(--plate-ink)] md:shadow-[0_5px_16px_rgb(0_0_0/0.3),inset_0_1px_0_rgb(255_255_255/0.7),inset_0_-1px_0_rgb(0_0_0/0.16)]",
+        username.length > LONG_HANDLE ? "text-sm md:text-xs md:leading-5" : "text-base md:text-sm md:leading-6",
+        clear ? "md:-mt-1" : "md:-mt-4",
       )}>
       @{username}
     </p>
-    {children && <p className="mt-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[13px] font-medium md:mt-3 md:justify-center">{children}</p>}
+    {children && <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium md:mt-3 md:justify-center">{children}</p>}
   </>
 )
 

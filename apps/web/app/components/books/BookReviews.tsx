@@ -18,33 +18,31 @@ const dateOf = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day:
 const ReviewItem: FC<{ review: WorkReview }> = ({ review }) => {
   const handle = review.person.username
   const name = readerName(review.person)
+  const avatar = <CuratorAvatar person={review.person} size={40} />
   return (
-    <li className="flex gap-3 py-5 first:pt-0">
-      {handle ? (
-        <Link href={`/u/${handle}`} aria-hidden tabIndex={-1} className="shrink-0">
-          <CuratorAvatar person={review.person} size={36} />
-        </Link>
-      ) : (
-        <CuratorAvatar person={review.person} size={36} />
-      )}
-      <div className="min-w-0 flex-1">
-        <p className="text-sm">
-          {handle ? <Link href={`/u/${handle}`} className="font-semibold hover:underline underline-offset-2">{name}</Link> : <span className="font-semibold">A reader</span>}
-          {review.staffBadge && <StaffSeal kind={review.staffBadge} name={name} size={18} className="ml-1 align-[-4px]" />}
-          {review.isMine && <span className="text-muted-foreground"> · You</span>}
-          <span className="text-muted-foreground"> · {dateOf(review.at)}</span>
-        </p>
-        {review.rating ? <StarRating value={review.rating} readOnly size={14} label="Rating" className="mt-1" /> : null}
-        <ReviewText review={review.review} spoiler={review.reviewSpoiler} hidden={review.reviewHidden} removed={review.reviewRemoved} className="mt-2 max-w-2xl" />
-        {!review.isMine && <ReportReviewButton bookId={review.id} className="mt-2" />}
+    <li className="raised flex flex-col gap-3 p-4 sm:p-6">
+      <div className="flex flex-wrap items-center gap-3">
+        {handle ? <Link href={`/u/${handle}`} aria-hidden tabIndex={-1} className="flex shrink-0">{avatar}</Link> : avatar}
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold">
+            {handle ? <Link href={`/u/${handle}`} className="underline-offset-2 hover:underline">{name}</Link> : "A reader"}
+            {review.staffBadge && <StaffSeal kind={review.staffBadge} name={name} size={18} className="ml-1 align-[-4px]" />}
+            {review.isMine && <span className="font-normal text-muted-foreground"> · You</span>}
+          </p>
+          <p className="text-sm text-muted-foreground">{dateOf(review.at)}</p>
+        </div>
+        {/* Under the name on a phone, where beside it they'd cut it short. */}
+        {review.rating ? <StarRating value={review.rating} readOnly size={16} label="Rating" className="order-last basis-full sm:order-none sm:basis-auto" /> : null}
+        {!review.isMine && <ReportReviewButton bookId={review.id} menu />}
       </div>
+      <ReviewText review={review.review} spoiler={review.reviewSpoiler} hidden={review.reviewHidden} removed={review.reviewRemoved} className="max-w-[65ch] text-base" />
     </li>
   )
 }
 
 // A book page's reviews. The first page comes from the server; it refreshes when the reader saves a
 // review of their own (refreshAfterBookChange), and later pages load on request.
-const BookReviews: FC<{ bookKey: string, initial: WorkReviewsPage, headingClassName?: string }> = ({ bookKey, initial, headingClassName = "text-lg font-semibold" }) => {
+const BookReviews: FC<{ bookKey: string, initial: WorkReviewsPage, headingClassName?: string }> = ({ bookKey, initial, headingClassName = "section-title" }) => {
   const { data: first = initial } = useSWR<WorkReviewsPage>(
     `/api/books/reviews?workKey=${encodeURIComponent(bookKey)}`,
     fetcher,
@@ -88,9 +86,9 @@ const BookReviews: FC<{ bookKey: string, initial: WorkReviewsPage, headingClassN
         Community reviews{first.total > 0 && <span className="ml-2 font-sans text-base font-normal text-muted-foreground tabular-nums">{first.total.toLocaleString('en-GB')}</span>}
       </h2>
       {reviews.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">No reviews yet. Finished it? Be the first.</p>
+        <p className="mt-2 text-muted-foreground">No reviews yet. Finished it? Be the first.</p>
       ) : (
-        <ul className="mt-4 flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800">
+        <ul className="mt-4 flex flex-col gap-4">
           {reviews.map((review) => <ReviewItem key={review.id} review={review} />)}
         </ul>
       )}

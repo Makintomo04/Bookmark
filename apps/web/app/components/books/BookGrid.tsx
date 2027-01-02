@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+import { segmentTrackClass } from '@/app/components/ui/segmented'
 import useUser from '@/app/hooks/useUser'
 import useBookEntryModal from '@/app/hooks/useBookEntryModal'
 import useViewMode from '@/app/hooks/useViewMode'
@@ -191,7 +192,7 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
   }
 
   const viewToggle = (
-    <div className="flex items-center gap-1.5 sm:gap-2">
+    <div className="flex items-center gap-2">
     {/* On a phone these are icons, so the toolbar fits on one row beside the search. */}
     <button type="button" aria-pressed={selecting} aria-label={selecting ? "Done selecting" : "Select books"} onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
       className={cn(pillClass, "inline-flex items-center justify-center max-sm:w-10 max-sm:px-0")}>
@@ -203,15 +204,15 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
       className={cn(pillClass, "sm:hidden inline-flex w-10 items-center justify-center px-0")}>
       {activeMode === 'comfortable' ? <Grid3x3 size={17} aria-hidden /> : <LayoutGrid size={17} aria-hidden />}
     </button>
-    <div className="hidden sm:flex gap-1 bg-neutral-200 dark:bg-neutral-700/60 rounded-full p-1">
+    <div className={cn(segmentTrackClass, "hidden sm:flex")}>
       <button type="button" aria-label="Comfortable view" aria-pressed={activeMode === 'comfortable'} onClick={() => setViewMode('comfortable')}
         className={cn("h-8 w-8 rounded-full flex items-center justify-center transition",
-          activeMode === 'comfortable' && "bg-white dark:bg-neutral-900 shadow-sm")}>
+          activeMode === 'comfortable' && "bg-card-up shadow-card")}>
         <LayoutGrid size={18} />
       </button>
       <button type="button" aria-label="Compact view" aria-pressed={activeMode === 'compact'} onClick={() => setViewMode('compact')}
         className={cn("h-8 w-8 rounded-full flex items-center justify-center transition",
-          activeMode === 'compact' && "bg-white dark:bg-neutral-900 shadow-sm")}>
+          activeMode === 'compact' && "bg-card-up shadow-card")}>
         <Grid3x3 size={18} />
       </button>
     </div>
@@ -246,8 +247,8 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
   }
   const results = (
     <section aria-labelledby="shelf-results">
-      <div className="z-10 mb-5 flex min-h-10 flex-wrap items-center justify-between gap-4 bg-background sm:sticky sm:top-0 sm:py-2">
-        <h2 id="shelf-results" className="text-lg font-semibold tabular-nums">{resultsTitle}</h2>
+      <div className="z-10 mb-4 flex min-h-10 flex-wrap items-center justify-between gap-4 bg-background sm:sticky sm:top-0 sm:py-2">
+        <h2 id="shelf-results" className="section-title tabular-nums">{resultsTitle}</h2>
         <div className="flex items-center gap-4">
           {selectAll(matches)}
           <button type="button" onClick={clearSearch} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
@@ -316,7 +317,7 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
               <input id="shelf-search-input" autoFocus={phoneSearch} type="search" value={filter.q} placeholder="Search your shelf"
                 // Open from here on, so emptying a search that came from a link doesn't take the field away.
                 onChange={(e) => { setPhoneSearch(true); setFilter({ ...filter, q: e.target.value }) }}
-                className="h-10 w-full rounded-full border border-neutral-300 dark:border-neutral-700 bg-background pl-9 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                className="h-10 w-full rounded-full border border-neutral-300 dark:border-neutral-700 bg-background pl-10 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
             </label>
           )}
           <button id="shelf-search-toggle" type="button" onClick={togglePhoneSearch} aria-expanded={searchOpen}
@@ -326,12 +327,12 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
           {/* With a mouse the arrows sit beside the tabs, in room made for them, rather than over one. */}
           <div className={cn("relative min-w-0 flex-1", searchOpen && "max-sm:hidden", tabRow.canBack && "pointer-fine:pl-10", tabRow.canForward && "pointer-fine:pr-10")}>
           <div ref={tablistRef} role="tablist" aria-label="Shelves" onKeyDown={moveTab}
-            className={cn("scrollbar-none relative flex gap-1 overflow-x-auto max-sm:px-5 max-sm:[mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-24px),transparent)]")}>
+            className={cn("scrollbar-none relative -my-2 flex gap-1 overflow-x-auto py-2 max-sm:px-4 max-sm:[mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-24px),transparent)]")}>
             {tabs.map((key) => (
               <button key={key} id={`shelf-tab-${key}`} type="button" role="tab" aria-selected={key === current} aria-controls="shelf-panel" tabIndex={key === current ? 0 : -1} onClick={() => chooseTab(key)}
                 className={cn(
-                  "h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                  key === current ? "bg-neutral-200 text-foreground dark:bg-neutral-800" : "text-muted-foreground hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-900",
+                  "h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  key === current ? "bg-card-up text-foreground shadow-card" : "text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}>
                 {key === 'all' ? "All" : key === 'reading' ? "Reading" : SHELF_TITLE[key]} <span className="tabular-nums">{byTab[key].length.toLocaleString('en-GB')}</span>
               </button>
@@ -397,10 +398,10 @@ const BookGrid: FC<BookGridProps> = ({ books, flat = false, shelf: onlyShelf, sl
       <div ref={top} className="w-full scroll-mt-24">
         {toolbar}
         <section id="profile-shelf" aria-labelledby="shelf-results">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4 min-h-10">
+          <div className={cn("flex flex-wrap items-center justify-between gap-4", (narrowed || selecting) && "mb-4 min-h-10")}>
             {/* The shelf's own page already counts it in the header (ShelfHeader); the count shows here once a
                 search or filter narrows it. Screen readers still get the heading. */}
-            <h2 id="shelf-results" className={cn("text-lg font-semibold tabular-nums", !narrowed && "sr-only")}>{title}</h2>
+            <h2 id="shelf-results" className={cn("section-title tabular-nums", !narrowed && "sr-only")}>{title}</h2>
             {selectAll(matches)}
           </div>
           {matches.length > 0

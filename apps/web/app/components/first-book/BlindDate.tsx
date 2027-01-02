@@ -15,13 +15,13 @@ import useStartBook from './useStartBook'
 
 const COVER_SIZES = "264px"
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-const outlined = cn("inline-flex h-11 items-center justify-center rounded-full border border-neutral-400 px-5 text-sm font-medium transition hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800", focusRing)
-const filled = cn("inline-flex h-11 items-center justify-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition hover:opacity-90 disabled:opacity-60", focusRing)
+const outlined = cn("inline-flex h-11 items-center justify-center rounded-full border border-neutral-400 px-4 text-sm font-medium transition hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800", focusRing)
+const filled = cn("inline-flex h-11 items-center justify-center gap-2 rounded-full bg-foreground px-4 text-sm font-medium text-background transition hover:opacity-90 disabled:opacity-60", focusRing)
 
 // Four across from lg; before that they're a shelf to scroll sideways, a book and a bit at a time on a phone.
 // --bw is one book's width, measured on the row itself (cqw), so the ledge can sit exactly at their feet.
 const rowClass = "relative [--bw:250px] lg:[--bw:calc((100cqw-4.5rem)/4)]"
-const listClass = "scrollbar-none -mx-4 flex snap-x gap-5 overflow-x-auto px-4 pb-1 pt-2 scroll-px-4 sm:-mx-12 sm:px-12 sm:scroll-px-12 lg:mx-0 lg:gap-6 lg:overflow-visible lg:px-0"
+const listClass = "scrollbar-none -mx-4 flex snap-x gap-6 overflow-x-auto px-4 pb-1 pt-2 scroll-px-4 sm:-mx-12 sm:px-12 sm:scroll-px-12 lg:mx-0 lg:gap-6 lg:overflow-visible lg:px-0"
 const itemClass = "flex w-[var(--bw)] shrink-0 snap-start flex-col"
 
 const Ledge = () => (
@@ -91,8 +91,8 @@ const Blind: FC<{ blind: BlindBook, place: number, open: boolean, onOpen: () => 
         <div className="min-h-[4.25rem]">
           {open ? (
             <>
-              <h2 ref={title} tabIndex={-1} className="line-clamp-2 break-words font-display text-lg font-semibold leading-tight focus:outline-none">{book.title}</h2>
-              <p className="mt-0.5 truncate text-sm text-foreground/80">{book.author}{!!book.pages && `, ${book.pages} pages`}</p>
+              <h2 ref={title} tabIndex={-1} className="line-clamp-2 break-words lead focus:outline-none">{book.title}</h2>
+              <p className="mt-1 truncate text-sm text-foreground/80">{book.author}{!!book.pages && `, ${book.pages} pages`}</p>
             </>
           ) : (
             <>
@@ -100,7 +100,7 @@ const Blind: FC<{ blind: BlindBook, place: number, open: boolean, onOpen: () => 
                 {person ? <CuratorAvatar person={person} size={28} /> : <SourceMark source={source} />}
                 <span className="truncate">{from}</span>
               </p>
-              <p className="mt-1.5 truncate text-sm text-muted-foreground">{note}</p>
+              <p className="mt-2 truncate text-sm text-muted-foreground">{note}</p>
             </>
           )}
         </div>
@@ -123,7 +123,7 @@ const SourceMark: FC<{ source: BlindBook["source"] }> = ({ source }) => (
 
 const Start: FC<{ book: BlindBook["book"] }> = ({ book }) => {
   const { state, start } = useStartBook(book.bookId, book.title)
-  if (state === 'started') return <p aria-live="polite" className="inline-flex h-11 items-center gap-1.5 text-sm font-medium text-green-700 dark:text-green-400"><Check size={16} aria-hidden />On your Reading shelf</p>
+  if (state === 'started') return <p aria-live="polite" className="inline-flex h-11 items-center gap-2 text-sm font-medium text-green-700 dark:text-green-400"><Check size={16} aria-hidden />On your Reading shelf</p>
   return (
     <button type="button" onClick={start} disabled={state === 'starting'} aria-label={`Start reading ${book.title}`} className={filled}>
       <BookOpen size={16} aria-hidden />{state === 'starting' ? "Starting…" : "Start reading"}
@@ -158,7 +158,7 @@ export const BlindDateSkeleton = () => (
               <div className="pt-8">
                 <div className="min-h-[4.25rem]">
                   <SkeletonLine className="h-7" bar="h-4 w-40" />
-                  <SkeletonLine className="mt-1.5 h-5" bar="h-3.5 w-32" />
+                  <SkeletonLine className="mt-2 h-5" bar="h-3.5 w-32" />
                 </div>
                 <Skeleton className="mt-3 h-11 w-24 rounded-full" />
                 <SkeletonLine className="mt-2 h-9" bar="h-3.5 w-36" />

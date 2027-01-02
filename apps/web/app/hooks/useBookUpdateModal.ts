@@ -1,6 +1,7 @@
 import { Book } from '@prisma/client';
 import { FC } from 'react';
 import  create,{ GetState } from 'zustand';
+import { noteTappedCover } from '@/lib/coverFlight';
 interface IBook extends Book {
   isComplete: boolean;
 }
@@ -26,17 +27,20 @@ interface IBookUpdateModalStore {
   setBookIdState: (bookId: string) => void;
 }
 
-export const useBookUpdateModal = create<IBookUpdateModalStore>((set) =>({
+export const useBookUpdateModal = create<IBookUpdateModalStore>((set, get) =>({
   myBooks: [],
   book: null!,
   bookId:"",
   // Openers call setBook first. A book the modal hasn't seen yet joins the list here: the modal only
   // loads the whole shelf while it's open (BookUpdateModal).
-  onOpen: (bookId: string) => set((prevState) => ({
-    myBooks: prevState.myBooks.some(b => b.id === bookId)
-      ? prevState.myBooks.map(b => b.id === bookId ? { ...b, isOpen: true } : b)
-      : [...prevState.myBooks, { id: bookId, isOpen: true, book: prevState.book?.id === bookId ? prevState.book : null }]
-  })),
+  onOpen: (bookId: string) => {
+    noteTappedCover(get().book?.title)
+    set((prevState) => ({
+      myBooks: prevState.myBooks.some(b => b.id === bookId)
+        ? prevState.myBooks.map(b => b.id === bookId ? { ...b, isOpen: true } : b)
+        : [...prevState.myBooks, { id: bookId, isOpen: true, book: prevState.book?.id === bookId ? prevState.book : null }]
+    }))
+  },
   onClose: (bookId: string) => set((prevState) => ({
     myBooks: prevState.myBooks.map(b => b.id === bookId ? { ...b, isOpen: false } : b)
   })),

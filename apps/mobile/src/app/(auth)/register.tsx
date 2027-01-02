@@ -109,14 +109,14 @@ export default function Register() {
       <Terms />
       <View style={styles.footer}>
         <Text variant="muted">Already have an account?</Text>
-        <Button title="Sign in" variant="ghost" onPress={() => router.replace("/sign-in")} />
+        <Button title="Sign in" variant="link" onPress={() => router.replace("/sign-in")} />
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  form: { gap: 14 },
+  form: { gap: 16 },
   footer: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4 },
   // With a colour of its own (above): Android leaves the underline off words the sentence's own colour.
   noticeLink: { fontSize: 14, lineHeight: 20, textDecorationLine: "underline" },

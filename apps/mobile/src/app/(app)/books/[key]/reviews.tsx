@@ -31,7 +31,7 @@ export default function BookReviewsScreen() {
         data={reviews}
         keyExtractor={(r) => r.id}
         contentContainerStyle={styles.content}
-        ItemSeparatorComponent={() => <View style={{ height: 24 }} />}
+        ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
         ListHeaderComponent={total ? <Text variant="muted" style={{ marginBottom: 16 }}>{total === 1 ? "1 review" : `${total.toLocaleString("en-GB")} reviews`}</Text> : undefined}
         ListEmptyComponent={isLoading ? <ActivityIndicator color={colors.mutedForeground} /> : error ? (
           <View style={{ gap: 8 }}>

@@ -5,24 +5,23 @@ import { router } from "expo-router";
 import useSWR from "swr";
 import { Avatar } from "@/components/profile/Avatar";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { ApiError } from "@/lib/api";
 import { answerFollowRequest, type Person } from "@/lib/social";
-import { useTheme } from "@/lib/theme";
 import { StaffSeal } from "@/components/profile/StaffSeal";
 
 type Request = { id: string; createdAt: string; requester: Person & { username: string } };
 
 // Readers asking to follow your followers-only or private profile (the web's FollowRequests).
 export function FollowRequests() {
-  const { colors, radii } = useTheme();
   const { data, mutate } = useSWR<Request[]>("/api/follow-requests");
   if (!data || data.length === 0) return null;
   return (
-    <View style={[styles.box, { borderRadius: radii.lg, borderColor: colors.border }]}>
-      <Text variant="title">Follow requests</Text>
+    <Card style={styles.box}>
+      <Text variant="lead">Follow requests</Text>
       {data.map((r) => <RequestRow key={r.id} request={r} onDone={() => mutate()} />)}
-    </View>
+    </Card>
   );
 }
 
@@ -58,8 +57,8 @@ function RequestRow({ request, onDone }: { request: Request; onDone: () => void 
 
 const styles = StyleSheet.create({
   // Inline in a line of text, so lifted a touch to sit on its middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
-  box: { borderWidth: 1, padding: 16, gap: 14 },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
+  box: { gap: 16 },
   who: { flexDirection: "row", alignItems: "center", gap: 10 },
   actions: { flexDirection: "row", gap: 10 },
 });

@@ -13,7 +13,8 @@ import { StaffSeal } from "@/components/profile/StaffSeal";
 import { AiLabel } from "@/components/ui/AiLabel";
 import { AppBar } from "@/components/ui/AppBar";
 import { Button } from "@/components/ui/Button";
-import { SectionHeading, cardStyle } from "@/components/ui/Section";
+import { Card } from "@/components/ui/Card";
+import { SectionHeading } from "@/components/ui/Section";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
@@ -24,7 +25,7 @@ import { useTheme } from "@/lib/theme";
 // first) and what's popular in them, books on the way, what people you follow listed or loved, Bookmark's
 // picks and readers' lists.
 export default function Discover() {
-  const { colors, radii } = useTheme();
+  const { colors, on, radii } = useTheme();
   const { data, error, isLoading, mutate } = useSWR<DiscoverHome>("/api/discover");
   const pickOnShelf = useOnShelf(data?.following.picks.map((p) => p.book));
 
@@ -41,32 +42,32 @@ export default function Discover() {
       </View>
 
       {/* The first-book picker (BOO-52), for anyone stuck on what to read next. No AI, so it comes first. */}
-      <Pressable
+      <Card
         accessibilityRole="link"
         onPress={() => router.push("/first-book")}
-        style={({ pressed }) => [styles.ask, cardStyle(colors, radii.lg, pressed, colors.muted)]}
+        style={styles.ask}
       >
-        <View style={[styles.badge, { backgroundColor: colors.muted }]}><Compass size={20} strokeWidth={1.75} color={colors.brandText} /></View>
+        <View style={[styles.badge, { backgroundColor: on.card.muted }]}><Compass size={20} strokeWidth={1.75} color={colors.brandText} /></View>
         <View style={{ flex: 1 }}>
-          <Text variant="title">Help me pick a book</Text>
+          <Text variant="lead">Help me pick a book</Text>
           <Text variant="muted">From your Want to read, what people you follow loved, the team{"’"}s picks and your genres.</Text>
         </View>
         <ArrowRight size={18} color={colors.mutedForeground} />
-      </Pressable>
+      </Card>
 
       {/* The way into Ask the shelf: a search the reader starts, never a feed of AI picks. */}
-      <Pressable
+      <Card
         accessibilityRole="link"
         onPress={() => router.push("/discover/ask")}
-        style={({ pressed }) => [styles.ask, cardStyle(colors, radii.lg, pressed, colors.muted)]}
+        style={styles.ask}
       >
-        <View style={[styles.badge, { backgroundColor: colors.muted }]}><Feather size={20} strokeWidth={1.75} color={colors.brandText} /></View>
+        <View style={[styles.badge, { backgroundColor: on.card.muted }]}><Feather size={20} strokeWidth={1.75} color={colors.brandText} /></View>
         <View style={{ flex: 1 }}>
-          <View style={styles.askTitle}><Text variant="title">Ask the shelf</Text><AiLabel /></View>
+          <View style={styles.askTitle}><Text variant="lead">Ask the shelf</Text><AiLabel /></View>
           <Text variant="muted">Describe the read you{"’"}re in the mood for, in your own words.</Text>
         </View>
         <ArrowRight size={18} color={colors.mutedForeground} />
-      </Pressable>
+      </Card>
 
       {isLoading && <ActivityIndicator color={colors.mutedForeground} />}
       {error && (
@@ -87,7 +88,7 @@ export default function Discover() {
                   onPress={() => router.push(`/discover/genre/${genre.slug}`)}
                   style={({ pressed }) => [styles.tile, { borderRadius: radii.lg, backgroundColor: genreBySlug(genre.slug)?.colour ?? colors.muted, opacity: pressed ? 0.85 : 1 }]}
                 >
-                  <Text variant="title" style={{ color: "#ffffff" }}>{genre.label}</Text>
+                  <Text variant="lead" style={{ color: "#ffffff" }}>{genre.label}</Text>
                 </Pressable>
               ))}
             </View>
@@ -108,7 +109,7 @@ export default function Discover() {
 }
 
 function SearchButton({ icon: Icon, label, onPress }: { icon: typeof Search; label: string; onPress: () => void }) {
-  const { colors, radii } = useTheme();
+  const { colors } = useTheme();
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.searchButton, { borderColor: colors.input, backgroundColor: pressed ? colors.muted : "transparent" }]}>
       <Icon size={16} color={colors.mutedForeground} />
@@ -138,7 +139,7 @@ function ListRow({ title, lists }: { title: string; lists: ListSummary[] }) {
 function Spotlight({ list }: { list: ListSummary }) {
   const { colors, radii } = useTheme();
   return (
-    <Pressable accessibilityRole="link" onPress={() => router.push(`/lists/${list.id}`)} style={[styles.spotlight, { borderRadius: radii.lg, backgroundColor: colors.brandFill }]}>
+    <Pressable accessibilityRole="link" onPress={() => router.push(`/lists/${list.id}`)} style={[styles.spotlight, { borderRadius: radii.card, backgroundColor: colors.brandFill }]}>
       {list.featuredLabel ? <Text variant="small" style={styles.spotlightLabel}>{list.featuredLabel.toUpperCase()}</Text> : null}
       <Text variant="display" style={{ color: "#ffffff" }}>{list.title}</Text>
       {list.description ? <Text numberOfLines={3} style={{ color: "rgba(255,255,255,0.8)" }}>{list.description}</Text> : null}
@@ -163,7 +164,6 @@ interface UpcomingBook {
 // Upcoming (the web's Discover row): books not out yet, soonest first, followed authors and series first.
 // Pressing one opens its page, where Want to read keeps it for the morning it comes out.
 function UpcomingRow() {
-  const { colors, radii } = useTheme();
   const { data } = useSWR<{ books: UpcomingBook[] }>("/api/discover/upcoming?limit=12");
   const onShelf = useOnShelf(data?.books);
   if (!data?.books.length) return null;
@@ -177,17 +177,17 @@ function UpcomingRow() {
         contentContainerStyle={{ gap: 12 }}
         extraData={onShelf}
         renderItem={({ item, index }) => (
-          <Pressable
+          <Card
             accessibilityRole="button"
             accessibilityLabel={`${item.title} by ${item.author}, out ${formatReleaseDate(item.releaseDate)}. ${tileAction(item, onShelf(index))}`}
             onPress={() => openBook(item, onShelf(index))}
-            style={({ pressed }) => [styles.pick, cardStyle(colors, radii.lg, pressed, colors.muted)]}
+            style={styles.pick}
           >
             <BookCover book={{ title: item.title, author: item.author, coverImage: item.coverUrl ?? "" }} width={96} />
             <Text numberOfLines={2} style={{ fontSize: 14 }}>{item.title}</Text>
             <Text variant="small" numberOfLines={1}>{item.author}</Text>
             <Text variant="small" numberOfLines={1}>{formatReleaseDate(item.releaseDate)}{onShelf(index) ? " · On your shelf" : item.followed ? " · You follow this" : ""}</Text>
-          </Pressable>
+          </Card>
         )}
       />
     </Section>
@@ -195,13 +195,13 @@ function UpcomingRow() {
 }
 
 function PickCard({ pick, copy }: { pick: FollowingPick; copy: ShelfCopy }) {
-  const { colors, radii } = useTheme();
+  const { colors } = useTheme();
   return (
-    <Pressable
+    <Card
       accessibilityRole="button"
       accessibilityLabel={`${pick.book.title} by ${pick.book.author}, picked by ${readerName(pick.person) || "a reader"}. ${tileAction(pick.book, copy)}`}
       onPress={() => openBook(pick.book, copy)}
-      style={({ pressed }) => [styles.pick, cardStyle(colors, radii.lg, pressed, colors.muted)]}
+      style={styles.pick}
     >
       <BookCover book={{ title: pick.book.title, author: pick.book.author, coverImage: pick.book.coverUrl }} width={96} />
       <Text numberOfLines={2} style={{ fontSize: 14 }}>{pick.book.title}</Text>
@@ -213,21 +213,21 @@ function PickCard({ pick, copy }: { pick: FollowingPick; copy: ShelfCopy }) {
         <Text variant="small" numberOfLines={1} style={{ flex: 1 }}>{pick.list ? pick.list.title : `Rated ${pick.rating ?? ""}`}</Text>
       </View>
       {pick.reason ? <Text variant="small" numberOfLines={3} style={{ fontStyle: "italic" }}>{"“"}{pick.reason}{"”"}</Text> : null}
-    </Pressable>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   searchRow: { flexDirection: "row", gap: 10 },
   searchButton: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, minHeight: 46, paddingHorizontal: 16, borderWidth: 1, borderRadius: 999 },
-  ask: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16 },
+  ask: { flexDirection: "row", alignItems: "center", gap: 16 },
   askTitle: { flexDirection: "row", alignItems: "center", gap: 8 },
   badge: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   tile: { width: "48%", flexGrow: 1, minHeight: 88, padding: 14, justifyContent: "flex-end" },
-  spotlight: { padding: 18, gap: 10 },
+  spotlight: { padding: 16, gap: 12 },
   spotlightLabel: { color: "rgba(255,255,255,0.75)", letterSpacing: 1.5 },
   spotlightCovers: { flexDirection: "row", gap: 8 },
-  pick: { width: 132, padding: 10, gap: 6 },
+  pick: { width: 132, gap: 8 },
   pickWho: { flexDirection: "row", alignItems: "center", gap: 4 },
 });

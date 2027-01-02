@@ -104,14 +104,14 @@ const SupporterBadge: FC<{ kind: SupporterBadgeKind }> = ({ kind }) => (
   <Link
     href="/plus"
     title={BADGE[kind].title}
-    className="inline-flex shrink-0 items-center gap-1.5 rounded-full underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    className="inline-flex shrink-0 items-center gap-2 rounded-full underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
   >
     <Crown size={15} aria-hidden /> {BADGE[kind].label}
   </Link>
 )
 
 // 44px tall on touch screens, compact with a mouse (see the pointer-fine variant in tailwind.config.ts).
-export const primaryButtonClass = "inline-flex items-center justify-center gap-2 h-11 pointer-fine:h-9 px-4 rounded-md text-sm font-medium bg-foreground text-background hover:opacity-90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
+export const primaryButtonClass = "inline-flex items-center justify-center gap-2 h-11 pointer-fine:h-9 px-4 rounded-md text-sm font-medium bg-foreground text-background shadow-button hover:opacity-90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
 export const secondaryButtonClass = "inline-flex items-center justify-center gap-2 h-11 pointer-fine:h-9 px-4 rounded-md text-sm font-medium border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
 // For the buttons in a profile's header, over its light (ProfileGlow), where an outline in the page's greys is lost: the
 // same button filled with a little of the ink, so it shows whatever the colour behind it.

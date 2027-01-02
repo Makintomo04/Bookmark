@@ -66,14 +66,14 @@ const SeriesSection: FC<SeriesSectionProps> = ({ track, workId, position, signed
             />
           )
           return (
-            <li key={entry.workId} aria-current={isHere ? "page" : undefined} className={cn("shrink-0 snap-start flex flex-col", compact ? "w-16 gap-1.5" : "w-28 gap-2")}>
+            <li key={entry.workId} aria-current={isHere ? "page" : undefined} className={cn("shrink-0 snap-start flex flex-col", compact ? "w-16 gap-2" : "w-28 gap-2")}>
               {href ? <Link href={href} tabIndex={-1} aria-hidden>{cover}</Link> : cover}
               <div className="min-w-0">
                 {entry.position != null && <p className="text-xs text-muted-foreground">{positionLabel(entry.position)}</p>}
                 {href
                   ? <Link href={href} className={cn("block font-medium leading-snug line-clamp-2", compact ? "text-xs" : "text-sm", "hover:underline underline-offset-2")}>{entry.title}</Link>
                   : <p className={cn("font-medium leading-snug line-clamp-2", compact ? "text-xs" : "text-sm")}>{entry.title}</p>}
-                {state && <p className={cn("mt-0.5 text-xs", isHere || state === "Up next" ? "text-foreground" : "text-muted-foreground")}>{state}</p>}
+                {state && <p className={cn("mt-1 text-xs", isHere || state === "Up next" ? "text-foreground" : "text-muted-foreground")}>{state}</p>}
               </div>
             </li>
           )

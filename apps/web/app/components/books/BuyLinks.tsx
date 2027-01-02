@@ -5,9 +5,7 @@ import { buyIsbnForWork } from '@/lib/buyIsbn'
 
 // "Get a copy" on a book page: plain links to the shops (packages/shared/src/affiliate.ts), shown to every
 // reader, Plus or not, since they're useful rather than an ad. rel="sponsored" when a link carries our tag.
-// `id` names the heading: the book page draws this twice, under the cover from md up and in the column on a
-// phone, and only one shows at a time.
-const BuyLinks = async ({ book, workId, headingClassName, id = 'buy-heading' }: { book: { title: string; author?: string | null }; workId: string | null; headingClassName?: string; id?: string }) => {
+const BuyLinks = async ({ book, workId }: { book: { title: string; author?: string | null }; workId: string | null }) => {
   const [country, isbn13] = await Promise.all([
     headers().then((h) => h.get('x-vercel-ip-country')),
     buyIsbnForWork(workId),
@@ -22,8 +20,8 @@ const BuyLinks = async ({ book, workId, headingClassName, id = 'buy-heading' }: 
   const earns = links.some((link) => link.affiliate)
 
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2 id={id} className={headingClassName}>Get a copy</h2>
+    <section aria-labelledby="buy-heading" className="flex flex-col gap-3">
+      <h2 id="buy-heading" className="font-semibold">Get a copy</h2>
       <ul className="flex flex-wrap gap-2">
         {links.map((link) => (
           <li key={link.store}>
@@ -31,10 +29,10 @@ const BuyLinks = async ({ book, workId, headingClassName, id = 'buy-heading' }: 
               href={link.href}
               target="_blank"
               rel={link.affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
-              className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 dark:border-neutral-700 px-3 py-1.5 text-sm font-medium hover:bg-neutral-200 dark:hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-11 items-center gap-2 rounded-md border border-input px-4 text-sm font-medium hover:bg-accent pointer-fine:h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {link.label}
-              <ExternalLink size={14} aria-hidden />
+              <ExternalLink size={16} aria-hidden />
               <span className="sr-only">(opens in a new tab)</span>
             </a>
           </li>

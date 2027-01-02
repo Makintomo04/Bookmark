@@ -69,10 +69,10 @@ const BookDetailsModal: FC = () => {
           className="w-[120px] sm:w-[160px] shadow-sm"
         />
       </div>
-      <div className="min-w-0 flex flex-col gap-5">
+      <div className="min-w-0 flex flex-col gap-6">
         <div>
           {/* Visibly a link (not only on hover, which a phone doesn't have): naming a book is how people expect to open it. */}
-          <p className="text-2xl font-semibold leading-tight break-words">
+          <p className="section-title break-words">
             {pageHref
               ? <Link href={pageHref} onClick={onClose} className="underline decoration-neutral-400/50 decoration-2 underline-offset-[6px] transition hover:decoration-current">{book.title}</Link>
               : book.title}
@@ -81,7 +81,7 @@ const BookDetailsModal: FC = () => {
             <AuthorLink author={book.author} onNavigate={onClose} />
             {[book.year, book.pages && `${book.pages} pages`].filter(Boolean).map((part) => ` · ${part}`).join("")}
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-1.5">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <AddToShelfButton book={book} onJoin={setJoinHeading} />
             <StartCircleButton book={book} onJoin={setJoinHeading} />
             <AddToListButton book={book} />
@@ -122,6 +122,7 @@ const BookDetailsModal: FC = () => {
       onClose={onClose}
       isOpen={isOpen}
       size="l"
+      coverFlight
     />
   )
 }

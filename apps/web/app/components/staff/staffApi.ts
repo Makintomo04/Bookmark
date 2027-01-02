@@ -13,7 +13,7 @@ export async function staffSend<T = unknown>(url: string, method: "POST" | "PUT"
 
 export const fieldClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-base pointer-fine:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
 
-export const cardClass = "rounded-lg border border-neutral-200 dark:border-neutral-800 p-4"
+export const cardClass = "raised p-4"
 
 export const formatDate = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""

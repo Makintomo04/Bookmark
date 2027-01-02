@@ -8,7 +8,7 @@ const PrivateBadge: FC<{ className?: string }> = ({ className }) => (
   <span
     title="Private: only you can see this book"
     className={cn(
-      "inline-flex items-center gap-1 rounded-full bg-foreground px-2 py-0.5 text-[11px] font-semibold text-background shadow-sm ring-1 ring-background/20",
+      "inline-flex items-center gap-1 rounded-full bg-foreground px-2 leading-5 text-xs font-semibold text-background shadow-sm ring-1 ring-background/20",
       className
     )}
   >

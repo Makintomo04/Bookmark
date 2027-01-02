@@ -15,7 +15,7 @@ const RemixInfo: FC<RemixInfoProps> = ({ forkedFrom, remixCount }) => {
   return (
     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
       {forkedFrom && (
-        <span className="inline-flex items-center gap-1.5 min-w-0">
+        <span className="inline-flex items-center gap-2 min-w-0">
           <Shuffle size={14} aria-hidden className="shrink-0" />
           {origin ? (
             <span className="min-w-0">
@@ -28,7 +28,7 @@ const RemixInfo: FC<RemixInfoProps> = ({ forkedFrom, remixCount }) => {
         </span>
       )}
       {remixCount > 0 && (
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-2">
           {!forkedFrom && <Shuffle size={14} aria-hidden />}
           {forkedFrom && <span aria-hidden>·</span>}
           {remixCount === 1 ? "1 reader copied this list" : `${remixCount} readers copied this list`}

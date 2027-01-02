@@ -78,7 +78,7 @@ export default async function Page(props: PageProps) {
           <h1 className="page-title mt-2 mb-8 break-words">
             {`${readerName(profile)}’s ${SHELF_TITLE[shelf]}`}
             {profile.staffBadge && <StaffSeal kind={profile.staffBadge} name={readerName(profile)} size={26} className="ml-2 align-[-2px]" />}
-            {!keptPrivate && <span className="ml-3 text-lg font-normal text-muted-foreground tabular-nums">{books.length.toLocaleString('en-GB')}</span>}
+            {!keptPrivate && <span className="lead ml-3 font-normal text-muted-foreground tabular-nums">{books.length.toLocaleString('en-GB')}</span>}
           </h1>
         )}
         {isSelf

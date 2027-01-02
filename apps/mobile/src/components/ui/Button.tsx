@@ -6,8 +6,9 @@ import { Text } from "./Text";
 // The web's button variants. `primary` is the brand fill with white text, kept for the one action a screen
 // is for (sign in, save); `inverse` is the light fill the web gives a page's main action that isn't a
 // commitment (Start a reading circle, Follow, Join); `secondary` the quiet muted fill (Show more); `outline`
-// sits beside the others; `ghost` is a text link. `ink` is `inverse` on the rose ground, the same in both themes.
-type Variant = "primary" | "inverse" | "ink" | "secondary" | "outline" | "ghost";
+// sits beside the others; `link` is red words, for going somewhere or seeing more; `ghost` is the quiet way out or the
+// seldom-used (Cancel, Keep it, Report), in the page's own text so it never competes with the action beside it. `ink` is `inverse` on the rose ground, the same in both themes.
+type Variant = "primary" | "inverse" | "ink" | "secondary" | "outline" | "link" | "ghost";
 
 interface ButtonProps extends Omit<PressableProps, "children"> {
   // Short enough for one line on a phone 360 wide: about 28 characters, fewer beside an icon or inside a card.
@@ -22,16 +23,18 @@ interface ButtonProps extends Omit<PressableProps, "children"> {
 }
 
 export function Button({ title, variant = "primary", size = "md", loading = false, disabled, icon, style, ...props }: ButtonProps) {
-  const { colors, radii, fonts } = useTheme();
+  const { colors, radii, fonts, shadows } = useTheme();
   const inactive = disabled || loading;
   const textColor =
     variant === "primary" ? colors.onBrand
     : variant === "ink" ? stage.paper
     : variant === "inverse" ? colors.background
-    : variant === "ghost" ? colors.brandText
+    : variant === "link" ? colors.brandText
     : colors.foreground;
   const small = size === "sm";
   const large = size === "lg";
+  // The filled ones stand off the page. The rose ground has no dark, so its ink button keeps the light one's shadow.
+  const filled = variant === "primary" || variant === "inverse" || variant === "ink";
 
   return (
     <Pressable
@@ -42,7 +45,7 @@ export function Button({ title, variant = "primary", size = "md", loading = fals
       accessibilityLabel={title}
       accessibilityState={{ disabled: !!inactive, busy: loading }}
       disabled={inactive}
-      hitSlop={small ? 6 : undefined}
+      hitSlop={small ? 8 : undefined}
       style={(state) => [
         styles.base,
         small ? styles.small : large ? styles.large : { borderRadius: radii.md },
@@ -51,7 +54,8 @@ export function Button({ title, variant = "primary", size = "md", loading = fals
         variant === "ink" && { backgroundColor: stage.ink, opacity: state.pressed ? 0.85 : 1 },
         variant === "secondary" && { backgroundColor: state.pressed ? colors.border : colors.muted },
         variant === "outline" && { borderWidth: 1, borderColor: colors.input, backgroundColor: state.pressed ? colors.muted : "transparent" },
-        variant === "ghost" && { minHeight: 36, paddingHorizontal: 4 },
+        (variant === "ghost" || variant === "link") && { minHeight: 36, paddingHorizontal: 4 },
+        filled && !state.pressed && !inactive && { boxShadow: shadows.button },
         inactive && { opacity: 0.6 },
         typeof style === "function" ? style(state) : style,
       ]}
@@ -59,15 +63,15 @@ export function Button({ title, variant = "primary", size = "md", loading = fals
     >
       <View style={styles.row}>
         {loading ? <ActivityIndicator color={textColor} /> : icon}
-        <Text style={{ color: textColor, fontFamily: large ? fonts.sansSemibold : fonts.sansMedium, fontSize: small ? 14 : large ? 16 : 15, lineHeight: large ? 22 : 20, textAlign: "center" }}>{title}</Text>
+        <Text style={{ color: textColor, fontFamily: large ? fonts.sansSemibold : fonts.sansMedium, fontSize: small ? 14 : 16, lineHeight: small ? 20 : 24, textAlign: "center" }}>{title}</Text>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { minHeight: 44, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
-  small: { minHeight: 34, paddingHorizontal: 14, borderRadius: 999 },
-  large: { minHeight: 52, borderRadius: 12 },
-  row: { flexDirection: "row", alignItems: "center", gap: 6 },
+  base: { minHeight: 48, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
+  small: { minHeight: 32, paddingHorizontal: 12, borderRadius: 999 },
+  large: { minHeight: 56, borderRadius: 12 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
 });

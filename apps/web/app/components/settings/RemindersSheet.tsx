@@ -65,7 +65,7 @@ const RemindersSheet: FC = () => {
       closeOnBackdrop={false}
       closeOnNavigate={false}
       body={
-        <div className="w-full px-6 flex flex-col gap-5">
+        <div className="w-full px-6 flex flex-col gap-6">
           <p className="text-sm text-muted-foreground">{SHEET_INTRO[reason]} Choose what you&apos;d like from Bookmark. Everything here is free{draft.hasPhone && quietFrom !== quietTo && <>, and nothing arrives on your phone between {quietFrom} and {quietTo}</>}.</p>
           <ReminderControls settings={draft} save={(change) => setDraft(withChange(draft, change))} disabled={pending} showQuiet={false} />
         </div>

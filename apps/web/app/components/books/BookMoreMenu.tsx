@@ -45,11 +45,11 @@ const BookMoreMenu: FC<{ book: DiscoverBook, bookKey: string, className?: string
     <DropdownMenu onOpenChange={(open) => { if (!open) setShowLists(false) }}>
       <DropdownMenuTrigger
         aria-label={`More for ${book.title}`}
-        className={cn("grid size-11 shrink-0 place-items-center rounded-full border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900 data-[state=open]:bg-neutral-100 dark:data-[state=open]:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", className)}
+        className={cn("grid size-12 shrink-0 place-items-center rounded-full border border-input hover:bg-neutral-100 dark:hover:bg-neutral-900 data-[state=open]:bg-neutral-100 dark:data-[state=open]:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", className)}
       >
-        <MoreHorizontal size={18} aria-hidden />
+        <MoreHorizontal size={20} aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60 rounded-xl p-1.5">
+      <DropdownMenuContent align="end" className="w-60 rounded-xl p-2">
         {showLists ? <>
           <DropdownMenuItem onSelect={(e) => { e.preventDefault(); setShowLists(false) }} className={item}>
             <ChevronLeft size={16} aria-hidden className="shrink-0" />Add to a list
@@ -83,7 +83,7 @@ const BookMoreMenu: FC<{ book: DiscoverBook, bookKey: string, className?: string
             </DropdownMenuSubTrigger>
             {/* Portalled, so the parent menu's overflow and transform don't clip it. */}
             <DropdownMenuPortal>
-              <DropdownMenuSubContent collisionPadding={16} className="w-60 rounded-xl p-1.5">
+              <DropdownMenuSubContent collisionPadding={16} className="w-60 rounded-xl p-2">
                 <AddToListItems book={book} active={listsOpen} label={false} itemClassName="h-11 px-3" />
               </DropdownMenuSubContent>
             </DropdownMenuPortal>

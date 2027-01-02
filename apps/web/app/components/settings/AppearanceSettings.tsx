@@ -2,6 +2,7 @@
 import { FC, useEffect, useState } from 'react'
 import { useTheme } from "next-themes"
 import { Option, Segmented } from './controls'
+import SettingsSection from './SettingsSection'
 
 type Theme = "dark" | "light" | "system"
 
@@ -20,13 +21,9 @@ const AppearanceSettings: FC<{ disabled?: boolean }> = ({ disabled = false }) =>
   const value = (mounted && (theme as Theme)) || "dark"
 
   return (
-    <div className="rounded-lg border p-4 flex flex-col gap-5">
-      <div>
-        <p className="text-sm font-medium">Appearance</p>
-        <p className="text-xs text-muted-foreground">Applies on this device straight away.</p>
-      </div>
+    <SettingsSection title="Appearance" line="Applies on this device straight away.">
       <Segmented id="appearance-theme" label="Theme" options={THEME_OPTIONS} value={value} onChange={setTheme} disabled={disabled || !mounted} />
-    </div>
+    </SettingsSection>
   )
 }
 

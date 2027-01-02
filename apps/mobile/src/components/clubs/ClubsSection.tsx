@@ -1,10 +1,11 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import useSWR from "swr";
 import { Plus, Users } from "lucide-react-native";
 import { BookCover } from "@/components/books/BookCover";
 import { Button } from "@/components/ui/Button";
-import { SectionHeading, cardStyle } from "@/components/ui/Section";
+import { Card } from "@/components/ui/Card";
+import { SectionHeading } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import type { ClubList, ClubSummary } from "@/lib/clubs";
 import { useTheme } from "@/lib/theme";
@@ -20,10 +21,9 @@ export function ClubsSection() {
   const { data } = useSWR<ClubList>("/api/clubs");
   if (!data) return null;
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: 16 }}>
       <SectionHeading
         title="Clubs"
-        total={data.clubs.length || undefined}
         action={
           <Button
             title="Start a club"
@@ -45,34 +45,34 @@ export function ClubsSection() {
 }
 
 function ClubRow({ club }: { club: ClubSummary }) {
-  const { colors, radii } = useTheme();
+  const { colors, on, radii } = useTheme();
   const book = club.current;
   const line = club.archived ? "Archived" : book ? (book.upcoming ? `Next: ${book.title}, from ${dayMonth(book.startsAt)}` : `Reading ${book.title}`) : "No book yet";
   const role = ROLE[club.role];
   return (
-    <Pressable
+    <Card
       accessibilityRole="button"
       accessibilityLabel={`${club.name}. ${line}`}
       onPress={() => router.push(`/clubs/${club.id}`)}
-      style={({ pressed }) => [styles.row, cardStyle(colors, radii.lg, pressed, colors.muted), club.archived && { opacity: 0.75 }]}
+      style={[styles.row, club.archived && { opacity: 0.75 }]}
     >
       {book && !club.archived ? (
-        <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverImage, cardColour: book.cardColour }} width={52} />
+        <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverImage, cardColour: book.cardColour }} width={48} />
       ) : (
-        <View style={[styles.placeholder, { borderRadius: radii.sm, backgroundColor: colors.muted }]}>
-          <Users size={18} color={colors.mutedForeground} />
+        <View style={[styles.placeholder, { borderRadius: radii.sm, backgroundColor: on.card.muted }]}>
+          <Users size={20} color={colors.mutedForeground} />
         </View>
       )}
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="title" numberOfLines={2} style={{ fontSize: 16, lineHeight: 22 }}>{club.name}</Text>
+      <View style={{ flex: 1, gap: 4 }}>
+        <Text variant="lead" numberOfLines={2}>{club.name}</Text>
         <Text variant="muted" numberOfLines={1}>{line}</Text>
         <Text variant="small">{club.memberCount} {club.memberCount === 1 ? "member" : "members"}{role ? ` · ${role}` : ""}</Text>
       </View>
-    </Pressable>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", gap: 14, padding: 12, alignItems: "center" },
-  placeholder: { width: 52, aspectRatio: 2 / 3, alignItems: "center", justifyContent: "center" },
+  row: { flexDirection: "row", gap: 16, alignItems: "center" },
+  placeholder: { width: 48, aspectRatio: 2 / 3, alignItems: "center", justifyContent: "center" },
 });

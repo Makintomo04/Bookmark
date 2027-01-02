@@ -10,6 +10,7 @@ import AuthorLink from '@/app/components/AuthorLink'
 import AddToShelfButton from '@/app/components/discover/AddToShelfButton'
 import BookBlurb from '@/app/components/books/BookBlurb'
 import BookMoreMenu from '@/app/components/books/BookMoreMenu'
+import FriendsOnBook from '@/app/components/books/FriendsOnBook'
 import BookPageReaders from '@/app/components/books/BookPageReaders'
 import RatingSummary from '@/app/components/books/RatingSummary'
 import BookReviews from '@/app/components/books/BookReviews'
@@ -17,12 +18,14 @@ import BookProblemReport from '@/app/components/books/BookProblemReport'
 import BuyLinks from '@/app/components/books/BuyLinks'
 import AdSlot from '@/app/components/ads/AdSlot'
 import SeriesSection, { SeriesEyebrow } from '@/app/components/series/SeriesSection'
+import { CoverGlow } from '@/app/components/profile-head/CoverWash'
 import ListCard from '@/app/components/discover/ListCard'
 import SimilarAuthors from '@/app/components/books/SimilarAuthors'
 import getCurrentUser from '@/app/actions/getCurrentUser'
 import { withoutEmphasis } from '@/lib/emphasis'
-import { AuthorSections, AuthorSectionsSkeleton, MoreRowSkeleton, ReadersAlsoLiked } from '@/app/components/books/BookPageMore'
+import { AuthorSections, AuthorSectionsSkeleton, ReadersAlsoLiked, ReadersAlsoLikedSkeleton } from '@/app/components/books/BookPageMore'
 import { bookPageData } from '@/lib/bookPage'
+import { friendsWithBook } from '@/lib/friendsOnBook'
 import { listsWithBook } from '@/lib/bookLists'
 import { BOOK_LISTS_SHOWN } from '@/lib/bookListRules'
 import { seriesOnPage } from '@/lib/seriesFollows'
@@ -47,10 +50,9 @@ const slugOf = (param: string) => {
 const DESCRIPTION_MAX = 160
 
 // One heading style for every section on the page.
-const sectionHeading = "font-display text-xl font-semibold"
-// Each section below the title sits on the page itself, under a hairline rule: the space and the rule do the
-// grouping, so the page reads as one calm column rather than a stack of cards.
-const panel = "border-t border-border pt-6 sm:pt-8"
+const sectionHeading = "section-title"
+// The title leads at the largest size its length allows, beside a 128px cover on a phone and a 240px one from md up.
+const titleClass = (title: string) => title.length > 34 || title.split(/\s+/).some((word) => word.length > 11) ? "section-title md:page-title" : "page-title md:display-hero"
 
 const summaryOf = (text: string) => {
   const flat = withoutEmphasis(text).replace(/\s+/g, " ").trim()
@@ -98,9 +100,10 @@ const Page = async (props: PageProps) => {
 
   const viewer = await getCurrentUser()
   const { book, series, genres, key } = data
-  const [rating, reviews, seriesTrack, onLists, similar] = await Promise.all([
+  const [rating, reviews, friends, seriesTrack, onLists, similar] = await Promise.all([
     ratingSummaryForWork(key),
     reviewsForWork(key, viewer?.id ?? null),
+    viewer ? friendsWithBook(key, viewer.id) : [],
     series ? seriesOnPage(series, viewer?.id ?? null) : null,
     // One more than shown, so "See all" only appears when there's more to see.
     listsWithBook(book.workKey, viewer, BOOK_LISTS_SHOWN + 1),
@@ -112,66 +115,44 @@ const Page = async (props: PageProps) => {
   const published = publishedFact(book, new Date().toISOString().slice(0, 10))
   const meta = [published && `${published.label} ${published.value}`, book.pages && `${book.pages} pages`].filter(Boolean).join(" · ")
 
+  const cover = { title: book.title, author: book.author, coverImage: book.coverUrl || "", cardColour: null }
+
   return (
-    <div className="mt-6 sm:mt-8">
-      <Container className="flex flex-col gap-10">
-        <BookCrumbs homeHref={viewer?.username ? `/u/${encodeURIComponent(viewer.username)}` : "/"} />
-
-        <div className="grid gap-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-12 lg:gap-16">
-          {/* The cover stays in view beside a long page, so the left column isn't empty below it. */}
-          <div className="md:sticky md:top-24 self-start">
-            <BookCover
-              book={{ title: book.title, author: book.author, coverImage: book.coverUrl || "", cardColour: null }}
-              sizes="(min-width: 768px) 220px, 160px"
-              priority
-              className="w-[160px] md:w-full shadow-sm"
-            />
-            {/* Where to buy it, under the cover from md up. On a phone the cover sits above the title, so it
-                follows About this book in the column instead. */}
-            <div className="mt-6 hidden md:block">
-              <BuyLinks book={book} workId={data.workId} id="buy-heading-side" headingClassName="text-sm font-semibold" />
-            </div>
-          </div>
-
-          {/* The title block, then each section under its rule, with room between them. */}
-          <div className="min-w-0 max-w-3xl flex flex-col gap-8 sm:gap-10">
-            <header>
+    <div className="relative pt-6 sm:pt-8">
+      <CoverGlow book={cover} />
+      <Container className="relative flex flex-col gap-12">
+        <div className="on-glow flex flex-col gap-6 md:gap-8">
+          <BookCrumbs homeHref={viewer?.username ? `/u/${encodeURIComponent(viewer.username)}` : "/"} />
+          {/* The cover and the title share a row, and the button has one of its own on a phone, where it's under the thumb. */}
+          <header className="grid grid-cols-[128px_minmax(0,1fr)] gap-x-4 gap-y-6 md:grid-cols-[240px_minmax(0,1fr)] md:gap-x-16 md:gap-y-8">
+            <BookCover book={cover} sizes="(min-width: 768px) 240px, 128px" priority className="self-end shadow-book-lg md:row-span-2" />
+            <div className="min-w-0 self-end">
               {series && <p className="mb-2"><SeriesEyebrow name={series.name} position={series.position} /></p>}
-              {/* display-m, the book as the page's subject: smaller than a page title, a step up from md. */}
-              <h1 className="font-display text-[26px] leading-8 font-semibold tracking-[-0.01em] [text-wrap:balance] break-words md:text-[30px] md:leading-9">{book.title}</h1>
-              <p className="mt-2 text-base"><AuthorLink author={book.author} /></p>
+              <h1 className={`${titleClass(book.title)} break-words`}>{book.title}</h1>
+              <p className="mt-2 font-medium md:text-xl"><AuthorLink author={book.author} /></p>
               {meta && <p className="mt-1 text-sm text-muted-foreground">{meta}</p>}
-              {/* One thing to do here, the shelf; circles, sending and lists wait in the "…" menu. Full width
-                  on a phone, where it's under the thumb. */}
-              <div className="mt-6 flex items-center gap-2 sm:max-w-xs">
-                <AddToShelfButton book={book} size="lg" className="flex-1" />
-                <BookMoreMenu book={book} bookKey={key} />
-              </div>
-            </header>
+            </div>
+            {/* One thing to do here, the shelf; circles, sending and lists wait in the "…" menu. */}
+            <div className="col-span-2 flex items-center gap-2 self-start md:col-span-1">
+              <AddToShelfButton book={book} size="xl" className="flex-1 md:flex-none" />
+              <BookMoreMenu book={book} bookKey={key} />
+            </div>
+          </header>
+        </div>
 
-            {seriesTrack && (
-              <div className={panel}>
-                <SeriesSection
-                  track={seriesTrack}
-                  workId={data.workId}
-                  position={series?.position ?? null}
-                  signedIn={!!viewer}
-                  returnTo={href}
-                  headingClassName={sectionHeading}
-                />
-              </div>
-            )}
-
-            <section aria-labelledby="about-heading" className={`${panel} flex flex-col gap-4`}>
+        {/* What it is, then what people think of it, with the rating, friends and shops beside them once there's room. */}
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] lg:gap-x-16">
+          <div className="flex min-w-0 flex-col gap-12">
+            <section aria-labelledby="about-heading" className="flex flex-col gap-4">
               <h2 id="about-heading" className={sectionHeading}>About this book</h2>
               {data.description
-                ? <BookBlurb description={data.description} headline={data.headline} isLoading={false} hideHeading className="max-w-2xl" />
-                : <p className="text-sm text-muted-foreground">We don&apos;t have a description for this book yet.</p>}
+                ? <BookBlurb description={data.description} headline={data.headline} isLoading={false} hideHeading className="max-w-[65ch]" />
+                : <p className="text-muted-foreground">We don&apos;t have a description for this book yet.</p>}
               {genres.length > 0 && (
-                <ul aria-label="Genres" className="flex flex-wrap gap-1.5">
+                <ul aria-label="Genres" className="flex flex-wrap gap-2">
                   {genres.map((genre) => (
                     <li key={genre.slug}>
-                      <Link href={`/discover/genre/${genre.slug}`} className="inline-block rounded-full border border-neutral-300 dark:border-neutral-700 px-3 py-1 text-xs font-medium hover:bg-neutral-200 dark:hover:bg-neutral-800">
+                      <Link href={`/discover/genre/${genre.slug}`} className="inline-flex h-8 items-center rounded-full border border-input px-3 text-sm font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         {genre.label}
                       </Link>
                     </li>
@@ -179,59 +160,69 @@ const Page = async (props: PageProps) => {
                 </ul>
               )}
             </section>
-
-            <div className={`${panel} empty:hidden md:hidden`}><BuyLinks book={book} workId={data.workId} headingClassName={sectionHeading} /></div>
-
-            {/* The author, briefly, with a way to their page, then their other books. Streamed in, and the row
-                leaves out this book and the series above, which already lists those. */}
-            <Suspense fallback={<AuthorSectionsSkeleton credit={book.author} headingClassName={sectionHeading} panelClassName={panel} />}>
-              <AuthorSections book={book} shown={moreShown} headingClassName={sectionHeading} panelClassName={panel} />
-            </Suspense>
-
-            <div className={`${panel} flex flex-col gap-8 empty:hidden`}>
-              <RatingSummary summary={rating} />
-              <BookPageReaders book={book} bookKey={key} />
-            </div>
-
-            <AdSlot placement="book-page" viewer={viewer} className={panel} />
-
-            <div className={panel}><BookReviews bookKey={key} initial={reviews} headingClassName={sectionHeading} /></div>
-
-            {/* What readers shelve alongside this one, by other authors. */}
-            <Suspense fallback={<MoreRowSkeleton heading="Readers also liked" headingClassName={sectionHeading} panelClassName={panel} />}>
-              <ReadersAlsoLiked book={book} shown={moreShown} headingClassName={sectionHeading} panelClassName={panel} />
-            </Suspense>
-
-            {lists.length > 0 && (
-              <section aria-labelledby="lists-heading" className={`${panel} flex flex-col gap-4`}>
-                <div className="flex items-baseline justify-between gap-4">
-                  <h2 id="lists-heading" className={sectionHeading}>On readers&apos; lists</h2>
-                  {onLists.length > BOOK_LISTS_SHOWN && (
-                    <Link href={`${href}/lists`} className="text-sm font-medium text-brand-text hover:underline underline-offset-2">See all</Link>
-                  )}
-                </div>
-                {/* A row to swipe through on a phone; a grid once there's room. */}
-                <div className="-mx-4 px-4 flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-5 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2">
-                  {lists.map((list) => <ListCard key={list.id} list={list} className="w-56 shrink-0 sm:w-auto snap-start" />)}
-                </div>
-              </section>
+            {seriesTrack && (
+              <SeriesSection
+                track={seriesTrack}
+                workId={data.workId}
+                position={series?.position ?? null}
+                signedIn={!!viewer}
+                returnTo={href}
+                headingClassName={sectionHeading}
+              />
             )}
-
-            {similar.length > 0 && <div className={panel}><SimilarAuthors authors={similar} headingClassName={sectionHeading} /></div>}
-
-            <section aria-labelledby="details-heading" className={`${panel} flex flex-col gap-4`}>
-              <h2 id="details-heading" className={sectionHeading}>Details</h2>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-1.5 text-sm">
-                {published && <><dt className="text-muted-foreground">{published.label}</dt><dd>{published.value}</dd></>}
-                {book.pages && <><dt className="text-muted-foreground">Pages</dt><dd>{book.pages}</dd></>}
-                {data.editionCount ? <><dt className="text-muted-foreground">Editions</dt><dd>{data.editionCount.toLocaleString('en-GB')}</dd></> : null}
-              </dl>
-              <div className="flex flex-col items-start gap-3">
-                <BookProblemReport workKey={book.workKey} workId={data.workId} />
-              </div>
-            </section>
           </div>
+
+          {/* Kept in view beside a long run of reviews, on a screen tall enough to show all of it. */}
+          <div className="grid items-start gap-6 self-start sm:grid-cols-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid-cols-1 [@media(min-width:1024px)_and_(min-height:840px)]:sticky [@media(min-width:1024px)_and_(min-height:840px)]:top-6">
+            <RatingSummary summary={rating} />
+            <FriendsOnBook friends={friends} />
+            <BookPageReaders book={book} bookKey={key} />
+            <BuyLinks book={book} workId={data.workId} />
+            <AdSlot placement="book-page" viewer={viewer} className="raised p-4 sm:p-6" />
+          </div>
+
+          <div className="min-w-0"><BookReviews bookKey={key} initial={reviews} headingClassName={sectionHeading} /></div>
         </div>
+
+        {/* What readers shelve alongside this one, by other authors. */}
+        <Suspense fallback={<ReadersAlsoLikedSkeleton headingClassName={sectionHeading} />}>
+          <ReadersAlsoLiked book={book} shown={moreShown} headingClassName={sectionHeading} />
+        </Suspense>
+
+        {/* The author, briefly, with a way to their page, then their other books. Streamed in, and the row
+            leaves out this book and the series above, which already lists those. */}
+        <Suspense fallback={<AuthorSectionsSkeleton credit={book.author} headingClassName={sectionHeading} />}>
+          <AuthorSections book={book} shown={moreShown} headingClassName={sectionHeading} />
+        </Suspense>
+
+        {lists.length > 0 && (
+          <section aria-labelledby="lists-heading" className="flex flex-col gap-4">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 id="lists-heading" className={sectionHeading}>On readers&apos; lists</h2>
+              {onLists.length > BOOK_LISTS_SHOWN && (
+                <Link href={`${href}/lists`} className="text-sm font-medium text-brand-text hover:underline underline-offset-2">See all</Link>
+              )}
+            </div>
+            {/* A row to swipe through on a phone; a grid once there's room. */}
+            <div className="-mx-4 px-4 flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2">
+              {lists.map((list) => <ListCard key={list.id} list={list} className="w-56 shrink-0 sm:w-auto snap-start" />)}
+            </div>
+          </section>
+        )}
+
+        {similar.length > 0 && <SimilarAuthors authors={similar} headingClassName={sectionHeading} />}
+
+        <section aria-labelledby="details-heading" className="flex flex-col gap-4">
+          <h2 id="details-heading" className={sectionHeading}>Details</h2>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-sm">
+            {published && <><dt className="text-muted-foreground">{published.label}</dt><dd>{published.value}</dd></>}
+            {book.pages && <><dt className="text-muted-foreground">Pages</dt><dd>{book.pages}</dd></>}
+            {data.editionCount ? <><dt className="text-muted-foreground">Editions</dt><dd>{data.editionCount.toLocaleString('en-GB')}</dd></> : null}
+          </dl>
+          <div className="flex flex-col items-start gap-3">
+            <BookProblemReport workKey={book.workKey} workId={data.workId} />
+          </div>
+        </section>
       </Container>
     </div>
   )

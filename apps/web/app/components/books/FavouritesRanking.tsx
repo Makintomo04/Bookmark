@@ -44,7 +44,7 @@ const Tile: FC<TileProps> = ({ book, index, total, onMove }) => {
     bookUpdateModal.onOpen(book.id)
   }
   return (
-    <li ref={setNodeRef} className={cn("relative flex min-w-0 flex-col gap-1.5", isDragging && "opacity-30")}>
+    <li ref={setNodeRef} className={cn("relative flex min-w-0 flex-col gap-2", isDragging && "opacity-30")}>
       <div className="relative">
         {top && <FavouriteRankBadge rank={index + 1} />}
         <button type="button" onClick={open} aria-label={`${book.title} by ${book.author}`} {...attributes} {...listeners}
@@ -98,7 +98,7 @@ const FavouritesRanking: FC = () => {
   const unseen = ranked.filter((id) => !byId.has(id))
 
   if (order.length === 0) return (
-    <p className="text-lg">You have no books favourited, visit <Link href="/" className="text-brand-text transition hover:underline">Home</Link> to view your books or create an entry.</p>
+    <p className="text-base">You have no books favourited, visit <Link href="/" className="text-brand-text transition hover:underline">Home</Link> to view your books or create an entry.</p>
   )
 
   const save = async (next: string[]) => {
@@ -135,15 +135,15 @@ const FavouritesRanking: FC = () => {
           Your top four are the ones your profile shows. Drag a book onto another to put it in that place, into the top four or out of it, or use the menu on its cover.
         </p>
         <section aria-labelledby="top-four">
-          <h2 id="top-four" className="mb-4 flex items-baseline gap-2 text-lg font-semibold">
-            Top four<span className="text-sm font-normal text-muted-foreground">on your profile</span>
+          <h2 id="top-four" className="section-title mb-4 flex items-baseline gap-2">
+            Top four<span className="font-sans text-sm font-normal tracking-normal text-muted-foreground">on your profile</span>
           </h2>
-          <ol className="grid max-w-3xl grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-4">{topIds.map((id, i) => tile(id, i))}</ol>
+          <ol className="grid max-w-3xl grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">{topIds.map((id, i) => tile(id, i))}</ol>
         </section>
         {restIds.length > 0 && (
           <section aria-labelledby="more-favourites" className="mt-12">
-            <h2 id="more-favourites" className="mb-4 flex items-baseline gap-2 text-lg font-semibold">
-              More favourites<span className="text-sm font-normal text-muted-foreground tabular-nums">{restIds.length}</span>
+            <h2 id="more-favourites" className="section-title mb-4 flex items-baseline gap-2">
+              More favourites<span className="font-sans text-sm font-normal tracking-normal text-muted-foreground tabular-nums">{restIds.length}</span>
             </h2>
             <ol className={coverGridClass}>{restIds.map((id, i) => tile(id, TOP_FAVOURITES + i))}</ol>
           </section>

@@ -45,7 +45,7 @@ interface Picker { title: string; value: string; options: Option[]; onPick: (val
 
 export default function ShelfScreen() {
   const params = useLocalSearchParams<Record<string, string>>();
-  const { colors, fonts } = useTheme();
+  const { colors, on, fonts } = useTheme();
   const { width } = useWindowDimensions();
   const { data: user } = useSWR<{ favColour: string | null }>("/api/user");
   // Someone else's shelf: only Finished and Want to read, the two their profile shows.
@@ -228,7 +228,7 @@ export default function ShelfScreen() {
         ) : <View />}
         {(narrowed || (everyShelf && filter.shelf)) && (
           <Pressable accessibilityRole="button" onPress={clear} hitSlop={8}>
-            <Text variant="small" style={{ textDecorationLine: "underline" }}>Clear filters</Text>
+            <Text variant="muted" style={{ textDecorationLine: "underline" }}>Clear filters</Text>
           </Pressable>
         )}
       </View>
@@ -246,7 +246,7 @@ export default function ShelfScreen() {
     <ActivityIndicator color={colors.mutedForeground} />
   ) : total === 0 ? (
     <View style={{ gap: 8, alignItems: "flex-start" }}>
-      <Text variant="title">{narrowed ? "No matches" : everyShelf ? "Your shelves are empty" : "Nothing on this shelf"}</Text>
+      <Text variant="lead">{narrowed ? "No matches" : everyShelf ? "Your shelves are empty" : "Nothing on this shelf"}</Text>
       <Text variant="muted">{narrowed ? `Nothing on ${reader ? "this" : "your"} shelf matches that. Try fewer words, or clear the filters.` : reader ? "Nothing they've shared here yet." : "Books you add will show up here."}</Text>
       {narrowed && <Button title="Clear search and filters" variant="outline" onPress={clear} />}
     </View>
@@ -261,7 +261,7 @@ export default function ShelfScreen() {
         keyExtractor={(b) => b.id}
         numColumns={columns}
         columnWrapperStyle={{ gap: GAP }}
-        contentContainerStyle={[styles.content, { gap: 20 }]}
+        contentContainerStyle={[styles.content, { gap: 24 }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListHeaderComponent={header}
@@ -279,17 +279,17 @@ export default function ShelfScreen() {
       {picker && (
         <Sheet title={picker.title} onClose={() => setPicker(null)}>
           {picker.options.map((o) => {
-            const on = o.value === picker.value;
+            const chosen = o.value === picker.value;
             return (
               <Pressable
                 key={o.value}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
+                accessibilityState={{ checked: chosen }}
                 onPress={() => { picker.onPick(o.value); setPicker(null); }}
-                style={({ pressed }) => [styles.option, { borderBottomColor: colors.border, backgroundColor: pressed ? colors.muted : "transparent" }]}
+                style={({ pressed }) => [styles.option, { borderBottomColor: on.float.border, backgroundColor: pressed ? on.float.muted : "transparent" }]}
               >
-                <Text style={{ flex: 1, fontFamily: on ? fonts.sansSemibold : fonts.sans }}>{o.label}</Text>
-                {on && <Check size={18} color={colors.foreground} />}
+                <Text style={{ flex: 1, fontFamily: chosen ? fonts.sansSemibold : fonts.sans }}>{o.label}</Text>
+                {chosen && <Check size={18} color={colors.foreground} />}
               </Pressable>
             );
           })}
@@ -305,9 +305,9 @@ function Tile({ book, width, accent, showShelf, readOnly }: { book: Book; width:
   const shelf = SHELF_TITLE[shelfOf(book.status)];
   if (readOnly) {
     return (
-      <Pressable accessibilityRole={hasBookPage(book) ? "link" : undefined} accessibilityLabel={`${book.title} by ${book.author}`} disabled={!hasBookPage(book)} onPress={() => openBookPage(book)} style={{ width, gap: 6 }}>
-        <BookCover book={book} width={width} />
-        <Text variant="small" numberOfLines={2}>{book.title}</Text>
+      <Pressable accessibilityRole={hasBookPage(book) ? "link" : undefined} accessibilityLabel={`${book.title} by ${book.author}`} disabled={!hasBookPage(book)} onPress={() => openBookPage(book)} style={{ width, gap: 8 }}>
+        <BookCover lift book={book} width={width} />
+        <Text variant="label" numberOfLines={2}>{book.title}</Text>
       </Pressable>
     );
   }
@@ -316,10 +316,10 @@ function Tile({ book, width, accent, showShelf, readOnly }: { book: Book; width:
       accessibilityRole="button"
       accessibilityLabel={`${book.title} by ${book.author}${showShelf ? `, ${shelf}` : ""}`}
       onPress={() => router.push(`/book/${book.id}`)}
-      style={{ width, gap: 6 }}
+      style={{ width, gap: 8 }}
     >
-      <BookCover book={book} width={width} />
-      <Text variant="small" numberOfLines={2}>{book.title}</Text>
+      <BookCover lift book={book} width={width} />
+      <Text variant="label" numberOfLines={2}>{book.title}</Text>
       {showShelf && <Text variant="small" numberOfLines={1}>{shelf}</Text>}
     </Pressable>
   );
@@ -353,11 +353,11 @@ function Pill({ label, accessibilityLabel, active = false, removable = false, ic
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: GUTTER, paddingTop: 16, paddingBottom: 40 },
-  search: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, borderWidth: 1, borderRadius: 999, paddingHorizontal: 14 },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: GUTTER, paddingTop: 16, paddingBottom: 48 },
+  search: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, borderWidth: 1, borderRadius: 999, paddingHorizontal: 16 },
   searchInput: { flex: 1, fontSize: 16, paddingVertical: 8 },
   pills: { gap: 8 },
-  pill: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36, borderRadius: 999, borderWidth: 1, paddingLeft: 14, paddingRight: 10 },
+  pill: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, borderRadius: 999, borderWidth: 1, paddingLeft: 16, paddingRight: 12 },
   countRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   option: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, borderBottomWidth: StyleSheet.hairlineWidth },
 });

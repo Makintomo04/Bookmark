@@ -61,8 +61,8 @@ export default function JoinCircle() {
   return (
     <Screen>
       <View style={styles.center}>
-        <BookCover book={data.buddyRead} width={128} />
-        <Text variant="small" style={{ letterSpacing: 1 }}>READING CIRCLE</Text>
+        <BookCover book={data.buddyRead} width={144} lift />
+        <Text variant="muted" style={{ marginTop: 12 }}>Reading circle</Text>
         <Text variant="display" style={{ textAlign: "center" }}>{data.buddyRead.title}</Text>
         <Text variant="muted">{data.buddyRead.author}</Text>
         <View style={styles.avatars}>
@@ -92,7 +92,7 @@ export default function JoinCircle() {
 
 const styles = StyleSheet.create({
   // Inline in a line of text, so lifted a touch to sit on its middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
-  center: { alignItems: "center", gap: 10 },
-  avatars: { flexDirection: "row", gap: -8, marginVertical: 4 },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
+  center: { alignItems: "center", gap: 12 },
+  avatars: { flexDirection: "row", gap: -8, marginVertical: 8 },
 });

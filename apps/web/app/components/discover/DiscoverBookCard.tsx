@@ -29,7 +29,7 @@ const DiscoverBookCard: FC<DiscoverBookCardProps> = ({ book, reason, context, ra
 
   return (
     // w-full so the card fills its column even when a parent lays it out as a flex item.
-    <div className="flex flex-col gap-2.5 w-full min-w-0">
+    <div className="flex flex-col gap-3 w-full min-w-0">
       {/* Cover and title open the book's details, so readers can see what it's about before shelving it.
           The author sits just outside the button, as its own link to their page. */}
       <div className="flex flex-col min-w-0">
@@ -37,7 +37,7 @@ const DiscoverBookCard: FC<DiscoverBookCardProps> = ({ book, reason, context, ra
           type="button"
           onClick={() => { onOpen?.(); openDetails(book, reason) }}
           aria-label={`About ${book.title} by ${book.author}`}
-          className="group flex flex-col gap-2.5 min-w-0 text-left rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="group flex flex-col gap-3 min-w-0 text-left rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <div className="relative w-full transition group-hover:-translate-y-0.5 group-hover:opacity-90">
             <BookCover
@@ -53,7 +53,7 @@ const DiscoverBookCard: FC<DiscoverBookCardProps> = ({ book, reason, context, ra
         </button>
         <AuthorLink author={book.author} className="block text-xs text-muted-foreground truncate" />
       </div>
-      {reason && <CuratorNote reason={reason} className="-mt-0.5" />}
+      {reason && <CuratorNote reason={reason} className="-mt-1" />}
       {context}
       {/* Wraps on the narrowest cards rather than breaking "Want to read" over two lines. */}
       {actions && (

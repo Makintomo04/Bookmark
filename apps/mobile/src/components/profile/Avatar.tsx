@@ -9,7 +9,7 @@ import { useTheme } from "@/lib/theme";
 export function Avatar({ image, name, colour, size = 40, ring }: { image?: string | null; name?: string | null; colour?: string | null; size?: number; ring?: boolean }) {
   const { colors, fonts } = useTheme();
   const fill = colour || DEFAULT_COLOUR;
-  const style = [styles.base, { width: size, height: size, borderRadius: size / 2 }, ring && { borderWidth: 3, borderColor: colors.background }];
+  const style = [styles.base, { width: size, height: size, borderRadius: size / 2 }, ring && { borderWidth: 3, borderColor: colors.surface }];
   if (image) return <Image source={{ uri: image }} style={style} contentFit="cover" accessibilityIgnoresInvertColors />;
   return (
     <View style={[style, { backgroundColor: fill }]}>

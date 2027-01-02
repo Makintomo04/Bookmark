@@ -21,10 +21,8 @@ export default async function Page(props: { searchParams: Promise<{ tab?: string
   return (
     <div className="mt-8 sm:mt-12 pb-24">
       <Container>
-        <div className="max-w-2xl">
-          <h1 className="page-title mb-6">Feed</h1>
-          <FeedTabs tab={tab} />
-        </div>
+        <h1 className="page-title mb-6">Feed</h1>
+        <FeedTabs tab={tab} />
       </Container>
     </div>
   )

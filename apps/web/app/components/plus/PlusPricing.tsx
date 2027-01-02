@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import moment from 'moment'
 import { Check, Crown, Gift, Infinity as InfinityIcon, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Segmented } from '@/app/components/ui/segmented'
 import { FOUNDING, PLUS_PRICING, type PlanStatus } from '@/lib/entitlements'
 import { FREE, FREE_SOON, PLUS, PLUS_SOON } from '@bookmark/shared/plusFeatures'
 import { formatPrice, type PlusCurrency, type PricedPlan } from '@/lib/regionalPricing'
@@ -13,17 +14,16 @@ import useBilling from '@/app/hooks/useBilling'
 // The free and Plus columns (packages/shared/src/plusFeatures.ts): every claim has to match something the app does.
 const CURRENCY_NAME: Record<PlusCurrency, string> = { USD: 'US dollars', GBP: 'pounds', EUR: 'euros' }
 
-const cardClassName = 'rounded-[20px] border border-neutral-200 dark:border-neutral-800'
 const mutedClassName = 'text-neutral-600 dark:text-neutral-300/90'
 const ctaClassName = 'inline-flex h-12 w-full items-center justify-center gap-2 rounded-md px-6 text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60'
 const fmtCount = (n: number) => n.toLocaleString('en-US')
 
 const Feature: FC<{ children: string; soon?: boolean; strong?: boolean }> = ({ children, soon, strong }) => (
-  <li className="flex items-start gap-2.5 text-sm">
-    <Check size={16} aria-hidden className={cn('mt-0.5 shrink-0', soon ? 'text-muted-foreground' : 'text-brand')} />
+  <li className="flex items-start gap-3 text-sm">
+    <Check size={16} aria-hidden className={cn('h-5 shrink-0', soon ? 'text-muted-foreground' : 'text-brand')} />
     <span className={cn(strong && 'font-semibold', soon && 'text-muted-foreground')}>
       {children}
-      {soon && <span className="ml-2 rounded-full bg-neutral-100 dark:bg-neutral-900 px-2 py-0.5 text-[11px] font-medium">Coming soon</span>}
+      {soon && <span className="ml-2 rounded-full bg-neutral-100 dark:bg-neutral-900 px-2 leading-5 text-xs font-medium">Coming soon</span>}
     </span>
   </li>
 )
@@ -90,13 +90,13 @@ const PlusPricing: FC<PlusPricingProps> = ({ signedIn, status, checkout, currenc
     : status?.trialing ? 'On trial' : source === 'comp' ? 'Free months' : source ? 'Your plan' : null
 
   return (
-    <div className="flex flex-col gap-10 pb-8">
+    <div className="flex flex-col gap-8 pb-8">
       <header className="mx-auto max-w-2xl text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-sm font-semibold text-brand-fill dark:text-brand">
+        <span className="inline-flex items-center gap-2 rounded-full bg-brand/10 px-3 py-1 text-sm font-semibold text-brand-fill dark:text-brand">
           <Crown size={14} aria-hidden /> Bookmark Plus
         </span>
         <h1 className="display-hero mt-4">All your stats are free</h1>
-        <p className={cn('mt-4 text-base md:text-lg', mutedClassName)}>
+        <p className={cn('mt-4 text-balance text-base', mutedClassName)}>
           Plus lets you host more circles, set extra goals and use Ask the shelf and Catch me up more often. It never gates your stats, your import, or the circles your friends invite you to.
         </p>
       </header>
@@ -119,28 +119,15 @@ const PlusPricing: FC<PlusPricingProps> = ({ signedIn, status, checkout, currenc
         </p>
       )}
 
-      <div role="radiogroup" aria-label="Billing period" className="mx-auto inline-flex rounded-full bg-neutral-100 dark:bg-neutral-900 p-1">
-        {(['monthly', 'yearly'] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={interval === value}
-            onClick={() => setBillingInterval(value)}
-            className={cn(
-              'h-9 rounded-full px-4 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              interval === value ? 'bg-background dark:bg-neutral-700 shadow-sm' : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            {value === 'monthly' ? 'Monthly' : <>Yearly <span className="ml-1 text-xs font-semibold text-brand-fill dark:text-brand">save {yearlySaving}%</span></>}
-          </button>
-        ))}
-      </div>
+      <Segmented label="Billing period" value={interval} onChange={setBillingInterval} className="mx-auto self-center" options={[
+        { value: 'monthly', label: 'Monthly' },
+        { value: 'yearly', label: <>Yearly <span className="text-xs font-semibold text-brand-text">save {yearlySaving}%</span></> },
+      ]} />
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <section aria-labelledby="free-heading" className={cn('flex flex-col p-6 sm:p-8', cardClassName)}>
-          <h2 id="free-heading" className="text-lg font-semibold">Free</h2>
-          <p className="mt-3 flex items-baseline gap-1.5"><span className="text-4xl font-semibold">{formatPrice(currency, 0)}</span><span className={mutedClassName}>forever</span></p>
+      <div className="grid gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-start">
+        <section aria-labelledby="free-heading" className="raised flex flex-col p-6 sm:p-8">
+          <h2 id="free-heading" className="lead">Free</h2>
+          <p className="mt-3 flex items-baseline gap-2"><span className="section-title">{formatPrice(currency, 0)}</span><span className={mutedClassName}>forever</span></p>
           <p className={cn('mt-2 text-sm', mutedClassName)}>The best free tracker we can make. No ads, no Amazon.</p>
           <ul className="mt-6 flex flex-col gap-3">
             {FREE.map((f) => <Feature key={f}>{f}</Feature>)}
@@ -149,14 +136,14 @@ const PlusPricing: FC<PlusPricingProps> = ({ signedIn, status, checkout, currenc
           {signedIn && !source && <p className="mt-auto pt-8 text-center text-sm font-medium text-muted-foreground">Your current plan</p>}
         </section>
 
-        <section aria-labelledby="plus-heading" className="relative flex flex-col rounded-[20px] border-2 border-brand/60 p-6 shadow-sm sm:p-8">
+        <section aria-labelledby="plus-heading" className="relative flex flex-col rounded-2xl bg-card-up p-6 shadow-up sm:p-8">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="plus-heading" className="flex items-center gap-2 text-lg font-semibold"><Crown size={18} aria-hidden className="text-brand" /> Plus</h2>
-            {badge && <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand-fill dark:text-brand">{badge}</span>}
+            <h2 id="plus-heading" className="section-title flex items-center gap-2"><Crown size={24} aria-hidden className="text-brand" /> Plus</h2>
+            {badge && <span className="rounded-full bg-brand/10 px-2 text-xs leading-5 font-semibold text-brand-fill dark:text-brand">{badge}</span>}
           </div>
           <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="text-4xl font-semibold tabular-nums">{money(price)}</span>
-            {foundingOffer && <s className={cn('text-lg tabular-nums', mutedClassName)} aria-label={`usually ${money(prices.yearly)}`}>{money(prices.yearly)}</s>}
+            <span className="page-title tabular-nums">{money(price)}</span>
+            {foundingOffer && <s className={cn('text-base tabular-nums', mutedClassName)} aria-label={`usually ${money(prices.yearly)}`}>{money(prices.yearly)}</s>}
             <span className={mutedClassName}>a {per}</span>
           </p>
           {foundingOffer ? (
@@ -176,7 +163,7 @@ const PlusPricing: FC<PlusPricingProps> = ({ signedIn, status, checkout, currenc
           </ul>
           <div className="mt-auto pt-8">
             {cta}
-            <p className={cn('mt-3 text-center text-xs', mutedClassName)}>
+            <p className={cn('mt-4 text-center text-xs', mutedClassName)}>
               {source === 'lifetime' ? 'Thank you for backing Bookmark from the start.'
                 : source === 'store' ? `You subscribed in the app. Manage it in ${status?.store === 'PLAY_STORE' ? 'Google Play' : 'the App Store'}.`
                 : source === 'subscription'
@@ -189,7 +176,7 @@ const PlusPricing: FC<PlusPricingProps> = ({ signedIn, status, checkout, currenc
         </section>
       </div>
 
-      <p className={cn('mx-auto max-w-2xl text-center text-sm', mutedClassName)}>
+      <p className={cn('mx-auto max-w-2xl text-center text-balance text-sm', mutedClassName)}>
         Prices are in {CURRENCY_NAME[currency]} and include any VAT or sales tax. Payments are handled by Stripe; Bookmark never sees your card. Cancel from your settings and Plus stays until the end of the period you paid for.
       </p>
     </div>

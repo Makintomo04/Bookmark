@@ -22,7 +22,7 @@ const GOOD = { dark: "#34d399", light: "#059669" } as const;
 // A labelled input. Control edges use the `input` token (3:1 against the page); the focus edge is the
 // neutral ring, never red, and errors are the danger colour with the message under the field. A password
 // (secureTextEntry) gets the eye that shows it, as on the web.
-export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function TextField({ label, labelNote, error, hint, hintTone = "muted", prefix, style, onFocus, onBlur, secureTextEntry, ...props }, ref) {
+export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function TextField({ label, labelNote, error, hint, hintTone = "muted", prefix, style, onFocus, onBlur, secureTextEntry, selectTextOnFocus, ...props }, ref) {
   const { colors, radii, fonts, scheme } = useTheme();
   const [focused, setFocused] = useState(false);
   const [shown, setShown] = useState(false);
@@ -47,13 +47,16 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
           },
         ]}
       >
-        {prefix ? <Text variant="muted" style={{ fontSize: 16, marginRight: 2 }}>{prefix}</Text> : null}
+        {prefix ? <Text variant="muted" style={{ fontSize: 16, marginRight: 4 }}>{prefix}</Text> : null}
         <TextInput
           ref={ref}
           accessibilityLabel={label}
           accessibilityHint={error ?? undefined}
           placeholderTextColor={colors.mutedForeground}
           secureTextEntry={secret && !shown}
+          // Off once focus has selected the text: Android selects again at the field's next layout, which the first
+          // character can set off, so the second would replace it.
+          selectTextOnFocus={selectTextOnFocus && !focused}
           onFocus={(e) => { setFocused(true); onFocus?.(e); }}
           onBlur={(e) => { setFocused(false); onBlur?.(e); }}
           style={[
@@ -89,9 +92,9 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
 });
 
 const styles = StyleSheet.create({
-  wrap: { gap: 6 },
+  wrap: { gap: 8 },
   box: { flexDirection: "row", alignItems: "center", minHeight: 48, borderWidth: 1, paddingHorizontal: 12 },
   input: { flex: 1, alignSelf: "stretch", fontSize: 16, paddingHorizontal: 0 },
-  eye: { paddingLeft: 10, alignSelf: "stretch", justifyContent: "center" },
+  eye: { paddingLeft: 12, alignSelf: "stretch", justifyContent: "center" },
   hint: { flexDirection: "row", alignItems: "center", gap: 4 },
 });

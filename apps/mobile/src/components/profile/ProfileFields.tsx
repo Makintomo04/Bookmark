@@ -117,7 +117,7 @@ export function PhotoPicker({ image, name, colour, onChange, compact }: { image:
         </View>
       </Pressable>
       <View style={{ flex: 1, gap: 2 }}>
-        <Button title={image ? "Change photo" : "Add a photo"} variant="ghost" disabled={uploading} onPress={choose} />
+        <Button title={image ? "Change photo" : "Add a photo"} variant="link" disabled={uploading} onPress={choose} />
         {image && <Button title="Remove photo" variant="ghost" disabled={uploading} onPress={() => onChange(null)} />}
         {error && <Text variant="small" style={{ color: colors.danger }}>{error}</Text>}
       </View>

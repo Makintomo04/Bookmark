@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import useSWR from "swr";
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Check, Lock } from "lucide-react-native";
 import { achievementCounts, achievementCountsLine } from "@bookmark/shared/achievementCounts";
 import { closestMilestones, countsUp, toNextText } from "@bookmark/shared/achievements-catalog";
 import { READER_TIERS, tierProgress, type ReaderTier } from "@bookmark/shared/readerTier";
 import { Medal, MedalRing, MEDAL_INK, getMedalColour, tierPill } from "@/components/achievements/Medal";
 import type { ProfileUser } from "@/components/profile/ProfileHeader";
+import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
 import { Sheet } from "@/components/ui/Sheet";
@@ -68,42 +69,41 @@ export default function Achievements() {
   );
 }
 
-function ProgressBar({ percent, colour, height = 4 }: { percent: number; colour: string; height?: number }) {
-  const { colors } = useTheme();
+function ProgressBar({ percent, colour }: { percent: number; colour: string }) {
+  const { colors, shadows } = useTheme();
   return (
-    <View style={{ flex: 1, height, borderRadius: height, backgroundColor: colors.border, overflow: "hidden" }}>
-      <View style={{ width: `${percent}%`, height, borderRadius: height, backgroundColor: colour }} />
+    <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: colors.well, boxShadow: shadows.well, overflow: "hidden" }}>
+      <View style={{ width: `${percent}%`, height: 8, borderRadius: 4, backgroundColor: colour }} />
     </View>
   );
 }
 
 // The three rungs the reader is closest to, each with what's left in plain words.
 function UpNext({ achievements, onSelect }: { achievements: Achievement[]; onSelect: (key: string) => void }) {
-  const { colors } = useTheme();
   const closest = closestMilestones(achievements);
   if (closest.length === 0) return null;
   return (
-    <View style={{ gap: 12, marginTop: 8 }}>
-      <Text variant="title" accessibilityRole="header">Up next</Text>
+    <View style={{ gap: 16, marginTop: 32 }}>
+      <Text variant="section" accessibilityRole="header">Up next</Text>
       {closest.map(({ ladder, next, progress }) => (
-        <Pressable
+        <Card
           key={ladder.key}
           accessibilityRole="button"
           accessibilityLabel={`${next.title}, ${ladder.title}: ${toNextText(ladder.key, ladder.current, next.value)}. View milestones`}
           onPress={() => onSelect(ladder.key)}
-          style={[styles.card, { borderColor: colors.border }]}
+          style={styles.card}
         >
           <View style={styles.row}>
             <View accessibilityRole="progressbar" accessibilityLabel={`Progress to ${next.title}`} accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
               <MedalRing achievementKey={ladder.key} earned={ladder.milestones.some((m) => m.earned)} percent={progress * 100} size={52} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text variant="label">{next.title}</Text>
-              <Text variant="small">{ladder.title}</Text>
+              <Text strong>{next.title}</Text>
+              <Text variant="muted">{ladder.title}</Text>
             </View>
           </View>
           <Text variant="muted">{toNextText(ladder.key, ladder.current, next.value)}</Text>
-        </Pressable>
+        </Card>
       ))}
     </View>
   );
@@ -122,33 +122,33 @@ export function MedalList({ achievements, onSelect, heading = "Your medals", rea
   const { colors } = useTheme();
   const earnedCount = achievements.reduce((n, a) => n + a.milestones.filter((m) => m.earned).length, 0);
   return (
-    <View style={{ gap: 12, marginTop: 8 }}>
+    <View style={{ gap: 24, marginTop: 32 }}>
       <View style={styles.headingRow}>
-        <Text variant="title" accessibilityRole="header">{heading}</Text>
-        <Text variant="small">{earnedCount} earned</Text>
+        <Text variant="section" accessibilityRole="header">{heading}</Text>
+        <Text variant="muted">{earnedCount} earned</Text>
       </View>
       {CATEGORIES.map((category) => {
         const ladders = achievements.filter((a) => a.category === category.key);
         if (ladders.length === 0) return null;
         return (
-          <View key={category.key} style={{ gap: 8 }}>
-            <Text variant="small" accessibilityRole="header">{category.title}</Text>
+          <View key={category.key} style={{ gap: 12 }}>
+            <Text variant="label" accessibilityRole="header" style={{ color: colors.mutedForeground }}>{category.title}</Text>
             <View style={styles.grid}>
               {ladders.map((a) => {
                 const { earned, highest, percent, total } = summarise(a);
                 return (
-                  <Pressable
+                  <Card
                     key={a.key}
                     accessibilityRole="button"
                     accessibilityLabel={`${a.title}: ${earned.length} of ${total} milestones earned. ${standing(a, readOnly)}. View milestones`}
                     onPress={() => onSelect(a.key)}
-                    style={[styles.tile, { borderColor: colors.border }]}
+                    style={styles.tile}
                   >
                     <MedalRing achievementKey={a.key} earned={earned.length > 0} percent={readOnly ? 0 : percent} size={72} />
-                    <Text variant="label" style={{ textAlign: "center", marginTop: 6 }}>{highest ? highest.title : "Not started"}</Text>
-                    <Text variant="small" style={{ textAlign: "center" }}>{a.title}</Text>
+                    <Text strong style={{ textAlign: "center", marginTop: 12 }}>{highest ? highest.title : "Not started"}</Text>
+                    <Text variant="muted" style={{ textAlign: "center" }}>{a.title}</Text>
                     <Text variant="small" style={{ marginTop: "auto", paddingTop: 4, fontVariant: ["tabular-nums"] }}>{earned.length}/{total}</Text>
-                  </Pressable>
+                  </Card>
                 );
               })}
             </View>
@@ -161,7 +161,7 @@ export function MedalList({ achievements, onSelect, heading = "Your medals", rea
 
 // readOnly: someone else's medals, earned rungs only, without progress towards the next.
 export function AchievementDetail({ achievement: a, onClose, readOnly = false }: { achievement: Achievement; onClose: () => void; readOnly?: boolean }) {
-  const { colors } = useTheme();
+  const { colors, on, fonts } = useTheme();
   const { earned, highest, next, percent, total } = summarise(a);
   const colour = getMedalColour(a.key);
   const towardsNext = next ? Math.min(a.current, next.value) : 0;
@@ -173,20 +173,20 @@ export function AchievementDetail({ achievement: a, onClose, readOnly = false }:
         <View>
           <Medal achievementKey={a.key} earned={earned.length > 0} size={80} />
           <View style={[styles.pill, { backgroundColor: pill.backgroundColor, borderColor: pill.borderColor ?? "transparent" }]}>
-            <Text style={{ color: pill.color, fontSize: 12, fontWeight: "700" }}>{formatPill(highest?.value ?? a.milestones[0].value)}</Text>
+            <Text variant="small" style={{ color: pill.color, fontFamily: fonts.sansSemibold }}>{formatPill(highest?.value ?? a.milestones[0].value)}</Text>
           </View>
         </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="title">{highest ? highest.title : "Not started yet"}</Text>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text variant="section">{highest ? highest.title : "Not started yet"}</Text>
           <Text variant="muted">{earned.length} of {total} milestones earned</Text>
           {next ? !readOnly && (
-            <View style={{ marginTop: 10, gap: 6 }}>
+            <View style={{ marginTop: 12, gap: 8 }}>
               <View style={styles.headingRow}>
                 <Text variant="small" numberOfLines={1} style={{ flex: 1 }}>Next: {next.title}</Text>
                 <Text variant="small">{formatNumber(towardsNext)} / {formatNumber(next.value)}</Text>
               </View>
               <View accessibilityRole="progressbar" accessibilityLabel={`Progress to ${next.title}`} accessibilityValue={{ min: 0, max: next.value, now: towardsNext }} style={{ flexDirection: "row" }}>
-                <ProgressBar percent={percent} colour={colors.foreground} height={6} />
+                <ProgressBar percent={percent} colour={colors.foreground} />
               </View>
             </View>
           ) : (
@@ -202,16 +202,16 @@ export function AchievementDetail({ achievement: a, onClose, readOnly = false }:
           return (
             <View key={m.value} style={styles.rung} accessible accessibilityLabel={`${m.title}. ${m.description}. ${m.earned ? "Earned" : isNext ? "In progress" : "Locked"}`}>
               {/* The rail between rungs fills in with the medal colour as they're earned. */}
-              {!isLast && <View style={[styles.rail, { backgroundColor: m.earned ? colour : colors.border }]} />}
+              {!isLast && <View style={[styles.rail, { backgroundColor: m.earned ? colour : on.float.border }]} />}
               <View
                 style={[
                   styles.dot,
-                  m.earned ? { backgroundColor: colour } : { borderWidth: 2, borderColor: isNext ? colors.foreground : colors.border, backgroundColor: colors.background },
+                  m.earned ? { backgroundColor: colour } : { borderWidth: 2, borderColor: isNext ? colors.foreground : on.float.border, backgroundColor: on.float.float },
                 ]}
               >
                 {m.earned ? <Check size={16} strokeWidth={3} color={MEDAL_INK} />
-                  : isNext ? <Text style={{ fontSize: 10, fontWeight: "700" }}>{formatPill(m.value)}</Text>
-                  : <Lock size={13} color={colors.mutedForeground} />}
+                  : isNext ? <Text variant="small" style={{ color: colors.foreground, fontFamily: fonts.sansSemibold }}>{formatPill(m.value)}</Text>
+                  : <Lock size={13} color={on.float.mutedForeground} />}
               </View>
               <View style={{ flex: 1, paddingTop: 4, opacity: !m.earned && !isNext ? 0.6 : 1 }}>
                 <View style={styles.headingRow}>
@@ -235,7 +235,9 @@ export function AchievementDetail({ achievement: a, onClose, readOnly = false }:
 // line of medal counts. Pass `reader` to show someone else's (their achievements screen); otherwise it's the
 // signed-in reader's.
 export function ReaderTierCard({ achievements, reader }: { achievements: Achievement[]; reader?: { booksRead: number } }) {
-  const { colors } = useTheme();
+  const { colors, on, fonts, shadows, scheme } = useTheme();
+  // A metal's own colour is too pale to read on a white card, so light mode takes its dark end.
+  const ink = (t: ReaderTier) => scheme === "light" ? t.shade : t.colour;
   const { data: user } = useSWR<ProfileUser>(reader ? null : "/api/user");
   if (!reader && !user) return null;
   const booksRead = reader ? reader.booksRead : user?._count?.books ?? 0;
@@ -246,16 +248,16 @@ export function ReaderTierCard({ achievements, reader }: { achievements: Achieve
     : next ? `${formatNumber(booksRead)} books read · ${formatNumber(remaining)} more to ${next.label}` : `${formatNumber(booksRead)} books read · you've reached the top tier`;
 
   return (
-    <View style={[styles.tierCard, { borderColor: colors.border }]}>
+    <Card style={styles.tierCard}>
       <View style={styles.row}>
-        {tier ? <Metal tier={tier} size={52} radius={12} /> : (
-          <View style={[styles.toGo, { borderColor: next!.colour }]}>
-            <Text style={{ color: next!.colour, fontSize: 18, fontWeight: "700" }}>{formatNumber(remaining)}</Text>
-            <Text style={{ color: next!.colour, fontSize: 11, fontWeight: "600" }}>to go</Text>
+        {tier ? <Metal tier={tier} size={64} radius={16} /> : (
+          <View style={[styles.toGo, { borderColor: ink(next!) }]}>
+            <Text variant="lead" style={{ color: ink(next!) }}>{formatNumber(remaining)}</Text>
+            <Text variant="small" style={{ color: ink(next!) }}>to go</Text>
           </View>
         )}
         <View style={{ flex: 1 }}>
-          <Text variant="title">{heading}</Text>
+          <Text variant="section">{heading}</Text>
           <Text variant="muted">{detail}</Text>
         </View>
       </View>
@@ -268,18 +270,18 @@ export function ReaderTierCard({ achievements, reader }: { achievements: Achieve
           const reached = booksRead >= t.minBooks;
           return (
             <View key={t.key} style={{ flex: 1, gap: 4 }} accessible accessibilityLabel={`${t.label}, ${t.minBooks} books, ${reached ? "reached" : "not reached yet"}`}>
-              <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: "hidden" }}>
-                {fill > 0 && <View style={{ width: `${fill * 100}%`, height: 8, borderRadius: 4, backgroundColor: t.colour }} />}
+              <View style={{ height: 8, borderRadius: 4, backgroundColor: on.card.well, boxShadow: shadows.well, overflow: "hidden" }}>
+                {fill > 0 && <View style={{ width: `${fill * 100}%`, height: 8, borderRadius: 4, backgroundColor: ink(t) }} />}
               </View>
-              <Text style={{ fontSize: 12, fontWeight: "600", color: reached ? colors.foreground : colors.mutedForeground }}>{t.label}</Text>
-              <Text style={{ fontSize: 11, color: colors.mutedForeground }}>{formatNumber(t.minBooks)}</Text>
+              <Text variant="small" style={{ fontFamily: fonts.sansSemibold, color: reached ? colors.foreground : colors.mutedForeground }}>{t.label}</Text>
+              <Text variant="small">{formatNumber(t.minBooks)}</Text>
             </View>
           );
         })}
       </View>
 
       <Text variant="muted">{achievementCountsLine(achievementCounts(achievements))}</Text>
-    </View>
+    </Card>
   );
 }
 
@@ -304,16 +306,16 @@ function Metal({ tier, size, radius, children }: { tier: ReaderTier; size: numbe
 
 const styles = StyleSheet.create({
   headingRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  card: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 10 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  tile: { width: "48%", borderWidth: 1, borderRadius: 16, paddingHorizontal: 10, paddingTop: 14, paddingBottom: 10, alignItems: "center" },
-  pill: { position: "absolute", bottom: -10, alignSelf: "center", borderRadius: 999, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 1 },
-  detailTop: { flexDirection: "row", alignItems: "center", gap: 18 },
-  rung: { flexDirection: "row", gap: 14, paddingBottom: 18 },
+  row: { flexDirection: "row", alignItems: "center", gap: 16 },
+  card: { gap: 12 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  tile: { width: "48%", paddingHorizontal: 12, paddingTop: 16, paddingBottom: 12, alignItems: "center" },
+  pill: { position: "absolute", bottom: -10, alignSelf: "center", borderRadius: 999, borderWidth: 1, paddingHorizontal: 8 },
+  detailTop: { flexDirection: "row", alignItems: "center", gap: 16 },
+  rung: { flexDirection: "row", gap: 16, paddingBottom: 16 },
   rail: { position: "absolute", left: 15, top: 32, bottom: 0, width: 2 },
   dot: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", zIndex: 1 },
-  tierCard: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 16 },
-  tiers: { flexDirection: "row", gap: 6 },
-  toGo: { width: 52, height: 52, borderRadius: 12, borderWidth: 2, borderStyle: "dashed", alignItems: "center", justifyContent: "center" },
+  tierCard: { gap: 24, padding: 24 },
+  tiers: { flexDirection: "row", gap: 8 },
+  toGo: { width: 64, height: 64, borderRadius: 16, borderWidth: 2, borderStyle: "dashed", alignItems: "center", justifyContent: "center" },
 });

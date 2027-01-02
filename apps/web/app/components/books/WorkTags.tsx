@@ -25,12 +25,12 @@ export const MoodChips: FC<{ moods: TagAggregate["moods"], readers: number, clas
   if (moods.length === 0) return null
   const percents = readers >= MOOD_PERCENT_MIN_READERS
   return (
-    <ul className={cn("flex flex-wrap items-center gap-1.5", className)} aria-label="Moods">
+    <ul className={cn("flex flex-wrap items-center gap-2", className)} aria-label="Moods">
       {shownMoods(moods, readers, 6).map(({ mood, count }) => (
         <li
           key={mood}
           title={`${plural(count, "reader")} of ${readers}`}
-          className="inline-flex items-center gap-1 rounded-full bg-neutral-100 dark:bg-neutral-800 px-2.5 h-7 text-xs font-medium"
+          className="inline-flex items-center gap-1 rounded-full bg-neutral-100 dark:bg-neutral-800 px-3 h-7 text-xs font-medium"
         >
           {MOOD_LABEL[mood]}
           {percents && <span className="text-muted-foreground tabular-nums">{Math.round((count / readers) * 100)}%</span>}
@@ -43,9 +43,9 @@ export const MoodChips: FC<{ moods: TagAggregate["moods"], readers: number, clas
 
 // Each thing readers have flagged, with how strong most of them found it.
 export const WarningChips: FC<{ warnings: (ContentWarning & { count?: number })[], className?: string }> = ({ warnings, className }) => (
-  <ul className={cn("flex flex-wrap gap-1.5", className)}>
+  <ul className={cn("flex flex-wrap gap-2", className)}>
     {warnings.map((w) => (
-      <li key={w.topic} title={w.count ? `${plural(w.count, "reader")}: ${WARNING_LEVEL_LABEL[w.level]}` : undefined} className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 h-7 text-xs font-medium", levelClass[w.level])}>
+      <li key={w.topic} title={w.count ? `${plural(w.count, "reader")}: ${WARNING_LEVEL_LABEL[w.level]}` : undefined} className={cn("inline-flex items-center gap-2 rounded-full px-3 h-7 text-xs font-medium", levelClass[w.level])}>
         {w.topic}
         <span className="opacity-70">{WARNING_LEVEL_LABEL[w.level]}</span>
       </li>
@@ -59,12 +59,12 @@ export const ContentWarnings: FC<{ warnings: TagAggregate["warnings"], readers: 
   if (warnings.length === 0) return null
   const graphic = warnings.filter((w) => w.level === "GRAPHIC").length
   return (
-    <div className={cn("rounded-xl border border-neutral-200 dark:border-neutral-800", className)}>
+    <div className={cn("raised", className)}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex w-full items-center gap-2 px-3 py-3 text-left text-sm rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ShieldAlert size={16} aria-hidden className="shrink-0 text-muted-foreground" />
         <span className="flex-1">
@@ -80,7 +80,7 @@ export const ContentWarnings: FC<{ warnings: TagAggregate["warnings"], readers: 
 
 // Five flames, `level` of them lit. Decorative: the words beside it say the level.
 export const SpiceFlames: FC<{ level: SpiceLevel, size?: number, className?: string }> = ({ level, size = 14, className }) => (
-  <span aria-hidden className={cn("inline-flex gap-0.5", className)}>
+  <span aria-hidden className={cn("inline-flex gap-1", className)}>
     {Array.from({ length: SPICE_MAX }, (_, i) => (
       <Flame key={i} size={size} className={i < level ? "fill-current text-foreground" : "text-neutral-300 dark:text-neutral-700"} />
     ))}
@@ -199,7 +199,7 @@ function ChoiceChips<T extends string | boolean>({ label, options, value, onChan
   accent?: string
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((o) => {
         const on = value === o.value
         return (
@@ -246,13 +246,13 @@ export const ReaderTagsEditor: FC<ReaderTagsEditorProps> = ({ value, onChange, d
   const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-8">
       {/* A legend sits outside its fieldset's flex flow, so gap doesn't reach it: it needs its own margin. */}
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">
           How did it feel? <span className="font-normal text-muted-foreground">· optional, up to {MOODS_MAX}</span>
         </legend>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {MOODS.map((mood) => {
             const on = value.moods.includes(mood)
             return (
@@ -276,7 +276,7 @@ export const ReaderTagsEditor: FC<ReaderTagsEditorProps> = ({ value, onChange, d
         <legend className="mb-1 text-sm font-medium">
           How did it read? <span className="font-normal text-muted-foreground">· optional</span>
         </legend>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <span className="text-sm text-muted-foreground">Pace</span>
           <ChoiceChips
             label="Pace"
@@ -287,7 +287,7 @@ export const ReaderTagsEditor: FC<ReaderTagsEditorProps> = ({ value, onChange, d
             accent={accent}
           />
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <span className="text-sm text-muted-foreground">Driven by</span>
           <ChoiceChips
             label="Driven by"
@@ -299,7 +299,7 @@ export const ReaderTagsEditor: FC<ReaderTagsEditorProps> = ({ value, onChange, d
           />
         </div>
         {canReportCliffhanger && (
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <span className="text-sm text-muted-foreground">Does it end on a cliffhanger?</span>
             <ChoiceChips
               label="Ends on a cliffhanger"
@@ -321,7 +321,7 @@ export const ReaderTagsEditor: FC<ReaderTagsEditorProps> = ({ value, onChange, d
           <p className="mb-1 text-sm text-muted-foreground">
             A book shows the middle answer once {SPICE_MIN_REPORTS} readers have given one. Tap your answer again to clear it.
           </p>
-          <div role="radiogroup" aria-label="Spice level" className="flex flex-wrap gap-1.5">
+          <div role="radiogroup" aria-label="Spice level" className="flex flex-wrap gap-2">
             {SPICE_LEVELS.map((n) => {
               const on = value.spice === n
               return (
@@ -335,7 +335,7 @@ export const ReaderTagsEditor: FC<ReaderTagsEditorProps> = ({ value, onChange, d
                   disabled={disabled}
                   onClick={() => onChange({ ...value, spice: on ? null : n })}
                   style={on && accent ? { background: accent, borderColor: accent, color: readableInk(accent) } : undefined}
-                  className={cn(chipBase, "gap-1.5 border tabular-nums", on ? "border-foreground bg-foreground text-background" : "border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900")}
+                  className={cn(chipBase, "gap-2 border tabular-nums", on ? "border-foreground bg-foreground text-background" : "border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900")}
                 >
                   <span className="font-medium">{n}</span> {SPICE_LABEL[n]}
                 </button>
@@ -352,7 +352,7 @@ export const ReaderTagsEditor: FC<ReaderTagsEditorProps> = ({ value, onChange, d
         </legend>
         <p className="mb-1 text-sm text-muted-foreground">Other readers see these collapsed, so nobody gets more than they asked for.</p>
         {value.warnings.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5">
+          <ul className="flex flex-wrap gap-2">
             {value.warnings.map((w) => (
               <li key={w.topic}>
                 <button
@@ -360,7 +360,7 @@ export const ReaderTagsEditor: FC<ReaderTagsEditorProps> = ({ value, onChange, d
                   onClick={() => removeWarning(w.topic)}
                   disabled={disabled}
                   aria-label={`Remove ${w.topic} (${WARNING_LEVEL_LABEL[w.level]})`}
-                  className={cn(chipBase, "gap-1.5 h-7 text-xs font-medium", levelClass[w.level])}
+                  className={cn(chipBase, "gap-2 h-7 text-xs font-medium", levelClass[w.level])}
                 >
                   {w.topic} <span className="opacity-70">{WARNING_LEVEL_LABEL[w.level]}</span> <span aria-hidden>×</span>
                 </button>

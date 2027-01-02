@@ -169,7 +169,7 @@ function Row({ n, onChange }: { n: Notification; onChange: () => void }) {
     <View style={[styles.row, !n.read && { backgroundColor: colors.muted }]}>
       <Pressable accessibilityRole={path || webPath ? "link" : "text"} disabled={!path && !webPath} onPress={open} style={styles.main}>
         <Avatar image={n.actor.image} name={n.actor.username} colour={n.actor.favColour} size={36} />
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: 4 }}>
           {text ? <Text>{text}</Text> : (
             <Text>
               <Text style={{ fontFamily: fonts.sansSemibold }}>{readerName(n.actor)}</Text>
@@ -189,7 +189,7 @@ function Row({ n, onChange }: { n: Notification; onChange: () => void }) {
         </View>
       )}
       {n.type === "BOOK_RECOMMENDED" && n.book && !n.book.onShelf && !note && (
-        <View style={styles.actions}><Button title="Add to Want to read" variant="ghost" loading={busy} onPress={addRecommended} /></View>
+        <View style={styles.actions}><Button title="Add to Want to read" variant="link" loading={busy} onPress={addRecommended} /></View>
       )}
       {note && <Text variant="small" style={{ paddingLeft: 48 }}>{note}</Text>}
     </View>
@@ -201,8 +201,8 @@ const styles = StyleSheet.create({
   content: { width: "100%", maxWidth: 720, alignSelf: "center", padding: 16 },
   row: { gap: 8, paddingVertical: 12, paddingHorizontal: 8, borderRadius: 8 },
   main: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
-  actions: { flexDirection: "row", gap: 10, paddingLeft: 48 },
+  actions: { flexDirection: "row", gap: 12, paddingLeft: 48 },
   separator: { height: StyleSheet.hairlineWidth },
   // Inline in the text, so lifted a touch to sit on the name's middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 3 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 3 }] },
 });

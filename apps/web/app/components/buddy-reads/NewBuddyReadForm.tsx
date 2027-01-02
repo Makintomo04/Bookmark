@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation'
 import axios from 'axios'
 import moment from 'moment'
 import { notify, apiError } from '@/lib/notify'
-import { ArrowLeft, Check, Lock, Plus, Search, X } from 'lucide-react'
+import { Check, ChevronLeft, Lock, Plus, Search, X } from 'lucide-react'
 import type { Book } from '@prisma/client'
 import { cn } from '@/lib/utils'
+import { Segmented } from '@/app/components/ui/segmented'
 import { sameBook } from '@/lib/workKey'
 import useBooks from '@/app/hooks/useBooks'
 import useBuddyReads from '@/app/hooks/useBuddyReads'
@@ -179,11 +180,11 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
   const chosenTitle = chosen?.title ?? found?.title
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); submit() }} className="flex flex-col gap-10">
-      <div className="flex max-w-2xl flex-col gap-10">
-        <div className="flex flex-col gap-3">
-          <Link href={club ? `/clubs/${club.id}` : "/circles"} className="-my-3 inline-flex w-fit items-center gap-1 py-3 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft size={14} aria-hidden /> {club ? club.name : "Reading circles"}
+    <form onSubmit={(e) => { e.preventDefault(); submit() }} className="flex max-w-2xl flex-col gap-8">
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-2">
+          <Link href={club ? `/clubs/${club.id}` : "/circles"} className="-mt-2 inline-flex h-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <ChevronLeft size={16} aria-hidden />{club ? club.name : "Reading circles"}
           </Link>
           <h1 className="page-title">{club ? "Start the next book" : "Start a reading circle"}</h1>
           {club ? (
@@ -195,34 +196,28 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
 
         {blocked && hosting.upgrade && <UpgradePrompt feature="canHostUnlimited" message={hosting.message ?? undefined} />}
         {blocked && !hosting.upgrade && (
-          <p className="flex items-start gap-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 px-4 py-3 text-sm">
-            <Lock size={16} aria-hidden className="mt-0.5 shrink-0 text-muted-foreground" />
+          <p className="raised flex items-start gap-3 p-4 text-sm">
+            <Lock size={16} aria-hidden className="h-5 shrink-0 text-muted-foreground" />
             <span>{hosting.message} <Link href="/circles" className="font-medium underline underline-offset-4">See your reading circles</Link></span>
           </p>
         )}
 
-        <div role="group" aria-labelledby="circle-book" className="flex flex-col gap-3">
+        <div role="group" aria-labelledby="circle-book" className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="circle-book" className="text-sm font-medium">Book</h2>
+            <h2 id="circle-book" className="lead">Book</h2>
             {picking && (
-              <div role="tablist" aria-label="Choose a book from" className="inline-flex rounded-full bg-neutral-100 dark:bg-neutral-900 p-0.5">
-                {([["search", "Search"], ["shelf", "Your shelf"]] as const).map(([value, label]) => (
-                  <button key={value} type="button" role="tab" aria-selected={source === value} onClick={() => switchSource(value)} className={cn("h-10 px-4 pointer-fine:h-7 pointer-fine:px-3 rounded-full text-xs font-medium transition", source === value ? "bg-background dark:bg-neutral-700 shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-                    {label}
-                  </button>
-                ))}
-              </div>
+              <Segmented as="tab" size="sm" label="Choose a book from" options={[{ value: "search", label: "Search" }, { value: "shelf", label: "Your shelf" }]} value={source} onChange={switchSource} />
             )}
           </div>
 
           {!picking ? (
             // The pick, folded down so the date and schedule sit right under it.
             // On phones the button drops under the title, so the title keeps its width.
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 p-3 sm:flex">
-              <BookCover book={chosen ?? { title: found!.title, author: found!.author, coverImage: found!.coverUrl || "", cardColour: null }} variant="thumb" sizes="56px" className="row-span-2 w-14 shrink-0 sm:row-span-1" />
+            <div className="raised grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 p-4 sm:flex">
+              <BookCover book={chosen ?? { title: found!.title, author: found!.author, coverImage: found!.coverUrl || "", cardColour: null }} variant="thumb" sizes="80px" small className="row-span-2 w-20 shrink-0 rounded shadow-book sm:row-span-1" />
               <span className="min-w-0 flex-1">
-                <span className="block font-medium leading-snug line-clamp-2">{chosenTitle}</span>
-                <span className="block text-sm text-muted-foreground line-clamp-2 sm:line-clamp-1">
+                <span className="lead line-clamp-2 pb-[0.1em]">{chosenTitle}</span>
+                <span className="mt-1 block text-sm text-muted-foreground line-clamp-2 sm:line-clamp-1">
                   {chosen
                     ? `${chosen.author} · ${SHELVES[chosen.status] ?? ENDED[chosen.status]}${formatLength(chosen) ? ` · ${formatLength(chosen)}` : ""}`
                     : `${found!.author} · Goes on your shelf as Want to read`}
@@ -236,7 +231,7 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
             <>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} aria-hidden />
-                <input ref={searchInput} value={query} onChange={(e) => { setQuery(e.target.value); setFoundNotice(null) }} placeholder={source === "search" ? "Search by title or author" : "Filter your books"} aria-label={source === "search" ? "Search for a book" : "Filter your books"} autoComplete="off" disabled={isSaving} className={cn(inputClass, "h-11 pointer-fine:h-10 pl-9", query && "pr-12 pointer-fine:pr-10")} />
+                <input ref={searchInput} value={query} onChange={(e) => { setQuery(e.target.value); setFoundNotice(null) }} placeholder={source === "search" ? "Search by title or author" : "Filter your books"} aria-label={source === "search" ? "Search for a book" : "Filter your books"} autoComplete="off" disabled={isSaving} className={cn(inputClass, "h-11 pointer-fine:h-10 pl-10", query && "pr-12 pointer-fine:pr-10")} />
                 {query && (
                   <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); searchInput.current?.focus() }} className="absolute right-0 top-1/2 -translate-y-1/2 grid size-11 pointer-fine:right-1 pointer-fine:size-8 place-items-center rounded-full text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground">
                     <X size={15} aria-hidden />
@@ -256,12 +251,12 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
               ) : !books ? (
                 <div className="mt-2 flex flex-col gap-3" aria-busy="true" aria-label="Loading your shelf">
                   <SkeletonLine className="h-4" bar="h-3 w-28" />
-                  <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-6">
+                  <div className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-6">
                     {Array.from({ length: COVERS_SHOWN }, (_, i) => (
                       <div key={i} className="flex flex-col gap-2">
                         <Skeleton className="aspect-[2/3] w-full" />
                         <div>
-                          <SkeletonLine className="h-[19.25px]" bar="h-3.5 w-full" />
+                          <SkeletonLine className="h-5" bar="h-3.5 w-full" />
                           <SkeletonLine className="h-4" bar="h-3 w-2/3" />
                         </div>
                       </div>
@@ -287,14 +282,14 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
                     return (
                       <section key={status} aria-labelledby={`shelf-${status}`} className="flex flex-col gap-3">
                         <div className="flex items-baseline justify-between gap-3">
-                          <h3 id={`shelf-${status}`} className="text-xs font-medium text-muted-foreground">{label} · {group.length}</h3>
+                          <h3 id={`shelf-${status}`} className="text-sm font-medium text-muted-foreground">{label} · {group.length}</h3>
                           {!filtering && group.length > COVERS_SHOWN && (
-                            <button type="button" onClick={() => setExpanded((e) => ({ ...e, [status]: !e[status] }))} className="-my-3 -mr-2 px-2 py-3 text-xs text-muted-foreground hover:text-foreground hover:underline underline-offset-4">
+                            <button type="button" onClick={() => setExpanded((e) => ({ ...e, [status]: !e[status] }))} className="-my-3 -mr-2 px-2 py-3 text-sm text-muted-foreground hover:text-foreground hover:underline underline-offset-4">
                               {expanded[status] ? "Show fewer" : `Show all ${group.length}`}
                             </button>
                           )}
                         </div>
-                        <ul className="grid grid-cols-3 sm:grid-cols-6 gap-x-3 gap-y-5">
+                        <ul className="grid grid-cols-3 sm:grid-cols-6 gap-x-4 gap-y-6">
                           {shown.map((b) => {
                             const selected = b.id === chosen?.id
                             return (
@@ -304,7 +299,7 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
                                     "relative block w-full rounded-md transition group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background",
                                     selected ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : "group-hover:ring-2 group-hover:ring-neutral-400 dark:group-hover:ring-neutral-600 group-hover:ring-offset-2 group-hover:ring-offset-background"
                                   )}>
-                                    <BookCover book={b} sizes="(min-width: 640px) 100px, 30vw" />
+                                    <BookCover book={b} sizes="(min-width: 640px) 100px, 30vw" className="rounded shadow-book" />
                                     {selected && (
                                       <span className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-foreground text-background">
                                         <Check size={14} strokeWidth={3} aria-hidden />
@@ -337,12 +332,12 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
         </div>
 
         <div className="flex flex-col gap-2 max-w-xs">
-          <label htmlFor="starts-on" className="text-sm font-medium">Start date</label>
+          <label htmlFor="starts-on" className="lead">Start date</label>
           <input id="starts-on" type="date" value={startsOn} onChange={(e) => setStartsOn(e.target.value)} required className={inputClass} />
         </div>
 
         <fieldset className="flex flex-col gap-3">
-          <legend className="text-sm font-medium">Reading plan <span className="font-normal text-muted-foreground">· optional</span></legend>
+          <legend className="lead">Reading plan <span className="font-sans text-sm font-normal text-muted-foreground">optional</span></legend>
           <p className="text-sm text-muted-foreground">Split the book into stops so everyone keeps pace and talks about each part together, like &ldquo;Chapters 1–5, to 25%, by 3 Nov&rdquo;. Percentages work whichever edition people have.</p>
           {rows.length > 0 && (
             <div className="flex flex-col gap-2">
@@ -352,7 +347,7 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
               </div>
               <ol className="flex flex-col gap-3 sm:gap-2">
                 {rows.map((r, i) => (
-                  <li key={i} className="grid grid-cols-[88px_minmax(0,1fr)_auto] gap-2 rounded-lg border border-neutral-200 dark:border-neutral-800 p-3 sm:grid-cols-[minmax(0,1fr)_88px_150px_44px] pointer-fine:sm:grid-cols-[minmax(0,1fr)_88px_150px_36px] sm:items-center sm:rounded-none sm:border-0 sm:p-0">
+                  <li key={i} className="grid grid-cols-[88px_minmax(0,1fr)_auto] gap-2 max-sm:raised max-sm:p-3 sm:grid-cols-[minmax(0,1fr)_88px_150px_44px] pointer-fine:sm:grid-cols-[minmax(0,1fr)_88px_150px_36px] sm:items-center">
                     <ClearableInput aria-label={`Checkpoint ${i + 1} name`} value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} maxLength={LABEL_MAX} placeholder="Chapters 1–5" wrapperClassName="col-span-2 sm:col-span-1" className={inputClass} />
                     <label className="row-start-2 flex flex-col gap-1 sm:row-start-auto">
                       <span className="text-xs text-muted-foreground sm:sr-only">Up to</span>
@@ -378,8 +373,8 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
         </fieldset>
       </div>
 
-      {/* Full width and stacked on phones, with the main action on top where the thumb is. */}
-      <div className="flex flex-col-reverse gap-3 border-t border-neutral-200 dark:border-neutral-800 pt-6 sm:flex-row sm:justify-end">
+      {/* Under the fields it belongs to. Stacked on phones, with the main action on top where the thumb is. */}
+      <div className="flex flex-col-reverse gap-3 border-t border-neutral-200 dark:border-neutral-800 pt-6 sm:flex-row">
         <Link href={club ? `/clubs/${club.id}` : "/circles"} className={secondaryButtonClass}>Cancel</Link>
         <button type="submit" disabled={(!chosen && !found) || blocked || isSaving} className={primaryButtonClass}>
           {isSaving ? "Starting…" : club ? "Start and add the club" : "Start and get the link"}

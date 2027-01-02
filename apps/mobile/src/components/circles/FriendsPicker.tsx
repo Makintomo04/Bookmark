@@ -25,7 +25,7 @@ interface FriendsPickerProps {
 // the same route as a typed username on the web, so a friend whose settings don't allow it is refused
 // in the same words.
 export function FriendsPicker({ circleId, memberUsernames, room, onClose }: FriendsPickerProps) {
-  const { colors } = useTheme();
+  const { colors, on } = useTheme();
   const { data, isLoading } = useSWR<Friend[]>("/api/friends");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -75,13 +75,13 @@ export function FriendsPicker({ circleId, memberUsernames, room, onClose }: Frie
         )}
         {friends.map((friend) => {
           const here = members.has(friend.username);
-          const on = picked.has(friend.username);
+          const chosen = picked.has(friend.username);
           return (
             <Pressable
               key={friend.username}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: on, disabled: here }}
-              disabled={here || busy || (!on && picked.size >= room)}
+              accessibilityState={{ checked: chosen, disabled: here }}
+              disabled={here || busy || (!chosen && picked.size >= room)}
               onPress={() => toggle(friend.username)}
               style={[styles.row, here && { opacity: 0.6 }]}
             >
@@ -90,8 +90,8 @@ export function FriendsPicker({ circleId, memberUsernames, room, onClose }: Frie
               {here
                 ? <Text variant="small">Already here</Text>
                 : (
-                  <View style={[styles.tick, { borderColor: on ? colors.brandFill : colors.input, backgroundColor: on ? colors.brandFill : "transparent" }]}>
-                    {on && <Check size={14} color={colors.onBrand} />}
+                  <View style={[styles.tick, { borderColor: chosen ? colors.brandFill : on.float.input, backgroundColor: chosen ? colors.brandFill : "transparent" }]}>
+                    {chosen && <Check size={14} color={colors.onBrand} />}
                   </View>
                 )}
             </Pressable>
@@ -113,7 +113,7 @@ export function FriendsPicker({ circleId, memberUsernames, room, onClose }: Frie
 
 const styles = StyleSheet.create({
   // Inline in a line of text, so lifted a touch to sit on its middle.
-  seal: { marginLeft: 4, transform: [{ translateY: 2 }] },
+  seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   tick: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
 });

@@ -112,7 +112,7 @@ const BookActions: FC<BookActionsProps> = ({ book, onUpdateProgress, tone = 'ove
 
   return (
     // Menu items render in a portal but still bubble through React, so stop clicks reaching the card.
-    <div onClick={(e) => e.stopPropagation()} className={cn("flex gap-1.5", className)}>
+    <div onClick={(e) => e.stopPropagation()} className={cn("flex gap-2", className)}>
       {favourite && (
         <button
           type="button"

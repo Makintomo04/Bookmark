@@ -20,7 +20,6 @@ const Page = async (props: PageProps) => {
   const club = membership?.canManage ? { id: membership.club.id, name: membership.club.name } : undefined
   return (
     <div className={PAGE_TOP}>
-      {/* Wide: the form keeps its fields to the narrow column, and its button row spans the page. */}
       <Container>
         <NewBuddyReadForm initialBookId={typeof searchParams.bookId === "string" ? searchParams.bookId : undefined} club={club} />
       </Container>

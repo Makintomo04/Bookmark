@@ -64,9 +64,9 @@ const ReviewText: FC<ReviewTextProps> = ({ review, spoiler = false, hidden = fal
         <button
           type="button"
           onClick={() => setClicked(true)}
-          className="w-full rounded-md border border-dashed border-neutral-300 dark:border-neutral-700 px-3 py-2.5 text-left text-muted-foreground hover:text-foreground hover:border-neutral-400 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="w-full rounded-md border border-dashed border-neutral-300 dark:border-neutral-700 px-3 py-3 text-left text-muted-foreground hover:text-foreground hover:border-neutral-400 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className="inline-flex items-center gap-1.5 font-medium"><EyeOff size={14} aria-hidden />This review contains spoilers</span>
+          <span className="inline-flex items-center gap-2 font-medium"><EyeOff size={14} aria-hidden />This review contains spoilers</span>
           <span className="block text-xs">Click to reveal</span>
         </button>
       )}

@@ -80,9 +80,9 @@ export default function NewCircle() {
       <Screen>
         {title}
         <View style={styles.bookRow}>
-          <BookCover book={book} width={88} />
+          <BookCover book={book} width={96} lift />
           <View style={{ flex: 1, gap: 4 }}>
-            <Text variant="title" style={{ fontSize: 20, lineHeight: 26 }}>{book.title}</Text>
+            <Text variant="section">{book.title}</Text>
             <Text variant="muted">{book.author}</Text>
           </View>
         </View>
@@ -90,8 +90,8 @@ export default function NewCircle() {
         <Text>Everyone reads their own copy, in any edition or on audio. Comments are pinned to where they were written and stay locked until each reader gets there.</Text>
         {!hasLength && <Text variant="muted">This book has no page count, so everyone logs their progress as a percent.</Text>}
         <DateField label="Start date" value={startsOn} onChange={(day) => day && setStartsOn(day)} />
-        <View style={{ gap: 6 }}>
-          <Text variant="label">Schedule · optional</Text>
+        <View style={{ gap: 8 }}>
+          <Text variant="label">Reading plan · optional</Text>
           <ScheduleEditor rows={rows} onChange={setRows} disabled={starting} />
         </View>
         {error && <Notice tone="error" message={error} />}
@@ -105,7 +105,7 @@ export default function NewCircle() {
     <Screen>
       {title}
       {clubIntro}
-      <Text variant="title">Which book?</Text>
+      <Text variant="section">Which book?</Text>
       {candidates.length === 0 && <Text variant="muted">Nothing on Reading or Want to read yet. Find the book to start with.</Text>}
       {candidates.map((b) => (
         <Pressable
@@ -115,10 +115,10 @@ export default function NewCircle() {
           onPress={() => setChosen(b.id)}
           style={({ pressed }) => [styles.row, { borderRadius: radii.md, backgroundColor: pressed ? colors.muted : "transparent" }]}
         >
-          <BookCover book={b} width={44} />
+          <BookCover book={b} width={48} lift />
           <View style={{ flex: 1 }}>
-            <Text numberOfLines={2}>{b.title}</Text>
-            <Text variant="small">{b.author} · {SHELF[b.status]}</Text>
+            <Text strong numberOfLines={2}>{b.title}</Text>
+            <Text variant="muted">{b.author} · {SHELF[b.status]}</Text>
           </View>
         </Pressable>
       ))}
@@ -129,5 +129,5 @@ export default function NewCircle() {
 
 const styles = StyleSheet.create({
   bookRow: { flexDirection: "row", gap: 16, alignItems: "flex-start" },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 4 },
 });

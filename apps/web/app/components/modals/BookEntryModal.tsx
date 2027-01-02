@@ -10,6 +10,8 @@ import useUser from '@/app/hooks/useUser'
 import { UploadButton } from '@/utils/uploadthing'
 import { notify, apiError } from '@/lib/notify'
 import { cn } from '@/lib/utils'
+import { Segmented } from '@/app/components/ui/segmented'
+import { Switch } from '@/app/components/ui/switch'
 import { Label } from '../ui/label'
 import { Input } from '../ui/input'
 import { ClearableInput } from '@/app/components/ui/clearable-input'
@@ -27,7 +29,6 @@ import { FavouriteChoice } from '../cards/BookActions'
 import useFavourite from '@/app/hooks/useFavourite'
 import ReviewFields, { EMPTY_REVIEW, reviewBody, type ReviewValue } from '../books/ReviewFields'
 import { GENRES } from '@/utils/helpers'
-import { readableInk } from '@/lib/colour'
 import BookBlurb from '../books/BookBlurb'
 import useBookDescription from '@/app/hooks/useBookDescription'
 import { copyCoverLater, refreshAfterBookChange } from '@/app/hooks/refreshAfterBookChange'
@@ -294,7 +295,7 @@ const BookEntryModal: FC = () => {
           className="w-[72px] shrink-0"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-lg font-semibold leading-tight break-words">{title || "Untitled"}</p>
+          <p className="lead break-words">{title || "Untitled"}</p>
           <p className="text-sm text-muted-foreground">
             {[author || "Unknown author", published, lengthText].filter(Boolean).join(" · ")}
           </p>
@@ -358,7 +359,7 @@ const BookEntryModal: FC = () => {
         <div className="flex flex-col gap-2 sm:col-span-2">
           <Label>Cover <span className="font-normal text-muted-foreground">· optional</span></Label>
           <UploadButton
-            appearance={{ button: () => ({ background: user?.favColour || '#D92D2D', color: readableInk(user?.favColour || '#D92D2D') }) }}
+            appearance={{ button: "!bg-secondary !text-secondary-foreground", allowedContent: "!text-muted-foreground" }}
             className="items-start"
             endpoint="imageUploader"
             onUploadBegin={() => setIsLoading(true)}
@@ -377,64 +378,14 @@ const BookEntryModal: FC = () => {
 
       <div className="flex flex-col gap-3">
         <Label id="shelf-label">Add to</Label>
-        <div role="radiogroup" aria-labelledby="shelf-label" className="grid grid-cols-3 gap-1 rounded-lg bg-neutral-100 dark:bg-neutral-900 p-1">
-          {SHELVES.map((s) => (
-            <button
-              key={s.value}
-              type="button"
-              role="radio"
-              aria-checked={shelf === s.value}
-              onClick={() => chooseShelf(s.value)}
-              className={cn(
-                "rounded-md py-2 text-sm transition",
-                shelf === s.value
-                  ? "bg-background font-semibold shadow-sm ring-1 ring-neutral-300 dark:ring-neutral-700"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={isPrivate}
-          onClick={() => setIsPrivate((v) => !v)}
-          disabled={isLoading}
-          className="flex items-start gap-3 text-left w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        >
-          <span
-            className={cn("relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors", !isPrivate && "bg-neutral-300 dark:bg-neutral-700")}
-            style={isPrivate ? { background: user?.favColour || "#D92D2D" } : undefined}
-          >
-            <span className={cn("absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform", isPrivate && "translate-x-5")} />
-          </span>
-          <span>
-            <span className="flex items-center gap-1.5 text-sm font-medium"><Lock size={14} aria-hidden /> Keep it private</span>
-            <span className="block text-sm text-muted-foreground">It stays off your profile and out of your followers&apos; feeds. You can share it later.</span>
-          </span>
-        </button>
+        <Segmented fill labelledBy="shelf-label" options={SHELVES} value={shelf} onChange={chooseShelf} />
+        <Switch checked={isPrivate} onChange={setIsPrivate} disabled={isLoading}
+          label={<><Lock size={16} aria-hidden /> Keep it private</>}
+          hint={<>It stays off your profile and out of your followers&apos; feeds. You can share it later.</>} />
         {isManual && !isPrivate && (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={askToAdd}
-            onClick={() => setAskToAdd((v) => !v)}
-            disabled={isLoading}
-            className="flex items-start gap-3 text-left w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            <span
-              className={cn("relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors", !askToAdd && "bg-neutral-300 dark:bg-neutral-700")}
-              style={askToAdd ? { background: user?.favColour || "#D92D2D" } : undefined}
-            >
-              <span className={cn("absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform", askToAdd && "translate-x-5")} />
-            </span>
-            <span>
-              <span className="flex items-center gap-1.5 text-sm font-medium"><BookPlus size={14} aria-hidden /> Ask to add it to Bookmark</span>
-              <span className="block text-sm text-muted-foreground">A librarian checks it&apos;s a published book, then gives it a page other readers can find.</span>
-            </span>
-          </button>
+          <Switch checked={askToAdd} onChange={setAskToAdd} disabled={isLoading}
+            label={<><BookPlus size={16} aria-hidden /> Ask to add it to Bookmark</>}
+            hint={<>A librarian checks it&apos;s a published book, then gives it a page other readers can find.</>} />
         )}
       </div>
 
@@ -458,29 +409,13 @@ const BookEntryModal: FC = () => {
       )}
 
       {shelf !== "COMPLETED" && (
-        <button
-          type="button"
-          role="switch"
-          aria-checked={startCircle && !gate.blocked}
-          onClick={() => (gate.blocked ? gate.refuse() : setStartCircle((v) => !v))}
-          disabled={isLoading}
-          className="flex items-start gap-3 text-left w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        >
-          <span
-            className={cn("relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors", (!startCircle || gate.blocked) && "bg-neutral-300 dark:bg-neutral-700")}
-            style={startCircle && !gate.blocked ? { background: user?.favColour || "#D92D2D" } : undefined}
-          >
-            <span className={cn("absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform", startCircle && !gate.blocked && "translate-x-5")} />
-          </span>
-          <span>
-            <span className="flex items-center gap-1.5 text-sm font-medium"><Users size={14} aria-hidden /> Start a reading circle for this book</span>
-            <span className="block text-sm text-muted-foreground">{gate.blocked && gate.message ? gate.message : <>Read it with friends: you&apos;ll get an invite link right after adding it.</>}</span>
-          </span>
-        </button>
+        <Switch checked={startCircle && !gate.blocked} onChange={(on) => (gate.blocked ? gate.refuse() : setStartCircle(on))} disabled={isLoading}
+          label={<><Users size={16} aria-hidden /> Start a reading circle for this book</>}
+          hint={gate.blocked && gate.message ? gate.message : <>Read it with friends: you&apos;ll get an invite link right after adding it.</>} />
       )}
 
       {shelf === "COMPLETED" && (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           <FinishDates value={finishDates} onChange={setFinishDates} disabled={isLoading} withStart idPrefix="add-finish" />
           <div className="flex flex-col gap-2">
             <Label>Rating <span className="font-normal text-muted-foreground">· optional</span></Label>

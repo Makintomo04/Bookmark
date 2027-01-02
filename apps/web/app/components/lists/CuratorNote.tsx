@@ -40,8 +40,8 @@ const CuratorNote: FC<CuratorNoteProps> = ({ reason, variant = "card", label, cl
   if (variant === "full") {
     // The words first, in the display serif, then who said them and where, like a citation.
     return (
-      <figure className={cn("rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/40 p-4", className)}>
-        <blockquote className="font-display text-[15px] leading-relaxed text-foreground/90 whitespace-pre-line">
+      <figure className={cn("raised p-4", className)}>
+        <blockquote className="font-display text-base text-foreground/90 whitespace-pre-line">
           {reason.text}
         </blockquote>
         <figcaption className="mt-3 flex items-center gap-2 min-w-0 text-xs text-muted-foreground">
@@ -60,12 +60,12 @@ const CuratorNote: FC<CuratorNoteProps> = ({ reason, variant = "card", label, cl
   // The card: compact, under a cover, with the person on top since nothing else there names them.
   return (
     <figure
-      className={cn("relative rounded-lg border-l-[3px] bg-neutral-50 dark:bg-neutral-900/60 px-2.5 py-2", className)}
+      className={cn("relative rounded-lg border-l-[3px] bg-neutral-50 dark:bg-neutral-900/60 px-3 py-2", className)}
       style={{ borderLeftColor: accent }}
     >
-      <figcaption className="mb-1 flex items-center gap-1.5 min-w-0">
+      <figcaption className="mb-1 flex items-center gap-2 min-w-0">
         <CuratorAvatar person={reason.by} size={18} />
-        <span className="min-w-0 truncate text-[11px]">
+        <span className="min-w-0 truncate text-xs">
           {handle ? (
             <>
               <Link href={`/u/${handle}`} className="font-semibold hover:underline underline-offset-2">{name}</Link>

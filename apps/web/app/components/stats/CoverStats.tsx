@@ -48,7 +48,7 @@ export const CoverColumns: FC<{ data: Datum[]; books: Record<string, BookSummary
           const column: ReactNode = (
             <>
               {d.value > 0 && (
-                <span aria-hidden className={cn('mb-2 block text-center tabular-nums', d.value === max ? 'font-display text-2xl font-semibold leading-none sm:text-4xl' : 'text-sm text-muted-foreground group-hover/bar:text-foreground sm:text-base')}>{fmt(d.value)}</span>
+                <span aria-hidden className={cn('mb-2 block text-center tabular-nums', d.value === max ? 'section-title sm:page-title' : 'text-sm text-muted-foreground group-hover/bar:text-foreground sm:text-base')}>{fmt(d.value)}</span>
               )}
               <span aria-hidden className={cn('star-covers', shown[i] === 1 && 'justify-center', shown[i] === 2 && 'sm:justify-center')}>
                 {(books[d.label] ?? []).slice(0, shown[i]).map((b) => <Cover key={b.id} book={b} sizes="40px" small />)}
@@ -66,7 +66,7 @@ export const CoverColumns: FC<{ data: Datum[]; books: Record<string, BookSummary
           )
         })}
       </ol>
-      <figcaption className="mt-5 text-sm text-muted-foreground">
+      <figcaption className="mt-4 text-sm text-muted-foreground">
         {each === 1 ? 'Each cover is a book you rated.' : `Each cover stands for about ${fmt(Math.round(each))} of the books you rated.`} Pick a column to see them on your shelf.
       </figcaption>
     </figure>
@@ -94,8 +94,8 @@ export const TopPanel: FC<TopPanelProps> = ({ title, label, items, covers, colou
       <h2 className="font-medium">{title}</h2>
       <ol aria-label={label} className="stat-panel-list">
         <li className="stat-panel-first">
-          <p className="mt-3 break-words font-display text-4xl font-semibold leading-[1.05] text-balance sm:text-5xl"><Link href={hrefOf(first.name)} className={link}>{first.name}</Link></p>
-          <p className="mt-2 text-lg tabular-nums">{plural(first.count, 'book')}</p>
+          <p className="display-hero mt-2 text-balance break-words"><Link href={hrefOf(first.name)} className={link}>{first.name}</Link></p>
+          <p className="mt-2 text-base tabular-nums">{plural(first.count, 'book')}</p>
           <div aria-hidden className="stat-fan">
             {covers.map((b) => <Cover key={b.id} book={b} sizes="140px" />)}
           </div>
@@ -139,11 +139,11 @@ export const RecordShelf: FC<{ records: RecordBook[] }> = ({ records }) => {
                 <Cover book={book} sizes="(min-width: 640px) 160px, 120px" className="record-cover" />
               </div>
             </div>
-            <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-3">
+            <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
               {held.map(({ label, value }) => (
                 <div key={label}>
                   <dt className="text-sm text-muted-foreground">{label}</dt>
-                  <dd className="mt-0.5 font-display text-2xl font-semibold tabular-nums sm:text-3xl">{value}</dd>
+                  <dd className="section-title mt-1 tabular-nums">{value}</dd>
                 </div>
               ))}
             </dl>

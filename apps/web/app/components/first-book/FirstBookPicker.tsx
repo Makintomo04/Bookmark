@@ -19,7 +19,7 @@ import { primaryButtonClass, secondaryButtonClass } from '../profile-head/Profil
 import BlindDate, { BlindDateSkeleton } from './BlindDate'
 import useStartBook from './useStartBook'
 
-const gridClass = "grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+const gridClass = "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
 
 // Coming back to the tab mustn't change what's in the paper while someone's choosing.
 const blindOptions = { ...swrOptions, revalidateOnFocus: false, revalidateOnReconnect: false }
@@ -40,7 +40,7 @@ const FirstBookPicker: FC<{ profileHref: string }> = ({ profileHref }) => {
       <div>
         <h1 className="page-title">Help me pick a book</h1>
         <p className="mt-1 max-w-2xl text-foreground/80">{hasBlind || waiting ? "Four blind dates. Pick one by its themes." : `A few places to start. ${COVERS_INTRO}`}</p>
-        {(hasBlind || waiting) && <div className="mt-5">{hasBlind ? <BlindDate books={blindBooks} /> : <BlindDateSkeleton />}</div>}
+        {(hasBlind || waiting) && <div className="mt-6">{hasBlind ? <BlindDate books={blindBooks} /> : <BlindDateSkeleton />}</div>}
       </div>
       <Covers profileHref={profileHref} titled={hasBlind || waiting} />
     </div>
@@ -92,7 +92,7 @@ const Section: FC<{ section: StarterSection, under: boolean }> = ({ section, und
   const Heading = under ? 'h3' : 'h2'
   return (
     <section aria-labelledby={`first-book-${section.source}`}>
-      <Heading id={`first-book-${section.source}`} className="text-lg font-semibold">{section.heading}</Heading>
+      <Heading id={`first-book-${section.source}`} className="section-title">{section.heading}</Heading>
       <p className="mt-1 text-sm text-muted-foreground">{section.blurb}</p>
       <div className={`mt-4 ${gridClass}`}>
         {section.books.map((book) => (
@@ -109,7 +109,7 @@ const Section: FC<{ section: StarterSection, under: boolean }> = ({ section, und
 const Why: FC<{ book: StarterBook }> = ({ book }) => {
   if (!book.why && !book.quote) return null
   return (
-    <div className="-mt-1 flex flex-col gap-0.5 text-xs text-muted-foreground">
+    <div className="-mt-1 flex flex-col gap-1 text-xs text-muted-foreground">
       {book.why && <p className="line-clamp-2">{book.why}</p>}
       {book.quote && <p className="line-clamp-3 italic">&ldquo;{book.quote}&rdquo;</p>}
     </div>
@@ -122,12 +122,12 @@ const SavedBookCard: FC<{ book: StarterBook }> = ({ book }) => {
   const { state, start } = useStartBook(book.bookId, book.title)
 
   return (
-    <div className="flex flex-col gap-2.5 w-full min-w-0">
+    <div className="flex flex-col gap-3 w-full min-w-0">
       <button
         type="button"
         onClick={() => openDetails(book as DiscoverBook)}
         aria-label={`About ${book.title} by ${book.author}`}
-        className="group flex flex-col gap-2.5 min-w-0 text-left rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="group flex flex-col gap-3 min-w-0 text-left rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <BookCover
           book={{ title: book.title, author: book.author, coverImage: book.coverUrl || "", cardColour: null }}
@@ -141,7 +141,7 @@ const SavedBookCard: FC<{ book: StarterBook }> = ({ book }) => {
       </button>
       <div className="mt-auto">
         {state === 'started' ? (
-          <span className="inline-flex h-8 items-center gap-1.5 text-sm font-medium text-green-700 dark:text-green-400" aria-live="polite"><Check size={15} aria-hidden />Reading</span>
+          <span className="inline-flex h-8 items-center gap-2 text-sm font-medium text-green-700 dark:text-green-400" aria-live="polite"><Check size={15} aria-hidden />Reading</span>
         ) : (
           <button type="button" onClick={start} disabled={state === 'starting'} aria-label={`Start reading ${book.title}`} className={`${primaryButtonClass} h-8 px-3 text-sm whitespace-nowrap`}>
             <BookOpen size={14} aria-hidden />{state === 'starting' ? 'Starting…' : 'Start'}
@@ -154,8 +154,8 @@ const SavedBookCard: FC<{ book: StarterBook }> = ({ book }) => {
 
 // Two ways on. Ask the shelf says it's AI before anyone clicks, and that it's off until they turn it on.
 const WaysOn: FC<{ aiFeatures: boolean }> = ({ aiFeatures }) => (
-  <section aria-labelledby="first-book-more" className="flex flex-col gap-3">
-    <h2 id="first-book-more" className="text-lg font-semibold">Not seeing it?</h2>
+  <section aria-labelledby="first-book-more" className="flex flex-col gap-4">
+    <h2 id="first-book-more" className="section-title">Not seeing it?</h2>
     <div className="grid gap-3 md:grid-cols-2">
       <WayOn href="/discover" icon={<Compass size={20} aria-hidden />} title="Browse Discover">
         Every genre, the team&apos;s lists and readers&apos; lists.
@@ -171,12 +171,12 @@ const WaysOn: FC<{ aiFeatures: boolean }> = ({ aiFeatures }) => (
 const WayOn: FC<{ href: string, icon: React.ReactNode, title: string, label?: React.ReactNode, children: React.ReactNode }> = ({ href, icon, title, label, children }) => (
   <Link
     href={href}
-    className="group flex items-center gap-4 rounded-2xl border border-neutral-300 dark:border-neutral-700 p-5 transition hover:bg-neutral-50 dark:hover:bg-neutral-900/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+    className="raised-link group flex items-center gap-4 p-4 sm:p-6"
   >
     <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">{icon}</span>
     <span className="min-w-0 flex-1">
       <span className="flex flex-wrap items-center gap-2"><span className="font-semibold">{title}</span>{label}</span>
-      <span className="mt-0.5 block text-sm text-muted-foreground">{children}</span>
+      <span className="mt-1 block text-sm text-muted-foreground">{children}</span>
     </span>
     <ArrowRight size={18} aria-hidden className="shrink-0 transition-transform group-hover:translate-x-1" />
   </Link>

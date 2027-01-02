@@ -26,10 +26,10 @@ export function DateField({ label, value, onChange, optional }: { label: string;
   };
 
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       <Text variant="label">{label}</Text>
       <View style={styles.row}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value ? shown(value) : "none"}`} onPress={open} style={[styles.field, { borderRadius: radii.md, borderColor: colors.input }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value ? shown(value) : "none"}`} onPress={open} style={[styles.field, { borderRadius: radii.md, borderColor: colors.input, backgroundColor: colors.background }]}>
           <Text style={{ fontFamily: fonts.sans, color: value ? colors.foreground : colors.mutedForeground }}>{value ? shown(value) : "Choose a date"}</Text>
         </Pressable>
         {optional && value && <Pressable accessibilityRole="button" onPress={() => onChange(null)} hitSlop={8}><Text variant="small" style={{ color: colors.brandText }}>Clear</Text></Pressable>}

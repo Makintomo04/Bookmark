@@ -26,7 +26,7 @@ const AchievementDetail: FC<AchievementDetailProps> = ({ achievement, onClose, r
 
   const body = (
     <div className="w-full px-6 pb-6">
-      <div className="flex items-center gap-5">
+      <div className="flex items-center gap-6">
         <Medal
           achievementKey={achievement.key}
           earned={earned.length > 0}
@@ -35,7 +35,7 @@ const AchievementDetail: FC<AchievementDetailProps> = ({ achievement, onClose, r
           className="w-20 shrink-0"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-lg font-semibold leading-snug">{highest ? highest.title : "Not started yet"}</p>
+          <p className="lead">{highest ? highest.title : "Not started yet"}</p>
           <p className="text-sm text-muted-foreground tabular-nums">{earned.length} of {total} milestones earned</p>
           {next ? !readOnly && (
             <div className="mt-3">
@@ -49,7 +49,7 @@ const AchievementDetail: FC<AchievementDetailProps> = ({ achievement, onClose, r
                 aria-valuenow={towardsNext}
                 aria-valuemin={0}
                 aria-valuemax={next.value}
-                className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700"
+                className="mt-2 h-2 overflow-hidden rounded-full bg-well shadow-well"
               >
                 <div className="h-full rounded-full bg-foreground" style={{ width: `${percent}%` }} />
               </div>
@@ -60,12 +60,12 @@ const AchievementDetail: FC<AchievementDetailProps> = ({ achievement, onClose, r
         </div>
       </div>
 
-      <ol className="mt-7 flex flex-col">
+      <ol className="mt-8 flex flex-col">
         {achievement.milestones.map((m, i) => {
           const isNext = next?.value === m.value
           const isLast = i === achievement.milestones.length - 1
           return (
-            <li key={m.value} className="relative flex gap-4 pb-5 last:pb-0">
+            <li key={m.value} className="relative flex gap-4 pb-6 last:pb-0">
               {/* The rail between rungs fills in with the medal colour as they're earned. */}
               {!isLast && (
                 <span
@@ -86,7 +86,7 @@ const AchievementDetail: FC<AchievementDetailProps> = ({ achievement, onClose, r
                 {m.earned
                   ? <Check size={16} strokeWidth={3} />
                   : isNext
-                    ? <span className="text-[11px] font-semibold tabular-nums">{formatPill(m.value)}</span>
+                    ? <span className="text-xs font-semibold tabular-nums">{formatPill(m.value)}</span>
                     : <Lock size={13} />}
               </span>
               <div className={cn("min-w-0 flex-1 pt-1", !m.earned && !isNext && "opacity-60")}>
@@ -98,7 +98,7 @@ const AchievementDetail: FC<AchievementDetailProps> = ({ achievement, onClose, r
                       : isNext && !readOnly ? `${formatNumber(towardsNext)} / ${formatNumber(m.value)}` : null}
                   </p>
                 </div>
-                <p className="mt-0.5 text-sm text-muted-foreground">{m.description}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{m.description}</p>
               </div>
               <span className="sr-only">{m.earned ? "Earned" : isNext ? "In progress" : "Locked"}</span>
             </li>

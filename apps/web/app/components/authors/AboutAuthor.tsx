@@ -37,13 +37,13 @@ const AboutAuthor: FC<{ name: string; about: AuthorAbout; bookCount: number | nu
   if (!photoUrl && bio.length === 0 && !bookCount && links.length === 0) return null
 
   return (
-    <section aria-labelledby="about-author-heading" className="rounded-2xl border border-neutral-200 p-5 dark:border-neutral-800 sm:p-6">
-      <h2 id="about-author-heading" className="mb-4 text-lg font-semibold">About the author</h2>
+    <section aria-labelledby="about-author-heading" className="raised p-4 sm:p-6">
+      <h2 id="about-author-heading" className="lead mb-4">About the author</h2>
       <div className="flex items-center gap-4">
         <AuthorPhoto name={name} photoUrl={photoUrl} size={72} onFail={() => setPhotoFailed(true)} />
         <div className="min-w-0">
-          <p className="text-lg font-semibold leading-tight">{name}</p>
-          {!!bookCount && <p className="mt-0.5 text-sm text-muted-foreground tabular-nums">{bookCount.toLocaleString('en-GB')} {bookCount === 1 ? 'book' : 'books'}</p>}
+          <p className="lead">{name}</p>
+          {!!bookCount && <p className="mt-1 text-sm text-muted-foreground tabular-nums">{bookCount.toLocaleString('en-GB')} {bookCount === 1 ? 'book' : 'books'}</p>}
         </div>
       </div>
       {bio.length > 0 && (
@@ -75,7 +75,7 @@ const AuthorLinkChip: FC<{ name: string; link: AuthorLink }> = ({ name, link }) 
       target="_blank"
       rel="noopener noreferrer"
       aria-label={link.kind === 'website' ? `${name}'s website, ${link.label}` : `${name} on ${LINK_NAMES[link.kind]}, ${link.label}`}
-      className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-1.5 text-sm text-muted-foreground hover:border-neutral-300 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-neutral-800 dark:hover:border-neutral-700"
+      className="inline-flex max-w-full items-center gap-2 rounded-full border border-neutral-200 px-3 py-2 text-sm text-muted-foreground hover:border-neutral-300 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-neutral-800 dark:hover:border-neutral-700"
     >
       <Icon className="size-3.5 shrink-0" aria-hidden />
       <span className="truncate">{link.label}</span>

@@ -10,7 +10,8 @@ import type { TagAggregate } from "@bookmark/shared/workTags";
 import { AuthorNames } from "@/components/authors/AuthorNames";
 import { BookCover } from "@/components/books/BookCover";
 import { AboutBook, WhatItsLike } from "@/components/bookPage/About";
-import { Block, CoverStrip, CoverTile } from "@/components/bookPage/Block";
+import { Block, CoverShelf } from "@/components/bookPage/Block";
+import { BookGlow } from "@/components/bookPage/BookGlow";
 import { BookSheet, type SheetKind } from "@/components/bookPage/BookSheet";
 import { Facts } from "@/components/bookPage/Facts";
 import { Circles, Friends } from "@/components/bookPage/People";
@@ -33,13 +34,16 @@ import { goBack } from "@/lib/navigation";
 import type { FoundBook } from "@/lib/useBookSearch";
 import { useTheme } from "@/lib/theme";
 
+// Beside a 128px cover there's room for about ten letters a line at the full size.
+const longTitle = (title: string) => title.length > 34 || title.split(/\s+/).some((word) => word.length > 10);
+
 // A book's page (the web's /books/<key>), wherever it's opened from: a friend's post or profile, Discover, a list, a
 // series. What it is, where the reader's friends have got to with it, what readers say it's like, and one thing to
 // do. The reader's own copy (progress, review, reads) is its own screen, /book/<copy id>, which Update opens.
 export default function BookPageScreen() {
   // Whatever opened it passes on the title, author and cover, so they're here while the rest loads.
   const { key = "", title, author, cover } = useLocalSearchParams<{ key: string; title?: string; author?: string; cover?: string }>();
-  const { colors } = useTheme();
+  const { colors, shadows } = useTheme();
   const me = useAuth((s) => s.user?.id);
   const { data: page, error, mutate } = useSWR<BookPage>(bookPageKey(key));
   const { data: tags } = useSWR<TagAggregate>(bookTagsKey(key));
@@ -107,17 +111,21 @@ export default function BookPageScreen() {
           title: "",
           headerRight: () => page ? (
             <Pressable accessibilityRole="button" accessibilityLabel="More for this book" onPress={() => setSheet("menu")} hitSlop={8} style={styles.more}>
-              <Ellipsis size={22} color={colors.foreground} />
+              <Ellipsis size={24} color={colors.foreground} />
             </Pressable>
           ) : null,
         }}
       />
       <View style={styles.page}>
+        {/* Opened from a link outside the app, it isn't known yet which book this is. */}
+        {book.title ? <BookGlow book={book} /> : null}
         <View style={styles.hero}>
-          <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={124} />
+          {book.title
+            ? <View style={{ boxShadow: shadows["book-lg"] }}><BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={128} /></View>
+            : <View style={[styles.noCover, { backgroundColor: colors.muted }]} />}
           <View style={styles.heroText}>
             {page?.series ? <Text variant="muted">{seriesPlaceLabel(page.series.track.name, page.series.position)}</Text> : null}
-            <Text variant="display" accessibilityRole="header" style={book.title.length > 34 ? styles.longTitle : undefined}>{book.title}</Text>
+            <Text variant={longTitle(book.title) ? "section" : "display"} accessibilityRole="header">{book.title}</Text>
             <AuthorNames author={book.author} variant="body" plain />
             {facts ? <Text variant="muted">{facts}</Text> : null}
           </View>
@@ -126,11 +134,13 @@ export default function BookPageScreen() {
         {!page ? <ActivityIndicator color={colors.mutedForeground} /> : (
           <>
             {saveError && <Notice tone="error" message={saveError} />}
-            <ShelfAction copy={copy} busy={busy} onMain={() => toShelf(copy ? "STARTED" : "NOT_STARTED")} onChoose={() => setSheet("shelf")} />
-            <Facts rating={page.rating} tags={tags} />
+            <View style={styles.top}>
+              <ShelfAction copy={copy} busy={busy} onMain={() => toShelf(copy ? "STARTED" : "NOT_STARTED")} onChoose={() => setSheet("shelf")} />
+              <Facts rating={page.rating} tags={tags} />
+            </View>
             <Circles circles={circles} me={me} />
-            <Friends friends={page.friends} inCircle={inCircle} onStartCircle={canStartCircle ? startCircle : undefined} />
             <AboutBook description={page.description} genres={page.genres} />
+            <Friends friends={page.friends} inCircle={inCircle} onStartCircle={canStartCircle ? startCircle : undefined} />
             <WhatItsLike tags={tags} />
             <Reviews rating={page.rating} data={reviews} onSeeAll={() => router.push(`/books/${page.key}/reviews` as never)} />
             {page.series && page.series.track.entries.length > 1 && (
@@ -138,9 +148,7 @@ export default function BookPageScreen() {
             )}
             {similar && similar.books.length > 0 && (
               <Block title="Readers also liked">
-                <CoverStrip>
-                  {similar.books.map((b, i) => <CoverTile key={b.workKey ?? b.pageWorkId ?? i} book={b} note={b.author} label={`${b.title} by ${b.author}`} onPress={() => openBookPage(b)} />)}
-                </CoverStrip>
+                <CoverShelf books={similar.books.map((b, i) => ({ key: b.workKey ?? b.pageWorkId ?? String(i), title: b.title, author: b.author, coverUrl: b.coverUrl }))} onPress={(i) => openBookPage(similar.books[i])} />
               </Block>
             )}
             <ListGroup>
@@ -158,9 +166,11 @@ export default function BookPageScreen() {
 
 const styles = StyleSheet.create({
   // Closer to the header than a screen with its own title.
-  page: { gap: 24, marginTop: -16 },
+  page: { gap: 40, marginTop: -16 },
+  // The button and the facts go with the title over them.
+  top: { gap: 24, marginTop: -16 },
+  noCover: { width: 128, height: 192, borderRadius: 4 },
   hero: { flexDirection: "row", gap: 16, alignItems: "flex-end" },
   heroText: { flex: 1, gap: 4 },
-  longTitle: { fontSize: 24, lineHeight: 30 },
   more: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 });

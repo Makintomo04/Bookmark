@@ -8,7 +8,7 @@ import { Toggle } from './controls'
 // default quiet hours.
 export const DEFAULT_REMINDER_AT = "20:00"
 
-const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
+const selectClass = "h-10 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
 const QUARTERS = Array.from({ length: (24 * 60) / REMINDER_STEP }, (_, i) => i * REMINDER_STEP)
 
 const TimeSelect: FC<{ label: string; value: string; options: number[]; onChange: (value: string) => void; disabled: boolean }> = ({ label, value, options, onChange, disabled }) => (
@@ -19,7 +19,8 @@ const TimeSelect: FC<{ label: string; value: string; options: number[]; onChange
 
 // The four opt-in switches (daily reminder with its time, streak alert, circle checkpoints, weekly email),
 // shared by Settings and the sheet after a first finished book. `showQuiet` adds the quiet-hours pickers.
-const ReminderControls: FC<{ settings: NotificationSettings; save: (change: NotificationChange) => void; disabled: boolean; showQuiet?: boolean }> = ({ settings, save, disabled, showQuiet = true }) => {
+// `rows`: straight onto a settings card, each a row of it.
+const ReminderControls: FC<{ settings: NotificationSettings; save: (change: NotificationChange) => void; disabled: boolean; showQuiet?: boolean; rows?: boolean }> = ({ settings, save, disabled, showQuiet = true, rows = false }) => {
   const { reminders, email } = settings
   const quietStart = parseMinute(reminders.quietStart)
   const quietEnd = parseMinute(reminders.quietEnd)
@@ -31,12 +32,12 @@ const ReminderControls: FC<{ settings: NotificationSettings; save: (change: Noti
   const showDaily = settings.hasPhone || daily !== null
   const showStreak = settings.hasPhone || reminders.streak
 
-  return (
-    <div className="flex flex-col gap-5">
+  const controls = (
+    <>
       {(!showDaily || !showStreak) && (
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium">{REMINDER_COPY.phoneOnly.title}</span>
-          <span className="text-xs text-muted-foreground">{REMINDER_COPY.phoneOnly.hint}</span>
+        <div className="flex flex-col">
+          <span className="font-medium">{REMINDER_COPY.phoneOnly.title}</span>
+          <span className="text-sm text-muted-foreground">{REMINDER_COPY.phoneOnly.hint}</span>
         </div>
       )}
       {showDaily && <div className="flex flex-col gap-2">
@@ -54,25 +55,26 @@ const ReminderControls: FC<{ settings: NotificationSettings; save: (change: Noti
           </label>
         )}
       </div>}
-      {showStreak && <Toggle label={REMINDER_COPY.streak.title} hint={REMINDER_COPY.streak.hint} checked={reminders.streak} onChange={(on) => save({ reminders: { streak: on } })} disabled={disabled} />}
-      <Toggle label={REMINDER_COPY.checkpoints.title} hint={REMINDER_COPY.checkpoints.hint} checked={reminders.checkpoints} onChange={(on) => save({ reminders: { checkpoints: on } })} disabled={disabled} />
+      {showStreak && <div><Toggle label={REMINDER_COPY.streak.title} hint={REMINDER_COPY.streak.hint} checked={reminders.streak} onChange={(on) => save({ reminders: { streak: on } })} disabled={disabled} /></div>}
+      <div><Toggle label={REMINDER_COPY.checkpoints.title} hint={REMINDER_COPY.checkpoints.hint} checked={reminders.checkpoints} onChange={(on) => save({ reminders: { checkpoints: on } })} disabled={disabled} /></div>
       {showQuiet && (
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">{REMINDER_COPY.quiet.title}</span>
-          <span className="text-xs text-muted-foreground">{REMINDER_COPY.quiet.hint}</span>
-          <div className="flex items-center gap-2 text-sm">
+        <div className="flex flex-col">
+          <span className="font-medium">{REMINDER_COPY.quiet.title}</span>
+          <span className="text-sm text-muted-foreground">{REMINDER_COPY.quiet.hint}</span>
+          <div className="mt-3 flex items-center gap-2 text-sm">
             <TimeSelect label="Quiet hours start" value={reminders.quietStart} options={QUARTERS} onChange={(v) => save({ reminders: { quietStart: v } })} disabled={disabled} />
             <span className="text-muted-foreground">to</span>
             <TimeSelect label="Quiet hours end" value={reminders.quietEnd} options={QUARTERS} onChange={(v) => save({ reminders: { quietEnd: v } })} disabled={disabled} />
           </div>
         </div>
       )}
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Toggle label={REMINDER_COPY.weekly.title} hint={REMINDER_COPY.weekly.hint} checked={email.weekly} onChange={(on) => save({ email: { weekly: on } })} disabled={disabled} />
-        {(email.weekly || (!settings.hasPhone && reminders.checkpoints)) && !email.verified && <p className="text-xs text-muted-foreground">{REMINDER_COPY.unverified}</p>}
+        {(email.weekly || (!settings.hasPhone && reminders.checkpoints)) && !email.verified && <p className="text-sm text-muted-foreground">{REMINDER_COPY.unverified}</p>}
       </div>
-    </div>
+    </>
   )
+  return rows ? controls : <div className="flex flex-col gap-6">{controls}</div>
 }
 
 export default ReminderControls

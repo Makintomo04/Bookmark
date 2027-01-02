@@ -45,18 +45,18 @@ export function readingGridCols(count: number) {
 // short enough that the series tracker, reviews and lists below are a scroll or two away.
 export const SHELF_PREVIEW = 12
 
-export const coverGridClass = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-5 gap-y-8"
+export const coverGridClass = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-4 gap-y-8"
 // The same columns for covers on their own (BookCoverCard coversOnly), with no text under them to leave room for.
-export const coverOnlyGridClass = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5"
+export const coverOnlyGridClass = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6"
 // On a profile, where a phone shows them three across, so a big library doesn't scroll forever: on the shelf and in
 // its loading shape.
-export const profileCoversClass = "grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 gap-y-6 sm:gap-5"
+export const profileCoversClass = "grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 gap-y-6 sm:gap-6"
 
 // "See all ›" in a capped section's header, so the whole list is a tap away without scrolling past the
 // preview (the button under the preview, with the count, stays for whoever has). No count here: it's
 // already beside the heading. A link to a shelf's page, or a button that opens the rest in place.
 export const SeeAllLink: FC<{ href?: string; onClick?: () => void }> = ({ href, onClick }) => {
-  const className = "inline-flex shrink-0 items-center gap-0.5 rounded-md text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  const className = "inline-flex shrink-0 items-center gap-1 rounded-md text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
   const label = <>See all<ChevronRight size={15} aria-hidden /></>
   return href
     ? <Link href={href} className={className}>{label}</Link>
@@ -73,13 +73,13 @@ export const ShelfSection: FC<{ id: string; title: string; count: number; action
     <>
       {display ? <span className={headingClass(true)}>{title}</span> : title}
       {/* On a profile, nothing is no number to put beside a title. */}
-      {!(display && count === 0) && <span className={cn("font-normal text-muted-foreground tabular-nums", display ? "text-[15px]" : "text-sm")}>{count}</span>}
+      {!(display && count === 0) && <span className={cn("font-sans font-normal tracking-normal text-muted-foreground tabular-nums", "text-sm")}>{count}</span>}
     </>
   )
   return (
     <section aria-labelledby={id} className="mt-12 first:mt-0">
-      <div className={cn("flex items-center justify-between gap-4 min-h-10", !collapsed && "mb-5")}>
-        <h2 id={id} className="flex items-baseline gap-2 text-lg font-semibold">
+      <div className={cn("flex items-center justify-between gap-4 min-h-10", !collapsed && "mb-4")}>
+        <h2 id={id} className={cn("flex items-baseline gap-2", display ? "lead" : "section-title")}>
           {collapsible ? (
             <button type="button" aria-expanded={!collapsed} aria-controls={`${id}-body`} onClick={onToggle}
               className="group -ml-1 inline-flex items-baseline gap-2 rounded-md px-1 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

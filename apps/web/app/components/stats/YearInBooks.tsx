@@ -46,9 +46,9 @@ const YearInBooks: FC<YearInBooksProps> = ({ year, books, counts, monthHref }) =
               </span>
             ))}
           </span>
-          <span className="mt-5 block text-[1.0625rem] tabular-nums sm:mt-6 sm:text-lg">
+          <span className="mt-6 block text-base tabular-nums">
             <span className="group-hover/big:underline underline-offset-4">Your biggest month: {amount(counts[big.month])}</span>
-            {big.more > 0 && <span className="block text-base text-muted-foreground">See all {fmt(counts[big.month].books)} on your shelf</span>}
+            {big.more > 0 && <span className="block text-sm text-muted-foreground">See all {fmt(counts[big.month].books)} on your shelf</span>}
           </span>
         </Link>
       )}
@@ -59,7 +59,7 @@ const YearInBooks: FC<YearInBooksProps> = ({ year, books, counts, monthHref }) =
               <Link href={monthHref(m.month + 1)} className={cn('year-month group/month', focusRing)}>
                 <span className="min-w-0">
                   <span className="year-month-name font-display font-semibold">{MONTHS[m.month]}</span>
-                  <span className="mt-1.5 block text-[0.8125rem] leading-tight text-muted-foreground tabular-nums underline-offset-4 group-hover/month:text-foreground group-hover/month:underline sm:mt-2 sm:text-sm sm:leading-tight">{amount(counts[m.month])}</span>
+                  <span className="mt-2 block text-sm text-muted-foreground tabular-nums underline-offset-4 group-hover/month:text-foreground group-hover/month:underline">{amount(counts[m.month])}</span>
                 </span>
                 <span aria-hidden className="year-month-covers">
                   {m.books.map((b, i) => (
@@ -73,7 +73,7 @@ const YearInBooks: FC<YearInBooksProps> = ({ year, books, counts, monthHref }) =
           ))}
         </ol>
       )}
-      <figcaption className="mt-7 max-w-[65ch] text-sm text-muted-foreground">
+      <figcaption className="mt-8 max-w-[65ch] text-sm text-muted-foreground">
         {capped ? 'A few covers from each month, in the order you finished them. Pick a month to see the rest on your shelf.' : 'Every book, in the order you finished them. Pick a month to see it on your shelf.'}
       </figcaption>
     </figure>

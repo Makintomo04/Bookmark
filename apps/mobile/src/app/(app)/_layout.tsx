@@ -69,7 +69,7 @@ export default function AppLayout() {
           headerBackButtonDisplayMode: "minimal",
           headerTintColor: colors.foreground,
           headerStyle: { backgroundColor: colors.background },
-          headerTitleStyle: { fontFamily: fonts.sansSemibold, fontSize: 17 },
+          headerTitleStyle: { fontFamily: fonts.sansSemibold, fontSize: 16 },
           contentStyle: { backgroundColor: colors.background },
         }}
       >
@@ -95,10 +95,10 @@ export default function AppLayout() {
         <Stack.Screen name="stats-explore" options={{ title: "Explore" }} />
         <Stack.Screen name="wrapped/[year]" options={{ title: "Wrapped" }} />
         <Stack.Screen name="plus" options={{ title: "Plus" }} />
-        <Stack.Screen name="settings" options={{ title: "Settings" }} />
+        <Stack.Screen name="settings" options={{ title: "" }} />
         <Stack.Screen name="import" options={{ title: "Import" }} />
         <Stack.Screen name="first-book" options={{ title: "" }} />
-        <Stack.Screen name="achievements" options={{ title: "Achievements" }} />
+        <Stack.Screen name="achievements" options={{ title: "" }} />
         <Stack.Screen name="circles/[id]" options={{ title: "Reading circle" }} />
         <Stack.Screen name="circles/new" options={{ title: "Start a reading circle", presentation: "modal" }} />
         <Stack.Screen name="circles/join/[code]" options={{ title: "Reading circle" }} />

@@ -91,7 +91,7 @@ const Page = async (props: PageProps) => {
           </div>
 
           {(current || next) && (
-            <div className="flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4">
+            <div className="raised flex w-full max-w-sm flex-col gap-4 p-4">
               {current && <BookLine label="Reading now" book={current} />}
               {next && <BookLine label="Up next" book={next} />}
             </div>

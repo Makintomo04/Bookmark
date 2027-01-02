@@ -111,7 +111,7 @@ const BulkBar: FC<{ selected: Book[], onDone: () => void, onCancel: () => void }
 
   return (
     <div role="toolbar" aria-label="Selected books" data-replaces-tab-bar
-      className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-3xl flex flex-wrap items-center gap-2 rounded-xl border bg-background p-3 shadow-lg">
+      className="floating fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-3xl flex flex-wrap items-center gap-2 rounded-2xl p-3">
       <p className="text-sm font-medium mr-auto tabular-nums" aria-live="polite">{selected.length === 0 ? "Select books" : `${plural(selected.length)} selected`}</p>
       {wanted > 0 && (
         <Button size="sm" variant="outline" disabled={busy} onClick={() => run({ action: "notInterested" }, (d) => `Moved ${plural(d.updated ?? 0)} to Will not read`)}>
@@ -137,7 +137,7 @@ const BulkBar: FC<{ selected: Book[], onDone: () => void, onCancel: () => void }
           <Button size="sm" variant="outline" disabled={busy || selected.length === 0}>Tag</Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60 max-h-80 overflow-y-auto">
-          <form onSubmit={onNewTag} className="p-1.5" onKeyDown={(e) => e.stopPropagation()}>
+          <form onSubmit={onNewTag} className="p-2" onKeyDown={(e) => e.stopPropagation()}>
             <label htmlFor="bulk-new-tag" className="sr-only">New tag</label>
             <ClearableInput id="bulk-new-tag" value={newTag} maxLength={TAG_MAX_LENGTH} onChange={(e) => setNewTag(e.target.value)} placeholder="New tag, then Enter"
               className="h-8 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
@@ -159,7 +159,7 @@ const BulkBar: FC<{ selected: Book[], onDone: () => void, onCancel: () => void }
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56 max-h-72 overflow-y-auto">
           <DropdownMenuLabel>Your lists</DropdownMenuLabel>
-          {lists.length === 0 && <p className="px-2 py-1.5 text-sm text-muted-foreground">No lists yet.</p>}
+          {lists.length === 0 && <p className="px-2 py-2 text-sm text-muted-foreground">No lists yet.</p>}
           {lists.map((l) => <DropdownMenuItem key={l.id} onSelect={() => addToList(l.id)}>{l.title}</DropdownMenuItem>)}
         </DropdownMenuContent>
       </DropdownMenu>

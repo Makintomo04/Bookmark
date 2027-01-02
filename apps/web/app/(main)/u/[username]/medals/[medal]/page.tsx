@@ -59,8 +59,8 @@ export default async function Page(props: PageProps) {
   return (
     <div className="mt-8 sm:mt-12">
       <Container className="max-w-md">
-        <article className="overflow-hidden rounded-2xl border border-neutral-200 bg-background text-center dark:border-neutral-800">
-          <MedalBand achievementKey={achievement.key} value={milestone.value} eyebrow={own ? 'Your medal' : `${name}'s medal`} className="mb-5" />
+        <article className="raised overflow-hidden text-center">
+          <MedalBand achievementKey={achievement.key} value={milestone.value} eyebrow={own ? 'Your medal' : `${name}'s medal`} className="mb-6" />
           <div className="px-6 pb-6">
             <h1 className="page-title">{milestone.title}</h1>
             <p className="mt-2 text-muted-foreground">{achievement.title}: {description.charAt(0).toLowerCase()}{description.slice(1)}.</p>

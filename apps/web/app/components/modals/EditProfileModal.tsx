@@ -37,7 +37,7 @@ type ProfileForm = {
 const linkRows = (links: string[] = []) => [...links, ...Array(PROFILE_LINKS_MAX).fill("")].slice(0, PROFILE_LINKS_MAX)
 
 const fieldClass = "w-full rounded-md border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
-const overlayButtonClass = "inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-medium bg-black/60 text-white backdrop-blur-sm hover:bg-black/75 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60"
+const overlayButtonClass = "inline-flex items-center gap-2 h-8 px-3 rounded-full text-xs font-medium bg-black/60 text-white backdrop-blur-sm hover:bg-black/75 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60"
 
 // The form while your account loads: the place for a banner, your photo, then the name, username and bio fields.
 // A step stronger than the usual skeleton, which barely shows on a dialog's background.
@@ -174,7 +174,7 @@ const EditProfileModal: FC = () => {
         )}
         {!bannerShown && (
           <button type="button" onClick={() => bannerInput.current?.click()} disabled={isBusy}
-            className="flex min-h-14 w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-60 dark:hover:bg-neutral-900">
+            className="flex min-h-14 w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-60 dark:hover:bg-neutral-900">
             <ImagePlus size={18} aria-hidden className="shrink-0 text-muted-foreground" />
             <span className="min-w-0"><span className="block text-sm font-medium">Upload a banner</span><span className="block text-xs text-muted-foreground">A picture behind the top of your profile. Optional.</span></span>
           </button>
@@ -198,7 +198,7 @@ const EditProfileModal: FC = () => {
           onClick={() => avatarInput.current?.click()}
           disabled={isBusy}
           aria-label={imageSrc ? "Change profile picture" : "Add profile picture"}
-          className={cn("group relative size-20 sm:size-24 shrink-0 overflow-hidden border-4 border-background", squareAvatar ? "rounded-[28px]" : "rounded-full", "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2")}
+          className={cn("group relative size-20 sm:size-24 shrink-0 overflow-hidden border-4 border-layer", squareAvatar ? "rounded-[28px]" : "rounded-full", "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2")}
           style={{ background: accent }}
         >
           {avatarSrc

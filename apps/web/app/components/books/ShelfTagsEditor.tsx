@@ -68,12 +68,12 @@ const ShelfTagsEditor: FC<ShelfTagsEditorProps> = ({ bookId, tags: initial }) =>
       <h3 id={`${listId}-label`} className="text-sm font-medium">
         Your tags <span className="font-normal text-muted-foreground">· only you see these</span>
       </h3>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         {tags.map((tag) => (
           <span key={tag} className="inline-flex h-7 items-center gap-1 rounded-full bg-neutral-200 dark:bg-neutral-700/60 pl-3 pr-1 text-sm">
             {tag}
             <button type="button" onClick={() => save(tags.filter((t) => t !== tag))} disabled={saving} aria-label={`Remove tag ${tag}`}
-              className="rounded-full p-0.5 text-muted-foreground hover:bg-neutral-300 dark:hover:bg-neutral-600 hover:text-foreground">
+              className="rounded-full p-1 text-muted-foreground hover:bg-neutral-300 dark:hover:bg-neutral-600 hover:text-foreground">
               <X size={13} aria-hidden />
             </button>
           </span>

@@ -171,7 +171,7 @@ const DiscoverSearch: FC<{ heading: React.ReactNode, children?: React.ReactNode 
   }
 
   const retry = <button type="button" onClick={() => setSearchAttempt((n) => n + 1)} className="font-medium text-foreground underline underline-offset-4">Try again</button>
-  const heading = "text-sm font-mediumst text-muted-foreground"
+  const heading = "text-sm font-medium text-muted-foreground"
 
   let results: React.ReactNode = null
   if (isActive) {
@@ -190,7 +190,7 @@ const DiscoverSearch: FC<{ heading: React.ReactNode, children?: React.ReactNode 
           {shownPeople.map((person) => {
             const following = followState[person.username] ?? person.isFollowing
             return (
-              <li key={person.username} className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 dark:border-neutral-800 p-3">
+              <li key={person.username} className="raised flex items-center justify-between gap-3 p-3">
                 <Link href={`/u/${person.username}`} onClick={rememberSearch} className="flex items-center gap-3 min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <div className="relative size-10 shrink-0 overflow-hidden rounded-[14px]" style={{ background: person.favColour || "#D92D2D", ...tierRingStyle(booksReadFor(person.username, booksReadOf(person))) }}>
                     {person.image
@@ -333,7 +333,7 @@ const RecentSearches: FC<RecentSearchesProps> = ({ entries, onOpen, onOpenBook, 
 
   return (
     <section aria-labelledby="recent-searches-heading" className="flex max-w-2xl flex-col gap-2">
-      <h2 id="recent-searches-heading" className="text-sm font-mediumst text-muted-foreground">Recent</h2>
+      <h2 id="recent-searches-heading" className="text-sm font-medium text-muted-foreground">Recent</h2>
       <ul className="flex flex-wrap items-center gap-2">
         {entries.map((entry) => {
           const label = entry.kind === "query" ? entry.q : entry.book.title

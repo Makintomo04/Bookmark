@@ -7,7 +7,7 @@ import { BookCover } from "@/components/books/BookCover";
 import { FollowSeries } from "@/components/series/FollowSeries";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
-import { Screen } from "@/components/ui/Screen";
+import { Screen, useColumn } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { authorPageKey, setFollowingAuthor, type AuthorPage } from "@/lib/authors";
 import { ApiError, api } from "@/lib/api";
@@ -32,6 +32,7 @@ export default function Author() {
   const [moreFailed, setMoreFailed] = useState(false);
   const books = data ? [...data.books, ...more] : undefined;
   const onShelf = useOnShelf(books);
+  const column = useColumn(3, 12);
 
   if (isLoading) return <Screen><ActivityIndicator color={colors.mutedForeground} /></Screen>;
   if (error || !data) return <Screen><Notice tone="error" message={error instanceof ApiError && error.status === 404 ? "We couldn't find that author." : "Couldn't load this author. Try again."} /></Screen>;
@@ -62,11 +63,11 @@ export default function Author() {
           <Image source={{ uri: about.photoUrl }} onError={() => setPhotoFailed(true)} accessibilityIgnoresInvertColors style={[styles.photo, { borderRadius: radii.md, backgroundColor: colors.muted }]} />
         ) : (
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.photo, styles.initials, { borderRadius: radii.md, backgroundColor: colors.muted }]}>
-            <Text style={{ fontSize: 28, color: colors.mutedForeground }}>{initials(author.name)}</Text>
+            <Text variant="display" style={{ color: colors.mutedForeground }}>{initials(author.name)}</Text>
           </View>
         )}
         <View style={{ flex: 1, gap: 4 }}>
-          <Text variant="small">Author</Text>
+          <Text variant="muted">Author</Text>
           <Text variant="display">{author.name}</Text>
           {data.total ? <Text variant="muted">{data.total.toLocaleString("en-GB")} {data.total === 1 ? "book" : "books"}</Text> : null}
         </View>
@@ -76,19 +77,19 @@ export default function Author() {
         <View style={{ gap: 8 }}>
           {(showBio ? bio : bio.slice(0, 1)).map((p, i) => <Text key={i} numberOfLines={showBio ? undefined : 5}>{p}</Text>)}
           <View style={{ alignItems: "flex-start" }}>
-            <Button title={showBio ? "Show less" : "Read more"} variant="ghost" onPress={() => setShowBio(!showBio)} />
+            <Button title={showBio ? "Show less" : "Read more"} variant="link" onPress={() => setShowBio(!showBio)} />
           </View>
         </View>
       )}
       <AuthorLinks name={author.name} links={about?.links ?? []} />
       {data.series && data.series.length > 0 && (
-        <View style={{ gap: 12 }}>
-          <Text variant="title">Series</Text>
+        <View style={{ gap: 16, marginTop: 32 }}>
+          <Text variant="section">Series</Text>
           {data.series.map((s) => (
             <View key={s.key} style={styles.seriesRow}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text numberOfLines={2}>{s.name}</Text>
-                <Text variant="small">{s.count === 1 ? "1 book on Bookmark" : `${s.count} books on Bookmark`}</Text>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text strong numberOfLines={2}>{s.name}</Text>
+                <Text variant="muted">{s.count === 1 ? "1 book on Bookmark" : `${s.count} books on Bookmark`}</Text>
               </View>
               <FollowSeries name={s.name} author={s.author} following={s.isFollowing} refreshKey={authorPageKey(author.slug)} />
             </View>
@@ -98,14 +99,14 @@ export default function Author() {
       {/* Open Library failing leaves our catalogue's books, so only an empty list says so (as the web does). */}
       {data.failed && data.books.length === 0 && <Notice message="Couldn't load this author's books right now. Try again later." />}
       {books && books.length > 0 && (
-        <View style={{ gap: 10 }}>
-          <Text variant="title">Books</Text>
+        <View style={{ gap: 16, marginTop: 32 }}>
+          <Text variant="section">Books</Text>
           <View style={styles.grid}>
             {books.map((book, i) => (
-              <Pressable key={`${book.workKey ?? book.title}-${i}`} accessibilityRole="button" accessibilityLabel={`${book.title}. ${tileAction(book, onShelf(i))}`} onPress={() => openBook(book, onShelf(i))} style={styles.book}>
-                <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={100} />
-                <Text variant="small" numberOfLines={2}>{book.title}</Text>
-                {onShelf(i) && <Text variant="small" style={{ color: colors.mutedForeground }}>On your shelf</Text>}
+              <Pressable key={`${book.workKey ?? book.title}-${i}`} accessibilityRole="button" accessibilityLabel={`${book.title}. ${tileAction(book, onShelf(i))}`} onPress={() => openBook(book, onShelf(i))} style={{ width: column, gap: 8 }}>
+                <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={column} lift />
+                <Text variant="label" numberOfLines={2}>{book.title}</Text>
+                {onShelf(i) && <Text variant="small">On your shelf</Text>}
               </Pressable>
             ))}
           </View>
@@ -139,7 +140,7 @@ function FollowAuthor({ slug, name, following }: { slug: string; name: string; f
     <View style={{ gap: 8 }}>
       <Button
         title={following ? "Following" : "Follow"}
-        variant={following ? "outline" : "primary"}
+        variant={following ? "outline" : "inverse"}
         loading={busy}
         onPress={toggle}
         accessibilityHint={following ? `Unfollows ${name}` : undefined}
@@ -153,7 +154,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", gap: 16, alignItems: "flex-end" },
   photo: { width: 88, height: 120 },
   initials: { alignItems: "center", justifyContent: "center" },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  book: { width: 100, gap: 4 },
+  grid: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 24 },
   seriesRow: { flexDirection: "row", alignItems: "center", gap: 12 },
 });

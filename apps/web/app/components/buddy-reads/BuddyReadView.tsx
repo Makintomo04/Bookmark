@@ -7,7 +7,7 @@ import moment from 'moment'
 import { notify, apiError } from '@/lib/notify'
 import { cn } from '@/lib/utils'
 import { isUpgradeRequired } from '@/lib/entitlements'
-import { Archive, ArrowLeft, Bell, BellOff, Check, HelpCircle, LogOut, MoreHorizontal, RotateCcw, UserPlus } from 'lucide-react'
+import { Archive, Bell, BellOff, Check, ChevronLeft, HelpCircle, LogOut, MoreHorizontal, RotateCcw, UserPlus } from 'lucide-react'
 import type { Book } from '@prisma/client'
 import useBuddyRead from '@/app/hooks/useBuddyRead'
 import useBooks from '@/app/hooks/useBooks'
@@ -19,7 +19,8 @@ import FetchErrorState from '../FetchErrorState'
 import { primaryButtonClass } from '../profile-head/ProfileHeader'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu'
 import Modal from '../modals/Modal'
-import ProgressTrack from './ProgressTrack'
+import TintTile, { ON_TINT } from '../cards/TintTile'
+import ProgressTrack, { CirclePlan, CircleReaders } from './ProgressTrack'
 import Discussion from './Discussion'
 import InvitePanel from './InvitePanel'
 import HandOverDialog from './HandOverDialog'
@@ -42,7 +43,10 @@ const HowItWorks: FC = () => (
   </>
 )
 
-const menuItemClass = "min-h-11 gap-2.5 px-3 text-sm font-medium"
+// The cover's width on the page, for the image it loads.
+const COVER = "176px"
+
+const menuItemClass = "min-h-11 gap-3 px-3 text-sm font-medium"
 
 const BuddyReadView: FC<BuddyReadViewProps> = ({ id, initial }) => {
   const router = useRouter()
@@ -169,95 +173,113 @@ const BuddyReadView: FC<BuddyReadViewProps> = ({ id, initial }) => {
     notStarted ? `starts ${moment(buddyRead.startsAt).format("D MMMM")}` : null,
   ].filter(Boolean).join(" · ")
 
+  const onRemove = viewer.canModerate ? remove : undefined
+  const coverBook = { title: buddyRead.title, author: buddyRead.author, coverImage: buddyRead.coverImage ?? "", cardColour: buddyRead.cardColour }
+
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
-      <Link href="/circles" className="-my-2 inline-flex h-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft size={14} aria-hidden /> Reading circles
+    <div className="flex flex-col gap-4">
+      <Link href="/circles" className="-mt-2 inline-flex h-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ChevronLeft size={16} aria-hidden />Reading circles
       </Link>
 
-      <header className="flex items-center gap-4">
-        <BookCover
-          book={{ title: buddyRead.title, author: buddyRead.author, coverImage: buddyRead.coverImage ?? "", cardColour: buddyRead.cardColour }}
-          variant="thumb"
-          sizes="80px"
-          className="w-14 shrink-0 self-start shadow-sm sm:w-20"
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          {club && (
-            <Link href={`/clubs/${club.id}`} className="w-fit text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-              {club.name}
-            </Link>
-          )}
-          <h1 className="break-words font-serif text-2xl font-semibold leading-tight sm:text-3xl">{buddyRead.title}</h1>
-          <p className="text-sm text-muted-foreground" suppressHydrationWarning>
-            <AuthorLink author={buddyRead.author} />{meta && <> · {meta}</>}
-          </p>
-        </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label="Circle options"
-              className="grid size-11 shrink-0 place-items-center rounded-full border border-neutral-300 hover:bg-neutral-100 data-[state=open]:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:data-[state=open]:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <MoreHorizontal size={18} aria-hidden />
+      {/* The same tile the circle has on the Circles tab, opened up. Its quiet words are near white, to read over any cover. */}
+      <TintTile book={buddyRead} sizes={COVER} className="grid-cols-[96px_minmax(0,1fr)] gap-4 p-4 shadow-up [--muted-foreground:0_0%_92%] sm:p-6 md:grid-cols-[176px_minmax(0,1fr)] md:gap-x-12 md:gap-y-6 md:p-8">
+        <BookCover book={coverBook} sizes={COVER} className="w-full self-start rounded shadow-book-lg md:row-span-2" />
+        <header className="flex min-w-0 items-start gap-2 self-center md:self-end">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            {club && (
+              <Link href={`/clubs/${club.id}`} className="w-fit text-sm font-medium underline-offset-4 hover:underline">
+                {club.name}
+              </Link>
+            )}
+            <h1 className="section-title break-words md:page-title">{buddyRead.title}</h1>
+            <p className="text-sm text-muted-foreground md:text-base" suppressHydrationWarning>
+              <AuthorLink author={buddyRead.author} />{meta && <> · {meta}</>}
+            </p>
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label="Circle options"
+                className={cn("grid size-11 shrink-0 place-items-center rounded-full border data-[state=open]:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", ON_TINT)}
+              >
+                <MoreHorizontal size={18} aria-hidden />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64 p-2">
+              {invitePanel && <DropdownMenuItem onSelect={() => setInviting(true)} className={menuItemClass}><UserPlus size={16} aria-hidden />Invite readers</DropdownMenuItem>}
+              {viewer.canManage && status === "ACTIVE" && <DropdownMenuItem onSelect={() => setStatus("FINISHED")} className={menuItemClass}><Check size={16} aria-hidden />Mark as finished</DropdownMenuItem>}
+              {viewer.canManage && status !== "ACTIVE" && <DropdownMenuItem onSelect={() => setStatus("ACTIVE")} className={menuItemClass}><RotateCcw size={16} aria-hidden />Reopen</DropdownMenuItem>}
+              <DropdownMenuItem onSelect={toggleMute} className={menuItemClass}>
+                {muted ? <Bell size={16} aria-hidden /> : <BellOff size={16} aria-hidden />}{muted ? "Unmute this circle" : "Mute this circle"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setExplaining(true)} className={menuItemClass}><HelpCircle size={16} aria-hidden />How locked comments work</DropdownMenuItem>
+              {((viewer.canManage && !archived) || !viewer.isHost || others.length > 0) && <DropdownMenuSeparator />}
+              {viewer.canManage && !archived && <DropdownMenuItem onSelect={() => setStatus("ARCHIVED")} className={`${menuItemClass} text-muted-foreground`}><Archive size={16} aria-hidden />Archive</DropdownMenuItem>}
+              {viewer.isHost && others.length > 0 && <DropdownMenuItem onSelect={leave} className={`${menuItemClass} text-muted-foreground`}><LogOut size={16} aria-hidden />Hand over and leave</DropdownMenuItem>}
+              {!viewer.isHost && <DropdownMenuItem onSelect={leave} className={`${menuItemClass} text-muted-foreground`}><LogOut size={16} aria-hidden />Leave this reading circle</DropdownMenuItem>}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </header>
+        <div className="col-span-2 min-w-0 md:col-span-1 md:col-start-2 md:self-start">
+          <ProgressTrack
+            members={members}
+            schedule={buddyRead.schedule}
+            status={status}
+            uncounted={!!viewer.lengthNeeded}
+            onRemove={onRemove}
+            onInvite={invitePanel ? () => setInviting(true) : undefined}
+          >
+            <button type="button" onClick={updateProgress} className={cn(primaryButtonClass, "w-full rounded-full pointer-fine:h-11 sm:w-fit sm:px-6")}>
+              Update my progress
             </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-64 p-1.5">
-            {invitePanel && <DropdownMenuItem onSelect={() => setInviting(true)} className={menuItemClass}><UserPlus size={16} aria-hidden />Invite readers</DropdownMenuItem>}
-            {viewer.canManage && status === "ACTIVE" && <DropdownMenuItem onSelect={() => setStatus("FINISHED")} className={menuItemClass}><Check size={16} aria-hidden />Mark as finished</DropdownMenuItem>}
-            {viewer.canManage && status !== "ACTIVE" && <DropdownMenuItem onSelect={() => setStatus("ACTIVE")} className={menuItemClass}><RotateCcw size={16} aria-hidden />Reopen</DropdownMenuItem>}
-            <DropdownMenuItem onSelect={toggleMute} className={menuItemClass}>
-              {muted ? <Bell size={16} aria-hidden /> : <BellOff size={16} aria-hidden />}{muted ? "Unmute this circle" : "Mute this circle"}
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setExplaining(true)} className={menuItemClass}><HelpCircle size={16} aria-hidden />How locked comments work</DropdownMenuItem>
-            {((viewer.canManage && !archived) || !viewer.isHost || others.length > 0) && <DropdownMenuSeparator />}
-            {viewer.canManage && !archived && <DropdownMenuItem onSelect={() => setStatus("ARCHIVED")} className={`${menuItemClass} text-muted-foreground`}><Archive size={16} aria-hidden />Archive</DropdownMenuItem>}
-            {viewer.isHost && others.length > 0 && <DropdownMenuItem onSelect={leave} className={`${menuItemClass} text-muted-foreground`}><LogOut size={16} aria-hidden />Hand over and leave</DropdownMenuItem>}
-            {!viewer.isHost && <DropdownMenuItem onSelect={leave} className={`${menuItemClass} text-muted-foreground`}><LogOut size={16} aria-hidden />Leave this reading circle</DropdownMenuItem>}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </header>
+          </ProgressTrack>
+        </div>
+      </TintTile>
 
       {reopenRefusal && <UpgradePrompt feature="canHostUnlimited" variant="inline" message={reopenRefusal} />}
 
-      <ProgressTrack
-        members={members}
-        schedule={buddyRead.schedule}
-        status={status}
-        uncounted={!!viewer.lengthNeeded}
-        onRemove={viewer.canModerate ? remove : undefined}
-        onInvite={invitePanel ? () => setInviting(true) : undefined}
-      >
-        <button type="button" onClick={updateProgress} className={cn(primaryButtonClass, "mt-1 w-full rounded-full sm:w-fit")}>
-          Update my progress
-        </button>
-      </ProgressTrack>
+      <div className="mt-4 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-16">
+        <div className="flex min-w-0 max-w-2xl flex-col gap-6">
+          {viewer.lengthNeeded && !archived && (
+            <LengthPrompt bookId={viewer.bookId} place={viewer.lengthNeeded} onSaved={() => mutate()} onUsePercent={updateProgress} />
+          )}
 
-      {viewer.lengthNeeded && !archived && (
-        <LengthPrompt bookId={viewer.bookId} place={viewer.lengthNeeded} onSaved={() => mutate()} onUsePercent={updateProgress} />
-      )}
+          {firstVisit && (
+            <p className="flex gap-3 text-sm text-muted-foreground">
+              <HelpCircle size={16} aria-hidden className="h-5 shrink-0" />
+              <span><span className="font-medium text-foreground">How it works. </span><HowItWorks /></span>
+            </p>
+          )}
 
-      {firstVisit && (
-        <p className="flex gap-2.5 text-sm text-muted-foreground">
-          <HelpCircle size={16} aria-hidden className="mt-0.5 shrink-0" />
-          <span><span className="font-medium text-foreground">How it works. </span><HowItWorks /></span>
-        </p>
-      )}
+          {viewer.clubMuted && !archived && (
+            <p role="status" className="text-sm text-muted-foreground">{CLUB_MUTED_MESSAGE}</p>
+          )}
 
-      {viewer.clubMuted && !archived && (
-        <p role="status" className="text-sm text-muted-foreground">{CLUB_MUTED_MESSAGE}</p>
-      )}
+          <Discussion
+            buddyReadId={id}
+            comments={comments}
+            viewerProgress={viewer.progress}
+            isHost={viewer.canModerate}
+            canPost={!archived && !viewer.clubMuted && !viewer.lengthNeeded}
+            onChange={() => mutate()}
+          />
+        </div>
 
-      <div className="border-t border-neutral-200 pt-6 dark:border-neutral-800">
-        <Discussion
-          buddyReadId={id}
-          comments={comments}
-          viewerProgress={viewer.progress}
-          isHost={viewer.canModerate}
-          canPost={!archived && !viewer.clubMuted && !viewer.lengthNeeded}
-          onChange={() => mutate()}
-        />
+        {/* With less room they open from the tile instead. */}
+        <aside className="hidden flex-col gap-4 lg:flex">
+          <section aria-labelledby="circle-readers" className="raised flex flex-col p-4">
+            <h2 id="circle-readers" className="lead mb-2">{members.length} {members.length === 1 ? "reader" : "readers"}</h2>
+            <CircleReaders members={members} onRemove={onRemove} />
+          </section>
+          {buddyRead.schedule.length > 0 && (
+            <section aria-labelledby="circle-plan" className="raised p-4">
+              <h2 id="circle-plan" className="lead mb-2">Reading plan</h2>
+              <CirclePlan schedule={buddyRead.schedule} className="flex-col gap-2" />
+            </section>
+          )}
+        </aside>
       </div>
 
       <Modal

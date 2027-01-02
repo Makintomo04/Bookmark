@@ -7,6 +7,7 @@ import { formatPercent } from "@bookmark/shared/buddyReads";
 import { FEATURE_COPY, isUpgradeRequired } from "@bookmark/shared/entitlements";
 import { AiLabel } from "@/components/ui/AiLabel";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { ApiError, api } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
@@ -68,7 +69,7 @@ const allowanceText = (a: AllowanceStatus) =>
     : `${a.left} of ${a.allowance} free recaps left this month`;
 
 export function CatchMeUp({ bookId }: { bookId: string }) {
-  const { colors } = useTheme();
+  const { colors, on } = useTheme();
   const key = `/api/books/${bookId}/recap`;
   const { data, mutate } = useSWR<RecapState>(key);
   const [view, setView] = useState<Panel>({ kind: "idle" });
@@ -125,7 +126,7 @@ export function CatchMeUp({ bookId }: { bookId: string }) {
   const withPlus = lockedOut && view.kind === "idle" && (
     <Pressable accessibilityRole="link" onPress={() => router.push("/plus")} hitSlop={8} style={styles.row}>
       <Crown size={14} color={colors.brandText} />
-      <Text variant="label" style={{ fontSize: 13 }}>{FEATURE_COPY.recaps.title}</Text>
+      <Text variant="label">{FEATURE_COPY.recaps.title}</Text>
     </Pressable>
   );
 
@@ -168,10 +169,10 @@ export function CatchMeUp({ bookId }: { bookId: string }) {
               <AiLabel />
               <Text variant="small" style={{ flex: 1 }}>{RECAP_LABEL}</Text>
             </View>
-            {view.recapKind === "RESUME" && <Text variant="label" style={{ fontSize: 12 }}>The story up to {formatPercent(view.recap.bucket)}</Text>}
-            {view.recapKind === "SERIES" && series && <Text variant="label" style={{ fontSize: 12 }}>{series.seriesName}: {listJoin(series.books.map((b) => b.title))}</Text>}
-            <View style={{ gap: 10 }}>
-              {view.recap.paragraphs.map((p, i) => <Text key={i} style={{ fontSize: 15, lineHeight: 23 }}>{p}</Text>)}
+            {view.recapKind === "RESUME" && <Text variant="label">The story up to {formatPercent(view.recap.bucket)}</Text>}
+            {view.recapKind === "SERIES" && series && <Text variant="label">{series.seriesName}: {listJoin(series.books.map((b) => b.title))}</Text>}
+            <View style={{ gap: 12 }}>
+              {view.recap.paragraphs.map((p, i) => <Text key={i}>{p}</Text>)}
             </View>
             <View style={styles.row}>
               <Text variant="small">Was this accurate?</Text>
@@ -188,7 +189,7 @@ export function CatchMeUp({ bookId }: { bookId: string }) {
         // The same words as the web's upgrade prompt.
         return (
           <View style={{ gap: 8 }}>
-            <Text variant="label">{FEATURE_COPY.recaps.title}</Text>
+            <Text variant="lead">{FEATURE_COPY.recaps.title}</Text>
             <Text variant="muted">{FEATURE_COPY.recaps.message}</Text>
             <Button title="See Plus" variant="outline" onPress={() => router.push("/plus")} />
           </View>
@@ -202,14 +203,14 @@ export function CatchMeUp({ bookId }: { bookId: string }) {
 
   if (prompting && view.kind === "idle") {
     return (
-      <View accessibilityLabel="Catch me up" style={[styles.card, { borderColor: colors.border }]}>
+      <Card accessibilityLabel="Catch me up" style={styles.card}>
         <Pressable accessibilityRole="button" accessibilityLabel="Not now" onPress={() => setDismissed(true)} hitSlop={8} style={styles.close}>
           <X size={18} color={colors.mutedForeground} />
         </Pressable>
-        <View style={[styles.row, { alignItems: "flex-start", paddingRight: 28 }]}>
-          <View style={[styles.badge, { backgroundColor: colors.muted }]}><Feather size={16} color={colors.brandText} /></View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="label">Catch me up</Text>
+        <View style={[styles.row, { alignItems: "flex-start", paddingRight: 32 }]}>
+          <View style={[styles.badge, { backgroundColor: on.card.muted }]}><Feather size={16} color={colors.brandText} /></View>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text variant="lead">Catch me up</Text>
             <Text variant="muted">{promptText(openResume, openSeries)}</Text>
           </View>
         </View>
@@ -217,18 +218,19 @@ export function CatchMeUp({ bookId }: { bookId: string }) {
         {withPlus}
         {unavailable}
         {available && left && <Text variant="small">{left}. Opening a recap again is free.</Text>}
-      </View>
+      </Card>
     );
   }
 
   const boxed = view.kind !== "idle" && view.kind !== "upgrade";
+  const Box = boxed ? Card : View;
   return (
-    <View accessibilityLabel="Catch me up" style={[{ gap: 12 }, boxed && [styles.card, { borderColor: colors.border }]]}>
+    <Box accessibilityLabel="Catch me up" style={styles.card}>
       {view.kind === "idle" ? buttons : body}
       {view.kind !== "idle" && view.kind !== "recap" && view.kind !== "loading" && buttons}
       {withPlus}
       {view.kind === "idle" && unavailable}
-    </View>
+    </Box>
   );
 }
 
@@ -248,8 +250,8 @@ function VoteButton({ label, pressed, onPress, Icon }: { label: string; pressed:
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 12 },
-  close: { position: "absolute", right: 10, top: 10, zIndex: 1 },
+  card: { gap: 16 },
+  close: { position: "absolute", right: 12, top: 12, zIndex: 1 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   badge: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   buttons: { gap: 8 },

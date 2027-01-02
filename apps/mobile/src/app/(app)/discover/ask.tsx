@@ -9,6 +9,7 @@ import { BookCover } from "@/components/books/BookCover";
 import { SpiceFlames } from "@/components/books/Spice";
 import { Avatar } from "@/components/profile/Avatar";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { AiLabel } from "@/components/ui/AiLabel";
 import { Notice } from "@/components/ui/Notice";
@@ -206,17 +207,17 @@ export default function AskTheShelf() {
         placeholder={"A mood, a trope, a length, anything you don’t want…"}
         multiline
         textAlignVertical="top"
-        style={{ minHeight: 90, paddingTop: 12 }}
+        style={{ minHeight: 96, paddingTop: 12 }}
         editable={!searching && !outOfSearches}
       />
       <View style={styles.examples}>
         {EXAMPLES.map((example) => <Chip key={example} label={example} selected={false} disabled={searching || outOfSearches} onPress={() => search(example)} />)}
       </View>
       <Button title={searching ? "Searching…" : "Search"} loading={searching} disabled={outOfSearches || query.trim().length < 3} onPress={() => search(query)} />
-      <Text variant="small">{allowanceText(status)}</Text>
+      <Text variant="muted">{allowanceText(status)}</Text>
       {recent.length > 0 && (
-        <View style={{ gap: 6 }}>
-          <Text variant="small">Recent searches · opening one again is free</Text>
+        <View style={{ gap: 8 }}>
+          <Text variant="muted">Recent searches · opening one again is free</Text>
           <View style={styles.examples}>
             {recent.map((r) => (
               <Chip key={r.query} label={r.query} selected={outcome?.query === r.query} disabled={searching} onPress={() => { setOutcome(r); setQuery(r.query); setError(null); }} />
@@ -234,9 +235,9 @@ export default function AskTheShelf() {
       {error && <Notice tone="error" message={error} />}
 
       {outcome && (
-        <View style={{ gap: 16 }}>
+        <View style={{ gap: 16, marginTop: 16 }}>
           {chips.length > 0 && (
-            <View style={{ gap: 6 }}>
+            <View style={{ gap: 8 }}>
               <View style={styles.row}><AiLabel /><Text variant="small">What we looked for</Text></View>
               <View style={styles.examples}>{chips.map((c) => <Chip key={c} label={c} selected={false} disabled />)}</View>
             </View>
@@ -249,7 +250,7 @@ export default function AskTheShelf() {
           ) : (
             <>
               {strong.map((r) => <ResultCard key={r.workId} result={r} />)}
-              {weak.length > 0 && <Text variant="label">{weak.length === outcome.results.length ? "Nothing fits all of that, so these are the closest" : "Closer to some of it than all of it"}</Text>}
+              {weak.length > 0 && <Text variant="lead" style={{ marginTop: 16 }}>{weak.length === outcome.results.length ? "Nothing fits all of that, so these are the closest" : "Closer to some of it than all of it"}</Text>}
               {weak.map((r) => <ResultCard key={r.workId} result={r} />)}
               {outcome.reasons === "failed" && <Text variant="small">The short summaries couldn{"’"}t be written this time. The books are the same.</Text>}
               <Text variant="small">Every book here is in Bookmark{"’"}s catalog; {outcome.intent.rereads ? "books you’ve read are included" : "books on your shelf are left out"}. Lines marked AI are written by AI from each book{"’"}s description and readers{"’"} tags.</Text>
@@ -262,16 +263,16 @@ export default function AskTheShelf() {
 }
 
 function ResultCard({ result }: { result: Result }) {
-  const { colors, radii } = useTheme();
+  const { colors, on, radii } = useTheme();
   const [showWarnings, setShowWarnings] = useState(false);
   return (
-    <View style={[styles.card, { borderRadius: radii.lg, borderColor: colors.border }]}>
+    <Card style={styles.card}>
       <View style={styles.row}>
         <Pressable accessibilityElementsHidden importantForAccessibility="no" disabled={!hasBookPage(result)} onPress={() => openBookPage(result)}>
-          <BookCover book={{ title: result.title, author: result.author, coverImage: result.coverUrl }} width={64} />
+          <BookCover book={{ title: result.title, author: result.author, coverImage: result.coverUrl }} width={72} lift />
         </Pressable>
         <View style={{ flex: 1, gap: 4 }}>
-          <Text style={{ fontSize: 16 }} numberOfLines={2} accessibilityRole={hasBookPage(result) ? "link" : undefined} onPress={hasBookPage(result) ? () => openBookPage(result) : undefined}>{result.title}</Text>
+          <Text variant="lead" numberOfLines={2} accessibilityRole={hasBookPage(result) ? "link" : undefined} onPress={hasBookPage(result) ? () => openBookPage(result) : undefined}>{result.title}</Text>
           <Text variant="muted" numberOfLines={1}>{result.author}{result.pages ? ` · ${result.pages} pages` : ""}</Text>
           {result.shelf && (
             <View style={styles.row}><BookCheck size={12} color={colors.mutedForeground} /><Text variant="small">{result.shelf.status === "COMPLETED" && result.shelf.rating ? `You rated it ${String(result.shelf.rating)}` : "On your shelf"}</Text></View>
@@ -291,9 +292,9 @@ function ResultCard({ result }: { result: Result }) {
         </View>
       </View>
       {result.reason && (
-        <View style={[styles.reason, { borderRadius: radii.md, backgroundColor: colors.muted }]}>
+        <View style={[styles.reason, { borderRadius: radii.md, backgroundColor: on.card.muted }]}>
           <AiLabel />
-          <Text style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>{result.reason}</Text>
+          <Text style={{ flex: 1 }}>{result.reason}</Text>
         </View>
       )}
       {result.moods.length > 0 && (
@@ -314,15 +315,15 @@ function ResultCard({ result }: { result: Result }) {
         </Pressable>
       )}
       <View style={{ alignItems: "flex-start" }}>
-        <Button title="Add to my shelf" variant="ghost" onPress={() => addBook(result)} />
+        <Button title="Add to my shelf" variant="outline" size="sm" onPress={() => addBook(result)} />
       </View>
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   examples: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  row: { flexDirection: "row", alignItems: "center", gap: 6 },
-  card: { borderWidth: 1, padding: 12, gap: 10 },
-  reason: { flexDirection: "row", gap: 8, padding: 10, alignItems: "flex-start" },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  card: { gap: 12 },
+  reason: { flexDirection: "row", gap: 8, padding: 12, alignItems: "flex-start" },
 });

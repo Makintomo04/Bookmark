@@ -13,6 +13,8 @@ import BookCover from '../cards/BookCover'
 import { Button } from '../ui/button'
 import { ClearableInput } from '@/app/components/ui/clearable-input'
 import { cn } from '@/lib/utils'
+import { Segmented } from '@/app/components/ui/segmented'
+import { Switch } from '@/app/components/ui/switch'
 import { readableInk, toHex } from '@/lib/colour'
 import { GENRES } from '@/lib/genres'
 import { sameBook } from '@/lib/workKey'
@@ -27,18 +29,6 @@ import { can } from '@/lib/roles'
 const fieldClass = "w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
 const chipClass = "h-8 px-3 rounded-full text-xs font-medium border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 const iconButtonClass = "grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground disabled:opacity-30 disabled:pointer-events-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-
-const Switch: FC<{ checked: boolean, onChange: (v: boolean) => void, label: string, hint?: string, accent: string, disabled?: boolean }> = ({ checked, onChange, label, hint, accent, disabled }) => (
-  <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} disabled={disabled} className="flex items-start gap-3 text-left w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-    <span className={cn("relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors", !checked && "bg-neutral-300 dark:bg-neutral-700")} style={checked ? { background: accent } : undefined}>
-      <span className={cn("absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform", checked && "translate-x-5")} />
-    </span>
-    <span>
-      <span className="block text-sm font-medium">{label}</span>
-      {hint && <span className="block text-xs text-muted-foreground">{hint}</span>}
-    </span>
-  </button>
-)
 
 const ListEditorModal: FC = () => {
   const router = useRouter()
@@ -165,7 +155,7 @@ const ListEditorModal: FC = () => {
   }
 
   const details = (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <label htmlFor="list-title" className="text-sm font-medium">Title</label>
         <ClearableInput id="list-title" value={draft.title} maxLength={TITLE_MAX} onChange={(e) => update({ title: e.target.value })} placeholder="e.g. Cosy fantasy for winter nights" disabled={isSaving} autoComplete="off" className={cn(fieldClass, "h-10")} />
@@ -184,17 +174,11 @@ const ListEditorModal: FC = () => {
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-sm font-medium">Books <span className="font-normal text-muted-foreground tabular-nums">· {draft.items.length}</span></h3>
-        <div role="tablist" aria-label="Add books from" className="inline-flex rounded-full bg-neutral-100 dark:bg-neutral-900 p-0.5">
-          {([["search", "Search"], ["shelf", "Your shelf"]] as const).map(([value, label]) => (
-            <button key={value} type="button" role="tab" aria-selected={source === value} onClick={() => setSource(value)} className={cn("h-7 px-3 rounded-full text-xs font-medium transition", source === value ? "bg-background dark:bg-neutral-700 shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-              {label}
-            </button>
-          ))}
-        </div>
+        <Segmented as="tab" size="sm" label="Add books from" options={[{ value: "search", label: "Search" }, { value: "shelf", label: "Your shelf" }]} value={source} onChange={setSource} />
       </div>
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} aria-hidden />
-        <input ref={searchInput} value={query} onChange={(e) => { setQuery(e.target.value); setAddNotice(null); setLastAdded(null) }} placeholder={source === "search" ? "Search by title or author to add" : "Filter your books"} aria-label="Find a book to add" autoComplete="off" disabled={isSaving} className={cn(fieldClass, "h-10 pl-9", query && "pr-10")} />
+        <input ref={searchInput} value={query} onChange={(e) => { setQuery(e.target.value); setAddNotice(null); setLastAdded(null) }} placeholder={source === "search" ? "Search by title or author to add" : "Filter your books"} aria-label="Find a book to add" autoComplete="off" disabled={isSaving} className={cn(fieldClass, "h-10 pl-10", query && "pr-10")} />
         {query && (
           <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); setAddNotice(null); searchInput.current?.focus() }} disabled={isSaving} className={cn(iconButtonClass, "absolute right-1 top-1/2 -translate-y-1/2")}>
             <X size={15} aria-hidden />
@@ -203,7 +187,7 @@ const ListEditorModal: FC = () => {
       </div>
       {addNotice
         ? <p role="status" className="px-1 text-sm text-amber-700 dark:text-amber-400">{addNotice}</p>
-        : lastAdded && <p role="status" className="flex items-center gap-1.5 px-1 text-sm text-muted-foreground"><Check size={14} aria-hidden style={{ color: accent }} />Added &ldquo;{lastAdded}&rdquo; to the list.</p>}
+        : lastAdded && <p role="status" className="flex items-center gap-2 px-1 text-sm text-muted-foreground"><Check size={14} aria-hidden style={{ color: accent }} />Added &ldquo;{lastAdded}&rdquo; to the list.</p>}
       {source === "search"
         ? query.trim().length >= 3 && <BookSearchResults results={results} isLoading={isSearching} onSelect={addBook} failed={searchFailed} onRetry={() => setSearchAttempt((n) => n + 1)} />
         : shelfMatches.length === 0
@@ -217,14 +201,14 @@ const ListEditorModal: FC = () => {
         {/* A nudge, never a requirement: reasons are what make a list a recommendation. */}
         {withReasons < draft.items.length && (
           <p className="flex items-start gap-2 rounded-lg px-3 py-2 text-xs leading-relaxed" style={{ background: `${toHex(accent) ?? "#D92D2D"}14` }}>
-            <MessageSquareQuote size={14} aria-hidden className="mt-0.5 shrink-0" style={{ color: accent }} />
+            <MessageSquareQuote size={14} aria-hidden className="h-5 shrink-0" style={{ color: accent }} />
             <span>
               <span className="font-medium">{withReasons === 0 ? "Say why each book is here." : `${withReasons} of ${draft.items.length} books have a reason.`}</span>
               {" "}Your note shows next to the book with your name, as why someone would like it. It&apos;s what turns a list into a recommendation.
             </span>
           </p>
         )}
-        <ol className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-800">
+        <ol className="raised flex flex-col divide-y">
           {draft.items.map((item, i) => (
             <li key={`${item.workKey ?? item.title}-${i}`} className="p-3">
               <div className="flex items-center gap-3">
@@ -235,11 +219,11 @@ const ListEditorModal: FC = () => {
                   <p className="truncate text-xs text-muted-foreground">{item.author}</p>
                   {openNote !== i && (
                     item.note ? (
-                      <button type="button" onClick={() => setOpenNote(i)} className="mt-0.5 max-w-full truncate text-left text-xs text-muted-foreground underline-offset-4 hover:underline hover:text-foreground">
+                      <button type="button" onClick={() => setOpenNote(i)} className="mt-1 max-w-full truncate text-left text-xs text-muted-foreground underline-offset-4 hover:underline hover:text-foreground">
                         “{item.note}”{item.noteBy && <span className="not-italic"> · from @{item.noteBy}</span>}
                       </button>
                     ) : (
-                      <button type="button" onClick={() => setOpenNote(i)} className="mt-0.5 inline-flex max-w-full items-center gap-1 text-left text-xs font-medium underline-offset-4 hover:underline">
+                      <button type="button" onClick={() => setOpenNote(i)} className="mt-1 inline-flex max-w-full items-center gap-1 text-left text-xs font-medium underline-offset-4 hover:underline">
                         <Plus size={12} aria-hidden className="shrink-0" style={{ color: accent }} />Why would someone like it?
                       </button>
                     )
@@ -280,10 +264,10 @@ const ListEditorModal: FC = () => {
   )
 
   const organise = (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <span id="list-genres" className="text-sm font-medium">Genres <span className="font-normal text-muted-foreground">· shows the list on these genre pages</span></span>
-        <div role="group" aria-labelledby="list-genres" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-labelledby="list-genres" className="flex flex-wrap gap-2">
           {GENRES.map((genre) => {
             const on = draft.genres.includes(genre.slug)
             return (
@@ -301,7 +285,7 @@ const ListEditorModal: FC = () => {
       <div className="flex flex-col gap-2">
         <label htmlFor="list-tags" className="text-sm font-medium">Themes <span className="font-normal text-muted-foreground">· optional, e.g. female lead, debut authors</span></label>
         {draft.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {draft.tags.map((tag) => (
               <span key={tag} className="inline-flex items-center gap-1 h-7 pl-3 pr-1 rounded-full bg-neutral-100 dark:bg-neutral-900 text-xs font-medium">
                 {tag}
@@ -316,14 +300,7 @@ const ListEditorModal: FC = () => {
       </div>
       <div className="flex flex-col gap-2">
         <span id="list-visibility" className="text-sm font-medium">Who can see it</span>
-        <div role="radiogroup" aria-labelledby="list-visibility" className="grid grid-cols-2 gap-1 rounded-lg bg-neutral-100 dark:bg-neutral-900 p-1 sm:max-w-sm">
-          {([["PUBLIC", "Everyone"], ["PRIVATE", "Only me"]] as const).map(([value, label]) => (
-            <button key={value} type="button" role="radio" aria-checked={draft.visibility === value} onClick={() => update({ visibility: value })} disabled={isSaving}
-              className={cn("h-9 rounded-md text-sm font-medium transition", draft.visibility === value ? "bg-background dark:bg-neutral-700 shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-              {label}
-            </button>
-          ))}
-        </div>
+        <Segmented fill labelledBy="list-visibility" options={[{ value: "PUBLIC", label: "Everyone" }, { value: "PRIVATE", label: "Only me" }]} value={draft.visibility} onChange={(v) => update({ visibility: v })} disabled={isSaving} className="sm:max-w-sm" />
         <p className="text-xs text-muted-foreground">
           {draft.visibility === "PUBLIC"
             ? "Shown on your profile, and on Discover and genre pages once it has books."
@@ -334,9 +311,9 @@ const ListEditorModal: FC = () => {
   )
 
   const staffControls = isStaff && (
-    <div className="flex flex-col gap-5 rounded-lg border border-neutral-200 dark:border-neutral-800 p-4">
+    <div className="raised flex flex-col gap-4 p-4">
       <p className="text-sm font-medium text-muted-foreground">Bookmark team</p>
-      <Switch checked={draft.isPick} onChange={(v) => update({ isPick: v })} label="Bookmark Pick" hint="Badged as a Pick and shown in the Picks row on Discover." accent={accent} disabled={isSaving} />
+      <Switch checked={draft.isPick} onChange={(v) => update({ isPick: v })} label="Bookmark Pick" hint="Badged as a Pick and shown in the Picks row on Discover." disabled={isSaving} />
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">Spotlight <span className="font-normal text-muted-foreground">· featured at the top of Discover between these dates</span></span>
         <ClearableInput value={draft.featuredLabel} maxLength={60} onChange={(e) => update({ featuredLabel: e.target.value })} placeholder="Label, e.g. Black History Month" aria-label="Spotlight label" disabled={isSaving} className={cn(fieldClass, "h-10")} />
@@ -349,7 +326,7 @@ const ListEditorModal: FC = () => {
           </label>
         </div>
       </div>
-      {!isNew && <Switch checked={draft.hidden} onChange={(v) => update({ hidden: v })} label="Hidden" hint="Takes the list down for everyone except its owner and staff. Closes its open reports." accent={accent} disabled={isSaving} />}
+      {!isNew && <Switch checked={draft.hidden} onChange={(v) => update({ hidden: v })} label="Hidden" hint="Takes the list down for everyone except its owner and staff. Closes its open reports." disabled={isSaving} />}
       {!isOwner && (
         <div className="flex flex-col gap-2">
           <label htmlFor="list-reason" className="text-sm font-medium">Reason for the log <span className="font-normal text-muted-foreground">· optional</span></label>

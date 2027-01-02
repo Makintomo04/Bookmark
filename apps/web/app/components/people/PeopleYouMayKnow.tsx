@@ -26,7 +26,8 @@ interface Props {
 }
 
 const FEED_SHOWN = 6
-const heading = "text-sm font-mediumst text-muted-foreground"
+// Find people sits under the search it belongs to; on the feed it's a section of the page.
+const heading = { find: "text-sm font-medium text-muted-foreground", feed: "section-title" }
 
 // People you may know (BOO-81): readers to follow, each with why. The ✕ dismisses someone for good,
 // with Undo. The server decides who may turn up (lib/peopleSuggest.ts).
@@ -63,20 +64,20 @@ const PeopleYouMayKnow: FC<Props> = ({ variant, className }) => {
   }
 
   return (
-    <section aria-labelledby={`pymk-${variant}`} className={cn("flex flex-col gap-3", className)}>
+    <section aria-labelledby={`pymk-${variant}`} className={cn("flex flex-col gap-4", className)}>
       <div className="flex items-center justify-between gap-4">
-        <h2 id={`pymk-${variant}`} className={heading}>People you may know</h2>
+        <h2 id={`pymk-${variant}`} className={heading[variant]}>People you may know</h2>
         {variant === "feed" && (
-          <Link href="/discover?find=people" className="text-xs text-muted-foreground hover:text-foreground hover:underline underline-offset-4">See all</Link>
+          <Link href="/discover?find=people" className="text-sm text-muted-foreground hover:text-foreground hover:underline underline-offset-4">See all</Link>
         )}
       </div>
       {people.length > 0 ? (
-        <ul className="grid sm:grid-cols-2 gap-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {people.map((person) => {
             const s = state[person.username] ?? { isFollowing: false, requested: false }
             const done = s.isFollowing || s.requested
             return (
-              <li key={person.username} className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 pr-2">
+              <li key={person.username} className="raised flex items-center justify-between gap-3 p-3 pr-2">
                 <Link href={`/u/${person.username}`} className="flex items-center gap-3 min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <div className="relative size-10 shrink-0 overflow-hidden rounded-[14px]" style={{ background: person.favColour || "#D92D2D" }}>
                     {person.image
@@ -136,7 +137,7 @@ const InviteLine: FC<{ username: string }> = ({ username }) => {
   return (
     <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
       Can&apos;t find them?
-      <button type="button" onClick={share} className="inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4">
+      <button type="button" onClick={share} className="inline-flex items-center gap-2 font-medium text-foreground underline underline-offset-4">
         <Share2 size={14} aria-hidden />{copied ? "Link copied" : "Share my invite link"}
       </button>
     </p>

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import useSWR from "swr";
-import { BookOpen, BookOpenText, ChevronRight, Crown, Flame, Headphones, Repeat, Ruler, SlidersHorizontal, Star, Undo2 } from "lucide-react-native";
+import { BookOpen, ChevronRight, Crown, Flame, Headphones, Repeat, Ruler, SlidersHorizontal, Star, Undo2 } from "lucide-react-native";
 import { formatPace } from "@bookmark/shared/goals";
 import { DEFAULT_COLOUR } from "@bookmark/shared/profile";
 import { ratingGlyphs } from "@bookmark/shared/rating";
@@ -11,8 +11,10 @@ import { MonthlyWrapCard } from "@/components/share/MonthlyWrapCard";
 import { WrapCardPicker } from "@/components/share/WrapCardPicker";
 import { ColumnChart, RankedBars, type Datum } from "@/components/stats/Charts";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Screen } from "@/components/ui/Screen";
+import { Rows } from "@/components/ui/SettingsGroup";
 import { Text } from "@/components/ui/Text";
 import { useTheme } from "@/lib/theme";
 
@@ -28,7 +30,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${n === 
 type StatsResponse = { stats: ReadingStats; wrappedYears: number[]; accent: string | null; wrapDesigns?: boolean; statsExplorer?: boolean; wrapToday?: { year: number; month: number } };
 
 export default function Stats() {
-  const { colors } = useTheme();
+  const { colors, on, shadows } = useTheme();
   const { data, error, isLoading } = useSWR<StatsResponse>("/api/stats");
   const [picked, setPicked] = useState<number | null>(null);
 
@@ -50,27 +52,32 @@ export default function Stats() {
   const yearPages: Datum[] = recentYears.map((y) => ({ label: String(y.year), short: `’${String(y.year).slice(2)}`, value: y.pages, detail: plural(y.pages, "page") }));
   const ratingData: Datum[] = stats.ratings.map((r) => ({ label: ratingGlyphs(r.rating), name: `${ratingGlyphs(r.rating)} ${r.rating === 1 ? "star" : "stars"}`, value: r.count, detail: plural(r.count, "book") }));
   const yearTotal = stats.years.find((y) => y.year === year);
-  const icon = (Icon: typeof BookOpen) => <Icon size={16} color={accent} />;
+  const icon = (Icon: typeof BookOpen) => <Icon size={20} color={accent} />;
 
   return (
     <Screen edges={["left", "right"]}>
       <Text variant="display">Your stats</Text>
 
-      <View style={styles.tiles}>
-        <Tile icon={icon(BookOpen)} label="Books read" value={fmt(stats.booksRead)} note={stats.undatedFinishes ? `${plural(stats.undatedFinishes, "finish", "finishes")} without a date` : undefined} />
-        <Tile icon={icon(BookOpenText)} label="Pages read" value={fmt(stats.pagesRead)} note={stats.undatedPages ? `${fmt(stats.undatedPages)} from undated finishes` : "across every finished read"} />
-        {stats.minutesListened > 0 && <Tile icon={icon(Headphones)} label="Hours listened" value={fmt(Math.round(stats.minutesListened / 60))} note="of audiobooks finished" />}
-        <Tile icon={icon(Ruler)} label="Average length" value={stats.averagePages ? fmt(stats.averagePages) : "–"} note="pages per book" />
-        <Tile icon={icon(Flame)} label="Current streak" value={plural(stats.streak, "day")} note={stats.streak ? "keep it going today" : "read a page to start one"} />
-        <Tile icon={icon(Repeat)} label="Re-reads" value={fmt(stats.rereads)} note={stats.rereadBooks ? `across ${plural(stats.rereadBooks, "book")}` : "none yet"} />
-        <Tile icon={icon(Undo2)} label="Did not finish" value={stats.dnfRate === null ? "–" : `${Math.round(stats.dnfRate * 100)}%`} note={stats.dnf ? `${plural(stats.dnf, "book")} put down` : "of the books you started"} />
-        <Tile icon={icon(Star)} label="Average rating" value={stats.averageRating ? `${stats.averageRating} ★` : "–"} note={stats.ratedBooks ? `from ${plural(stats.ratedBooks, "rating")}` : "no ratings yet"} />
-        <Tile icon={icon(Ruler)} label="Longest book" value={stats.longestBook ? fmt(stats.longestBook.pages) : "–"} note={stats.longestBook?.title} />
-      </View>
+      {/* The two totals lead, and the rest is a list to read down. */}
+      <Card style={styles.totals}>
+        <Total label="Books read" value={fmt(stats.booksRead)} note={stats.undatedFinishes ? `${plural(stats.undatedFinishes, "finish", "finishes")} without a date` : undefined} lead />
+        <Total label="Pages read" value={fmt(stats.pagesRead)} note={stats.undatedPages ? `${fmt(stats.undatedPages)} from undated finishes` : undefined} />
+      </Card>
+      <Card flush>
+        <Rows>
+        {stats.minutesListened > 0 && <Fact icon={icon(Headphones)} label="Hours listened" value={fmt(Math.round(stats.minutesListened / 60))} note="of audiobooks finished" />}
+        <Fact icon={icon(Ruler)} label="Average length" value={stats.averagePages ? fmt(stats.averagePages) : "–"} note="pages per book" />
+        <Fact icon={icon(Flame)} label="Current streak" value={plural(stats.streak, "day")} note={stats.streak ? "keep it going today" : "read a page to start one"} />
+        <Fact icon={icon(Repeat)} label="Re-reads" value={fmt(stats.rereads)} note={stats.rereadBooks ? `across ${plural(stats.rereadBooks, "book")}` : "none yet"} />
+        <Fact icon={icon(Undo2)} label="Did not finish" value={stats.dnfRate === null ? "–" : `${Math.round(stats.dnfRate * 100)}%`} note={stats.dnf ? `${plural(stats.dnf, "book")} put down` : "of the books you started"} />
+        <Fact icon={icon(Star)} label="Average rating" value={stats.averageRating ? `${stats.averageRating} ★` : "–"} note={stats.ratedBooks ? `from ${plural(stats.ratedBooks, "rating")}` : "no ratings yet"} />
+        <Fact icon={icon(Ruler)} label="Longest book" value={stats.longestBook ? fmt(stats.longestBook.pages) : "–"} note={stats.longestBook?.title} />
+        </Rows>
+      </Card>
 
       {wrappedYears.length > 0 && (
-        <View style={[styles.wrapped, { backgroundColor: colors.muted, borderLeftColor: accent }]}>
-          <Text variant="label">Your year in books, wrapped up</Text>
+        <Card style={styles.wrapped}>
+          <Text variant="lead">Your year in books, wrapped up</Text>
           <View style={styles.pills}>
             {wrappedYears.map((y) => (
               <Pressable key={y} accessibilityRole="link" onPress={() => router.push(`/wrapped/${y}`)} style={[styles.pill, { backgroundColor: colors.foreground }]}>
@@ -78,24 +85,24 @@ export default function Stats() {
               </Pressable>
             ))}
           </View>
-        </View>
+        </Card>
       )}
 
       {/* Without Plus it opens the Plus screen, which says what the explorer is, rather than a screen that refuses (BOO-94). */}
-      <Pressable accessibilityRole="link" onPress={() => router.push((data.statsExplorer ? "/stats-explore" : "/plus") as never)} style={[styles.explore, { borderColor: colors.border }]}>
-        <SlidersHorizontal size={18} color={accent} />
-        <View style={{ flex: 1, gap: 2 }}>
+      <Card accessibilityRole="link" onPress={() => router.push((data.statsExplorer ? "/stats-explore" : "/plus") as never)} style={styles.explore}>
+        <SlidersHorizontal size={20} color={accent} />
+        <View style={{ flex: 1, gap: 4 }}>
           <View style={styles.tileLabel}>
-            <Text variant="label">Explore your stats</Text>
-            {!data.statsExplorer && <View style={styles.plusTag}><Crown size={11} color={colors.mutedForeground} /><Text variant="small">Plus</Text></View>}
+            <Text strong>Explore your stats</Text>
+            {!data.statsExplorer && <View style={styles.plusTag}><Crown size={12} color={colors.mutedForeground} /><Text variant="small">Plus</Text></View>}
           </View>
-          <Text variant="small">Any dates, two periods side by side, filters, saved views and a CSV of any chart.</Text>
+          <Text variant="muted">Any dates, two periods side by side, filters, saved views and a CSV of any chart.</Text>
         </View>
         <ChevronRight size={18} color={colors.mutedForeground} />
-      </Pressable>
+      </Card>
 
-      <WrapCardPicker accent={accent} wrapDesigns={data.wrapDesigns ?? false} today={data.wrapToday} years={data.stats.years.map((y) => y.year)} />
-      <MonthlyWrapCard accent={accent} />
+      <WrapCardPicker wrapDesigns={data.wrapDesigns ?? false} today={data.wrapToday} years={data.stats.years.map((y) => y.year)} />
+      <MonthlyWrapCard />
 
       <Section title="Books per year"><ColumnChart data={yearBooks} accent={accent} label="Books finished per year" /></Section>
       <Section title="Pages per year"><ColumnChart data={yearPages} accent={accent} label="Pages read per year" /></Section>
@@ -106,21 +113,21 @@ export default function Stats() {
             {[...stats.years].reverse().map((y) => {
               const current = y.year === year;
               return (
-                <Pressable key={y.year} accessibilityRole="button" accessibilityState={{ selected: current }} onPress={() => setPicked(y.year)} style={[styles.yearPill, current && { backgroundColor: colors.foreground }]}>
-                  <Text variant="label" style={{ color: current ? colors.background : colors.mutedForeground }}>{y.year}</Text>
+                <Pressable key={y.year} accessibilityRole="button" accessibilityState={{ selected: current }} onPress={() => setPicked(y.year)} style={[styles.yearPill, { backgroundColor: current ? colors.foreground : on.card.muted }]}>
+                  <Text variant="label" style={{ color: current ? colors.background : colors.foreground }}>{y.year}</Text>
                 </Pressable>
               );
             })}
           </ScrollView>
         )}
         {yearTotal && yearTotal.books > 0 ? (
-          <View style={{ gap: 20 }}>
+          <View style={{ gap: 24 }}>
             <View style={{ gap: 8 }}>
-              <Text variant="muted">Books · {fmt(yearTotal.books)}</Text>
+              <YearTotal value={fmt(yearTotal.books)} label={yearTotal.books === 1 ? "book" : "books"} />
               <ColumnChart data={monthBooks} accent={accent} label={`Books finished each month of ${year}`} />
             </View>
             <View style={{ gap: 8 }}>
-              <Text variant="muted">Pages · {fmt(yearTotal.pages)}</Text>
+              <YearTotal value={fmt(yearTotal.pages)} label={yearTotal.pages === 1 ? "page" : "pages"} />
               <ColumnChart data={monthPages} accent={accent} label={`Pages read each month of ${year}`} />
             </View>
           </View>
@@ -145,7 +152,7 @@ export default function Stats() {
             {stats.goals.map((g) => {
               const percent = Math.min(100, Math.round((g.completed / g.target) * 100));
               return (
-                <View key={g.year} style={{ gap: 6 }}>
+                <View key={g.year} style={{ gap: 8 }}>
                   <View style={styles.line}>
                     <Text variant="label">{g.year}</Text>
                     <Text variant="muted">
@@ -157,7 +164,7 @@ export default function Stats() {
                     accessibilityRole="progressbar"
                     accessibilityLabel={`${g.year} goal`}
                     accessibilityValue={{ min: 0, max: g.target, now: Math.min(g.completed, g.target) }}
-                    style={[styles.track, { backgroundColor: colors.muted }]}
+                    style={[styles.track, { backgroundColor: on.card.well, boxShadow: shadows.well }]}
                   >
                     <View style={[styles.fill, { width: `${percent}%`, backgroundColor: accent }]} />
                   </View>
@@ -187,23 +194,45 @@ export default function Stats() {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  const { colors } = useTheme();
+function YearTotal({ value, label }: { value: string; label: string }) {
   return (
-    <View style={[styles.section, { borderColor: colors.border }]}>
-      <Text variant="title">{title}</Text>
-      {children}
+    <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
+      <Text variant="section" style={{ fontVariant: ["tabular-nums"] }}>{value}</Text>
+      <Text variant="muted">{label}</Text>
     </View>
   );
 }
 
-function Tile({ icon, label, value, note }: { icon: ReactNode; label: string; value: string; note?: string }) {
-  const { colors } = useTheme();
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <View style={[styles.tile, { borderColor: colors.border }]} accessible accessibilityLabel={`${label}: ${value}${note ? `, ${note}` : ""}`}>
-      <View style={styles.tileLabel}>{icon}<Text variant="muted" style={{ flexShrink: 1 }}>{label}</Text></View>
-      <Text style={{ fontSize: 26, lineHeight: 32, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{value}</Text>
-      {note ? <Text variant="small" numberOfLines={2}>{note}</Text> : null}
+    <Card style={styles.section}>
+      <Text variant="lead">{title}</Text>
+      {children}
+    </Card>
+  );
+}
+
+const spoken = (label: string, value: string, note?: string) => `${label}: ${value}${note ? `, ${note}` : ""}`;
+
+function Total({ label, value, note, lead }: { label: string; value: string; note?: string; lead?: boolean }) {
+  return (
+    <View style={{ flexShrink: 1, gap: 4 }} accessible accessibilityLabel={spoken(label, value, note)}>
+      <Text variant={lead ? "hero" : "display"} style={{ fontVariant: ["tabular-nums"] }}>{value}</Text>
+      <Text variant="muted">{label}</Text>
+      {note ? <Text variant="small">{note}</Text> : null}
+    </View>
+  );
+}
+
+function Fact({ icon, label, value, note }: { icon: ReactNode; label: string; value: string; note?: string }) {
+  return (
+    <View style={styles.fact} accessible accessibilityLabel={spoken(label, value, note)}>
+      {icon}
+      <View style={{ flex: 1 }}>
+        <Text>{label}</Text>
+        {note ? <Text variant="muted" numberOfLines={2}>{note}</Text> : null}
+      </View>
+      <Text variant="lead" style={{ fontVariant: ["tabular-nums"] }}>{value}</Text>
     </View>
   );
 }
@@ -212,44 +241,43 @@ function Tile({ icon, label, value, note }: { icon: ReactNode; label: string; va
 function GoalLine({ label, value, met, accent }: { label: string; value: string; met: boolean; accent: string }) {
   return (
     <View style={styles.line}>
-      <Text variant="small">{label}</Text>
-      <Text variant="small">
+      <Text variant="muted">{label}</Text>
+      <Text variant="muted">
         {value}
-        {met ? <Text variant="small" style={{ color: accent, fontWeight: "600" }}>{"  "}Met</Text> : null}
+        {met ? <Text variant="label" style={{ color: accent }}>{"  "}Met</Text> : null}
       </Text>
     </View>
   );
 }
 
 function StatsEmpty({ accent }: { accent: string }) {
-  const { colors } = useTheme();
   return (
-    <View style={[styles.empty, { borderColor: colors.border }]}>
+    <Card style={styles.empty}>
       <BookOpen size={40} color={accent} />
-      <Text variant="title" style={{ textAlign: "center" }}>Nothing to count yet</Text>
+      <Text variant="section" style={{ textAlign: "center" }}>Nothing to count yet</Text>
       <Text variant="muted" style={{ textAlign: "center" }}>
         Finish a book and this page fills in: books and pages by year, your ratings, favourite genres and authors, and your streak.
         Already keep track somewhere else? Bring your history with you.
       </Text>
       <Button title="Import Goodreads or StoryGraph" onPress={() => router.push("/import" as never)} />
       <Button title="Add a book" variant="outline" onPress={() => router.push("/add-book")} />
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  tile: { flexBasis: "47%", flexGrow: 1, borderWidth: 1, borderRadius: 16, padding: 14, gap: 4 },
-  tileLabel: { flexDirection: "row", alignItems: "center", gap: 6 },
-  wrapped: { borderLeftWidth: 4, borderRadius: 16, padding: 16, gap: 10 },
+  totals: { flexDirection: "row", alignItems: "flex-end", gap: 32, padding: 24 },
+  fact: { flexDirection: "row", alignItems: "center", gap: 16 },
+  tileLabel: { flexDirection: "row", alignItems: "center", gap: 8 },
+  wrapped: { gap: 12 },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  pill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
-  yearPill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
-  section: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 14 },
+  pill: { borderRadius: 999, minHeight: 32, paddingHorizontal: 12, justifyContent: "center" },
+  yearPill: { borderRadius: 999, minHeight: 32, paddingHorizontal: 12, justifyContent: "center" },
+  section: { gap: 24 },
   line: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12 },
   track: { height: 8, borderRadius: 4, overflow: "hidden" },
   fill: { height: 8, borderRadius: 4 },
-  explore: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 16, padding: 14 },
-  plusTag: { flexDirection: "row", alignItems: "center", gap: 3 },
-  empty: { borderWidth: 1, borderStyle: "dashed", borderRadius: 16, paddingHorizontal: 20, paddingVertical: 40, alignItems: "center", gap: 12 },
+  explore: { flexDirection: "row", alignItems: "center", gap: 16 },
+  plusTag: { flexDirection: "row", alignItems: "center", gap: 4 },
+  empty: { paddingHorizontal: 24, paddingVertical: 48, alignItems: "center", gap: 16 },
 });

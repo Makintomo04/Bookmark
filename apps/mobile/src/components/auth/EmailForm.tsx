@@ -61,5 +61,5 @@ export function EmailForm({ title, lede, action, send, onSent }: EmailFormProps)
 }
 
 const styles = StyleSheet.create({
-  form: { gap: 14 },
+  form: { gap: 16 },
 });
