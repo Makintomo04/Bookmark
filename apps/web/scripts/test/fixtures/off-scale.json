@@ -47,7 +47,7 @@
   "apps/web/app/components/profile-head/LatelyTiles.tsx": {"type":10,"space":19},
   "apps/web/app/components/profile-head/NextLists.tsx": {"type":3,"space":3},
   "apps/web/app/components/profile-head/OpeningLine.tsx": {"type":1,"space":2},
-  "apps/web/app/components/profile-head/PlaceSlider.tsx": {"type":0,"space":4},
+  "apps/web/app/components/profile-head/PlaceSlider.tsx": {"type":0,"space":2},
   "apps/web/app/components/profile-head/ProfileHead.tsx": {"type":0,"space":1},
   "apps/web/app/components/profile-head/ProfileHeader.tsx": {"type":3,"space":11},
   "apps/web/app/components/profile-head/ProfileMenu.tsx": {"type":0,"space":1},

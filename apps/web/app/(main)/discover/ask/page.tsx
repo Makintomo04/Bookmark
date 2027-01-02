@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
-import { ChevronLeft } from 'lucide-react'
 import Container from '@/app/components/Container'
+import Crumbs from '@/app/components/Crumbs'
 import AskShelf, { AiLabel } from '@/app/components/discover/AskShelf'
 import { primaryButtonClass } from '@/app/components/profile-head/ProfileHeader'
 import getCurrentUser from '@/app/actions/getCurrentUser'
@@ -28,9 +28,7 @@ const Page = async ({ searchParams }: { searchParams: Promise<{ q?: string | str
     <div className="mt-6 sm:mt-8">
       <Container className="flex flex-col gap-8">
         <div>
-          <Link href="/discover" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ChevronLeft size={16} aria-hidden />Discover
-          </Link>
+          <Crumbs label="Ask the shelf" parent={{ path: "/discover", label: "Discover" }} />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <h1 className="page-title">Ask the shelf</h1>
             <AiLabel />

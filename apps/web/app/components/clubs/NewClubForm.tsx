@@ -3,12 +3,13 @@ import { FC, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import axios from 'axios'
-import { ChevronLeft, Lock } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { notify, apiError } from '@/lib/notify'
 import { BIG_CLUB_MAX_MEMBERS, CLUB_ABOUT_MAX, CLUB_MAX_MEMBERS, CLUB_NAME_MAX } from '@/lib/clubs'
 import useClubs from '@/app/hooks/useClubs'
 import { primaryButtonClass, secondaryButtonClass } from '../profile-head/ProfileHeader'
 import UpgradePrompt from '../plus/UpgradePrompt'
+import Crumbs from '@/app/components/Crumbs'
 
 const inputClass = "w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 
@@ -35,9 +36,7 @@ const NewClubForm: FC = () => {
     <form onSubmit={(e) => { e.preventDefault(); submit() }} className="flex flex-col gap-6">
       <div className="flex flex-col gap-6">
         <div className="mb-2 flex flex-col gap-2">
-          <Link href="/circles" className="-mt-2 inline-flex h-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ChevronLeft size={16} aria-hidden />Reading circles
-          </Link>
+          <Crumbs parent={{ path: "/circles", label: "Reading circles" }} className="mb-0 -mt-2" />
           <h1 className="page-title">Start a club</h1>
           <p className="max-w-prose text-muted-foreground">
             A club keeps the same readers from one book to the next. Share one link, and everyone who joins is added to each book you start. Up to {CLUB_MAX_MEMBERS} readers, or {BIG_CLUB_MAX_MEMBERS} if you have Plus.
