@@ -40,7 +40,7 @@ export const StandingBook: FC<{ book: TileBook; percent?: number; className?: st
       // The words a book with no cover has drawn on it come first, so asking for it by what you can see works.
       aria-label={`${book.title}, ${book.author}: about this book`}
       className={cn("book-3d-scene relative z-10 mr-[26px] block shrink-0 self-center rounded-md", focusRing, className)}>
-      <span data-cover-with aria-hidden className="book-3d block" style={marked ? { ['--p' as string]: percent } : undefined}>
+      <span aria-hidden className="book-3d block" style={marked ? { ['--p' as string]: percent } : undefined}>
         <span className="book-3d-back" />
         {marked && <span className="book-3d-ribbon" />}
         <span className="book-3d-pages">{marked && <span className="book-3d-place" />}</span>
