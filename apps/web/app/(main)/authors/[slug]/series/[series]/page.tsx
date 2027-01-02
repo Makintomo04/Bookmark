@@ -63,7 +63,7 @@ const Page = async (props: PageProps) => {
 
   return (
     <div className={PAGE_TOP}>
-      <Container width="content" className="flex flex-col gap-8">
+      <Container className="flex flex-col gap-8">
         <div>
           <Crumbs label={track.name} parent={{ path: authorHref(author.slug), label: author.name }} />
           <p className="mt-4 text-sm text-muted-foreground">Series</p>

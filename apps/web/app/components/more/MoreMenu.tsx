@@ -79,20 +79,22 @@ const MoreMenu: FC<{ reader: MoreReader; supportEmail: string | null }> = ({ rea
         <ChevronRight size={16} className="shrink-0 text-muted-foreground" aria-hidden />
       </Link>
 
-      <Group label="Your reading">
-        {wrappedYear && <Row href={`/wrapped/${wrappedYear}`} icon={BookHeart} label={`Your ${wrappedYear} Wrapped`} />}
-        <Row href="/stats" icon={BarChart3} label="Stats" />
-        <Row href="/achievements" icon={Trophy} label="Achievements" />
-        <Row href="/favourites" icon={Heart} label="Favourites" />
-      </Group>
+      <div className="md:grid md:grid-cols-2 md:items-start md:gap-6">
+        <Group label="Your reading">
+          {wrappedYear && <Row href={`/wrapped/${wrappedYear}`} icon={BookHeart} label={`Your ${wrappedYear} Wrapped`} />}
+          <Row href="/stats" icon={BarChart3} label="Stats" />
+          <Row href="/achievements" icon={Trophy} label="Achievements" />
+          <Row href="/favourites" icon={Heart} label="Favourites" />
+        </Group>
 
-      <Group label="Account">
-        <Row href="/settings" icon={Settings} label="Settings" />
-        <Row href="/plus" icon={Crown} label="Bookmark Plus" />
-        <Row href="/import" icon={Download} label="Import books" />
-        {staff && <Row href="/staff" icon={ShieldCheck} label="Staff" count={staffCounts?.waiting} />}
-        {tierPreviewEnabled && <Row href="/dev/tiers" icon={Wrench} label="Dev tools" />}
-      </Group>
+        <Group label="Account">
+          <Row href="/settings" icon={Settings} label="Settings" />
+          <Row href="/plus" icon={Crown} label="Bookmark Plus" />
+          <Row href="/import" icon={Download} label="Import books" />
+          {staff && <Row href="/staff" icon={ShieldCheck} label="Staff" count={staffCounts?.waiting} />}
+          {tierPreviewEnabled && <Row href="/dev/tiers" icon={Wrench} label="Dev tools" />}
+        </Group>
+      </div>
 
       {/* Straight to the landing page: no confirmation screen. */}
       <button type="button" onClick={() => void signOut({ callbackUrl: '/' })} className={cn(GROUP, "mt-6 flex min-h-12 w-full items-center gap-4 px-4 text-base font-medium text-danger", PRESS, FOCUS)}>

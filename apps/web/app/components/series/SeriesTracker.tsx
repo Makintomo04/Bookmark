@@ -10,7 +10,7 @@ import { positionLabel, progressLabel, trackerGroups, type SeriesEntry, type Ser
 import useBooks from '@/app/hooks/useBooks'
 import BookCover from '../cards/BookCover'
 import AddToShelfButton from '../discover/AddToShelfButton'
-import { SeeAllLink, ShelfSection, coverGridClass } from '../books/shelf'
+import { SeeAllLink, ShelfSection, coverGridClass, rowGridClass } from '../books/shelf'
 import useShelfPreview from '@/app/hooks/useShelfPreview'
 import useCollapsedSections from '@/app/hooks/useCollapsedSections'
 import { pillClass } from '../books/ShelfToolbar'
@@ -147,7 +147,7 @@ const SeriesTracker: FC = () => {
             ) : tab === 'nextUp' ? (
               <ul className={coverGridClass}>{visible.map((t) => <NextCard key={t.key} track={t} />)}</ul>
             ) : (
-              <ul className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800 max-w-3xl">{visible.map((t) => <SeriesRow key={t.key} track={t} />)}</ul>
+              <ul className={rowGridClass}>{visible.map((t) => <SeriesRow key={t.key} track={t} />)}</ul>
             )}
             {shown.length > cap && (
               <div className="mt-6 flex justify-center">

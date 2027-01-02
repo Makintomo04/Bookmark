@@ -32,7 +32,7 @@ export default async function Page(props: PageProps) {
 
   return (
     <div className="pt-10 sm:pt-16">
-      <Container className="max-w-5xl">
+      <Container>
         <PlusPricing
           signedIn={!!user}
           status={status && { ...status, until: status.until?.toISOString() ?? null, compUntil: status.compUntil?.toISOString() ?? null }}

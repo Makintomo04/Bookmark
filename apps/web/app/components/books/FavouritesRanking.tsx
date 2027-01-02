@@ -138,7 +138,7 @@ const FavouritesRanking: FC = () => {
           <h2 id="top-four" className="section-title mb-4 flex items-baseline gap-2">
             Top four<span className="font-sans text-sm font-normal tracking-normal text-muted-foreground">on your profile</span>
           </h2>
-          <ol className="grid max-w-3xl grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">{topIds.map((id, i) => tile(id, i))}</ol>
+          <ol className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">{topIds.map((id, i) => tile(id, i))}</ol>
         </section>
         {restIds.length > 0 && (
           <section aria-labelledby="more-favourites" className="mt-12">

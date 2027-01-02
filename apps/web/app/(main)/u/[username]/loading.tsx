@@ -35,7 +35,7 @@ export default function Loading() {
   else if (detail) content = null
   else if (section === "lists") content = <>{head}<ListsGridSkeleton /></>
   else if (section === "favourites") content = <>{head}<span className="sr-only">Loading favourites…</span><FavouritesPageSkeleton /></>
-  else if (section === "reviews") content = <>{head}<span className="sr-only">Loading reviews…</span><div className="max-w-3xl"><ReviewRowsSkeleton count={5} /></div></>
+  else if (section === "reviews") content = <>{head}<span className="sr-only">Loading reviews…</span><ReviewRowsSkeleton count={6} bare /></>
   else if (section === "achievements") content = <>{head}<AchievementsSkeleton readOnly /></>
   if (!content) return <Loader />
 

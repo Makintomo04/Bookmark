@@ -67,7 +67,7 @@ const Page = async (props: PageProps) => {
 
   return (
     <div className="mt-10 sm:mt-16">
-      <Container className="max-w-2xl">
+      <Container>
         <div className="flex flex-col items-center text-center gap-6">
           <BookCover
             book={{ title: buddyRead.title, author: buddyRead.author, coverImage: buddyRead.coverImage ?? "", cardColour: buddyRead.cardColour }}

@@ -33,7 +33,7 @@ const NewClubForm: FC = () => {
   }
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); submit() }} className="flex max-w-2xl flex-col gap-8">
+    <form onSubmit={(e) => { e.preventDefault(); submit() }} className="flex flex-col gap-6">
       <div className="flex flex-col gap-6">
         <div className="mb-2 flex flex-col gap-2">
           <Crumbs parent={{ path: "/circles", label: "Reading circles" }} className="mb-0 -mt-2" />
@@ -51,18 +51,20 @@ const NewClubForm: FC = () => {
           </p>
         )}
 
-        <div className="flex flex-col gap-2">
-          <label htmlFor="club-name" className="text-sm font-medium">Name</label>
-          <input id="club-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={CLUB_NAME_MAX} placeholder="Thursday Book Club" autoComplete="off" className={`${inputClass} h-10`} />
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="club-about" className="text-sm font-medium">About <span className="font-normal text-muted-foreground">(optional)</span></label>
-          <textarea id="club-about" value={about} onChange={(e) => setAbout(e.target.value)} maxLength={CLUB_ABOUT_MAX} rows={3} placeholder="Where you meet, what you like to read" className={`${inputClass} py-2`} />
-          <p className="text-xs text-muted-foreground">Shown on the club page and its invite.</p>
+        <div className="raised grid gap-6 p-4 sm:p-6 lg:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="club-name" className="text-sm font-medium">Name</label>
+            <input id="club-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={CLUB_NAME_MAX} placeholder="Thursday Book Club" autoComplete="off" className={`${inputClass} h-10`} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="club-about" className="text-sm font-medium">About <span className="font-normal text-muted-foreground">(optional)</span></label>
+            <textarea id="club-about" value={about} onChange={(e) => setAbout(e.target.value)} maxLength={CLUB_ABOUT_MAX} rows={3} placeholder="Where you meet, what you like to read" className={`${inputClass} py-2`} />
+            <p className="text-xs text-muted-foreground">Shown on the club page and its invite.</p>
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-col-reverse gap-3 border-t border-neutral-200 dark:border-neutral-800 pt-6 sm:flex-row">
+      <div className="flex flex-col-reverse gap-3 sm:flex-row">
         <Link href="/circles" className={secondaryButtonClass}>Cancel</Link>
         <button type="submit" disabled={!name.trim() || blocked || isSaving} className={primaryButtonClass}>
           {isSaving ? "Starting…" : "Start the club"}

@@ -27,15 +27,13 @@ const Page = async () => {
   return (
     <div className="pt-4 pb-24 min-h-[calc(100vh_-_180px)] bg-background">
       <Container>
-        <div className="max-w-3xl">
-          <Crumbs label="Add dates to past reads" parent={{ path: "/stats", label: "Stats" }} />
-          <h1 className="mt-4 page-title">Add dates to past reads</h1>
-          <p className="mt-2 text-muted-foreground">
-            These finishes have no date, so they count toward your books read but not toward any year, month or goal.
-            Add the day you finished (a rough one is fine), or leave any you don&apos;t remember.
-          </p>
-          <UndatedReads reads={reads.map((r) => ({ id: r.id, startedAt: r.startedAt?.toISOString() ?? null, book: r.book }))} />
-        </div>
+        <Crumbs label="Add dates to past reads" parent={{ path: "/stats", label: "Stats" }} />
+        <h1 className="mt-4 page-title">Add dates to past reads</h1>
+        <p className="mt-2 max-w-prose text-muted-foreground">
+          These finishes have no date, so they count toward your books read but not toward any year, month or goal.
+          Add the day you finished (a rough one is fine), or leave any you don&apos;t remember.
+        </p>
+        <UndatedReads reads={reads.map((r) => ({ id: r.id, startedAt: r.startedAt?.toISOString() ?? null, book: r.book }))} />
       </Container>
     </div>
   )

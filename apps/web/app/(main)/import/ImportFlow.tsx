@@ -234,52 +234,57 @@ const UploadStep: FC<UploadProps> = ({ onFile, onList, list, onListChange: setLi
         </p>
       </header>
 
-      <div
-        onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => { e.preventDefault(); setDragging(false); take(e.dataTransfer.files?.[0]) }}
-        className={cn(
-          "flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed bg-well p-8 text-center shadow-well transition-colors sm:p-12",
-          dragging ? "border-foreground" : "border-muted-foreground/30"
-        )}
-      >
-        {busy ? <Loader2 size={36} className="animate-spin text-muted-foreground" aria-hidden /> : <FileUp size={36} className="text-muted-foreground" aria-hidden />}
-        <div>
-          <p className="lead">{busy ? "Reading your file…" : "Drop your export here"}</p>
-          <p className="mt-1 text-sm text-muted-foreground">A .csv file, up to 5 MB</p>
+      {/* The file and where to get it, side by side when there's room. */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_480px]">
+        <div
+          onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => { e.preventDefault(); setDragging(false); take(e.dataTransfer.files?.[0]) }}
+          className={cn(
+            "flex flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed bg-well p-8 text-center shadow-well transition-colors sm:p-12",
+            dragging ? "border-foreground" : "border-muted-foreground/30"
+          )}
+        >
+          {busy ? <Loader2 size={36} className="animate-spin text-muted-foreground" aria-hidden /> : <FileUp size={36} className="text-muted-foreground" aria-hidden />}
+          <div>
+            <p className="lead">{busy ? "Reading your file…" : "Drop your export here"}</p>
+            <p className="mt-1 text-sm text-muted-foreground">A .csv file, up to 5 MB</p>
+          </div>
+          <input
+            ref={input}
+            type="file"
+            accept=".csv,text/csv,.txt,.md,text/plain,text/markdown"
+            className="sr-only"
+            id="import-file"
+            onChange={(e) => { take(e.target.files?.[0]); e.target.value = "" }}
+          />
+          <Button type="button" disabled={busy} onClick={() => input.current?.click()} className="gap-2">
+            <Upload size={15} aria-hidden /> Choose file
+          </Button>
         </div>
-        <input
-          ref={input}
-          type="file"
-          accept=".csv,text/csv,.txt,.md,text/plain,text/markdown"
-          className="sr-only"
-          id="import-file"
-          onChange={(e) => { take(e.target.files?.[0]); e.target.value = "" }}
-        />
-        <Button type="button" disabled={busy} onClick={() => input.current?.click()} className="gap-2">
-          <Upload size={15} aria-hidden /> Choose file
-        </Button>
-      </div>
 
-      <section aria-labelledby="how-to" className="flex flex-col gap-4">
-        <h2 id="how-to" className="lead">Where to find your export</h2>
-        <ul className="grid gap-4 sm:grid-cols-3">
-          {HOW_TO.map((h) => (
-            <li key={h.source} className="raised p-4 flex flex-col">
-              <p className="font-semibold">{h.source}</p>
-              <p className="mb-4 mt-1 text-sm text-muted-foreground">{h.steps}</p>
-              {h.href && (
-                <Button asChild size="sm" variant="outline" className="mt-auto self-start gap-2">
-                  <a href={h.href} target="_blank" rel="noopener noreferrer">
-                    Open {h.source} <ExternalLink size={13} aria-hidden />
-                    <span className="sr-only">(opens in a new tab)</span>
-                  </a>
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section aria-labelledby="how-to" className="flex flex-col gap-4">
+          <h2 id="how-to" className="lead">Where to find your export</h2>
+          <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+            {HOW_TO.map((h) => (
+              <li key={h.source} className="raised p-4 flex flex-col lg:flex-row lg:items-center lg:gap-4">
+                <div className="mb-4 min-w-0 flex-1 lg:mb-0">
+                  <p className="font-semibold">{h.source}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{h.steps}</p>
+                </div>
+                {h.href && (
+                  <Button asChild size="sm" variant="outline" className="mt-auto shrink-0 self-start gap-2 lg:my-auto">
+                    <a href={h.href} target="_blank" rel="noopener noreferrer">
+                      Open {h.source} <ExternalLink size={13} aria-hidden />
+                      <span className="sr-only">(opens in a new tab)</span>
+                    </a>
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
       <PasteList list={list} onChange={setList} onSubmit={onList} disabled={busy} aiAvailable={aiAvailable} aiDefault={aiDefault} />
     </>
@@ -318,42 +323,46 @@ const PasteList: FC<{
     <section aria-labelledby="paste" className="raised flex flex-col gap-4 p-4 sm:p-6">
       <div>
         <h2 id="paste" className="lead">Or paste a list</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 max-w-prose text-sm text-muted-foreground">
           Keep your books in a notes app? Paste the list here, one book a line. Authors help but aren&apos;t needed, and headings like
           &ldquo;Read&rdquo; or &ldquo;TBR&rdquo; put the books under them on that shelf. We find each book with search, and any we can&apos;t find are left out.
         </p>
       </div>
-      <label htmlFor="paste-list" className="sr-only">Your list of books</label>
-      <textarea
-        id="paste-list"
-        value={list.text}
-        onChange={(e) => onChange({ text: e.target.value, fileName: null })}
-        placeholder={PASTE_EXAMPLE}
-        rows={8}
-        spellCheck={false}
-        className="w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm font-mono placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      />
-      <div className="flex flex-col items-start gap-2">
-        <span id="list-default" className="text-sm font-medium">Books without a shelf go to</span>
-        <Segmented labelledBy="list-default" options={[{ value: "NOT_STARTED", label: "Want to read" }, { value: "COMPLETED", label: "Finished" }]} value={defaultStatus} onChange={setDefaultStatus} />
-      </div>
-      {aiAvailable && (
-        <label className="flex gap-3 items-start text-sm cursor-pointer">
-          <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} className="mt-1 h-4 w-4 accent-[hsl(var(--primary))]" />
-          <span>
-            <span className="font-medium inline-flex items-center gap-2">Use AI to pick out the books <Feather size={13} className="text-brand" aria-hidden /></span>
-            <span className="block text-muted-foreground">
-              Better with messy lists: it skips notes to self and copies each title and author out of its line, word for word. It never adds a book that isn&apos;t in your list.
-            </span>
-          </span>
-        </label>
-      )}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" disabled={disabled || busy || lines === 0} onClick={submit} className="gap-2">
-          {busy && <Loader2 size={15} className="animate-spin" aria-hidden />}
-          {busy ? "Reading your list…" : lines > 0 ? `Find these ${plural(lines, "line")}` : "Find these books"}
-        </Button>
-        {list.fileName && <span className="text-sm text-muted-foreground">From {list.fileName}</span>}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_432px]">
+        <label htmlFor="paste-list" className="sr-only">Your list of books</label>
+        <textarea
+          id="paste-list"
+          value={list.text}
+          onChange={(e) => onChange({ text: e.target.value, fileName: null })}
+          placeholder={PASTE_EXAMPLE}
+          rows={8}
+          spellCheck={false}
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm font-mono placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        <div className="flex min-w-0 flex-col gap-6">
+          <div className="flex flex-col items-start gap-2">
+            <span id="list-default" className="text-sm font-medium">Books without a shelf go to</span>
+            <Segmented labelledBy="list-default" options={[{ value: "NOT_STARTED", label: "Want to read" }, { value: "COMPLETED", label: "Finished" }]} value={defaultStatus} onChange={setDefaultStatus} />
+          </div>
+          {aiAvailable && (
+            <label className="flex gap-3 items-start text-sm cursor-pointer">
+              <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} className="mt-1 h-4 w-4 accent-[hsl(var(--primary))]" />
+              <span>
+                <span className="font-medium inline-flex items-center gap-2">Use AI to pick out the books <Feather size={13} className="text-brand" aria-hidden /></span>
+                <span className="block text-muted-foreground">
+                  Better with messy lists: it skips notes to self and copies each title and author out of its line, word for word. It never adds a book that isn&apos;t in your list.
+                </span>
+              </span>
+            </label>
+          )}
+          <div className="flex flex-wrap items-center gap-3 lg:mt-auto">
+            <Button type="button" disabled={disabled || busy || lines === 0} onClick={submit} className="gap-2">
+              {busy && <Loader2 size={15} className="animate-spin" aria-hidden />}
+              {busy ? "Reading your list…" : lines > 0 ? `Find these ${plural(lines, "line")}` : "Find these books"}
+            </Button>
+            {list.fileName && <span className="text-sm text-muted-foreground">From {list.fileName}</span>}
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -435,7 +444,7 @@ const FileNotesList: FC<{ notes: FileNotes | null; undatedFinished: number }> = 
   }
   if (items.length === 0) return null
   return (
-    <ul className="flex flex-col gap-3 text-sm">
+    <ul className="flex max-w-prose flex-col gap-3 text-sm">
       {items.map((item) => (
         <li key={item.key} className="flex gap-3">
           <item.icon size={18} className="h-5 flex-shrink-0 text-muted-foreground" aria-hidden />
@@ -467,11 +476,11 @@ const PreviewStep: FC<{ job: ImportJobView; onConfirm: () => Promise<void>; onCa
         <h1 className="page-title mt-1">Ready to import {plural(job.toImport, "book")}</h1>
       </header>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {SHELVES.map((s) => <Stat key={s.status} value={job.byStatus[s.status] ?? 0} label={s.label} />)}
       </div>
 
-      <ul className="flex flex-col gap-3 text-sm">
+      <ul className="flex max-w-prose flex-col gap-3 text-sm">
         <li className="flex gap-3">
           <BookCheck size={18} className="h-5 flex-shrink-0 text-emerald-600" aria-hidden />
           <span><strong className="tabular-nums">{fmt(job.matched)}</strong> matched, with covers and book details.</span>
@@ -582,33 +591,35 @@ const ReviewRow: FC<{ jobId: string; row: UncertainRow; onChange: (job: ImportJo
 
   return (
     <li className="p-3 sm:p-4 flex flex-col gap-3">
-      <div className="flex gap-3">
-        <CoverThumb url={row.pick.coverUrl} />
-        <div className="min-w-0 flex-1 flex flex-col gap-2">
-          <div>
-            <p className="text-sm text-muted-foreground">In your {isList ? "list" : "file"}</p>
-            <p className="font-medium leading-tight">{row.title}</p>
-            {yours && <p className="text-sm text-muted-foreground">{yours}</p>}
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground">
-              Best guess <span className="normal-case tracking-normal tabular-nums">· {Math.round(row.confidence * 100)}% sure</span>
-            </p>
-            <p className="font-medium leading-tight">{row.pick.title ?? "Untitled"}</p>
-            {theirs && <p className="text-sm text-muted-foreground">{theirs}</p>}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
+        <div className="flex min-w-0 flex-1 gap-3">
+          <CoverThumb url={row.pick.coverUrl} />
+          <div className="min-w-0 flex-1 flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:gap-6">
+            <div>
+              <p className="text-sm text-muted-foreground">In your {isList ? "list" : "file"}</p>
+              <p className="font-medium leading-tight">{row.title}</p>
+              {yours && <p className="text-sm text-muted-foreground">{yours}</p>}
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">
+                Best guess <span className="normal-case tracking-normal tabular-nums">· {Math.round(row.confidence * 100)}% sure</span>
+              </p>
+              <p className="font-medium leading-tight">{row.pick.title ?? "Untitled"}</p>
+              {theirs && <p className="text-sm text-muted-foreground">{theirs}</p>}
+            </div>
           </div>
         </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" disabled={busy} onClick={() => send({ choice: "accept" })} className="gap-2 flex-1 sm:flex-none">
-          <Check size={14} aria-hidden /> That&apos;s right
-        </Button>
-        <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setOpen((o) => !o)} className="flex-1 sm:flex-none" aria-expanded={open}>
-          Pick another
-        </Button>
-        <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => send({ choice: "typed" })} className="flex-1 sm:flex-none">
-          {isList ? "Leave it out" : "Add as typed"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" size="sm" disabled={busy} onClick={() => send({ choice: "accept" })} className="gap-2 flex-1 sm:flex-none">
+            <Check size={14} aria-hidden /> That&apos;s right
+          </Button>
+          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setOpen((o) => !o)} className="flex-1 sm:flex-none" aria-expanded={open}>
+            Pick another
+          </Button>
+          <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => send({ choice: "typed" })} className="flex-1 sm:flex-none">
+            {isList ? "Leave it out" : "Add as typed"}
+          </Button>
+        </div>
       </div>
       {open && <WorkSearch id={`review-${row.index}`} initialQuery={`${row.title} ${row.author === "Unknown" ? "" : row.author}`.trim()} others={row.others} busy={busy} onPick={pick} />}
     </li>
@@ -731,7 +742,7 @@ const SummaryStep: FC<{ job: ImportJobView; onChange: (job: ImportJobView) => vo
       {result.medals.length > 0 && (
         <section aria-labelledby="medals">
           <h2 id="medals" className="section-title mb-4">Medals your history earned</h2>
-          <ul className="grid grid-cols-3 sm:grid-cols-5 gap-x-3 gap-y-6">
+          <ul className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-8 gap-x-3 gap-y-6">
             {result.medals.map((m) => (
               <li key={m.key} className="flex flex-col items-center text-center gap-3">
                 <Medal achievementKey={m.key.split(":")[0]} earned pill={fmt(Number(m.key.split(":")[1]))} className="w-16 sm:w-20" />

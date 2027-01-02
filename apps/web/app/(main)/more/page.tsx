@@ -20,7 +20,7 @@ const Page = async () => {
 
   return (
     <div className={PAGE_TOP}>
-      <Container width="narrow">
+      <Container>
         <h1 className="page-title">More</h1>
         <MoreMenu reader={reader} supportEmail={supportEmail} />
       </Container>

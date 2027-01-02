@@ -32,7 +32,7 @@ export default async function Page(props: PageProps) {
   return (
     <div className={`mt-6 sm:mt-10 ${ACCENT_SCOPE}`} style={accentVars(accent)}>
       <TrailStop label={`Your ${year} Wrapped`} />
-      <Container className="max-w-4xl">
+      <Container>
         <WrappedView wrapped={wrapped} username={user.username} name={readerName(user)} accent={accent.base} own years={years} linkAudience={await wrappedAudience(user.id)} />
       </Container>
     </div>

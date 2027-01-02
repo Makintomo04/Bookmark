@@ -57,7 +57,7 @@ export default async function Page(props: PageProps) {
   return (
     <div className={`mt-6 sm:mt-10 ${ACCENT_SCOPE}`} style={accentVars(accent)}>
       <TrailStop label={own ? `Your ${year} Wrapped` : `${readerName(owner)}’s ${year} Wrapped`} />
-      <Container className="max-w-4xl">
+      <Container>
         <WrappedView wrapped={wrapped} username={owner.username} name={readerName(owner)} accent={accent.base} own={own} years={years} linkAudience={own ? await wrappedAudience(owner.id) : undefined} />
       </Container>
     </div>

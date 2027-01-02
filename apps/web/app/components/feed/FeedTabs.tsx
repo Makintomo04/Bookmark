@@ -40,7 +40,7 @@ const FeedTabs: FC<{ tab: FeedTab }> = ({ tab }) => {
           </Link>
         ))}
       </nav>
-      <div id={`feed-${tab}`} role="tabpanel" className={tab === "notifications" ? "max-w-2xl" : undefined}>
+      <div id={`feed-${tab}`} role="tabpanel">
         {tab === "notifications" ? <NotificationsList /> : <ActivityFeed />}
       </div>
     </>
