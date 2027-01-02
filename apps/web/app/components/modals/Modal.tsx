@@ -196,7 +196,7 @@ const Modal: FC<ModalProps> = ({isOpen = false,onClose,title,subtitle,body,foote
     <div
       onClick={closeOnBackdrop ? handleClose : undefined}
       className={cn(
-        "fixed inset-0 z-50 flex h-dvh items-end justify-center overflow-hidden overscroll-contain bg-black/60 outline-none sm:items-center sm:p-4",
+        "fixed inset-0 z-50 flex h-dvh items-end justify-center overflow-hidden overscroll-contain scrim outline-none sm:items-center sm:p-4",
         closing ? "motion-safe:animate-out motion-safe:fade-out-0 fill-mode-forwards duration-150" : "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200",
       )}
     >

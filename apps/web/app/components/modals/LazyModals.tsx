@@ -29,7 +29,7 @@ const Opening: FC<{ onClose: () => void }> = ({ onClose }) => {
     return () => document.removeEventListener('keydown', onKeyDown)
   })
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center bg-black/60 animate-in fade-in-0 fill-mode-backwards delay-150 duration-150">
+    <div onClick={onClose} className="scrim fixed inset-0 z-50 flex items-center animate-in fade-in-0 fill-mode-backwards delay-150 duration-150">
       <Loader notScreen />
     </div>
   )

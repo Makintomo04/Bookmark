@@ -79,11 +79,14 @@ test("every line height keeps to the grid", () => {
   assert.deepEqual([2, 6, 10, 14, 20, 28].filter(onGrid), []);
 });
 
-// WCAG contrast between two HSL tokens.
-function contrast(a: string, b: string) {
-  const luminance = (channels: string) => {
-    const [r, g, b] = [1, 3, 5].map((i) => {
-      const c = parseInt(hex(channels).slice(i, i + 2), 16) / 255;
+// Red, green and blue from 0 to 255, for an HSL token.
+const rgb = (channels: string) => [1, 3, 5].map((i) => parseInt(hex(channels).slice(i, i + 2), 16));
+
+// WCAG contrast between two HSL tokens, or colours already worked out as red, green and blue.
+function contrast(a: string | number[], b: string | number[]) {
+  const luminance = (colour: string | number[]) => {
+    const [r, g, b] = (typeof colour === "string" ? rgb(colour) : colour).map((value) => {
+      const c = value / 255;
       return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     });
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -117,4 +120,37 @@ test("on every layer, text can be read on its quiet fill, a field's edge can be 
       for (const grey of ["muted", "border"] as const) assert.ok(at(grey, under) >= 1.07, said(grey, at(grey, under)));
     }
   }
+});
+
+test("a dialog can be read over any page that shows through it", () => {
+  for (const [theme, page, scrim, hardest] of [["light", light, ".scrim", 0], ["dark", dark, ".dark .scrim", 255]] as ["light" | "dark", ThemeTokens, string, number][]) {
+    // The rules as written: how far the page is dimmed, and how solid the dialog is.
+    const start = css.indexOf(`  ${scrim} {`);
+    const dim = Number(css.slice(start, css.indexOf("}", start)).match(/\n\s*backdrop-filter:.*brightness\(([\d.]+)\)/)?.[1]);
+    const rule = css.slice(css.indexOf(`  ${scrim} > .floating {`));
+    const solid = Number(rule.slice(0, rule.indexOf("}")).match(/--float\) \/ ([\d.]+)\)/)?.[1]);
+    assert.ok(dim > 0 && solid > 0, `${scrim}: the dimming and the dialog's fill weren't found in globals.css`);
+
+    // The hardest page for each theme's text: all black in light, all white in dark.
+    const tokens = { ...page, ...onLayer[theme].float, ...variables(`  ${scrim} > .floating`) } as ThemeTokens;
+    const under = rgb(tokens.float).map((value) => value * solid + hardest * dim * (1 - solid));
+    for (const text of ["foreground", "muted-foreground", "brand-text", "danger"] as const) {
+      const ratio = contrast(tokens[text], under);
+      assert.ok(ratio >= 4.5, `${theme}: ${text} in a dialog is ${ratio.toFixed(2)} to 1`);
+    }
+    const edge = contrast(tokens.input, under);
+    assert.ok(edge >= 3, `${theme}: a field's edge in a dialog is ${edge.toFixed(2)} to 1`);
+  }
+});
+
+test("in the dark, a dialog is the colour of the page's cards and a card in it stands out", () => {
+  const dialog = variables("  .dark .scrim > .floating");
+  assert.equal(dialog.float, dark.card);
+  assert.equal(dialog.well, dark.well);
+  assert.equal(dialog.card, dark["card-up"]);
+  const { secondary, muted, accent, border } = dialog;
+  assert.deepEqual({ secondary, muted, accent, border }, onLayer.dark.card);
+
+  const inner = variables("  .dark .scrim > .floating .raised, .dark .scrim > .floating .raised-link");
+  for (const grey of ["muted", "border"]) assert.ok(contrast(inner[grey], dialog.card) >= 1.07, `${grey} on a card in a dialog`);
 });
