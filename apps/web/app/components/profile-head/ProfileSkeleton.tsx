@@ -9,6 +9,8 @@ import { FULL, IDENTITY_GRID, IDENTITY_PHOTO, IDENTITY_TOP, LOW_MAIN, LOW_SIDE, 
 // the content lands nothing jumps. The profile's grids are shared with the page (Band.tsx). Move a section on the
 // profile and move its shape here too.
 // No hooks, so any loading state can use them.
+// What's loading is said in hidden text (sr-only), here and in every other loading shape. An aria-label isn't allowed on
+// a plain div, and as several of these show at once, role="status" would read them all out over each other.
 
 // On a card's grey (neutral-100), where the usual bg-muted is the same colour in light mode and wouldn't show.
 const ON_CARD = "bg-neutral-200 dark:bg-neutral-800"
@@ -121,7 +123,7 @@ export const ReviewRowsSkeleton: FC<{ count?: number }> = ({ count = 3 }) => (
 )
 
 export const ReviewsSkeleton: FC<{ count?: number }> = ({ count }) => (
-  <div aria-busy="true" aria-label="Loading reviews"><Heading /><ReviewRowsSkeleton count={count} /></div>
+  <div><span className="sr-only">Loading reviews…</span><Heading /><ReviewRowsSkeleton count={count} /></div>
 )
 
 // A list card: its fanned covers (h-36, h-40 from sm up), the title and its count.
@@ -140,7 +142,8 @@ const listsGridClass = "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x
 
 // Every list, on their lists page (AllLists): one row of them, as most readers have a few.
 export const ListsGridSkeleton: FC = () => (
-  <div className={listsGridClass} aria-busy="true" aria-label="Loading lists">
+  <div className={listsGridClass}>
+    <span className="sr-only">Loading lists…</span>
     {[0, 1, 2, 3].map((i) => <ListCardSkeleton key={i} className={i === 3 ? "sm:max-lg:hidden" : undefined} />)}
   </div>
 )
@@ -182,7 +185,8 @@ export const CoversSkeleton: FC<{ count?: number; profile?: boolean }> = ({ coun
 // One shelf on its own page: the toolbar, then its covers. Yours (`own`) also has Select and the view switch, which
 // is a single button on a phone.
 export const ShelfPageSkeleton: FC<{ own?: boolean }> = ({ own = false }) => (
-  <div className="w-full" aria-busy="true" aria-label="Loading this shelf">
+  <div className="w-full">
+    <span className="sr-only">Loading this shelf…</span>
     <ToolbarSkeleton actions={own && <>
       <Skeleton className="h-10 w-10 shrink-0 rounded-full sm:w-[76px]" />
       <Skeleton className="h-10 w-10 shrink-0 rounded-full sm:w-[76px]" />
@@ -196,10 +200,11 @@ export const ShelfPageSkeleton: FC<{ own?: boolean }> = ({ own = false }) => (
 // The shelves as tabs. `own`: your profile, where from sm up the search is just above, so the tab row also holds the
 // rest: search on a phone, one menu, and Add a book. Someone else's: the tab row,
 // then the toolbar.
-export const ShelvesSkeleton: FC<{ own?: boolean; label?: string }> = ({ own = false, label = "Loading shelves" }) => {
+export const ShelvesSkeleton: FC<{ own?: boolean; label?: string }> = ({ own = false, label = "Loading shelves…" }) => {
   const icon = "size-11 shrink-0 rounded-full"
   return (
-    <div className="w-full" aria-busy="true" aria-label={label}>
+    <div className="w-full">
+      <span className="sr-only">{label}</span>
       <div className={cn("flex items-center gap-1 border-b border-neutral-200 pb-2 dark:border-neutral-800", own ? "mb-6 max-sm:-mx-4 max-sm:px-2 max-sm:pt-2 sm:gap-3 sm:pb-3" : "mb-4")}>
         {own && <Skeleton className={cn(icon, "sm:hidden")} />}
         <div className={cn("flex min-w-0 flex-1 gap-1 overflow-hidden", own && "max-sm:px-6")}>
@@ -276,7 +281,8 @@ export const GoalBarSkeleton: FC = () => (
 // its shape was. On a phone someone else's opens on their favourites, and yours on what you're reading and what's next
 // (ProfileHead, PublicProfile).
 export const ProfileSkeleton: FC<{ own?: boolean }> = ({ own = false }) => (
-  <div className="w-full" aria-busy="true" aria-label="Loading profile">
+  <div className="w-full">
+    <span className="sr-only">Loading profile…</span>
     <div className={cn(IDENTITY_GRID, IDENTITY_TOP)}>
       <div className={IDENTITY_PHOTO}>
         <Skeleton className={cn("rounded-full", PHOTO_SIZE)} />

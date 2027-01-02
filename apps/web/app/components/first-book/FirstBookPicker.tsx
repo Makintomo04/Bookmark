@@ -183,7 +183,8 @@ const WayOn: FC<{ href: string, icon: React.ReactNode, title: string, label?: Re
 )
 
 const PickerSkeleton = () => (
-  <div className="flex flex-col gap-10" aria-busy="true" aria-label="Loading suggestions">
+  <div className="flex flex-col gap-10">
+    <span className="sr-only">Loading suggestions…</span>
     {[0, 1].map((s) => (
       <div key={s}>
         <SkeletonLine className="h-7" bar="h-5 w-56" />

@@ -34,10 +34,10 @@ export default function Loading() {
   if (section === "shelf") content = <>{head}<ShelfPageSkeleton own={own} /></>
   else if (detail) content = null
   else if (section === "lists") content = <>{head}<ListsGridSkeleton /></>
-  else if (section === "favourites") content = <>{head}<FavouritesPageSkeleton /></>
-  else if (section === "reviews") content = <>{head}<div className="max-w-3xl"><ReviewRowsSkeleton count={5} /></div></>
+  else if (section === "favourites") content = <>{head}<span className="sr-only">Loading favourites…</span><FavouritesPageSkeleton /></>
+  else if (section === "reviews") content = <>{head}<span className="sr-only">Loading reviews…</span><div className="max-w-3xl"><ReviewRowsSkeleton count={5} /></div></>
   else if (section === "achievements") content = <>{head}<AchievementsSkeleton readOnly /></>
   if (!content) return <Loader />
 
-  return <div className="mt-8 sm:mt-12 pb-24" aria-busy="true" aria-label="Loading"><Container>{content}</Container></div>
+  return <div className="mt-8 sm:mt-12 pb-24"><Container>{content}</Container></div>
 }

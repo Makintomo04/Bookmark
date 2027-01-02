@@ -162,7 +162,8 @@ const BuddyReadsList: FC = () => {
 
       {/* What you're reading leads, then what's waiting for an answer, your clubs, and what's over. */}
       {isLoading && !buddyReads ? (
-        <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading your reading circles">
+        <div className="flex flex-col gap-4">
+          <span className="sr-only">Loading your reading circles…</span>
           <SkeletonLine className="h-8 sm:h-9" bar="h-6 w-40" />
           <LeadCircleSkeleton />
         </div>

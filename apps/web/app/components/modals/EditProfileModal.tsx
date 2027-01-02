@@ -43,7 +43,8 @@ const overlayButtonClass = "inline-flex items-center gap-2 h-8 px-3 rounded-full
 // A step stronger than the usual skeleton, which barely shows on a dialog's background.
 const ON_DIALOG = "bg-neutral-200 dark:bg-neutral-700"
 const FormSkeleton: FC = () => (
-  <div className="w-full px-6 self-start flex flex-col gap-8 pb-2" aria-busy="true" aria-label="Loading your profile">
+  <div className="w-full px-6 self-start flex flex-col gap-8 pb-2">
+    <span className="sr-only">Loading your profile…</span>
     <div>
       <Skeleton className={cn("h-[58px] rounded-xl", ON_DIALOG)} />
       <div className="mt-4 flex items-center gap-3">
