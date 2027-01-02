@@ -14,7 +14,7 @@ import { spawn } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 
 const TEST_DB = "bookmark-test"
-// The port the wrapped `next dev` binds (its -p/--port), so NEXTAUTH_URL matches when two checkouts
+// The port the wrapped `next dev` or `next start` binds (its -p/--port), so NEXTAUTH_URL matches when two checkouts
 // run test servers side by side. 3030 is the default in package.json.
 const portArg = process.argv.findIndex((a) => a === "-p" || a === "--port")
 const TEST_PORT = portArg > 0 ? Number(process.argv[portArg + 1]) || 3030 : 3030
@@ -48,10 +48,11 @@ const env = {
   ...process.env,
   ...fileEnv,
   DATABASE_URL: testUrl,
-  // `npm run dev:test` serves here, with its own build folder, alongside the normal dev server.
+  // `npm run dev:test` serves here, with its own build folder, alongside the normal dev server. The
+  // end-to-end tests pick another folder again (playwright.config.ts).
   NEXTAUTH_URL: `http://localhost:${TEST_PORT}`,
   NEXT_PUBLIC_SITE_URL: `http://localhost:${TEST_PORT}`,
-  NEXT_DIST_DIR: ".next-test",
+  NEXT_DIST_DIR: process.env.NEXT_DIST_DIR || ".next-test",
 }
 // Blank rather than deleted: Next.js fills in any variable that's unset from .env.local again.
 const blank = (process.env.WITH_TEST_DB_BLANK ?? "").split(",").map((k) => k.trim()).filter(Boolean)

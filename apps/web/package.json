@@ -15,6 +15,7 @@
     "lint": "next lint",
     "test": "node --import ./scripts/test/register.mjs --test scripts/test/*.test.ts && pnpm test:spoilers",
     "test:e2e": "playwright test",
+    "serve:e2e": "next build --no-lint && next start",
     "test:spoilers": "node --import ./scripts/test/register.mjs scripts/check-buddy-read-spoilers.ts",
     "test:import": "node --import ./scripts/test/register.mjs --test scripts/test/import.test.ts",
     "test:catalog": "node --import ./scripts/test/register.mjs --test scripts/test/catalog.test.ts",
