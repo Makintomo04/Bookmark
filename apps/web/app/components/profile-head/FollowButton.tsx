@@ -2,9 +2,10 @@
 import { FC, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import axios from 'axios'
+import { UserCheck } from 'lucide-react'
 import { notify } from '@/lib/notify'
 import { followButtonLabel } from '@/lib/followRules'
-import { primaryButtonClass, secondaryButtonClass } from './ProfileHeader'
+import { primaryButtonClass, tonalButtonClass } from './ProfileHeader'
 
 interface FollowButtonProps {
   username: string
@@ -49,8 +50,9 @@ const FollowButton: FC<FollowButtonProps> = ({ username, initialFollowing, initi
       aria-pressed={isFollowing || requested}
       onClick={toggle}
       title={requested ? "Withdraw your request" : isFollowing && followsYou ? `Unfollow ${username}` : undefined}
-      className={isFollowing || requested ? secondaryButtonClass : primaryButtonClass}
+      className={isFollowing || requested ? tonalButtonClass : primaryButtonClass}
     >
+      {isFollowing && <UserCheck size={16} aria-hidden />}
       {followButtonLabel({ isFollowing, requested, needsApproval, followsYou })}
     </button>
   )

@@ -184,11 +184,11 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
   const totalField = TOTAL[unit]
 
   return (
-    <>
-      <button type="button" aria-label="Close" onClick={onClose} className="fixed inset-0 z-40 cursor-default bg-black/40 sm:bg-black/50" />
+    <div className="scrim fixed inset-0 z-50">
+      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default" />
       <div role="dialog" aria-modal="true" aria-label={`Update ${book.title}`}
         className={cn(
-          "floating fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+          "floating absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]",
           // From sm up it's a modal in the middle of the screen; below that, a sheet from the bottom.
           "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-6",
         )}>
@@ -274,7 +274,7 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
           </div>
         )}
       </div>
-    </>
+    </div>
   )
 }
 

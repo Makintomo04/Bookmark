@@ -2,7 +2,7 @@ import { FC, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { Skeleton, SkeletonLine } from '../ui/skeleton'
 import { coverGridClass, coverOnlyGridClass, profileCoversClass } from '../books/shelf'
-import { FULL, IDENTITY_GRID, IDENTITY_TOP, LOW_MAIN, LOW_SIDE, PHOTO_SIZE, PROFILE_GRID, SIDE, WIDE } from './Band'
+import { FULL, IDENTITY_GRID, IDENTITY_PHOTO, IDENTITY_TOP, LOW_MAIN, LOW_SIDE, PHOTO_SIZE, PROFILE_GRID, SIDE, WIDE } from './Band'
 
 // Loading shapes for a profile. Each is built from the same wrappers, spacing and sizes as the section it stands
 // in for (ProfileHeader, FavouritesShelf, ContinueReading, UpNext, ProfileReviews, ProfileLists, the shelves), so when
@@ -279,19 +279,20 @@ export const GoalBarSkeleton: FC = () => (
 export const ProfileSkeleton: FC<{ own?: boolean }> = ({ own = false }) => (
   <div className="w-full" aria-busy="true" aria-label="Loading profile">
     <div className={cn(IDENTITY_GRID, IDENTITY_TOP)}>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 md:grid-cols-1 md:content-start md:gap-[18px]">
+      <div className={IDENTITY_PHOTO}>
         <Skeleton className={cn("rounded-full", PHOTO_SIZE)} />
-        <SkeletonLine className="h-5" bar="h-3.5 w-28" />
+        {/* The plate on its frame (Nameplate), and a phone's plain handle. */}
+        <Skeleton className="h-4 w-28 md:relative md:mx-auto md:-mt-4 md:h-8 md:w-24 md:rounded-lg md:ring-4 md:ring-background" />
       </div>
       <div className="grid min-w-0 content-start gap-[18px] md:self-center lg:gap-5">
         <div>
-          {["w-full", "w-11/12", "w-3/5 md:hidden"].map((w) => <SkeletonLine key={w} className={cn("h-11 md:h-[51px] lg:h-[72px]", w.includes("md:hidden") && "md:hidden")} bar={cn("h-8 md:h-9 lg:h-12", w)} />)}
+          {["w-full", "w-11/12", "w-3/5 md:hidden"].map((w) => <SkeletonLine key={w} className={cn("h-12 lg:h-16", w.includes("md:hidden") && "md:hidden")} bar={cn("h-8 md:h-9 lg:h-12", w)} />)}
           <SkeletonLine className="mt-3 h-6 lg:mt-5" bar="h-3.5 w-48" />
         </div>
         <div className="flex items-center gap-2">
-          <Skeleton className="h-11 flex-1 pointer-fine:h-9 md:w-52 md:flex-none" />
-          {!own && <Skeleton className="h-11 w-[38px] pointer-fine:h-9" />}
-          <Skeleton className="size-11 rounded-full pointer-fine:size-9" />
+          <Skeleton className="h-11 flex-1 pointer-fine:h-9 md:w-40 md:flex-none" />
+          {!own && <Skeleton className="size-11 pointer-fine:size-9" />}
+          <Skeleton className="size-11 pointer-fine:size-9" />
         </div>
       </div>
     </div>

@@ -18,7 +18,7 @@ import BookProblemReport from '@/app/components/books/BookProblemReport'
 import BuyLinks from '@/app/components/books/BuyLinks'
 import AdSlot from '@/app/components/ads/AdSlot'
 import SeriesSection, { SeriesEyebrow } from '@/app/components/series/SeriesSection'
-import { ProfileGlow } from '@/app/components/profile-head/CoverWash'
+import { CoverGlow } from '@/app/components/profile-head/CoverWash'
 import ListCard from '@/app/components/discover/ListCard'
 import SimilarAuthors from '@/app/components/books/SimilarAuthors'
 import getCurrentUser from '@/app/actions/getCurrentUser'
@@ -119,7 +119,7 @@ const Page = async (props: PageProps) => {
 
   return (
     <div className="relative pt-6 sm:pt-8">
-      <ProfileGlow book={cover} />
+      <CoverGlow book={cover} />
       <Container className="relative flex flex-col gap-12">
         <div className="on-glow flex flex-col gap-6 md:gap-8">
           <BookCrumbs homeHref={viewer?.username ? `/u/${encodeURIComponent(viewer.username)}` : "/"} />

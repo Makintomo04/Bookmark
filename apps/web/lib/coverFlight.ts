@@ -2,8 +2,9 @@
 //
 // Every cover is a BookCover, which marks itself with its title (data-cover). The two book modals' stores call
 // noteTappedCover as they open; the modal then flies a copy of that cover to its own (modals/useCoverFlight.ts).
-// The copy travels above the page, since the modal clips what's inside it. No cover to start from, or a reader
-// who's asked for less motion, and the modal opens as any other does.
+// The copy travels above the page, since the modal clips what's inside it. The book it came off stays where it was, bare,
+// until it's back (data-cover-bare, in globals.css). No cover to start from, or a reader who's asked for less motion,
+// and the modal opens as any other does.
 
 // Longer the further it has to go, so a cover beside the modal doesn't dawdle and one across the screen doesn't
 // snap. Going back is quicker: the reader has finished with it.
@@ -56,9 +57,17 @@ export function noteTappedCover(title?: string | null) {
   if (cover) tapped = { title, cover, rect: cover.getBoundingClientRect() }
 }
 
-// What leaves the page with the cover: the badges laid over it too, or the whole book where it's drawn in 3D.
-const lifted = (cover: HTMLElement) => cover.closest<HTMLElement>("[data-cover-with]") ?? cover
-const setAway = (el: HTMLElement, away: boolean) => el.toggleAttribute("data-cover-away", away)
+// The modal's cover isn't seen at all until the one in the air lands on it.
+const setAway = (seat: HTMLElement, away: boolean) => seat.toggleAttribute("data-cover-away", away)
+
+// The page's cover leaves a plain book behind. Its picture is blurred by a share of its width, so a cover in a list
+// goes as plain as the big one on a profile. offsetWidth, as that one stands at an angle and measures narrower.
+const BARE_BLUR = 0.15
+function setBare(cover: HTMLElement, bare: boolean) {
+  cover.toggleAttribute("data-cover-bare", bare)
+  if (bare) cover.style.setProperty("--bare-blur", `${cover.offsetWidth * BARE_BLUR}px`)
+  else cover.style.removeProperty("--bare-blur")
+}
 
 function copyOf(cover: HTMLElement) {
   const copy = cover.cloneNode(true) as HTMLElement
@@ -166,7 +175,7 @@ export function flyIntoModal(dialog: HTMLElement): Flight | null {
     end: () => {
       putAway()
       setAway(seat, false)
-      setAway(lifted(cover), false)
+      setBare(cover, false)
       if (inFlight === flight) inFlight = null
     },
     goHome: () => {
@@ -194,7 +203,7 @@ export function flyIntoModal(dialog: HTMLElement): Flight | null {
   }
 
   setAway(seat, true)
-  setAway(lifted(cover), true)
+  setBare(cover, true)
   inFlight = flight
   fly(start, end, OUT_MS, false, () => {
     putAway()
