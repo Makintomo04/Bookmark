@@ -68,7 +68,7 @@ const Page = async (props: PageProps) => {
 
   return (
     <div className="mt-10 sm:mt-16">
-      <Container className="max-w-2xl">
+      <Container>
         <div className="flex flex-col items-center text-center gap-6">
           <div className="flex flex-col gap-2">
             <p className="text-sm font-mediumr text-muted-foreground">Book club</p>

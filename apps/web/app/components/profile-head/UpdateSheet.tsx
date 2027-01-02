@@ -31,7 +31,7 @@ const fieldClass = "h-11 w-full rounded-lg border border-neutral-300 dark:border
 
 // The sheet's buttons: a full-width 44px target on a phone, the usual size from sm up, all rounded-lg.
 const sheetButton = "h-11 w-full rounded-lg sm:h-9 sm:w-auto"
-const ghostClass = "inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground transition hover:bg-neutral-100 hover:text-foreground disabled:opacity-60 dark:hover:bg-neutral-900 sm:h-9 sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+const ghostClass = "inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition hover:bg-neutral-100 hover:text-foreground disabled:opacity-60 dark:hover:bg-neutral-900 sm:h-9 sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
 // The body that puts the book back where it was, for Undo.
 const placeOf = (book: Book) => book.currentPercent != null
@@ -195,7 +195,7 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">{step === 'log' ? 'Update progress' : step === 'rate' ? 'Finished' : 'What’s next?'}</p>
-            <p className="line-clamp-2 font-semibold leading-snug">{book.title}</p>
+            <p className="line-clamp-2 font-semibold">{book.title}</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 -mt-2 grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"><X size={18} aria-hidden /></button>
         </div>
@@ -211,7 +211,7 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
                   <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{unit === 'chapters' ? 'Ch' : 'Loc'}</span>
                 )}
                 <input autoFocus inputMode={unit === 'time' ? 'text' : 'numeric'} aria-label={UNIT_LABEL[unit]} value={value} onChange={(e) => setValue(e.target.value)}
-                  placeholder={unit === 'time' ? 'h:mm' : undefined} className={cn(fieldClass, (unit === 'chapters' || unit === 'location') && (unit === 'chapters' ? "pl-10" : "pl-11"))} />
+                  placeholder={unit === 'time' ? 'h:mm' : undefined} className={cn(fieldClass, (unit === 'chapters' || unit === 'location') && (unit === 'chapters' ? "pl-10" : "pl-12"))} />
               </label>
               <button type="button" onClick={() => bump(1)} aria-label={`One ${unit === 'percent' ? 'percent' : unit === 'time' ? 'minute' : unit === 'pages' ? 'page' : unit === 'chapters' ? 'chapter' : 'location'} forward`} className={stepClass}><Plus size={16} aria-hidden /></button>
               {unit === 'percent' && <span className="shrink-0 text-sm text-muted-foreground tabular-nums">%</span>}
@@ -231,10 +231,10 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
                 onUseListed={() => setTotal(audio ? toClock(scale.total) : String(scale.total))} onUsePercent={() => setUnit('percent')} />
             )}
             {quickAdds.length > 0 && (
-              <div className="mt-3 flex gap-1.5">
+              <div className="mt-3 flex gap-2">
                 {quickAdds.map((n) => (
                   <button key={n} type="button" onClick={() => bump(n)} aria-label={`Add ${n} ${unit === 'percent' ? 'percent' : unit === 'time' ? 'minutes' : 'pages'}`}
-                    className="h-10 rounded-full bg-neutral-100 px-3.5 text-sm font-medium tabular-nums transition hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 sm:h-8 sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    className="h-10 rounded-full bg-neutral-100 px-4 text-sm font-medium tabular-nums transition hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 sm:h-8 sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     +{n}{unit === 'percent' && '%'}{unit === 'time' && 'm'}
                   </button>
                 ))}
@@ -242,7 +242,7 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
             )}
             {unit === 'chapters' && <p className="mt-2 text-xs text-muted-foreground">The chapter you&apos;re on. Your circle sees chapters too.</p>}
             {/* Mark finished is a quiet way out, not a second answer beside Save, so it doesn't read as Cancel. */}
-            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
               <button type="button" onClick={() => setStep('rate')} className={ghostClass}><Check size={15} aria-hidden />Mark finished</button>
               <button type="submit" disabled={saving || lengthLoading} className={cn(primaryButtonClass, sheetButton)}>
                 {saving && <Loader2 size={15} className="animate-spin" aria-hidden />}Save
@@ -256,7 +256,7 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
             <p className="text-sm text-muted-foreground">How was it?</p>
             <StarRating value={rating} onChange={setRating} size={32} className="mt-2" />
             <FavouriteChoice value={favourite} onChange={setFavourite} disabled={saving} className="mt-4" />
-            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
               <button type="button" disabled={saving} onClick={() => finish(false)} className={ghostClass}>Skip rating</button>
               <button type="button" disabled={saving} onClick={() => finish(true)} className={cn(primaryButtonClass, sheetButton)}>
                 {saving && <Loader2 size={15} className="animate-spin" aria-hidden />}Mark as finished
@@ -268,7 +268,7 @@ const UpdateSheet: FC<UpdateSheetProps> = ({ book, startAt = 'log', onClose }) =
         {step === 'next' && (
           <div>
             <UpNext bare row after={book} />
-            <div className="mt-5 flex justify-end">
+            <div className="mt-6 flex justify-end">
               <button type="button" onClick={onClose} className={cn(primaryButtonClass, sheetButton)}>Done</button>
             </div>
           </div>

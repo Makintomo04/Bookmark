@@ -51,7 +51,7 @@ const SeriesSection: FC<SeriesSectionProps> = ({ track, workId, position, signed
           className="shrink-0"
         />}
       </div>
-      <CoverCarousel label={`Books in ${track.name}`} size={compact ? "compact" : "default"} previousLabel="Earlier books in the series" nextLabel="Later books in the series">
+      <CoverCarousel label={`Books in ${track.name}`} size={compact ? "compact" : "series"} previousLabel="Earlier books in the series" nextLabel="Later books in the series">
         {track.entries.map((entry) => {
           const isHere = isPageBook(entry, { workId, position })
           const href = isHere ? null : bookHref({ workKey: entry.workKey, pageWorkId: entry.pageWorkId, title: entry.title })
@@ -59,14 +59,14 @@ const SeriesSection: FC<SeriesSectionProps> = ({ track, workId, position, signed
           const cover = (
             <BookCover
               book={{ title: entry.title, author: entry.author, coverImage: entry.coverUrl || "", cardColour: null }}
-              sizes={compact ? "64px" : "112px"}
+              sizes={compact ? "64px" : "128px"}
               variant="thumb"
               small
-              className={cn(isHere && "ring-2 ring-foreground ring-offset-2 ring-offset-background")}
+              className={cn("shadow-book", isHere && "ring-2 ring-foreground ring-offset-2 ring-offset-background")}
             />
           )
           return (
-            <li key={entry.workId} aria-current={isHere ? "page" : undefined} className={cn("shrink-0 snap-start flex flex-col", compact ? "w-16 gap-2" : "w-28 gap-2")}>
+            <li key={entry.workId} aria-current={isHere ? "page" : undefined} className={cn("shrink-0 snap-start flex flex-col", compact ? "w-16 gap-2" : "w-32 gap-3")}>
               {href ? <Link href={href} tabIndex={-1} aria-hidden>{cover}</Link> : cover}
               <div className="min-w-0">
                 {entry.position != null && <p className="text-xs text-muted-foreground">{positionLabel(entry.position)}</p>}

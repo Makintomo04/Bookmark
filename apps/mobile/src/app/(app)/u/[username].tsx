@@ -14,7 +14,7 @@ import { ReviewText } from "@/components/social/ReviewText";
 import { ReportReview } from "@/components/social/ReportReview";
 import { ProfileAuthors } from "@/components/authors/ProfileAuthors";
 import { Button } from "@/components/ui/Button";
-import { Screen } from "@/components/ui/Screen";
+import { GUTTER, Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { ApiError } from "@/lib/api";
 import { hasBookPage, openBookPage } from "@/lib/bookPage";
@@ -180,7 +180,7 @@ function Actions({ profile, onChange }: { profile: Profile; onChange: () => void
       </View>
       {menu && !confirmBlock && <Button title={`Block ${readerName(profile)}`} variant="ghost" onPress={() => setConfirmBlock(true)} />}
       {confirmBlock && (
-        <View style={{ gap: 6 }}>
+        <View style={{ gap: 8 }}>
           <Text>Block {readerName(profile)}? You won{"’"}t see each other{"’"}s profiles, activity or comments, and any follow between you ends. They aren{"’"}t told.</Text>
           <View style={styles.row}>
             <Button title="Block" variant="outline" loading={busy} onPress={() => block(true)} />
@@ -198,7 +198,7 @@ function Restricted({ profile }: { profile: Profile }) {
   const [busy, setBusy] = useState(false);
   if (profile.restricted === "blockedByViewer") {
     return (
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 12 }}>
         <Text>You blocked {readerName(profile)}.</Text>
         <Button
           title="Unblock"
@@ -232,14 +232,14 @@ function Reading({ profile }: { profile: Profile }) {
   const reviews = finished.filter((b) => b.review);
   if (books.length === 0) return <Text variant="muted">Nothing on their shelf yet.</Text>;
   return (
-    <View style={{ gap: 24 }}>
+    <View style={{ gap: 32, marginTop: 16 }}>
       {reading.length > 0 && (
         <View style={{ gap: 12 }}>
           <Text variant="section">Reading now</Text>
           {reading.map((b) => (
             <Pressable key={b.id} accessibilityRole={hasBookPage(b) ? "link" : undefined} disabled={!hasBookPage(b)} onPress={() => openBookPage(b)} style={({ pressed }) => [styles.readingRow, pressed && { opacity: 0.8 }]}>
-              <BookCover book={b} width={48} />
-              <View style={{ flex: 1, gap: 2 }}>
+              <BookCover lift book={b} width={48} />
+              <View style={{ flex: 1 }}>
                 <Text numberOfLines={2}>{b.title}</Text>
                 <Text variant="small">{b.author} · {progressWhole(b)}%</Text>
               </View>
@@ -250,13 +250,13 @@ function Reading({ profile }: { profile: Profile }) {
       <CoverRow title="Finished" books={finished} total={profile.shelfCounts?.finished} accent={accent} onSeeAll={() => router.push(`/shelf/finished?reader=${encodeURIComponent(profile.username)}`)} />
       <CoverRow title="Want to read" books={wantToRead} total={profile.shelfCounts?.want} accent={accent} onSeeAll={() => router.push(`/shelf/want?reader=${encodeURIComponent(profile.username)}`)} />
       {reviews.length > 0 && (
-        <View style={{ gap: 14 }}>
+        <View style={{ gap: 16 }}>
           {/* The newest few arrive; See all pages through the rest. */}
           <SectionHeading title="Reviews" total={profile.reviewCount ?? reviews.length} onSeeAll={(profile.reviewCount ?? 0) > reviews.length ? () => router.push(`/u/${encodeURIComponent(profile.username)}/reviews`) : undefined} />
           {reviews.map((b) => (
-            <View key={b.id} style={{ gap: 6 }}>
+            <View key={b.id} style={{ gap: 8 }}>
               <Pressable accessibilityRole={hasBookPage(b) ? "link" : undefined} disabled={!hasBookPage(b)} onPress={() => openBookPage(b)} style={({ pressed }) => [styles.readingRow, pressed && { opacity: 0.8 }]}>
-                <BookCover book={b} width={36} />
+                <BookCover lift book={b} width={36} />
                 <View style={{ flex: 1 }}>
                   <Text numberOfLines={1}>{b.title}</Text>
                   {b.rating ? <StarRating value={b.rating} size={14} /> : null}
@@ -294,23 +294,24 @@ function CoverRow({ title, books, total, accent, onSeeAll }: { title: string; bo
   if (books.length === 0) return null;
   const all = total ?? books.length;
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 12 }}>
       <SectionHeading title={title} total={all} onSeeAll={all > books.length ? onSeeAll : undefined} />
       <FlatList
         horizontal
         data={books}
         keyExtractor={(b) => b.id}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: COVER_GAP }}
+        style={{ marginHorizontal: -GUTTER }}
+        contentContainerStyle={{ gap: COVER_GAP, paddingHorizontal: GUTTER }}
         // Every cover is the same width, so the row can skip measuring them.
-        getItemLayout={(_, index) => ({ length: COVER + COVER_GAP, offset: (COVER + COVER_GAP) * index, index })}
+        getItemLayout={(_, index) => ({ length: COVER + COVER_GAP, offset: GUTTER + (COVER + COVER_GAP) * index, index })}
         initialNumToRender={5}
         maxToRenderPerBatch={5}
         windowSize={3}
         removeClippedSubviews
         renderItem={({ item }) => (
           <Pressable accessibilityRole={hasBookPage(item) ? "link" : undefined} accessibilityLabel={`${item.title} by ${item.author}`} disabled={!hasBookPage(item)} onPress={() => openBookPage(item)} style={({ pressed }) => [{ width: COVER, gap: 4 }, pressed && { opacity: 0.8 }]}>
-            <BookCover book={item} width={COVER} />
+            <BookCover lift book={item} width={COVER} />
             <Text variant="small" numberOfLines={2}>{item.title}</Text>
           </Pressable>
         )}
@@ -321,8 +322,8 @@ function CoverRow({ title, books, total, accent, onSeeAll }: { title: string; bo
 
 const styles = StyleSheet.create({
   heading: { flexDirection: "row", alignItems: "baseline", gap: 8 },
-  row: { flexDirection: "row", gap: 10, alignItems: "center" },
+  row: { flexDirection: "row", gap: 8, alignItems: "center" },
   more: { width: 48, height: 48, borderRadius: 8, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  locked: { flexDirection: "row", gap: 10, alignItems: "center", paddingVertical: 8 },
+  locked: { flexDirection: "row", gap: 12, alignItems: "center", paddingVertical: 8 },
   readingRow: { flexDirection: "row", gap: 12, alignItems: "center" },
 });

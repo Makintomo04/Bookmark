@@ -1,8 +1,8 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { ChevronLeft } from 'lucide-react'
 import Container from '@/app/components/Container'
+import Crumbs from '@/app/components/Crumbs'
 import AuthorBooks from '@/app/components/authors/AuthorBooks'
 import AboutAuthor from '@/app/components/authors/AboutAuthor'
 import FollowAuthorButton from '@/app/components/authors/FollowAuthorButton'
@@ -53,9 +53,7 @@ const Page = async (props: PageProps) => {
     <div className="mt-6 sm:mt-8">
       <Container className="flex flex-col gap-10">
         <div>
-          <Link href="/discover" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ChevronLeft size={16} aria-hidden />Discover
-          </Link>
+          <Crumbs label={author.name} parent={{ path: "/discover", label: "Discover" }} />
           <p className="mt-4 text-sm text-muted-foreground">Author</p>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <h1 className="page-title">{author.name}</h1>

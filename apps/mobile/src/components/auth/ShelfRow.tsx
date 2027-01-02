@@ -57,5 +57,5 @@ export function ShelfRow({ books, marked, tallest, onPick }: {
 const styles = StyleSheet.create({
   bleed: { marginHorizontal: -GUTTER },
   board: { position: "absolute", left: 0, right: 0 },
-  row: { alignItems: "flex-end", gap: 8, paddingHorizontal: GUTTER, paddingTop: 20 },
+  row: { alignItems: "flex-end", gap: 8, paddingHorizontal: GUTTER, paddingTop: 24 },
 });

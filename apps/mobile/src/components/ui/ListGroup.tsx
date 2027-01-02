@@ -6,12 +6,24 @@ import { Card } from "./Card";
 import { Text } from "./Text";
 
 // A titled group of rows on one card, divided by hairlines: the settings-style list the More tab is made of,
-// in place of a stack of full-width buttons.
-export function ListGroup({ label, children }: { label?: string; children: ReactNode }) {
-  const { on } = useTheme();
+// in place of a stack of full-width buttons. `flat` puts the rows straight on the page, in line with the rest of it.
+export function ListGroup({ label, flat, children }: { label?: string; flat?: boolean; children: ReactNode }) {
+  const { on, colors } = useTheme();
   const rows = Children.toArray(children).filter(Boolean);
   // The hairline starts under the words: past the icon, where there is one.
   const inset = (row: ReactNode) => (isValidElement<{ icon?: unknown }>(row) && row.props.icon === undefined && row.type === ListRow ? 16 : 52);
+  if (flat) {
+    return (
+      <View style={styles.flat}>
+        {rows.map((row, i) => (
+          <Fragment key={i}>
+            <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginHorizontal: 16 }} />
+            {row}
+          </Fragment>
+        ))}
+      </View>
+    );
+  }
   return (
     <View style={{ gap: 8 }}>
       {label && <Text variant="muted" accessibilityRole="header" style={{ paddingHorizontal: 16 }}>{label}</Text>}
@@ -59,5 +71,7 @@ export function ListRow({ icon: Icon, label, value, badge, onPress, tone, chevro
 }
 
 const styles = StyleSheet.create({
+  // Out to the screen's edges, so a row lights up the whole way across under a finger.
+  flat: { marginHorizontal: -16 },
   row: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 56, paddingHorizontal: 16 },
 });

@@ -1,6 +1,7 @@
 // LEGAL REVIEW NEEDED: this text was written from what the code does, not by a lawyer. Have it reviewed
 // (and set SUPPORT_EMAIL) before launch.
 import Container from '@/app/components/Container'
+import Section from '@/app/components/TextSection'
 import { PLUS_PRICING } from '@/lib/entitlements'
 import { supportEmail, supportEmailLabel } from '@/lib/support'
 import { Metadata } from 'next'
@@ -13,20 +14,13 @@ export const metadata: Metadata = {
 
 const LAST_UPDATED = "23 October 2026"
 
-const Section: FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="flex flex-col gap-2 mb-8">
-    <h2 className="section-title">{title}</h2>
-    <div className="text-sm text-neutral-600 dark:text-neutral-300/90 flex flex-col gap-3">{children}</div>
-  </div>
-)
-
 const Contact: FC = () =>
   supportEmail ? <a href={`mailto:${supportEmail}`} className="underline">{supportEmail}</a> : <span>{supportEmailLabel}</span>
 
 const Page: FC = () => {
   return (
     <div className="mt-12 mb-20">
-      <Container className="max-w-2xl">
+      <Container>
         <h1 className="page-title mb-2">Terms of Service</h1>
         <p className="text-xs text-muted-foreground mb-10">Last updated: {LAST_UPDATED}</p>
 

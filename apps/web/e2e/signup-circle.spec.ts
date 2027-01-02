@@ -27,6 +27,9 @@ test("landing → register → onboarding → add a book → start a circle → 
 
   await page.goto(`/u/${reader.username}`)
   await expect(page.getByText(`Smoke Test Novel ${reader.username}`).first()).toBeVisible()
+  // The book also shows above the shelf, before the shelf has loaded. Wait for the shelf, so it's always the shelf
+  // that's checked and never, depending on speed, its loading shape.
+  await expect(page.locator('section[aria-label="Your shelves"]')).toContainText(`Smoke Test Novel ${reader.username}`)
   await expectAccessible(page, testInfo, "shelf")
 
   await page.goto("/settings")

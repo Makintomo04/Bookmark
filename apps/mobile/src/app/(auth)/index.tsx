@@ -65,7 +65,7 @@ function Shelf({ problem }: { problem: string | null }) {
       {notice && <View style={{ marginBottom: 12 }}><Notice tone="error" message={notice} /></View>}
       <View style={styles.brand} accessible accessibilityRole="image" accessibilityLabel="Bookmark">
         <Logo size={22} />
-        <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.poster, fontSize: 21, lineHeight: 28, letterSpacing: -0.3 }}>Bookmark</Text>
+        <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.poster, fontSize: 20, lineHeight: 28, letterSpacing: -0.3 }}>Bookmark</Text>
       </View>
       <View style={!short && { marginTop: 12 }}>
         <ShelfRow key={held?.book.title} books={books} marked={MARKED} tallest={tallest} onPick={pick} />
@@ -88,7 +88,7 @@ function Shelf({ problem }: { problem: string | null }) {
 
 const styles = StyleSheet.create({
   brand: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start" },
-  headline: { fontSize: 38, lineHeight: 43, marginTop: 16, maxWidth: 340 },
-  headlineShort: { fontSize: 30, lineHeight: 35, marginTop: 8 },
+  headline: { fontSize: 40, lineHeight: 48, marginTop: 16, maxWidth: 340 },
+  headlineShort: { fontSize: 32, lineHeight: 40, marginTop: 8 },
   foot: { marginTop: "auto", paddingTop: 16, gap: 12 },
 });

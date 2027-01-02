@@ -33,9 +33,10 @@ jobs:
         continue-on-error: true
 
   # End-to-end smoke tests (apps/web/e2e, BOO-57): sign-up to a reading circle, the spoiler unlock and a
-  # Goodreads import, at phone width and on desktop, plus axe checks. `next dev` runs against a throwaway
-  # MongoDB replica set in Docker (Prisma needs a replica set). Mail is captured to a folder and the
-  # Stripe, AI, Hardcover and upload keys are left blank (playwright.config.ts).
+  # Goodreads import, at phone width and on desktop, plus axe checks. The test step builds the site, then
+  # serves that build against a throwaway MongoDB replica set in Docker (Prisma needs a replica set). Mail
+  # is captured to a folder and the Stripe, AI, Hardcover and upload keys are left blank
+  # (playwright.config.ts). No retries: a test that fails once fails the job.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30

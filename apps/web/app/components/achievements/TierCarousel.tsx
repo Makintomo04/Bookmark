@@ -21,17 +21,22 @@ const barMetalOnLight = (s: TierStep) => `linear-gradient(90deg, color-mix(in sr
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 // Sizes for a stage `w` wide. The emblems sit on a parabola through the stage's ends and its lowest point
-// under the centre emblem, so one that's `dx` off centre rises by depth * (2dx / w)².
+// under the centre emblem, so one that's `dx` off centre rises by depth * (2dx / w)². `glow` is the light behind it:
+// how far down its middle is, and how far it reaches across and up.
 function geometry(w: number) {
   const narrow = w < 560
-  const slot = narrow ? 108 : 176, emblem = narrow ? 116 : 160, depth = narrow ? 50 : 84
+  const slot = narrow ? 108 : 176, emblem = narrow ? 128 : 184, depth = narrow ? 50 : 84
   const low = emblem * EMBLEM_ASPECT + 40
-  return { w, slot, emblem, depth, low, top: low - depth, height: low + 30 }
+  const glow = narrow ? { at: 80, x: 190, y: 180 } : { at: 148, x: 460, y: 280 }
+  return { w, slot, emblem, depth, low, top: low - depth, height: low + 30, glow }
 }
 
 // The reader's tier as a row of emblems on an arc, with theirs in the middle. Swipe, drag or use the arrow
 // keys to look along it: tiers they've passed stay sharp but dimmed, ones ahead are blurred and greyed. Below,
-// the focused tier's name and a books-read bar towards it, then the medal counts.
+// the focused tier's name and a books-read bar towards it, then the medal counts. It's all on the page rather than a
+// card, lit from behind in the tier's colour. The light goes up behind the page's title, so the page isolates itself
+// (Container's `isolate`) for the title to stay on top of it. A new reader's grey would look like smoke on a light page,
+// so there it has none.
 // When your tier has gone up since you last looked, the new emblem unblurs in place.
 // Pass `reader` to show someone else's (their achievements page); otherwise it's the signed-in reader's.
 const TierCarousel: FC<{ achievements: AchievementItem[]; reader?: { username: string; booksRead: number } }> = ({ achievements, reader }) => {
@@ -185,12 +190,16 @@ const TierCarousel: FC<{ achievements: AchievementItem[]; reader?: { username: s
 
   return (
     <section id="tier" aria-labelledby="tier-heading"
-      className="raised scroll-mt-24 overflow-hidden pb-8 has-[[role=group]:focus-visible]:ring-2 has-[[role=group]:focus-visible]:ring-ring has-[[role=group]:focus-visible]:ring-offset-2"
-      style={{
-        background: `radial-gradient(60% 70% at 50% 38%, color-mix(in srgb, ${shown.colour} 16%, transparent), transparent 70%), hsl(var(--card))`,
-        "--ink-light": shown.shade, "--ink-dark": shown.colour,
-      } as CSSProperties}>
-      <div ref={stageRef} className="relative" style={{ height: geo?.height ?? 290 }}>
+      className="relative scroll-mt-24 rounded-2xl has-[[role=group]:focus-visible]:ring-2 has-[[role=group]:focus-visible]:ring-ring has-[[role=group]:focus-visible]:ring-offset-2"
+      style={{ "--ink-light": shown.shade, "--ink-dark": shown.colour } as CSSProperties}>
+      {geo && (
+        <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 -z-10 mx-auto dark:[--lit:24%]", shown.key === "new" ? "[--lit:0%]" : "[--lit:20%]")}
+          style={{
+            top: geo.glow.at - geo.glow.y, height: geo.glow.y * 2, maxWidth: geo.glow.x * 2,
+            background: `radial-gradient(closest-side, color-mix(in srgb, ${shown.colour} var(--lit), transparent), transparent)`,
+          }} />
+      )}
+      <div ref={stageRef} className="relative" style={{ height: geo?.height ?? 288 }}>
         {geo && (
           <svg aria-hidden className="pointer-events-none absolute inset-0 text-foreground" viewBox={`0 0 ${geo.w} ${geo.height}`} width={geo.w} height={geo.height}>
             <defs>
@@ -208,7 +217,7 @@ const TierCarousel: FC<{ achievements: AchievementItem[]; reader?: { username: s
             </g>
           </svg>
         )}
-        {/* The row's focus ring is drawn on the whole card (the section above): on the row itself, its faded
+        {/* The row's focus ring is drawn round the whole section: on the row itself, its faded
             ends would leave only a top and a bottom line. */}
         <div ref={trackRef} tabIndex={0} role="group" aria-roledescription="carousel" aria-label="Reader tiers"
           onScroll={() => requestAnimationFrame(paint)}
@@ -241,7 +250,7 @@ const TierCarousel: FC<{ achievements: AchievementItem[]; reader?: { username: s
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-2 px-4 text-center">
+      <div className="flex flex-col items-center gap-2 text-center">
         <span aria-hidden={!justReached}
           className={cn("flex h-6 items-center rounded-full border border-current px-3 text-xs font-semibold text-[color:var(--ink-light)] opacity-0 transition-opacity dark:text-[color:var(--ink-dark)]", justReached && "opacity-100")}>
           {justReached ?? " "}
@@ -255,7 +264,7 @@ const TierCarousel: FC<{ achievements: AchievementItem[]; reader?: { username: s
             <span>Books read</span><span>{count}</span>
           </div>
           <div role="progressbar" aria-label={`Books read towards ${fillStep.label}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fill * 100)}
-            className="h-2 overflow-hidden rounded-full bg-well shadow-well">
+            className="h-2 overflow-hidden rounded-full bg-border">
             <div className="h-full rounded-full bg-[image:var(--bar-light)] transition-[width] duration-500 motion-reduce:transition-none dark:bg-[image:var(--bar-dark)]"
               style={{ width: `${fill > 0 ? Math.max(fill * 100, 2) : 0}%`, "--bar-light": barMetalOnLight(fillStep), "--bar-dark": barMetal(fillStep) } as CSSProperties} />
           </div>

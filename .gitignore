@@ -18,6 +18,7 @@ node_modules/
 **/.next/
 **/.next-isolated/
 **/.next-test/
+**/.next-e2e/
 **/out/
 
 # production

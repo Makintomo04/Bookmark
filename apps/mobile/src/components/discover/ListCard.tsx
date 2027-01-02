@@ -18,10 +18,10 @@ export function ListCard({ list, width = 220 }: { list: ListSummary; width?: num
     >
       <View style={styles.covers}>
         {list.items.slice(0, 4).map((item, i) => (
-          <BookCover key={i} book={{ title: item.title, author: item.author, coverImage: item.coverUrl }} width={(width - 24 - 18) / 4} />
+          <BookCover lift key={i} book={{ title: item.title, author: item.author, coverImage: item.coverUrl }} width={(width - 32 - 12) / 4} />
         ))}
       </View>
-      <Text numberOfLines={2} style={{ fontSize: 15 }}>{list.title}</Text>
+      <Text strong numberOfLines={2}>{list.title}</Text>
       {/* The seal sits in the line, after the curator's name; the card is pressable, so it only marks the role. */}
       <Text variant="small" numberOfLines={1}>
         {list.isPick ? "Bookmark pick" : list.owner.username ? `by ${readerName(list.owner)}` : "A reader's list"}
@@ -36,5 +36,5 @@ const styles = StyleSheet.create({
   // Inline in the text, so lifted a touch to sit on the line's middle.
   seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },
   card: { gap: 8 },
-  covers: { flexDirection: "row", gap: 6 },
+  covers: { flexDirection: "row", gap: 4 },
 });

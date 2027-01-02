@@ -13,7 +13,8 @@ export default function Loading() {
   const genre = genreBySlug(params?.slug ?? "")
 
   return (
-    <div className="mt-6 sm:mt-8" aria-busy="true" aria-label="Loading genre">
+    <div className="mt-6 sm:mt-8">
+      <span className="sr-only">Loading genre…</span>
       <Container className="flex flex-col gap-10">
         {genre ? <GenreHeader genre={genre} /> : <Skeleton className="mt-8 h-32 sm:h-40 rounded-2xl" />}
         {/* Where the page links to readers' lists, or shows a row of them when the genre has any. */}

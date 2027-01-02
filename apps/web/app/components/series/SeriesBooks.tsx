@@ -4,11 +4,12 @@ import { bookHref } from '@/lib/workKey'
 import { positionLabel, type SeriesTrack } from '@/lib/series'
 import BookCover from '../cards/BookCover'
 import AddToShelfButton from '../discover/AddToShelfButton'
+import { rowGridClass } from '../books/shelf'
 
-// A series page's books, top to bottom in reading order, each with its shelf button (which already says
+// A series page's books in reading order, each with its shelf button (which already says
 // where the reader has it). Only "Up next" is said here, since the button can't know it.
 const SeriesBooks: FC<{ track: SeriesTrack }> = ({ track }) => (
-  <ol aria-label={`Books in ${track.name}, in reading order`} className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800">
+  <ol aria-label={`Books in ${track.name}, in reading order`} className={rowGridClass}>
     {track.entries.map((entry) => {
       const href = bookHref({ workKey: entry.workKey, pageWorkId: entry.pageWorkId, title: entry.title })
       const upNext = track.started && track.next?.workId === entry.workId && entry.status !== "STARTED"

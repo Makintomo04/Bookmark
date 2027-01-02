@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   slipLine: { flexDirection: "row", alignItems: "center", gap: 8 },
   ribbon: { position: "absolute", top: 0, zIndex: 1 },
   sheet: { paddingHorizontal: GUTTER, paddingTop: 24, gap: 8 },
-  titleShort: { fontSize: 27, lineHeight: 32 },
+  titleShort: { fontSize: 28, lineHeight: 36 },
   actions: { gap: 12, marginTop: 12 },
   under: { position: "absolute", left: 0, right: 0, top: "100%", height: 400 },
 });

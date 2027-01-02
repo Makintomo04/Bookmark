@@ -46,6 +46,10 @@ export function readingGridCols(count: number) {
 export const SHELF_PREVIEW = 12
 
 export const coverGridClass = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-4 gap-y-8"
+// A list of rows (a small cover or a name, then a button): two across from lg up, so a button is never a page away from
+// what it's for. A list of one takes both columns. Each row draws the rule under itself, which a grid needs in place of
+// divide-y.
+export const rowGridClass = "grid lg:grid-cols-2 lg:gap-x-12 lg:[&>li:only-child]:col-span-2 [&>li]:border-b [&>li]:border-border"
 // The same columns for covers on their own (BookCoverCard coversOnly), with no text under them to leave room for.
 export const coverOnlyGridClass = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6"
 // On a profile, where a phone shows them three across, so a big library doesn't scroll forever: on the shelf and in

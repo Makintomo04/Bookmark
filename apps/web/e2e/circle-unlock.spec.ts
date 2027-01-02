@@ -4,8 +4,6 @@ import { addBookAndStartCircle, chooseUsername, copyInvite, expectNoSidewaysScro
 // Flow 2: the spoiler lock. A comment posted at 50% stays hidden from a reader who hasn't got there,
 // and opens once they log progress past it.
 test("a second reader joins through the invite and posts; the host unlocks it by reading on", async ({ browser }, testInfo) => {
-  // Two readers across the most routes of any flow, each compiled on first use while the other worker compiles its own.
-  test.setTimeout(300_000)
   const hostContext = await readerContext(browser, testInfo)
   const host = await hostContext.newPage()
   const hostReader = newReader("host")
@@ -39,8 +37,7 @@ test("a second reader joins through the invite and posts; the host unlocks it by
   // Their copy is longer than the host's 300 pages, so page 200 is halfway, not two thirds. Then a comment, which
   // is pinned where the guest is.
   await logProgress(guest, 200, { ofPages: 400 })
-  // The circle refetches once the shelf has, which can wait behind another route's first compile on CI.
-  await expect(guest.getByText("You're at 50%.")).toBeVisible({ timeout: 60_000 })
+  await expect(guest.getByText("You're at 50%.")).toBeVisible()
   const comment = `Did not see that twist coming (${guestReader.username})`
   await guest.getByLabel("Add to the discussion").fill(comment)
   await guest.getByRole("button", { name: "Send", exact: true }).click()
@@ -48,11 +45,12 @@ test("a second reader joins through the invite and posts; the host unlocks it by
 
   // The host is still at 0%: they see that something's ahead, not what it says.
   await host.reload()
-  await expect(host.getByText(/1 comment ahead at\s*50%/)).toBeVisible()
+  // Looked for in main: just after a reload, Next can still be holding a hidden copy of the page outside it.
+  await expect(host.getByRole("main").getByText(/1 comment ahead at\s*50%/)).toBeVisible()
   await expect(host.getByText(comment)).toHaveCount(0)
 
   await logProgress(host, 200)
-  await expect(host.getByText(comment)).toBeVisible({ timeout: 60_000 })
+  await expect(host.getByText(comment)).toBeVisible()
   await expect(host.getByText(/comment ahead at/)).toHaveCount(0)
 
   // The list of circles fits the screen, a long title included.

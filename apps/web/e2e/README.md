@@ -12,15 +12,36 @@ Each flow runs at 375px (`mobile`) and at 1280px (`desktop`).
 pnpm --filter @bookmark/web test:e2e
 ```
 
-This starts `next dev` on port 3040 against the `bookmark-test` database through `scripts/with-test-db.mjs`, so locally it needs `apps/web/.env.local`. If a server is already running on that port, the tests reuse it. You can pick another port with `E2E_PORT`. To run one flow, use `-- --project=desktop circle-unlock`.
+This builds the site (`next build`), serves it with `next start` on port 3040 and runs the tests against it. Both halves use the `bookmark-test` database through `scripts/with-test-db.mjs`, so locally it needs `apps/web/.env.local`.
+
+- To run one flow, add its name: `test:e2e circle-unlock --project=desktop`.
+- The build is the slow part: about 9 minutes the first time on a busy PC. If you've only changed the tests, set `E2E_SKIP_BUILD=1` to serve the last build again. Leave it off after changing the site, or you'll be testing the old version.
+- The port has to be free, because a server left running could be serving an older build. You can pick another with `E2E_PORT`.
+- The build goes in `.next-e2e`, so the tests can run while `dev` or `dev:test` is up in the same checkout.
+
+## Why a production build
+
+`next dev` compiles each page and API route the first time something asks for it, and drops idle ones. With several flows running at once, that took some first requests past the tests' 20-second limit, so tests failed and then passed on a retry. A production build has compiled everything before the first test starts.
+
+`next start` has slow moments of its own, and on a busy PC each can use up most of a test's 20 seconds:
+
+- **Connecting to the database** happens on the first query (up to 19 seconds). `global-setup.ts` makes that query before the tests begin.
+- **Loading every route from disk** happens just after its first answer, and it can't answer anything else until that's done (15 seconds or more). `global-setup.ts` then holds the tests back until the server has answered promptly for 5 seconds.
+- **Slow file reads** can take up all four of Node's background threads, which also compress pages and sign cookies. Pages then arrive without their contents. `UV_THREADPOOL_SIZE` in `playwright.config.ts` gives the server 32.
+
+There are no retries, on CI or locally. A test that fails once has found something: open its trace in `test-results/` (on GitHub, the `playwright-report` artifact).
+
+When a check depends on something that loads, wait for that thing by name before checking it. The accessibility check on the shelf used to run on whichever came first, the shelf or its loading shape, so it failed at random. For the same reason, `expectAccessible` waits for entrance animations to finish, because text that's half faded in fails the contrast check.
 
 ## What's stubbed
 
-- **Email**: `MAIL_OUTBOX_DIR` makes `lib/mailer.ts` write each message to `e2e/.outbox/*.json` instead of sending it. The tests open the confirmation link from that folder. Production ignores the setting.
-- **Stripe, Anthropic, Hardcover, UploadThing, Google/GitHub sign-in, Sentry**: these keys are blanked through `WITH_TEST_DB_BLANK` (`playwright.config.ts`). The app treats them as not configured.
+- **Email**: `MAIL_OUTBOX_DIR` makes `lib/mailer.ts` write each message to `e2e/.outbox/*.json` instead of sending it. The tests open the confirmation link from that folder. A production build uses it only when `NEXTAUTH_URL` is `http://localhost`, as it is here, so the live site ignores the setting.
+- **Stripe, Anthropic, Hardcover, UploadThing, Google/GitHub sign-in, Sentry**: these keys are blanked through `WITH_TEST_DB_BLANK` (`playwright.config.ts`), for the build as well as the server. The app treats them as not configured.
+- **Sign-in cookies**: `DEV=1` tells `middleware.ts` to read the plain session cookie, which is the one NextAuth sets on `http://localhost`.
+- **Book covers**: `readerContext` answers every cover with a plain grey picture. Open Library can take 15 seconds to send one or not answer at all, and a browser opens only six connections to a site. So the 50 or so covers on the landing page could hold up its own scripts, and the pages after it. Nothing here checks that a cover loads.
 - **Rate limits**: each browser context sends its own `x-forwarded-for`, so runs don't use up each other's limits.
 
-Every reader is new: a random `@bookmark.test` address and password, signed up through the UI. Nothing is seeded and nothing is deleted. Open Library is still live, for the import's matching only. Rows it can't match are imported as typed.
+Every reader is new: a random `@bookmark.test` address and password, signed up through the UI. Nothing is seeded and nothing is deleted. The server still asks Open Library to match the books in the import. Rows it can't match are imported as typed.
 
 ## Screenshots for pull requests
 

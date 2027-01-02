@@ -101,7 +101,7 @@ const ResultContext: FC<{ result: AskResult }> = ({ result }) => (
     )}
     {result.signal && <SignalLine signal={result.signal} />}
     {result.reason && (
-      <p className="rounded-lg bg-neutral-50 dark:bg-neutral-900/60 px-3 py-2 text-xs leading-snug">
+      <p className="rounded-lg bg-neutral-50 dark:bg-neutral-900/60 px-3 py-2 text-xs">
         <AiLabel className="mr-1 align-[1px]" />{result.reason}
       </p>
     )}
@@ -203,7 +203,7 @@ const TurnOnAi: FC<{ onEnabled: () => void }> = ({ onEnabled }) => {
       .finally(() => setSaving(false))
   }
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6 max-w-2xl">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6">
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-neutral-100 dark:bg-neutral-900"><Feather size={18} aria-hidden /></span>
       <div className="min-w-0 flex-1">
         <p className="font-medium">AI features are off.</p>
@@ -326,80 +326,85 @@ const AskShelf: FC<AskShelfProps> = ({ available, enabled: initiallyEnabled, ini
 
   return (
     <div className="flex flex-col gap-8">
-      <form onSubmit={onSubmit} className="flex flex-col gap-3 max-w-2xl">
-        <label htmlFor="ask-shelf-query" className="text-sm font-medium">What are you in the mood for?</label>
-        <textarea
-          id="ask-shelf-query"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault()
-              search(query)
-            }
-          }}
-          maxLength={ASK_QUERY_MAX}
-          rows={3}
-          disabled={outOfSearches}
-          placeholder="A mood, a trope, a length, anything you don't want…"
-          className="w-full resize-none rounded-2xl border border-neutral-300 dark:border-input bg-background px-4 py-3 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
-        />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-muted-foreground" aria-live="polite">{allowanceText(status)}</p>
-          <button type="submit" disabled={isSearching || outOfSearches || query.trim().length < 3} className={primaryButtonClass}>
-            {isSearching ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Feather size={16} aria-hidden />}
-            {isSearching ? "Searching…" : "Ask"}
-          </button>
-        </div>
-        {!outcome && !outOfSearches && (
-          <div className="flex flex-col gap-2">
-            <p className="text-xs text-muted-foreground">Try one of these:</p>
-            <ul className="flex flex-wrap gap-2">
-              {EXAMPLES.map((example) => (
-                <li key={example}>
-                  <button
-                    type="button"
-                    onClick={() => search(example)}
-                    disabled={isSearching}
-                    className="rounded-full border border-neutral-300 dark:border-neutral-700 px-3 py-2 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
-                  >
-                    {example}
-                  </button>
-                </li>
-              ))}
-            </ul>
+      <form onSubmit={onSubmit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-16">
+        <div className="flex flex-col gap-3">
+          <label htmlFor="ask-shelf-query" className="text-sm font-medium">What are you in the mood for?</label>
+          <textarea
+            id="ask-shelf-query"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault()
+                search(query)
+              }
+            }}
+            maxLength={ASK_QUERY_MAX}
+            rows={3}
+            disabled={outOfSearches}
+            placeholder="A mood, a trope, a length, anything you don't want…"
+            className="w-full resize-none rounded-2xl border border-neutral-300 dark:border-input bg-background px-4 py-3 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground" aria-live="polite">{allowanceText(status)}</p>
+            <button type="submit" disabled={isSearching || outOfSearches || query.trim().length < 3} className={primaryButtonClass}>
+              {isSearching ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Feather size={16} aria-hidden />}
+              {isSearching ? "Searching…" : "Ask"}
+            </button>
           </div>
-        )}
-        {recent.length > 0 && (
-          <div className="flex flex-col gap-2">
-            <p className="text-xs text-muted-foreground">Recent searches <span className="opacity-80">· opening one again is free</span></p>
-            <ul className="flex flex-wrap gap-2">
-              {recent.map((search) => {
-                const current = outcome?.query === search.query
-                return (
-                  <li key={search.query}>
+        </div>
+        {/* Ways in that save typing: beside the box when there's room. */}
+        <div className="flex flex-col gap-6 empty:hidden">
+          {!outcome && !outOfSearches && (
+            <div className="flex flex-col gap-2">
+              <p className="text-xs text-muted-foreground">Try one of these:</p>
+              <ul className="flex flex-wrap gap-2">
+                {EXAMPLES.map((example) => (
+                  <li key={example}>
                     <button
                       type="button"
-                      onClick={() => showRecent(search)}
+                      onClick={() => search(example)}
                       disabled={isSearching}
-                      aria-pressed={current}
-                      className={cn(
-                        "max-w-[18rem] truncate rounded-full border px-3 py-2 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
-                        current ? "border-foreground bg-neutral-100 dark:bg-neutral-900" : "border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900",
-                      )}
+                      className="rounded-full border border-neutral-300 dark:border-neutral-700 px-3 py-2 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-900 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                     >
-                      {search.query}
+                      {example}
                     </button>
                   </li>
-                )
-              })}
-            </ul>
-          </div>
-        )}
+                ))}
+              </ul>
+            </div>
+          )}
+          {recent.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <p className="text-xs text-muted-foreground">Recent searches <span className="opacity-80">· opening one again is free</span></p>
+              <ul className="flex flex-wrap gap-2">
+                {recent.map((search) => {
+                  const current = outcome?.query === search.query
+                  return (
+                    <li key={search.query}>
+                      <button
+                        type="button"
+                        onClick={() => showRecent(search)}
+                        disabled={isSearching}
+                        aria-pressed={current}
+                        className={cn(
+                          "max-w-[18rem] truncate rounded-full border px-3 py-2 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+                          current ? "border-foreground bg-neutral-100 dark:bg-neutral-900" : "border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900",
+                        )}
+                      >
+                        {search.query}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
+        </div>
       </form>
 
       {ownShelf && (
-        <div role="status" className="raised max-w-2xl p-4 sm:p-6">
+        <div role="status" className="raised p-4 sm:p-6">
           <p className="font-semibold">Looking for a book you&apos;ve already read?</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Ask the shelf suggests books you haven&apos;t read yet. Your own shelf can be searched by title or author and
@@ -416,8 +421,8 @@ const AskShelf: FC<AskShelfProps> = ({ available, enabled: initiallyEnabled, ini
         </div>
       )}
 
-      {upgrade && <UpgradePrompt feature="askShelfSearches" className="max-w-2xl" />}
-      {error && <p role="alert" className="max-w-2xl rounded-2xl border border-rose-500/30 p-4 text-sm">{error}</p>}
+      {upgrade && <UpgradePrompt feature="askShelfSearches" />}
+      {error && <p role="alert" className="rounded-2xl border border-rose-500/30 p-4 text-sm">{error}</p>}
 
       {outcome && (
         <section aria-labelledby="ask-results-heading" className="flex flex-col gap-4">
@@ -443,7 +448,7 @@ const AskShelf: FC<AskShelfProps> = ({ available, enabled: initiallyEnabled, ini
           </div>
 
           {outcome.results.length === 0 ? (
-            <p className="max-w-2xl rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6 text-sm text-muted-foreground">
+            <p className="rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6 text-sm text-muted-foreground">
               {chips.length === 0
                 ? "That didn't read as a book request. Describe a mood, a genre or a trope and try again."
                 : "No book in Bookmark's catalog matches all of that yet. Try fewer conditions, or a different way of putting it."}

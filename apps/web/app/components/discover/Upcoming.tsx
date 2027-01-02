@@ -15,8 +15,8 @@ import { discoverHeadingClass } from './styles'
 
 // Two lines, so neither is cut short on a narrow card.
 const When: FC<{ book: UpcomingBook }> = ({ book }) => (
-  <div className="flex flex-col gap-0.5 min-w-0 text-[11px] text-muted-foreground">
-    <p className="flex items-center gap-1.5 min-w-0">
+  <div className="flex flex-col min-w-0 text-xs text-muted-foreground">
+    <p className="flex items-center gap-1 min-w-0">
       <CalendarDays size={12} aria-hidden className="shrink-0" />
       <time dateTime={book.releaseDate} className="truncate">{formatReleaseDate(book.releaseDate)}</time>
     </p>
@@ -25,7 +25,7 @@ const When: FC<{ book: UpcomingBook }> = ({ book }) => (
 )
 
 export const UpcomingGrid: FC<{ books: UpcomingBook[] }> = ({ books }) => (
-  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-8">
+  <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
     {books.map((book) => <DiscoverBookCard key={book.pageWorkId ?? book.workKey ?? book.title} book={book} context={<When book={book} />} />)}
   </div>
 )
@@ -34,9 +34,9 @@ export const UpcomingGrid: FC<{ books: UpcomingBook[] }> = ({ books }) => (
 const BigDate: FC<{ date: string, today: string }> = ({ date, today }) => {
   const [day, month, year] = formatReleaseDate(date).split(" ")
   return (
-    <time dateTime={date} className="block w-[4.75rem] shrink-0 text-right">
-      <span className="block font-display text-[48px] font-semibold leading-[0.95] tabular-nums sm:text-[54px]">{day}</span>
-      {" "}<span className="mt-1 block text-[13px] font-medium leading-tight text-muted-foreground">{month}{today.startsWith(year) ? "" : ` ${year}`}</span>
+    <time dateTime={date} className="block w-20 shrink-0 text-right">
+      <span className="block font-display text-[40px] font-semibold leading-10 tabular-nums sm:text-[56px] sm:leading-[56px]">{day}</span>
+      {" "}<span className="mt-1 block text-sm font-medium text-muted-foreground">{month}{today.startsWith(year) ? "" : ` ${year}`}</span>
     </time>
   )
 }
@@ -56,16 +56,16 @@ const UpcomingSection = async ({ viewerId, today }: { viewerId: string | null, t
     <section aria-labelledby="upcoming-heading">
       <h2 id="upcoming-heading" className={discoverHeadingClass}>Coming soon</h2>
       <p className="mt-1 text-sm text-muted-foreground">{viewerId ? "Books on the way, including from authors and series you follow." : "Books on the way."}</p>
-      <ul className="mt-6 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-6 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((book, i) => (
           <li key={book.pageWorkId ?? book.workKey ?? book.title} className={cn("flex min-w-0 items-center gap-4", i >= UPCOMING_PHONE && "max-sm:hidden")}>
             <BigDate date={book.releaseDate} today={today} />
             <CoverButton book={book} sizes="88px" className="w-[5.5rem]" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold leading-snug line-clamp-3 break-words">{book.title}</p>
+              <p className="text-sm font-semibold line-clamp-3 break-words">{book.title}</p>
               <AuthorLink author={book.author} className="block truncate text-xs text-muted-foreground" />
-              {book.followed && <p className="mt-0.5 text-xs text-muted-foreground">You follow this</p>}
-              <AddToShelfButton book={book} className="mt-2.5" />
+              {book.followed && <p className="text-xs text-muted-foreground">You follow this</p>}
+              <AddToShelfButton book={book} className="mt-2" />
             </div>
           </li>
         ))}

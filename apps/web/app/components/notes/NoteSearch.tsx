@@ -83,8 +83,8 @@ const NoteSearch: FC = () => {
   const count = page?.total ?? 0
 
   return (
-    <div className="flex flex-col gap-6 max-w-2xl">
-      <div role="search" className="relative">
+    <div className="flex flex-col gap-6">
+      <div role="search" className="relative max-w-2xl">
         <label htmlFor="note-search" className="sr-only">Filter your notes</label>
         <Search size={16} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <input
@@ -118,7 +118,7 @@ const NoteSearch: FC = () => {
       )}
 
       {page && page.notes.length > 0 && (
-        <ul className={`flex flex-col gap-3 transition-opacity ${loading ? 'opacity-60' : ''}`}>
+        <ul className={`grid gap-4 transition-opacity lg:grid-cols-2 ${loading ? 'opacity-60' : ''}`}>
           {page.notes.map((n) => (
             <li key={n.id} className="raised p-4">
               {n.title && <p className="mb-1 text-sm font-semibold">{n.title}</p>}

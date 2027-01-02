@@ -5,7 +5,7 @@ import { notFound, redirect } from 'next/navigation'
 import { preconnect } from 'react-dom'
 import Container from '@/app/components/Container'
 import BookCover from '@/app/components/cards/BookCover'
-import BookCrumbs from '@/app/components/books/BookCrumbs'
+import Crumbs from '@/app/components/Crumbs'
 import AuthorLink from '@/app/components/AuthorLink'
 import AddToShelfButton from '@/app/components/discover/AddToShelfButton'
 import BookBlurb from '@/app/components/books/BookBlurb'
@@ -122,7 +122,7 @@ const Page = async (props: PageProps) => {
       <CoverGlow book={cover} />
       <Container className="relative flex flex-col gap-12">
         <div className="on-glow flex flex-col gap-6 md:gap-8">
-          <BookCrumbs homeHref={viewer?.username ? `/u/${encodeURIComponent(viewer.username)}` : "/"} />
+          <Crumbs label={book.title} />
           {/* The cover and the title share a row, and the button has one of its own on a phone, where it's under the thumb. */}
           <header className="grid grid-cols-[128px_minmax(0,1fr)] gap-x-4 gap-y-6 md:grid-cols-[240px_minmax(0,1fr)] md:gap-x-16 md:gap-y-8">
             <BookCover book={cover} sizes="(min-width: 768px) 240px, 128px" priority className="self-end shadow-book-lg md:row-span-2" />
@@ -172,13 +172,15 @@ const Page = async (props: PageProps) => {
             )}
           </div>
 
-          {/* Kept in view beside a long run of reviews, on a screen tall enough to show all of it. */}
-          <div className="grid items-start gap-6 self-start sm:grid-cols-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid-cols-1 [@media(min-width:1024px)_and_(min-height:840px)]:sticky [@media(min-width:1024px)_and_(min-height:840px)]:top-6">
+          {/* Kept in view beside a long run of reviews, on a screen tall enough to show all of it. A hairline over each
+              part, as any but the first can be missing. The first needs one only when there are two columns to line up,
+              where the second, often the tallest, runs down beside the rest so there's no hole under the rating. */}
+          <div className="grid items-start gap-x-12 gap-y-6 self-start sm:grid-cols-2 sm:max-lg:grid-rows-[auto_1fr] sm:max-lg:[&>:nth-child(2)]:row-span-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid-cols-1 [&>*]:border-t [&>*]:pt-6 max-sm:[&>:first-child]:border-t-0 max-sm:[&>:first-child]:pt-0 lg:[&>:first-child]:border-t-0 lg:[&>:first-child]:pt-0 [@media(min-width:1024px)_and_(min-height:840px)]:sticky [@media(min-width:1024px)_and_(min-height:840px)]:top-6">
             <RatingSummary summary={rating} />
             <FriendsOnBook friends={friends} />
             <BookPageReaders book={book} bookKey={key} />
             <BuyLinks book={book} workId={data.workId} />
-            <AdSlot placement="book-page" viewer={viewer} className="raised p-4 sm:p-6" />
+            <AdSlot placement="book-page" viewer={viewer} />
           </div>
 
           <div className="min-w-0"><BookReviews bookKey={key} initial={reviews} headingClassName={sectionHeading} /></div>
@@ -200,11 +202,11 @@ const Page = async (props: PageProps) => {
             <div className="flex items-baseline justify-between gap-4">
               <h2 id="lists-heading" className={sectionHeading}>On readers&apos; lists</h2>
               {onLists.length > BOOK_LISTS_SHOWN && (
-                <Link href={`${href}/lists`} className="text-sm font-medium text-brand-text hover:underline underline-offset-2">See all</Link>
+                <Link href={`${href}/lists`} className="shrink-0 text-sm font-medium text-brand-text hover:underline underline-offset-2">See all</Link>
               )}
             </div>
             {/* A row to swipe through on a phone; a grid once there's room. */}
-            <div className="-mx-4 px-4 flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2">
+            <div className="-mx-4 scroll-px-4 px-4 flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2">
               {lists.map((list) => <ListCard key={list.id} list={list} className="w-56 shrink-0 sm:w-auto snap-start" />)}
             </div>
           </section>

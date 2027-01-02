@@ -30,6 +30,9 @@ const nextConfig = {
   env: { NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN ?? '' },
   // Lets a second dev server use its own build folder (see scripts/dev-isolated.mjs).
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  // Only the end-to-end tests' build sets this (playwright.config.ts). CI type-checks the same commit in its
+  // own job, and nothing built this way is deployed.
+  typescript: { ignoreBuildErrors: process.env.SKIP_TYPE_CHECK === '1' },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'utfs.io' },

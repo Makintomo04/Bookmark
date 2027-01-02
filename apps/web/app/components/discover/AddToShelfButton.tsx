@@ -75,7 +75,7 @@ const AddToShelfButton: FC<{ book: DiscoverBook, className?: string, size?: "sm"
   // Until we know who's looking and what's on their shelf, a quiet placeholder the button's size (BOO-92):
   // guessing "Want to read" and then flipping to "Finished" tells a reader the wrong thing about their own book.
   if (userLoading || (user?.id && books === undefined && !shelfError)) {
-    return <span aria-busy="true" aria-label="Checking your shelf" className={cn(base, "w-[118px] bg-neutral-100 dark:bg-neutral-900 motion-safe:animate-pulse", lg && "h-11 w-40", xl && "h-12 w-48", icon && round, short && "w-16", className)} />
+    return <span className={cn(base, "relative w-[118px] bg-neutral-100 dark:bg-neutral-900 motion-safe:animate-pulse", lg && "h-11 w-40", xl && "h-12 w-48", icon && round, short && "w-16", className)}><span className="sr-only">Checking your shelf…</span></span>
   }
 
   // Signed out, it asks to join at this moment, naming the book, and brings them back here afterwards.

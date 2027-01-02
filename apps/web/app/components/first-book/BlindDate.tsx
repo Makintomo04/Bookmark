@@ -147,7 +147,8 @@ const Warnings: FC<{ warnings: BlindBook["warnings"] }> = ({ warnings }) => {
 }
 
 export const BlindDateSkeleton = () => (
-  <div aria-busy="true" aria-label="Loading blind dates">
+  <div>
+    <span className="sr-only">Loading blind dates…</span>
     <div className="[container-type:inline-size]">
       <div className={rowClass}>
         <Ledge />

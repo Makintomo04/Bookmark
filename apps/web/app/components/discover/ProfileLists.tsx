@@ -56,7 +56,7 @@ const ProfileLists: FC<ProfileListsProps> = ({ username, isSelf, half = false, f
 
   // In the empty section the button has the words; beside a heading in a narrow column it's an icon.
   const newList = (icon: boolean) => (
-    <button type="button" onClick={() => onOpen(emptyList(false, user ? preferencesOf(user).defaultListVisibility : undefined))} className={cn(secondaryButtonClass, icon && half && "px-2.5", icon && column && "lg:px-2.5")} title={icon && (half || column) ? "New list" : undefined}>
+    <button type="button" onClick={() => onOpen(emptyList(false, user ? preferencesOf(user).defaultListVisibility : undefined))} className={cn(secondaryButtonClass, icon && half && "w-11 px-0 pointer-fine:w-9", icon && column && "lg:w-9 lg:px-0")} title={icon && (half || column) ? "New list" : undefined}>
       <Plus size={16} aria-hidden />
       {/* Half a column is too narrow for the words beside "See all": an icon, with the label for screen readers. */}
       <span className={icon && half ? "sr-only" : icon && column ? "lg:sr-only" : undefined}>New list</span>
@@ -86,7 +86,7 @@ const ProfileLists: FC<ProfileListsProps> = ({ username, isSelf, half = false, f
         ) : (
           <div className="relative">
           <div ref={swipe ? scroller.ref : undefined} className={cn(
-            half ? "grid grid-cols-2 gap-x-5 gap-y-8" : column ? "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-5 gap-y-8" : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8",
+            half ? "grid grid-cols-2 gap-x-4 gap-y-8" : column ? "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-4 gap-y-8" : "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4",
             // scroll-px keeps the page's 16px when a tile snaps, or the first one slides under the screen's edge.
             swipe && "scrollbar-none max-sm:relative max-sm:flex max-sm:overflow-x-auto max-sm:snap-x max-sm:-mx-4 max-sm:px-4 max-sm:scroll-px-4 max-sm:pb-1 max-sm:[&>*]:w-[44%] max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start",
             swipe && (half ? "sm:[&>*:nth-child(n+3)]:hidden" : "sm:[&>*:nth-child(n+5)]:hidden"),

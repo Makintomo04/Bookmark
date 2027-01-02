@@ -3,7 +3,8 @@ import { FC, useState } from 'react'
 import BookCover from '../cards/BookCover'
 import Link from 'next/link'
 import { EyeOff, Lock } from 'lucide-react'
-import { SeeAllLink, ShelfSection } from '../books/shelf'
+import { SeeAllLink, ShelfSection, rowGridClass } from '../books/shelf'
+import { cn } from '@/lib/utils'
 import Stars from './Stars'
 import { pillClass } from '../books/ShelfToolbar'
 import AuthorLink from '@/app/components/AuthorLink'
@@ -35,7 +36,7 @@ interface ProfileReviewsProps {
   // The reader's reviews page (/u/<username>/reviews): the heading's "See all" goes there, and each review's
   // own page sits beneath it. Without it (on that page), "See all" opens every review in place.
   href?: string
-  // The reviews page, whose own title already heads the list: no section heading, just the reviews.
+  // The reviews page, whose own title already heads the list: no section heading, just the reviews, two across when there's room.
   bare?: boolean
   // Your own profile: the section folds up from its heading, and stays folded.
   collapsible?: boolean
@@ -66,14 +67,14 @@ const ProfileReviews: FC<ProfileReviewsProps> = ({ books, accentColour, title = 
 
   const list = (
     <>
-      <ul className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800">
+      <ul className={bare ? rowGridClass : "flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800"}>
         {reviewed.slice(0, shown).map((book) => (
           // The whole card opens the review (the title's link is stretched over it); the author's link sits above.
-          <li key={book.id} className="group relative flex gap-3 py-3.5 first:pt-0">
-            <BookCover book={book} variant="thumb" sizes="48px" className="w-12 shrink-0 self-start shadow-sm" />
+          <li key={book.id} className={cn("group relative flex gap-3 py-4", !bare && "first:pt-0")}>
+            <BookCover book={book} variant="thumb" sizes="48px" className="w-12 shrink-0 self-start shadow-book" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <Link href={reviewHref(book.id)} className="font-medium leading-snug break-words after:absolute after:inset-0 group-hover:underline underline-offset-4 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:rounded-md">
+                <Link href={reviewHref(book.id)} className="font-medium break-words after:absolute after:inset-0 group-hover:underline underline-offset-4 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:rounded-md">
                   <span className="sr-only">Read the review of </span>{book.title}
                 </Link>
                 <span className="relative z-10 text-sm text-muted-foreground"><AuthorLink author={book.author} /></span>

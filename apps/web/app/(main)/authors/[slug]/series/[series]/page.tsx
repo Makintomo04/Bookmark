@@ -1,7 +1,6 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { ChevronLeft } from 'lucide-react'
 import Container, { PAGE_TOP } from '@/app/components/Container'
 import SeriesBooks from '@/app/components/series/SeriesBooks'
 import FollowSeriesButton from '@/app/components/series/FollowSeriesButton'
@@ -12,6 +11,7 @@ import { authorHref, authorSlug } from '@/lib/authorNames'
 import { progressLabel, seriesHref, seriesSlug } from '@/lib/series'
 import { authorSeriesBySlug, seriesOnPage } from '@/lib/seriesFollows'
 import { can } from '@/lib/roles'
+import Crumbs from '@/app/components/Crumbs'
 
 interface PageProps {
   params: Promise<{ slug: string, series: string }>
@@ -63,11 +63,9 @@ const Page = async (props: PageProps) => {
 
   return (
     <div className={PAGE_TOP}>
-      <Container width="content" className="flex flex-col gap-8">
+      <Container className="flex flex-col gap-8">
         <div>
-          <Link href={authorHref(author.slug)} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ChevronLeft size={16} aria-hidden />{author.name}
-          </Link>
+          <Crumbs label={track.name} parent={{ path: authorHref(author.slug), label: author.name }} />
           <p className="mt-4 text-sm text-muted-foreground">Series</p>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <h1 className="page-title">{track.name}</h1>

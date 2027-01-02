@@ -283,7 +283,7 @@ const DiscoverSearch: FC<{ heading: React.ReactNode, children?: React.ReactNode 
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-end lg:gap-8">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-end lg:gap-8">
           {title}
           <div className="relative max-w-2xl">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} aria-hidden />
@@ -296,7 +296,7 @@ const DiscoverSearch: FC<{ heading: React.ReactNode, children?: React.ReactNode 
               placeholder="Search books, authors or readers"
               aria-label="Search for books, authors or readers"
               autoComplete="off"
-              className="h-12 w-full rounded-full border border-input bg-background pl-11 pr-11 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-search-cancel-button]:hidden"
+              className="h-12 w-full rounded-full border border-input bg-background pl-12 pr-12 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-search-cancel-button]:hidden"
             />
             {query && (
               <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground">
@@ -371,7 +371,7 @@ const RecentSearches: FC<RecentSearchesProps> = ({ entries, onOpen, onOpenBook, 
                 type="button"
                 onClick={() => onRemove(entry)}
                 aria-label={`Remove ${label} from recent searches`}
-                className="mr-0.5 grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mr-1 grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X size={14} aria-hidden />
               </button>
