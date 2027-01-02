@@ -10,6 +10,7 @@ import { followFaces } from '@/lib/follows'
 import getCurrentUser from '@/app/actions/getCurrentUser'
 import { currentBook, getProfileView, getPublicProfile, profilePreview, readingCounts, serializeProfile } from '@/lib/publicProfile'
 import Container from '@/app/components/Container'
+import { TrailStop } from '@/app/components/Crumbs'
 import PublicProfile from '@/app/components/profile-head/PublicProfile'
 import OwnerProfile from '@/app/components/profile-head/OwnerProfile'
 import RestrictedProfile from '@/app/components/profile-head/RestrictedProfile'
@@ -155,6 +156,7 @@ export default async function Page(props: PageProps) {
   return (
     // The light at a profile's top is placed against this, and runs up behind the site's header (ProfileGlow.tsx).
     <div className="relative pt-4 pb-24 min-h-[calc(100vh_-_180px)] bg-background">
+      <TrailStop label={data.relation.isSelf ? "Home" : readerName(data.profile)} home={data.relation.isSelf} />
       <Container>{content}</Container>
     </div>
   )

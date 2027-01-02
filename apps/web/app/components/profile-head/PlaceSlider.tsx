@@ -74,26 +74,28 @@ const PlaceSlider: FC<PlaceSliderProps> = ({ book, mates, onPercent, onUpdate, s
   const pins = gatherMates(mates)
   return (
     <div>
-      <div className={cn("relative", pins.length > 0 && "pt-10")}>
+      <div className={cn("relative", pins.length > 0 && "pt-6")}>
         {pins.map((pin) => (
           // The track's ends are half a thumb in from the slider's, so a pin is placed on the same line the thumb runs on.
+          // Its stem goes down into the track, which starts 11px into the slider, so the photo is held up by the bar. Any
+          // lower and it would sit on your own thumb when you're both at the same place.
           <span key={pin.at} title={pin.mates.map((m) => `${m.name}, ${Math.round(m.progress)}%`).join('\n')}
             className="absolute top-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `calc(11px + (100% - 22px) * ${pin.at / 100})` }}>
             <span className="flex -space-x-2">
               {pin.mates.slice(0, 3).map((m) => (
-                <span key={m.userId} className="relative size-[26px] overflow-hidden rounded-full ring-2 ring-background">
-                  {m.image ? <Image src={m.image} alt="" fill sizes="26px" className="object-cover" /> : <InitialAvatar username={m.username ?? m.name} favColour={m.favColour} />}
+                <span key={m.userId} className="relative size-6 overflow-hidden rounded-full ring-2 ring-background">
+                  {m.image ? <Image src={m.image} alt="" fill sizes="24px" className="object-cover" /> : <InitialAvatar username={m.username ?? m.name} favColour={m.favColour} />}
                 </span>
               ))}
             </span>
-            <span aria-hidden className="h-3 w-0.5 bg-current opacity-60" />
+            <span aria-hidden className="h-[19px] w-0.5 bg-[color:var(--tile-ink)]" />
             <span className="sr-only">{pin.mates.map((m) => `${m.name} is ${Math.round(m.progress)}% through`).join(', ')}</span>
           </span>
         ))}
         <input type="range" min={scale.min} max={scale.max} step={1} value={at} disabled={saving}
           onChange={(e) => move(Number(e.target.value))}
           aria-label={`Your place in ${book.title}`} aria-valuetext={scale.say(at)}
-          className="place-slider block" style={{ ['--p' as string]: percent }} />
+          className="place-slider relative block" style={{ ['--p' as string]: percent }} />
       </div>
       <div className="mt-2 flex items-center justify-between gap-3">
         <p className="min-w-0 text-sm tabular-nums" aria-hidden>{!moved && percent === 0 ? "Not started" : scale.say(at)}</p>

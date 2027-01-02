@@ -1,8 +1,7 @@
 import { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronLeft } from 'lucide-react'
 import Container from '@/app/components/Container'
+import Crumbs from '@/app/components/Crumbs'
 import ListCard from '@/app/components/discover/ListCard'
 import getCurrentUser from '@/app/actions/getCurrentUser'
 import { genreBySlug } from '@/lib/genres'
@@ -35,9 +34,7 @@ const Page = async (props: PageProps) => {
     <div className="mt-6 sm:mt-8">
       <Container className="flex flex-col gap-6">
         <div>
-          <Link href={`/discover/genre/${genre.slug}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ChevronLeft size={16} aria-hidden />{genre.label}
-          </Link>
+          <Crumbs label={`Readers’ ${genre.label.toLowerCase()} lists`} parent={{ path: `/discover/genre/${genre.slug}`, label: genre.label }} />
           <h1 className="page-title mt-3">Readers&apos; {genre.label.toLowerCase()} lists</h1>
           <p className="mt-2 text-muted-foreground">Made by members of the Bookmark community.</p>
         </div>
