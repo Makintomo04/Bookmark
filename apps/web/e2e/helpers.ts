@@ -116,6 +116,8 @@ export async function addBookAndStartCircle(page: Page, book: { title: string; a
   await dialog.getByLabel(/^Total pages/).fill(String(book.pages))
   await dialog.getByRole("switch", { name: /Start a reading circle for this book/ }).click()
   await dialog.getByRole("button", { name: "Start reading" }).click()
+  // It fades out over the next page, and has a "Change book" of its own.
+  await expect(dialog).toBeHidden()
 
   await page.waitForURL("**/circles/new**")
   await expect(page.getByRole("heading", { name: "Start a reading circle" })).toBeVisible()
