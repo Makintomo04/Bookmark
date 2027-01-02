@@ -249,7 +249,8 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
                   ) : isError && !books ? (
                     <FetchErrorState error={isError} what="your shelf" onRetry={() => mutate()} />
                   ) : !books ? (
-                    <div className="mt-2 flex flex-col gap-3" aria-busy="true" aria-label="Loading your shelf">
+                    <div className="mt-2 flex flex-col gap-3">
+                      <span className="sr-only">Loading your shelf…</span>
                       <SkeletonLine className="h-4" bar="h-3 w-28" />
                       <div className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-6 lg:grid-cols-3 xl:grid-cols-6">
                         {Array.from({ length: COVERS_SHOWN }, (_, i) => (
