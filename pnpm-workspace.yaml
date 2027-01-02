@@ -19,6 +19,12 @@ peerDependencyRules:
   allowedVersions:
     next-auth>nodemailer: "10"
 
+# Next 15 mishandles a page whose data arrives after the reader has left it: the page they left takes the place of the one
+# they're on, or going Back to it stays on the loading screen for good. Next 16 is free of it and 15 only gets critical fixes,
+# so this is ours to carry until we move: then delete the patch and this entry (scripts/test/lateAnswer.test.ts checks it).
+patchedDependencies:
+  next@15: patches/next@15.patch
+
 # The web app is on React 18 and the mobile app on React 19. Many libraries use React's types without
 # declaring them, and find whichever copy is above them in node_modules: the root package.json installs
 # React 18's at the top, matching the web app (otherwise the mobile app's React 19 types got hoisted and

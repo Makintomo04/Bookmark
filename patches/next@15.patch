@@ -1,0 +1,114 @@
+diff --git a/dist/client/components/layout-router.js b/dist/client/components/layout-router.js
+index 548c87cd7956bfcdae2377ae7d2cf19695a2bf76..257c1df4a7bb0b04ef743890d37121f4d1b9134b 100644
+--- a/dist/client/components/layout-router.js
++++ b/dist/client/components/layout-router.js
+@@ -280,7 +280,9 @@ function ScrollAndFocusHandler(param) {
+         // the server and patch the cache.
+         // Check if there's already a pending request.
+         let lazyData = cacheNode.lazyData;
+-        if (lazyData === null) {
++        // Bookmark patch: an answer that came after the reader had left was thrown away (see server-patch-reducer), so ask
++        // again when they come back. Not while the tree it was thrown away for is still on its way off the screen.
++        if (lazyData === null || lazyData.discardedTree && lazyData.discardedTree !== fullTree) {
+             /**
+        * Router state with refetch marker added
+        */ // TODO-APP: remove ''
+@@ -299,7 +301,13 @@ function ScrollAndFocusHandler(param) {
+                         type: _routerreducertypes.ACTION_SERVER_PATCH,
+                         previousTree: fullTree,
+                         serverResponse,
+-                        navigatedAt
++                        navigatedAt,
++                        // Bookmark patch: which segment this answer is for, and where to note that it was thrown away.
++                        lazyData,
++                        lazySegmentPath: [
++                            ...segmentPath,
++                            tree[0]
++                        ]
+                     });
+                 });
+                 return serverResponse;
+diff --git a/dist/client/components/router-reducer/reducers/server-patch-reducer.js b/dist/client/components/router-reducer/reducers/server-patch-reducer.js
+index c27ff05309efdf4b6b9e16e3d60ea95ef4ba5262..e0e4b408f5ee9c90341ea39893bd265691ad68cc 100644
+--- a/dist/client/components/router-reducer/reducers/server-patch-reducer.js
++++ b/dist/client/components/router-reducer/reducers/server-patch-reducer.js
+@@ -15,10 +15,22 @@ const _navigatereducer = require("./navigate-reducer");
+ const _applyflightdata = require("../apply-flight-data");
+ const _handlemutable = require("../handle-mutable");
+ const _approuter = require("../../app-router");
++const _matchsegments = require("../../match-segments");
+ function serverPatchReducer(state, action) {
+     const { serverResponse: { flightData, canonicalUrl: canonicalUrlOverride }, navigatedAt } = action;
+     const mutable = {};
+     mutable.preserveCustomHistoryState = false;
++    // Bookmark patch: the reader may have gone to another page while this answer was on its way. Applied there, it puts the
++    // page they left on screen under the new page's address, so throw it away unless its segment is still in the tree.
++    const { previousTree, lazyData, lazySegmentPath } = action;
++    let activeTree = state.tree;
++    for(let i = 0; i < lazySegmentPath.length; i += 2){
++        activeTree = activeTree[1][lazySegmentPath[i]];
++        if (!activeTree || !(0, _matchsegments.matchSegment)(activeTree[0], lazySegmentPath[i + 1])) {
++            lazyData.discardedTree = previousTree;
++            return state;
++        }
++    }
+     // Handle case when navigating to page in `pages` from `app`
+     if (typeof flightData === 'string') {
+         return (0, _navigatereducer.handleExternalUrl)(state, mutable, flightData, state.pushRef.pendingPush);
+diff --git a/dist/esm/client/components/layout-router.js b/dist/esm/client/components/layout-router.js
+index f5f5101dfba400e809dc132588bac7dfd0e36970..e779d8794b5beb8e98670f0d768f184f37594474 100644
+--- a/dist/esm/client/components/layout-router.js
++++ b/dist/esm/client/components/layout-router.js
+@@ -265,7 +265,9 @@ function ScrollAndFocusHandler(param) {
+         // the server and patch the cache.
+         // Check if there's already a pending request.
+         let lazyData = cacheNode.lazyData;
+-        if (lazyData === null) {
++        // Bookmark patch: an answer that came after the reader had left was thrown away (see server-patch-reducer), so ask
++        // again when they come back. Not while the tree it was thrown away for is still on its way off the screen.
++        if (lazyData === null || lazyData.discardedTree && lazyData.discardedTree !== fullTree) {
+             /**
+        * Router state with refetch marker added
+        */ // TODO-APP: remove ''
+@@ -284,7 +286,13 @@ function ScrollAndFocusHandler(param) {
+                         type: ACTION_SERVER_PATCH,
+                         previousTree: fullTree,
+                         serverResponse,
+-                        navigatedAt
++                        navigatedAt,
++                        // Bookmark patch: which segment this answer is for, and where to note that it was thrown away.
++                        lazyData,
++                        lazySegmentPath: [
++                            ...segmentPath,
++                            tree[0]
++                        ]
+                     });
+                 });
+                 return serverResponse;
+diff --git a/dist/esm/client/components/router-reducer/reducers/server-patch-reducer.js b/dist/esm/client/components/router-reducer/reducers/server-patch-reducer.js
+index f9c445607baa673c674413bb4456e3b94303b9d8..49d9cbda36afcd115f002868bcb2fb8057be6c9f 100644
+--- a/dist/esm/client/components/router-reducer/reducers/server-patch-reducer.js
++++ b/dist/esm/client/components/router-reducer/reducers/server-patch-reducer.js
+@@ -5,10 +5,22 @@ import { handleExternalUrl } from './navigate-reducer';
+ import { applyFlightData } from '../apply-flight-data';
+ import { handleMutable } from '../handle-mutable';
+ import { createEmptyCacheNode } from '../../app-router';
++import { matchSegment } from '../../match-segments';
+ export function serverPatchReducer(state, action) {
+     const { serverResponse: { flightData, canonicalUrl: canonicalUrlOverride }, navigatedAt } = action;
+     const mutable = {};
+     mutable.preserveCustomHistoryState = false;
++    // Bookmark patch: the reader may have gone to another page while this answer was on its way. Applied there, it puts the
++    // page they left on screen under the new page's address, so throw it away unless its segment is still in the tree.
++    const { previousTree, lazyData, lazySegmentPath } = action;
++    let activeTree = state.tree;
++    for(let i = 0; i < lazySegmentPath.length; i += 2){
++        activeTree = activeTree[1][lazySegmentPath[i]];
++        if (!activeTree || !matchSegment(activeTree[0], lazySegmentPath[i + 1])) {
++            lazyData.discardedTree = previousTree;
++            return state;
++        }
++    }
+     // Handle case when navigating to page in `pages` from `app`
+     if (typeof flightData === 'string') {
+         return handleExternalUrl(state, mutable, flightData, state.pushRef.pendingPush);
