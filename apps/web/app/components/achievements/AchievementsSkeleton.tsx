@@ -10,7 +10,8 @@ const GROUPS = ["reading", "consistency", "engagement"].map((category) => ACHIEV
 // Achievements while they load: the tier card (TierCarousel), Up next, then the medals in their groups (MedalList).
 // `readOnly`: another reader's page, which has no Up next.
 const AchievementsSkeleton: FC<{ readOnly?: boolean }> = ({ readOnly = false }) => (
-  <div className="flex flex-col gap-12" aria-busy="true" aria-label="Loading achievements">
+  <div className="flex flex-col gap-12">
+    <span className="sr-only">Loading achievements…</span>
     <div className={cn(CARD, "overflow-hidden pb-8")}>
       {/* The stage's two heights are TierCarousel's geometry(): narrow, then wide once it's over 560px. Their tier's
           emblem in the middle, the ones either side about half its size. */}
