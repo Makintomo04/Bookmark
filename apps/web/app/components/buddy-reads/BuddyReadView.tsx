@@ -7,7 +7,7 @@ import moment from 'moment'
 import { notify, apiError } from '@/lib/notify'
 import { cn } from '@/lib/utils'
 import { isUpgradeRequired } from '@/lib/entitlements'
-import { Archive, Bell, BellOff, Check, ChevronLeft, HelpCircle, LogOut, MoreHorizontal, RotateCcw, UserPlus } from 'lucide-react'
+import { Archive, Bell, BellOff, Check, HelpCircle, LogOut, MoreHorizontal, RotateCcw, UserPlus } from 'lucide-react'
 import type { Book } from '@prisma/client'
 import useBuddyRead from '@/app/hooks/useBuddyRead'
 import useBooks from '@/app/hooks/useBooks'
@@ -27,6 +27,7 @@ import HandOverDialog from './HandOverDialog'
 import LengthPrompt from './LengthPrompt'
 import UpgradePrompt from '../plus/UpgradePrompt'
 import AuthorLink from '@/app/components/AuthorLink'
+import Crumbs from '@/app/components/Crumbs'
 
 interface BuddyReadViewProps {
   id: string
@@ -178,9 +179,8 @@ const BuddyReadView: FC<BuddyReadViewProps> = ({ id, initial }) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/circles" className="-mt-2 inline-flex h-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft size={16} aria-hidden />Reading circles
-      </Link>
+      {/* "Reading circle", like the page's title: the book is for members to see. */}
+      <Crumbs label="Reading circle" parent={club ? { path: `/clubs/${club.id}`, label: club.name } : { path: "/circles", label: "Reading circles" }} className="mb-0 -mt-2" />
 
       {/* The same tile the circle has on the Circles tab, opened up. Its quiet words are near white, to read over any cover. */}
       <TintTile book={buddyRead} sizes={COVER} className="grid-cols-[96px_minmax(0,1fr)] gap-4 p-4 shadow-up [--muted-foreground:0_0%_92%] sm:p-6 md:grid-cols-[176px_minmax(0,1fr)] md:gap-x-12 md:gap-y-6 md:p-8">

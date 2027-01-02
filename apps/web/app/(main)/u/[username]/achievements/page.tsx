@@ -1,13 +1,12 @@
 import { Metadata } from 'next'
 import { handleOf, profileHandle } from '@/lib/handle'
 import { readerName } from '@/lib/profile'
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { ChevronLeft } from 'lucide-react'
 import getCurrentUser from '@/app/actions/getCurrentUser'
 import { restrictedViewerFlags } from '@/lib/friends'
 import { getAchievementsView, getPublicProfile } from '@/lib/publicProfile'
 import Container from '@/app/components/Container'
+import Crumbs from '@/app/components/Crumbs'
 import RestrictedProfile from '@/app/components/profile-head/RestrictedProfile'
 import ReaderAchievementsView from './ReaderAchievementsView'
 import StaffSeal from '@/app/components/profile-head/StaffSeal'
@@ -55,9 +54,7 @@ export default async function Page(props: PageProps) {
   } else {
     content = (
       <>
-        <Link href={profileHref} className="inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground">
-          <ChevronLeft size={16} aria-hidden />{readerName(data.profile)}
-        </Link>
+        <Crumbs label={`${readerName(data.profile)}’s achievements`} parent={{ path: profileHref, label: readerName(data.profile) }} />
         <h1 className="page-title mt-2 mb-8 break-words">{readerName(data.profile)}&rsquo;s achievements{data.profile.staffBadge && <StaffSeal kind={data.profile.staffBadge} name={readerName(data.profile)} size={26} className="ml-2 align-[-2px]" />}</h1>
         <ReaderAchievementsView data={data.achievements} />
       </>

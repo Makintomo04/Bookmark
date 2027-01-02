@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import axios from 'axios'
 import moment from 'moment'
 import { notify, apiError } from '@/lib/notify'
-import { Check, ChevronLeft, Lock, Plus, Search, X } from 'lucide-react'
+import { Check, Lock, Plus, Search, X } from 'lucide-react'
 import type { Book } from '@prisma/client'
 import { cn } from '@/lib/utils'
 import { Segmented } from '@/app/components/ui/segmented'
@@ -24,6 +24,7 @@ import FetchErrorState from '../FetchErrorState'
 import { primaryButtonClass, secondaryButtonClass } from '../profile-head/ProfileHeader'
 import UpgradePrompt from '../plus/UpgradePrompt'
 import { ClearableInput } from '@/app/components/ui/clearable-input'
+import Crumbs from '@/app/components/Crumbs'
 
 // Books worth reading together: not ones already finished or given up on.
 const SHELVES: Record<string, string> = { STARTED: "Reading", PAUSED: "Paused", NOT_STARTED: "Want to read" }
@@ -183,9 +184,7 @@ const NewBuddyReadForm: FC<{ initialBookId?: string, club?: { id: string, name: 
     <form onSubmit={(e) => { e.preventDefault(); submit() }} className="flex max-w-2xl flex-col gap-8">
       <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
-          <Link href={club ? `/clubs/${club.id}` : "/circles"} className="-mt-2 inline-flex h-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ChevronLeft size={16} aria-hidden />{club ? club.name : "Reading circles"}
-          </Link>
+          <Crumbs parent={club ? { path: `/clubs/${club.id}`, label: club.name } : { path: "/circles", label: "Reading circles" }} className="mb-0 -mt-2" />
           <h1 className="page-title">{club ? "Start the next book" : "Start a reading circle"}</h1>
           {club ? (
             <p className="max-w-prose text-muted-foreground">Choose a book from your shelf or search for one. Everyone in {club.name} is added to its reading circle, and the book goes in their Want to read until they start it.</p>

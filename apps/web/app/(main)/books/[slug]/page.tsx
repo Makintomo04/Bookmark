@@ -5,7 +5,7 @@ import { notFound, redirect } from 'next/navigation'
 import { preconnect } from 'react-dom'
 import Container from '@/app/components/Container'
 import BookCover from '@/app/components/cards/BookCover'
-import BookCrumbs from '@/app/components/books/BookCrumbs'
+import Crumbs from '@/app/components/Crumbs'
 import AuthorLink from '@/app/components/AuthorLink'
 import AddToShelfButton from '@/app/components/discover/AddToShelfButton'
 import BookBlurb from '@/app/components/books/BookBlurb'
@@ -122,7 +122,7 @@ const Page = async (props: PageProps) => {
       <CoverGlow book={cover} />
       <Container className="relative flex flex-col gap-12">
         <div className="on-glow flex flex-col gap-6 md:gap-8">
-          <BookCrumbs homeHref={viewer?.username ? `/u/${encodeURIComponent(viewer.username)}` : "/"} />
+          <Crumbs label={book.title} />
           {/* The cover and the title share a row, and the button has one of its own on a phone, where it's under the thumb. */}
           <header className="grid grid-cols-[128px_minmax(0,1fr)] gap-x-4 gap-y-6 md:grid-cols-[240px_minmax(0,1fr)] md:gap-x-16 md:gap-y-8">
             <BookCover book={cover} sizes="(min-width: 768px) 240px, 128px" priority className="self-end shadow-book-lg md:row-span-2" />

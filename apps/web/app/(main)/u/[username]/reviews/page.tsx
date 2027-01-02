@@ -1,13 +1,12 @@
 import { Metadata } from 'next'
 import { handleOf, profileHandle } from '@/lib/handle'
 import { readerName } from '@/lib/profile'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronLeft } from 'lucide-react'
 import getCurrentUser from '@/app/actions/getCurrentUser'
 import { restrictedViewerFlags } from '@/lib/friends'
 import { getProfileView, getPublicProfile, serializeProfile } from '@/lib/publicProfile'
 import Container from '@/app/components/Container'
+import Crumbs from '@/app/components/Crumbs'
 import RestrictedProfile from '@/app/components/profile-head/RestrictedProfile'
 import ProfileReviews from '@/app/components/profile-head/ProfileReviews'
 import { reviewedBooks } from '@/lib/reviewedBooks'
@@ -51,9 +50,7 @@ export default async function Page(props: PageProps) {
     const count = reviewedBooks(books).length
     content = (
       <>
-        <Link href={`/u/${encodeURIComponent(profile.username)}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground">
-          <ChevronLeft size={16} aria-hidden />{isSelf ? "Your profile" : readerName(profile)}
-        </Link>
+        <Crumbs label={isSelf ? "Your reviews" : `${readerName(profile)}’s reviews`} parent={isSelf ? undefined : { path: `/u/${encodeURIComponent(profile.username)}`, label: readerName(profile) }} />
         <h1 className="page-title mt-2 mb-8 break-words">
           {isSelf ? "Your reviews" : `${readerName(profile)}’s reviews`}
           {!isSelf && profile.staffBadge && <StaffSeal kind={profile.staffBadge} name={readerName(profile)} size={26} className="ml-2 align-[-2px]" />}
