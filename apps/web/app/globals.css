@@ -331,12 +331,24 @@ progress::-moz-progress-bar { background: black; }
 progress::-webkit-progress-value { background: black; }
 progress { color: black;width: 100%; }
 
-/* A cover that's in a book modal, or on its way there or back (lib/coverFlight.ts): its place on the page stays
-   empty. Clipped rather than hidden or faded, so a button in it keeps the keyboard's focus and no transition runs. */
-[data-cover-away] { clip-path: inset(50%); }
+/* While a cover is in a book modal, or on its way there or back (lib/coverFlight.ts), the book it came off stays on the
+   page without it, like a hardback with its jacket off: dark, in the cover's own colours, with nothing written on it. */
+[data-cover-bare] { background: #171b21; }
+[data-cover-bare] > * { filter: brightness(0.55) saturate(1.5); }
+[data-cover-bare] > img { filter: blur(var(--bare-blur)) brightness(0.55) saturate(1.5); transform: scale(1.5); }
+[data-cover-bare] p { visibility: hidden; }
+/* A black one would otherwise melt into the page. */
+[data-cover-bare]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+/* Where it's drawn in 3D its pages and bookmark are in shade too, and lighten once the cover has landed. Left pale, they
+   flashed black as the cover's dark edge crossed them on its way in. */
+.book-3d-pages, .book-3d-ribbon { transition: filter 0.3s ease-out; }
+.book-3d:has([data-cover-bare]) > :is(.book-3d-pages, .book-3d-ribbon) { filter: brightness(0.4); }
+/* The badges and buttons laid over it go with the cover, and so does the modal's own until the one in the air lands on
+   it. Clipped rather than hidden or faded, so a button keeps the keyboard's focus and no transition runs. */
+[data-cover-away], [data-cover-with]:has(> [data-cover-bare]) > :not([data-cover-bare]) { clip-path: inset(50%); }
 /* Hovering its button waits until it's back, and focusing it takes effect at once. Otherwise the place it's flying to
    lifts or grows on the way. */
-:is(button, [role="button"]):has([data-cover-away]) { pointer-events: none; transition: none; }
+:is(button, [role="button"]):has([data-cover-bare]) { pointer-events: none; transition: none; }
 
 /* Loader animations (app/components/Loader.tsx) */
 @keyframes loader-fill {
