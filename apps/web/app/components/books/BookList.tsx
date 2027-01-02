@@ -32,7 +32,7 @@ const BookList: FC<{ slot?: 'shelves' }> = ({ slot }) => {
 })
 if(isErrorBooks) return <FetchErrorState error={isErrorBooks} what="your books" onRetry={() => mutateBooks()}/>
 // The shelf isn't in the server render, so until it arrives, its outline rather than an empty Currently reading.
-if(!books) return <ShelvesSkeleton own label="Loading your shelf"/>
+if(!books) return <ShelvesSkeleton own label="Loading your shelf…"/>
 
 // Matches the Lists empty state below it. The header already has Add a book, but most new readers either
 // have a shelf somewhere else (import) or don't know what to read yet (the first-book picker, Discover and,

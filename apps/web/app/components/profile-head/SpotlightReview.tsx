@@ -12,7 +12,7 @@ export interface SpotlightBook extends TileBook { rating: number | null; review:
 const SpotlightReview: FC<{ name: string; book: SpotlightBook; href: string; alone: boolean }> = ({ name, book, href, alone }) => {
   const quote = quoteOf(book.review)
   return (
-    <li className={cn("book-tile relative col-span-2 flex min-w-0 flex-col gap-[18px] rounded-xl px-5 pb-6 pt-[22px] md:min-h-[312px] md:flex-row md:items-center md:gap-9 md:px-[34px] md:py-6 lg:row-span-2", !alone && "lg:col-span-1")}>
+    <li className={cn("book-tile relative col-span-2 flex min-w-0 flex-col gap-4 rounded-xl px-4 pb-6 pt-6 shadow-up md:min-h-[320px] md:flex-row md:items-center md:gap-8 md:px-8 md:py-6 lg:row-span-2", !alone && "lg:col-span-1")}>
       <TileBack book={book} />
       <StandingBook book={book} />
       <div className="relative min-w-0 flex-1">
@@ -22,7 +22,7 @@ const SpotlightReview: FC<{ name: string; book: SpotlightBook; href: string; alo
             <span aria-hidden className="absolute -inset-5 md:-inset-y-10" />{name} on {book.title}
           </Link>
         </h3>
-        <blockquote className={cn("mt-4 font-display font-medium tracking-[-0.01em] [overflow-wrap:anywhere] [text-wrap:pretty]", quote.length > 110 ? "text-[19px] leading-[1.35] xl:text-[22px]" : "text-[23px] leading-[1.3] xl:text-[27px]")}>“{quote}”</blockquote>
+        <blockquote className={cn("mt-4 font-display font-medium tracking-[-0.01em] [overflow-wrap:anywhere] [text-wrap:pretty]", quote.length > 110 ? "text-xl xl:text-2xl" : "text-2xl xl:text-[28px] xl:leading-9")}>“{quote}”</blockquote>
         {book.rating ? <Stars value={book.rating} size={19} className="mt-4" /> : null}
       </div>
     </li>

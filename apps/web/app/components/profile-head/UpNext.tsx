@@ -127,15 +127,15 @@ const PickTile: FC<{ pick: UpNextPick; row?: boolean }> = ({ pick, row = false }
     // Smaller than the Continue cards above, with a quiet Start, so what you're reading stays the loudest thing:
     // 96px wide on a phone (a row you swipe, the fourth cover peeking); from lg up a 56px cover with the words and
     // Start beside it.
-    <li className={cn("flex w-24 min-w-0 shrink-0 snap-start flex-col", !row && "sm:w-auto lg:grid lg:grid-cols-[56px_minmax(0,1fr)] lg:grid-rows-[1fr_auto] lg:gap-x-3.5")}>
+    <li className={cn("flex w-24 min-w-0 shrink-0 snap-start flex-col", !row && "sm:w-auto lg:grid lg:grid-cols-[56px_minmax(0,1fr)] lg:grid-rows-[1fr_auto] lg:gap-x-4")}>
       {/* The cover and the title both open book details. The title is the one button keyboards and screen
           readers get; the cover is the same button for a pointer, so it isn't announced twice. */}
       <button type="button" tabIndex={-1} aria-hidden onClick={() => openDetails(pick.discover)}
         className={cn("relative block w-full rounded-md transition hover:opacity-90", !row && "lg:row-span-2 lg:self-start")}>
         <BookCover book={{ title: pick.title, author: pick.author, coverImage: pick.coverUrl || "", cardColour: pick.cardColour ?? null }}
-          variant="thumb" sizes="(min-width: 640px) and (max-width: 1023px) 120px, 96px" className="w-full shadow-sm" />
+          variant="thumb" sizes="(min-width: 640px) and (max-width: 1023px) 120px, 96px" className="w-full shadow-book" />
         {row && pick.position != null && (
-          <span title={pick.reason} className="absolute left-1 top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-black/75 px-1.5 text-[11px] font-semibold tabular-nums leading-none text-white shadow-sm ring-1 ring-white/20">
+          <span title={pick.reason} className="absolute left-1 top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-black/75 px-1 text-xs font-semibold tabular-nums leading-none text-white shadow-sm ring-1 ring-white/20">
             #{Number(pick.position.toFixed(2))}
           </span>
         )}
@@ -143,18 +143,18 @@ const PickTile: FC<{ pick: UpNextPick; row?: boolean }> = ({ pick, row = false }
       {/* Up to two lines. Start sits at the foot of the tile, so the row's buttons line up; a one-line title leaves its tile a line of space above it. */}
       {/* The clamp is on a span inside the button: some mobile browsers ignore a line clamp on the button itself,
           and a long title then runs past the tile. Anywhere-wrapping stops one long word doing the same. */}
-      <div className={cn("mb-2 mt-1.5 min-w-0 text-xs leading-snug", !row && "lg:mt-0 lg:mb-1")}>
+      <div className={cn("mb-2 mt-2 min-w-0 text-xs", !row && "lg:mt-0 lg:mb-1")}>
         <button type="button" onClick={() => openDetails(pick.discover)} aria-label={`${pick.title}: about this book`}
           title={pick.title}
           className={cn("block w-full min-w-0 rounded-sm text-left font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", !row && "lg:text-sm")}>
           <span className={cn("line-clamp-2 break-words [overflow-wrap:anywhere]", !row && "lg:line-clamp-1")}>{pick.title}</span>
         </button>
-        {!row && <p className="mt-0.5 line-clamp-2 break-words text-muted-foreground" title={pick.reason}>{pick.reason}</p>}
+        {!row && <p className="line-clamp-2 break-words text-muted-foreground" title={pick.reason}>{pick.reason}</p>}
       </div>
       {/* One quiet pill at every width: 32px to look at, with a 44px tap area, full width under a phone's cover. */}
       <button type="button" onClick={start} disabled={state !== 'idle'}
         className={cn(
-          "relative mt-auto inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-medium transition",
+          "relative mt-auto inline-flex h-8 w-full items-center justify-center gap-1 rounded-full border px-3 text-xs font-medium transition",
           "border-neutral-200 bg-neutral-100 hover:bg-neutral-200 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800",
           "after:absolute after:inset-x-0 after:-inset-y-1.5 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           !row && "lg:w-auto lg:justify-self-start",

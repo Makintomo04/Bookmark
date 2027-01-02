@@ -77,7 +77,7 @@ function Keeping({ held }: { held: HeldPlace }) {
 
   return (
     <Stage>
-      <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.poster, fontSize: 21, lineHeight: 28, letterSpacing: -0.3 }}>Your shelf</Text>
+      <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.poster, fontSize: 20, lineHeight: 28, letterSpacing: -0.3 }}>Your shelf</Text>
       <View style={[styles.shelf, short && { marginTop: 12 }]}>
         <View style={styles.books}>
           <StandingBook book={held.book} height={tall} />

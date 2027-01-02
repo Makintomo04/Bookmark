@@ -8,7 +8,7 @@ import { tableClass, tableEdgeClass, tableHeadingClass } from './styles'
 const FrontTableSkeleton: FC<{ title: string, byline: string }> = ({ title, byline }) => (
   <section aria-busy="true" aria-label={title}>
     <h2 className={tableHeadingClass}>{title}</h2>
-    <p className="mt-1.5 text-foreground/80">{byline}</p>
+    <p className="mt-2 text-foreground/80">{byline}</p>
     <div aria-hidden className={tableClass}>
       {/* The last of the seven would be waiting off the left end. */}
       {standsFor(7, 0).slice(0, 6).map(({ covers, gaps, scale }, i) => (
@@ -23,7 +23,7 @@ const FrontTableSkeleton: FC<{ title: string, byline: string }> = ({ title, byli
     </div>
     <div aria-hidden className={tableEdgeClass} />
     <div aria-hidden className="pt-6">
-      <Skeleton className="h-[30px] w-64 max-w-full md:h-9" />
+      <Skeleton className="h-8 w-64 max-w-full sm:h-9" />
       <Skeleton className="mt-1 h-6 w-40" />
       <Skeleton className="mt-4 h-11 w-40 rounded-full" />
     </div>

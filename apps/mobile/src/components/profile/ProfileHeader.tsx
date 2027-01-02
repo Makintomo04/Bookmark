@@ -52,7 +52,7 @@ export function ProfileHeader({ user, staffBadge, medals, belowBar = false }: {
           <Avatar image={user.image} name={user.username ?? user.name} colour={colour} size={84} ring />
           {staffBadge && <StaffSeal kind={staffBadge} name={readerName(user)} size={28} cutOut shine style={styles.seal} />}
         </View>
-        <View style={{ gap: 2 }}>
+        <View>
           <Text variant="display">{readerName(user)}</Text>
           {user.username && <Text variant="muted">@{user.username}{booksRead !== undefined ? ` · ${booksRead.toLocaleString("en-GB")} ${booksRead === 1 ? "book" : "books"} read` : ""}</Text>}
         </View>
@@ -80,10 +80,10 @@ export function ProfileHeader({ user, staffBadge, medals, belowBar = false }: {
 }
 
 const styles = StyleSheet.create({
-  banner: { height: 132, overflow: "hidden", marginHorizontal: -16, marginTop: -24 },
-  identity: { marginTop: -42, gap: 10 },
+  banner: { height: 136, overflow: "hidden", marginHorizontal: -16, marginTop: -24 },
+  identity: { marginTop: -40, gap: 12 },
   avatar: { alignSelf: "flex-start" },
   seal: { position: "absolute", right: 0, bottom: 5 },
   links: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  link: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 999 },
+  link: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, paddingHorizontal: 12, borderRadius: 999 },
 });

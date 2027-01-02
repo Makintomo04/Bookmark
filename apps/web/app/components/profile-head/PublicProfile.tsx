@@ -135,7 +135,7 @@ const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, faces, layout 
         className: FULL,
         node: (
           <section aria-labelledby="public-lately">
-            <h2 id="public-lately" className={cn(headingClass(), "mb-5")}>Lately</h2>
+            <h2 id="public-lately" className={cn(headingClass(), "mb-4")}>Lately</h2>
             <Lately name={name} books={reading} finished={finished} shared={sharedCircles} extras={extras} last={opening.last} review={spotlight && { book: spotlight, href: `${userHref}/reviews/${spotlight.id}` }} />
           </section>
         ),
@@ -160,7 +160,7 @@ const PublicProfile: FC<PublicProfileProps> = ({ profile, viewer, faces, layout 
       ...(reading.length > 0 && shelfCounts.finished + shelfCounts.want === 0 ? [] : [{
         key: "shelf",
         className: beside ? LOW_MAIN : FULL,
-        node: <><h2 className={cn(headingClass(), "mb-5")}>{headingFor(name, "shelf")}</h2>{shelves}</>,
+        node: <><h2 className={cn(headingClass(), "mb-4")}>{headingFor(name, "shelf")}</h2>{shelves}</>,
       }]),
     ]
     return (

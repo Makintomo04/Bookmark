@@ -82,7 +82,7 @@ export default function Pick() {
               onPress={() => choose(book)}
               style={({ pressed }) => [styles.result, { borderRadius: radii.md, backgroundColor: pressed ? colors.muted : "transparent" }]}
             >
-              <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={48} />
+              <BookCover lift book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={48} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Text numberOfLines={2} style={{ fontFamily: fonts.sansMedium }}>{book.title}</Text>
                 <Text variant="muted" numberOfLines={1}>{book.author}</Text>
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   column: { width: "100%", maxWidth: 560, alignSelf: "center", paddingHorizontal: GUTTER },
   head: { paddingBottom: 4 },
   title: { marginTop: 4, maxWidth: 280 },
-  titleShort: { fontSize: 27, lineHeight: 32, marginTop: 0, maxWidth: undefined },
+  titleShort: { fontSize: 28, lineHeight: 36, marginTop: 0, maxWidth: undefined },
   search: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 50, borderWidth: 1, paddingHorizontal: 16, marginTop: 16 },
   // The border is the focus edge, as in TextField.
   input: { flex: 1, alignSelf: "stretch", fontSize: 16, minHeight: 48, outlineWidth: 0, outlineStyle: "solid" },

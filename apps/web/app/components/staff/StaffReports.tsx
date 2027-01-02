@@ -125,7 +125,8 @@ const StaffReports = ({ initialView, initial, asOf, canSuspend, viewerName }: St
 
       {error && <p role="alert" className="mt-6 text-sm text-danger">{error.message}</p>}
       {!data && !error && (
-        <div className="mt-6 grid gap-10 lg:grid-cols-[316px_minmax(0,1fr)]" role="status" aria-label="Loading reports">
+        <div className="mt-6 grid gap-10 lg:grid-cols-[316px_minmax(0,1fr)]">
+          <span className="sr-only">Loading reports…</span>
           <div className="flex flex-col gap-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-20" />)}</div>
           <Skeleton className="h-96 rounded-2xl max-lg:hidden" />
         </div>

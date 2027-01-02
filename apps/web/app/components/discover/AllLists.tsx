@@ -22,7 +22,7 @@ const AllLists: FC<{ username: string; isSelf: boolean; name: string }> = ({ use
       <div className="mt-2 mb-8 flex flex-wrap items-center justify-between gap-4">
         <h1 className="page-title break-words">
           {isSelf ? "Your lists" : `${name}’s lists`}
-          {!isLoading && !isError && <span className="ml-3 text-lg font-normal text-muted-foreground tabular-nums">{lists.length.toLocaleString('en-GB')}</span>}
+          {!isLoading && !isError && <span className="ml-3 text-base font-normal text-muted-foreground tabular-nums">{lists.length.toLocaleString('en-GB')}</span>}
         </h1>
         {isSelf && (
           <button type="button" onClick={() => onOpen(emptyList(false, user ? preferencesOf(user).defaultListVisibility : undefined))} className={secondaryButtonClass}>
@@ -37,7 +37,7 @@ const AllLists: FC<{ username: string; isSelf: boolean; name: string }> = ({ use
       ) : lists.length === 0 ? (
         <p className="text-sm text-muted-foreground">{isSelf ? "Lists you make show up here." : "No lists to show."}</p>
       ) : (
-        <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
           {lists.map((list) => <ListCard key={list.id} list={list} hideOwner />)}
         </div>
       )}

@@ -69,11 +69,11 @@ const ProfileReviews: FC<ProfileReviewsProps> = ({ books, accentColour, title = 
       <ul className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800">
         {reviewed.slice(0, shown).map((book) => (
           // The whole card opens the review (the title's link is stretched over it); the author's link sits above.
-          <li key={book.id} className="group relative flex gap-3 py-3.5 first:pt-0">
-            <BookCover book={book} variant="thumb" sizes="48px" className="w-12 shrink-0 self-start shadow-sm" />
+          <li key={book.id} className="group relative flex gap-3 py-4 first:pt-0">
+            <BookCover book={book} variant="thumb" sizes="48px" className="w-12 shrink-0 self-start shadow-book" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <Link href={reviewHref(book.id)} className="font-medium leading-snug break-words after:absolute after:inset-0 group-hover:underline underline-offset-4 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:rounded-md">
+                <Link href={reviewHref(book.id)} className="font-medium break-words after:absolute after:inset-0 group-hover:underline underline-offset-4 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:rounded-md">
                   <span className="sr-only">Read the review of </span>{book.title}
                 </Link>
                 <span className="relative z-10 text-sm text-muted-foreground"><AuthorLink author={book.author} /></span>

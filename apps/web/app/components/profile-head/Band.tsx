@@ -8,8 +8,8 @@ export type ProfileLayout = 'bands' | 'classic'
 
 // The top of a profile: the photo on the left and the words beside it, or on a phone above them (ProfileHeader,
 // RestrictedProfile and the loading shape).
-export const IDENTITY_GRID = "grid min-w-0 gap-[18px] md:grid-cols-[160px_minmax(0,1fr)] md:gap-x-9 lg:grid-cols-[192px_minmax(0,1fr)] lg:gap-x-11"
-export const IDENTITY_TOP = "pt-3 md:pt-6 lg:pt-[34px]"
+export const IDENTITY_GRID = "grid min-w-0 gap-4 md:grid-cols-[160px_minmax(0,1fr)] md:gap-x-8 lg:grid-cols-[192px_minmax(0,1fr)] lg:gap-x-12"
+export const IDENTITY_TOP = "pt-4 md:pt-6 lg:pt-8"
 // The photo and what's fixed to it (Nameplate). From md up they're one piece, with nothing between them.
 export const IDENTITY_PHOTO = "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-4 md:grid-cols-1 md:content-start md:gap-0"
 export const PHOTO_SIZE = "size-24 md:size-40 lg:size-48"
@@ -26,7 +26,7 @@ export const OWN_AT = {
   requests: "lg:row-start-2", reading: "lg:row-start-3", favourites: "lg:row-start-4", next: "lg:row-start-4", year: "lg:row-start-5",
   reviews: "lg:row-start-6", lists: "lg:row-start-7", authors: "lg:row-start-8", links: "lg:row-start-9", shelf: "lg:row-start-6 lg:row-end-[11]",
 }
-const GAP = "mt-12 lg:mt-14"
+const GAP = "mt-12 lg:mt-16"
 export const FULL = `${GAP} lg:col-span-12`
 export const WIDE = `${GAP} lg:col-span-8 lg:col-start-1`
 export const SIDE = `${GAP} lg:col-span-4 lg:col-start-9`

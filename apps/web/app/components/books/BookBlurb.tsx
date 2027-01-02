@@ -39,7 +39,8 @@ const BookBlurb: FC<BookBlurbProps> = ({ description, headline, isLoading, hideH
       {!hideHeading && <h3 id="book-blurb-heading" className="text-sm font-medium">About this book</h3>}
       {isLoading ? (
         // Four lines, where the text is clamped, then Read more.
-        <div className={hideHeading ? undefined : "mt-2"} aria-label="Loading description">
+        <div className={hideHeading ? undefined : "mt-2"}>
+          <span className="sr-only">Loading description…</span>
           {["w-full", "w-full", "w-full", "w-4/5"].map((w, i) => <SkeletonLine key={i} className="h-[22.75px]" bar={`h-3.5 ${w}`} />)}
           <SkeletonLine className="mt-1 h-6" bar="h-3.5 w-20" />
         </div>

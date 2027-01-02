@@ -4,6 +4,7 @@ import useSWR from "swr";
 import { EyeOff, SlidersHorizontal } from "lucide-react-native";
 import { joinLabels } from "@bookmark/shared/genres";
 import { BookCover } from "@/components/books/BookCover";
+import { GUTTER } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { openBook, tileAction, useOnShelf } from "@/lib/discover";
 import type { FoundBook } from "@/lib/useBookSearch";
@@ -25,8 +26,8 @@ export function GenrePicks({ placement, onHide }: { placement: "shelf" | "discov
   if (!data || data.books.length === 0) return null;
 
   return (
-    <View style={{ gap: 10 }}>
-      <View style={{ gap: 2 }}>
+    <View style={{ gap: 12, marginTop: placement === "discover" ? 16 : 0 }}>
+      <View>
         <Text variant="section" accessibilityRole="header">{placement === "shelf" ? "Somewhere to start" : "From the genres you picked"}</Text>
         <Text variant="muted">
           {placement === "shelf" ? "Popular with readers who love" : "What readers shelve most in"} {joinLabels(data.genres.map((g) => g.label))}.
@@ -46,10 +47,11 @@ export function GenrePicks({ placement, onHide }: { placement: "shelf" | "discov
         extraData={onShelf}
         keyExtractor={(book, i) => `${book.workKey ?? book.title}-${i}`}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 12 }}
+        style={{ marginHorizontal: -GUTTER }}
+        contentContainerStyle={{ gap: 12, paddingHorizontal: GUTTER }}
         renderItem={({ item: book, index }) => (
           <Pressable accessibilityRole="button" accessibilityLabel={`${book.title} by ${book.author}. ${tileAction(book, onShelf(index))}`} onPress={() => openBook(book, onShelf(index))} style={styles.book}>
-            <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={100} />
+            <BookCover lift book={{ title: book.title, author: book.author, coverImage: book.coverUrl }} width={100} />
             <Text variant="small" numberOfLines={2}>{book.title}</Text>
             {onShelf(index) && <Text variant="small" style={{ color: colors.mutedForeground }}>On your shelf</Text>}
           </Pressable>
@@ -66,7 +68,7 @@ export function GenrePicks({ placement, onHide }: { placement: "shelf" | "discov
 }
 
 const styles = StyleSheet.create({
-  change: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6, minHeight: 34, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1 },
-  hide: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6 },
+  change: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 8, minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1 },
+  hide: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 8 },
   book: { width: 100, gap: 4 },
 });
