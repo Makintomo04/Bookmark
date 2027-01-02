@@ -45,7 +45,8 @@ test("a second reader joins through the invite and posts; the host unlocks it by
 
   // The host is still at 0%: they see that something's ahead, not what it says.
   await host.reload()
-  await expect(host.getByText(/1 comment ahead at\s*50%/)).toBeVisible()
+  // Looked for in main: just after a reload, Next can still be holding a hidden copy of the page outside it.
+  await expect(host.getByRole("main").getByText(/1 comment ahead at\s*50%/)).toBeVisible()
   await expect(host.getByText(comment)).toHaveCount(0)
 
   await logProgress(host, 200)
