@@ -63,7 +63,7 @@ const Page = async (props: PageProps) => {
 
   return (
     <div className={PAGE_TOP}>
-      <Container width="content" className="flex flex-col gap-8">
+      <Container className="flex flex-col gap-8">
         <div>
           <Link href={authorHref(author.slug)} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
             <ChevronLeft size={16} aria-hidden />{author.name}

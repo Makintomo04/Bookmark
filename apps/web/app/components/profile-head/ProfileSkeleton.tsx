@@ -102,10 +102,11 @@ export const UpNextSkeleton: FC = () => (
 )
 
 // Reviews as ProfileReviews lists them: a small cover, the title, stars and what they wrote (up to three lines; most are two).
-export const ReviewRowsSkeleton: FC<{ count?: number }> = ({ count = 3 }) => (
-  <div aria-hidden className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800">
+// `bare` is the reviews page, where they go two across.
+export const ReviewRowsSkeleton: FC<{ count?: number; bare?: boolean }> = ({ count = 3, bare = false }) => (
+  <div aria-hidden className={bare ? "grid lg:grid-cols-2 lg:gap-x-12 [&>div]:border-b" : "flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800"}>
     {Array.from({ length: count }, (_, i) => (
-      <div key={i} className="flex gap-3 py-3.5 first:pt-0">
+      <div key={i} className={cn("flex gap-3", bare ? "py-4" : "py-3.5 first:pt-0")}>
         <Skeleton className="aspect-[2/3] w-12 shrink-0 self-start" />
         <div className="min-w-0 max-w-2xl flex-1">
           <SkeletonLine className="h-6" bar="h-4 w-3/5" />

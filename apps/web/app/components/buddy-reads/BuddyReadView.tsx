@@ -241,7 +241,7 @@ const BuddyReadView: FC<BuddyReadViewProps> = ({ id, initial }) => {
       {reopenRefusal && <UpgradePrompt feature="canHostUnlimited" variant="inline" message={reopenRefusal} />}
 
       <div className="mt-4 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-16">
-        <div className="flex min-w-0 max-w-2xl flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           {viewer.lengthNeeded && !archived && (
             <LengthPrompt bookId={viewer.bookId} place={viewer.lengthNeeded} onSaved={() => mutate()} onUsePercent={updateProgress} />
           )}

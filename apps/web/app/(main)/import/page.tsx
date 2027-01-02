@@ -17,7 +17,7 @@ const Page = async () => {
 
   return (
     <div className="mt-8 sm:mt-12">
-      <Container className="max-w-3xl">
+      <Container>
         {/* Reading a pasted list with AI is the reader's choice each time; it starts as their AI setting. */}
         <ImportFlow aiAvailable={aiAvailable()} aiDefault={preferencesOf(user).aiFeatures} />
       </Container>

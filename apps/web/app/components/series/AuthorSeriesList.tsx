@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { seriesHref } from '@/lib/series'
 import FollowSeriesButton from './FollowSeriesButton'
+import { rowGridClass } from '../books/shelf'
 import type { AuthorSeries } from '@/lib/seriesFollows'
 
 interface AuthorSeriesListProps {
@@ -18,7 +19,7 @@ const AuthorSeriesList: FC<AuthorSeriesListProps> = ({ series, signedIn, returnT
   return (
     <section aria-labelledby="author-series-heading" className="flex flex-col gap-4">
       <h2 id="author-series-heading" className="section-title">Series</h2>
-      <ul className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800 max-w-2xl">
+      <ul className={rowGridClass}>
         {series.map((s) => (
           <li key={s.key} className="flex items-center justify-between gap-4 py-3">
             <Link href={seriesHref(s.name, s.author)} className="group flex min-w-0 flex-1 items-center gap-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

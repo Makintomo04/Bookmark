@@ -48,7 +48,7 @@ const Page = async ({ searchParams }: { searchParams: Promise<{ q?: string | str
             initialQuery={mood}
           />
         ) : (
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6 max-w-2xl">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6">
             <p className="min-w-0 flex-1 text-sm text-muted-foreground">Sign in to ask the shelf. Searches leave out the books you already have and put your friends&apos; favourites first.</p>
             <Link href={`/signin?callbackUrl=${encodeURIComponent(here)}`} className={primaryButtonClass}>Sign in</Link>
           </div>

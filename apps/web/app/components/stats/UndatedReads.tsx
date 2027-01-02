@@ -6,6 +6,8 @@ import { notify, apiError } from '@/lib/notify'
 import BookCover from '../cards/BookCover'
 import { Button } from '../ui/button'
 import { dateInputClass, todayDay } from '../books/FinishDates'
+import { rowGridClass } from '../books/shelf'
+import { cn } from '@/lib/utils'
 
 interface UndatedRead {
   id: string
@@ -39,7 +41,7 @@ const UndatedReads: FC<{ reads: UndatedRead[] }> = ({ reads }) => {
   return (
     <>
       <p className="mt-6 text-sm text-muted-foreground tabular-nums">{left.length.toLocaleString('en-GB')} {left.length === 1 ? "finish" : "finishes"} without a date</p>
-      <ul className="mt-3 flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800">
+      <ul className={cn(rowGridClass, "mt-3")}>
         {left.map((read) => (
           <li key={read.id} className="flex flex-wrap items-center gap-4 py-4">
             <BookCover book={read.book} variant="thumb" sizes="40px" className="w-10 shrink-0 shadow-sm" />
@@ -47,7 +49,7 @@ const UndatedReads: FC<{ reads: UndatedRead[] }> = ({ reads }) => {
               <p className="font-medium leading-snug break-words">{read.book.title}</p>
               <p className="text-sm text-muted-foreground">{read.book.author}</p>
             </div>
-            <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); save(read) }}>
+            <form className="flex items-center gap-2 max-sm:w-full max-sm:pl-14" onSubmit={(e) => { e.preventDefault(); save(read) }}>
               <label className="sr-only" htmlFor={`undated-${read.id}`}>Day you finished {read.book.title}</label>
               <input id={`undated-${read.id}`} type="date" max={today} min={read.startedAt?.slice(0, 10) ?? "1900-01-01"}
                 value={days[read.id] ?? ""} onChange={(e) => setDays({ ...days, [read.id]: e.target.value })}

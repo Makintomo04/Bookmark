@@ -3,6 +3,7 @@
 // happens to their data. Its address goes in the Play Console's Data safety form. Have the promised reply
 // time checked (and SUPPORT_EMAIL set) before launch.
 import Container from '@/app/components/Container'
+import Section from '@/app/components/TextSection'
 import { supportEmail, supportEmailLabel } from '@/lib/support'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -13,13 +14,6 @@ export const metadata: Metadata = {
   description: "How to delete your Bookmark account, from the app, the website, or by email, and what happens to your data.",
 }
 
-const Section: FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="flex flex-col gap-2 mb-8">
-    <h2 className="section-title">{title}</h2>
-    <div className="text-sm text-neutral-600 dark:text-neutral-300/90 flex flex-col gap-3">{children}</div>
-  </div>
-)
-
 const Contact: FC = () =>
   supportEmail ? <a href={`mailto:${supportEmail}?subject=Delete%20my%20Bookmark%20account`} className="underline">{supportEmail}</a> : <span>{supportEmailLabel}</span>
 
@@ -27,9 +21,9 @@ const Contact: FC = () =>
 const Page: FC = () => {
   return (
     <div className="mt-12 mb-20">
-      <Container className="max-w-2xl">
+      <Container>
         <h1 className="page-title mb-2">Delete your Bookmark account</h1>
-        <p className="text-sm text-neutral-600 dark:text-neutral-300/90 mb-10">
+        <p className="max-w-prose text-sm sm:text-base text-neutral-600 dark:text-neutral-300/90 mb-8">
           You can delete your account whenever you like, from the Bookmark app for iPhone or Android, from the website, or by asking us.
         </p>
 
