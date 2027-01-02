@@ -62,7 +62,7 @@ export function WhatItsLike({ tags }: { tags: TagAggregate | undefined }) {
         </View>
       )}
       {warnings.length > 0 && (
-        <Card flush>
+        <Card flush flat>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={count} accessibilityHint={open ? "Hides them" : "Shows them"} onPress={() => setOpen(!open)} style={styles.warningsHead}>
             <ShieldAlert size={20} color={colors.mutedForeground} />
             <Text style={{ flex: 1, fontFamily: fonts.sansMedium }}>{count}</Text>

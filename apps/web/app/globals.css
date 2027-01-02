@@ -134,7 +134,10 @@
 
   /* The layers over the page. raised: a card. raised-link: a card that's one big link or button, which comes up to
      meet the pointer. floating: what hangs over the page (dialogs, menus, toasts). Use these and not a border: the
-     fill and the shadow are what say it's a card. */
+     fill and the shadow are what say it's a card.
+     Most of a page isn't a card. Its depth is its books: covers (shadow-book), one book-coloured tile, the main buttons
+     and whatever floats. Reviews, lists, people and medals are flat on the page, parted by room and hairlines, which
+     the book page, the feed and the medals do so far (BOO-132). */
   .raised, .raised-link {
     @apply rounded-2xl bg-card text-card-foreground shadow-card;
     --layer: hsl(var(--card));

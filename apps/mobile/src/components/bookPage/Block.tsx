@@ -17,7 +17,7 @@ export function Block({ title, total, onSeeAll, action, gap = 16, children }: { 
 
 export const TILE = 128;
 
-const GAP = 12;
+const GAP = 24;
 
 // A row of covers that runs off the edge of the screen, so it reads as one to swipe. `startAt` is the tile it opens on.
 export function CoverStrip({ startAt = 0, children }: { startAt?: number; children: ReactNode }) {
@@ -81,7 +81,7 @@ export function CoverShelf({ books, onPress }: { books: { key: string; title: st
 const styles = StyleSheet.create({
   bleed: { marginHorizontal: -16 },
   strip: { paddingHorizontal: 16, gap: GAP },
-  tile: { width: TILE, gap: 8 },
+  tile: { width: TILE, gap: 12 },
   shelf: { paddingHorizontal: 16, paddingTop: 8, gap: 16, alignItems: "flex-end" },
   standing: { borderRadius: 2 },
 });

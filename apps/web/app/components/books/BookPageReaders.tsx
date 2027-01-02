@@ -8,13 +8,13 @@ import PickedByFollowing from '../lists/PickedByFollowing'
 
 // The book page's view of other readers that depends on who's looking: how many are reading it, moods
 // and warnings, and anyone the viewer follows who picked it. Each part renders nothing when empty,
-// and with none of them there's no card.
+// and with none of them it takes no room in the column.
 const BookPageReaders: FC<{ book: DiscoverBook, bookKey: string }> = ({ book, bookKey }) => {
   const { tags } = useWorkTags({ bookKey })
   return (
-    <div className="raised flex flex-col gap-4 p-4 empty:hidden sm:p-6">
+    <div className="flex flex-col gap-4 empty:hidden">
       <ReaderCounts bookKey={bookKey} />
-      <WorkTagsSummary tags={tags} />
+      <WorkTagsSummary tags={tags} flat />
       <PickedByFollowing book={book} plain />
     </div>
   )
