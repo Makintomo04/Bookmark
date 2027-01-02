@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import useSWR from "swr";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Check, Lock } from "lucide-react-native";
@@ -8,9 +8,9 @@ import { closestMilestones, countsUp, toNextText } from "@bookmark/shared/achiev
 import { READER_TIERS, tierProgress, type ReaderTier } from "@bookmark/shared/readerTier";
 import { Medal, MedalRing, MEDAL_INK, getMedalColour, tierPill } from "@/components/achievements/Medal";
 import type { ProfileUser } from "@/components/profile/ProfileHeader";
-import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
-import { Screen } from "@/components/ui/Screen";
+import { Screen, useColumn } from "@/components/ui/Screen";
+import { Divider } from "@/components/ui/Section";
 import { Sheet } from "@/components/ui/Sheet";
 import { Text } from "@/components/ui/Text";
 import { useTheme } from "@/lib/theme";
@@ -80,30 +80,29 @@ function ProgressBar({ percent, colour }: { percent: number; colour: string }) {
 
 // The three rungs the reader is closest to, each with what's left in plain words.
 function UpNext({ achievements, onSelect }: { achievements: Achievement[]; onSelect: (key: string) => void }) {
+  const { colors } = useTheme();
   const closest = closestMilestones(achievements);
   if (closest.length === 0) return null;
   return (
-    <View style={{ gap: 16, marginTop: 32 }}>
+    <View style={{ gap: 24, marginTop: 32 }}>
       <Text variant="section" accessibilityRole="header">Up next</Text>
       {closest.map(({ ladder, next, progress }) => (
-        <Card
+        <Pressable
           key={ladder.key}
           accessibilityRole="button"
           accessibilityLabel={`${next.title}, ${ladder.title}: ${toNextText(ladder.key, ladder.current, next.value)}. View milestones`}
           onPress={() => onSelect(ladder.key)}
-          style={styles.card}
+          style={({ pressed }) => [styles.row, pressed && styles.pressed]}
         >
-          <View style={styles.row}>
-            <View accessibilityRole="progressbar" accessibilityLabel={`Progress to ${next.title}`} accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
-              <MedalRing achievementKey={ladder.key} earned={ladder.milestones.some((m) => m.earned)} percent={progress * 100} size={52} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text strong>{next.title}</Text>
-              <Text variant="muted">{ladder.title}</Text>
-            </View>
+          <View accessibilityRole="progressbar" accessibilityLabel={`Progress to ${next.title}`} accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
+            <MedalRing achievementKey={ladder.key} earned={ladder.milestones.some((m) => m.earned)} percent={progress * 100} size={72} />
           </View>
-          <Text variant="muted">{toNextText(ladder.key, ladder.current, next.value)}</Text>
-        </Card>
+          <View style={{ flex: 1 }}>
+            <Text strong>{next.title}</Text>
+            <Text variant="muted" style={{ color: colors.foreground }}>{toNextText(ladder.key, ladder.current, next.value)}</Text>
+            <Text variant="small" style={{ marginTop: 4 }}>{ladder.title}</Text>
+          </View>
+        </Pressable>
       ))}
     </View>
   );
@@ -115,14 +114,18 @@ const CATEGORIES = [
   { key: "engagement", title: "Engagement" },
 ];
 
-// Every achievement as a tile in a grid, grouped by category: the ring medal, the rung reached and how
+const COLUMNS = 3;
+const COLUMN_GAP = 16;
+
+// Every achievement in a grid, grouped by category with a hairline over each: the ring medal, the rung reached and how
 // many of the ladder's rungs are earned. `heading` and `readOnly` are for another reader's medals
 // (u/[username]/achievements): their progress towards the next rung isn't shared, so the ring stays empty.
 export function MedalList({ achievements, onSelect, heading = "Your medals", readOnly = false }: { achievements: Achievement[]; onSelect: (key: string) => void; heading?: string; readOnly?: boolean }) {
   const { colors } = useTheme();
+  const column = useColumn(COLUMNS, COLUMN_GAP);
   const earnedCount = achievements.reduce((n, a) => n + a.milestones.filter((m) => m.earned).length, 0);
   return (
-    <View style={{ gap: 24, marginTop: 32 }}>
+    <View style={{ gap: 16, marginTop: 32 }}>
       <View style={styles.headingRow}>
         <Text variant="section" accessibilityRole="header">{heading}</Text>
         <Text variant="muted">{earnedCount} earned</Text>
@@ -131,24 +134,25 @@ export function MedalList({ achievements, onSelect, heading = "Your medals", rea
         const ladders = achievements.filter((a) => a.category === category.key);
         if (ladders.length === 0) return null;
         return (
-          <View key={category.key} style={{ gap: 12 }}>
-            <Text variant="label" accessibilityRole="header" style={{ color: colors.mutedForeground }}>{category.title}</Text>
+          <View key={category.key} style={styles.category}>
+            <Divider style={styles.over} />
+            <Text variant="lead" accessibilityRole="header">{category.title}</Text>
             <View style={styles.grid}>
               {ladders.map((a) => {
                 const { earned, highest, percent, total } = summarise(a);
                 return (
-                  <Card
+                  <Pressable
                     key={a.key}
                     accessibilityRole="button"
                     accessibilityLabel={`${a.title}: ${earned.length} of ${total} milestones earned. ${standing(a, readOnly)}. View milestones`}
                     onPress={() => onSelect(a.key)}
-                    style={styles.tile}
+                    style={({ pressed }) => [{ width: column }, pressed && styles.pressed]}
                   >
-                    <MedalRing achievementKey={a.key} earned={earned.length > 0} percent={readOnly ? 0 : percent} size={72} />
-                    <Text strong style={{ textAlign: "center", marginTop: 12 }}>{highest ? highest.title : "Not started"}</Text>
-                    <Text variant="muted" style={{ textAlign: "center" }}>{a.title}</Text>
-                    <Text variant="small" style={{ marginTop: "auto", paddingTop: 4, fontVariant: ["tabular-nums"] }}>{earned.length}/{total}</Text>
-                  </Card>
+                    <MedalRing achievementKey={a.key} earned={earned.length > 0} percent={readOnly ? 0 : percent} size={Math.min(88, column)} />
+                    <Text variant="label" style={[{ marginTop: 12 }, !highest && { color: colors.mutedForeground }]}>{highest ? highest.title : "Not started"}</Text>
+                    <Text variant="small" style={{ marginTop: 4 }}>{a.title}</Text>
+                    <Text variant="small" style={{ marginTop: 4, fontVariant: ["tabular-nums"] }}>{earned.length}/{total}</Text>
+                  </Pressable>
                 );
               })}
             </View>
@@ -235,8 +239,8 @@ export function AchievementDetail({ achievement: a, onClose, readOnly = false }:
 // line of medal counts. Pass `reader` to show someone else's (their achievements screen); otherwise it's the
 // signed-in reader's.
 export function ReaderTierCard({ achievements, reader }: { achievements: Achievement[]; reader?: { booksRead: number } }) {
-  const { colors, on, fonts, shadows, scheme } = useTheme();
-  // A metal's own colour is too pale to read on a white card, so light mode takes its dark end.
+  const { colors, fonts, scheme } = useTheme();
+  // A metal's own colour is too pale to read on a light page, so light mode takes its dark end.
   const ink = (t: ReaderTier) => scheme === "light" ? t.shade : t.colour;
   const { data: user } = useSWR<ProfileUser>(reader ? null : "/api/user");
   if (!reader && !user) return null;
@@ -248,7 +252,7 @@ export function ReaderTierCard({ achievements, reader }: { achievements: Achieve
     : next ? `${formatNumber(booksRead)} books read · ${formatNumber(remaining)} more to ${next.label}` : `${formatNumber(booksRead)} books read · you've reached the top tier`;
 
   return (
-    <Card style={styles.tierCard}>
+    <View style={styles.tier}>
       <View style={styles.row}>
         {tier ? <Metal tier={tier} size={64} radius={16} /> : (
           <View style={[styles.toGo, { borderColor: ink(next!) }]}>
@@ -270,7 +274,7 @@ export function ReaderTierCard({ achievements, reader }: { achievements: Achieve
           const reached = booksRead >= t.minBooks;
           return (
             <View key={t.key} style={{ flex: 1, gap: 4 }} accessible accessibilityLabel={`${t.label}, ${t.minBooks} books, ${reached ? "reached" : "not reached yet"}`}>
-              <View style={{ height: 8, borderRadius: 4, backgroundColor: on.card.well, boxShadow: shadows.well, overflow: "hidden" }}>
+              <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: "hidden" }}>
                 {fill > 0 && <View style={{ width: `${fill * 100}%`, height: 8, borderRadius: 4, backgroundColor: ink(t) }} />}
               </View>
               <Text variant="small" style={{ fontFamily: fonts.sansSemibold, color: reached ? colors.foreground : colors.mutedForeground }}>{t.label}</Text>
@@ -281,7 +285,7 @@ export function ReaderTierCard({ achievements, reader }: { achievements: Achieve
       </View>
 
       <Text variant="muted">{achievementCountsLine(achievementCounts(achievements))}</Text>
-    </Card>
+    </View>
   );
 }
 
@@ -307,15 +311,16 @@ function Metal({ tier, size, radius, children }: { tier: ReaderTier; size: numbe
 const styles = StyleSheet.create({
   headingRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 16 },
-  card: { gap: 12 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  tile: { width: "48%", paddingHorizontal: 12, paddingTop: 16, paddingBottom: 12, alignItems: "center" },
+  pressed: { opacity: 0.8 },
+  category: { gap: 16, paddingBottom: 16 },
+  over: { marginBottom: 8 },
+  grid: { flexDirection: "row", flexWrap: "wrap", columnGap: COLUMN_GAP, rowGap: 24 },
   pill: { position: "absolute", bottom: -10, alignSelf: "center", borderRadius: 999, borderWidth: 1, paddingHorizontal: 8 },
   detailTop: { flexDirection: "row", alignItems: "center", gap: 16 },
   rung: { flexDirection: "row", gap: 16, paddingBottom: 16 },
   rail: { position: "absolute", left: 15, top: 32, bottom: 0, width: 2 },
   dot: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", zIndex: 1 },
-  tierCard: { gap: 24, padding: 24 },
+  tier: { gap: 24, marginTop: 8 },
   tiers: { flexDirection: "row", gap: 8 },
   toGo: { width: 64, height: 64, borderRadius: 16, borderWidth: 2, borderStyle: "dashed", alignItems: "center", justifyContent: "center" },
 });

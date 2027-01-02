@@ -1,12 +1,12 @@
 import { FC, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-// A section's title on a profile, in the display serif: 26px on a phone and 34px from lg up, or 26px throughout in the
-// narrow column (`narrow`). It keeps to one line, and so does anything beside it.
-export const headingClass = (narrow = false) => cn("whitespace-nowrap font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.02em]", !narrow && "lg:text-[34px]")
+// A section's title on a profile, the size of one on any other page (.section-title), or a phone's size throughout in
+// the narrow column (`narrow`). It keeps to one line, and so does anything beside it.
+export const headingClass = (narrow = false) => cn("whitespace-nowrap", narrow ? "font-display text-2xl font-semibold tracking-[-0.01em]" : "section-title")
 
 export const HeadingCount: FC<{ children: ReactNode }> = ({ children }) => (
-  <span className="text-[15px] font-normal tabular-nums text-muted-foreground lg:text-[17px]">{children}</span>
+  <span className="text-base font-normal tabular-nums text-muted-foreground">{children}</span>
 )
 
 interface SectionHeadingProps {
@@ -19,8 +19,8 @@ interface SectionHeadingProps {
 }
 
 const SectionHeading: FC<SectionHeadingProps> = ({ id, title, count, action, narrow, className }) => (
-  <div className={cn("mb-5 flex min-h-10 items-center justify-between gap-3", className)}>
-    <h2 id={id} className="flex min-w-0 items-baseline gap-2.5">
+  <div className={cn("mb-4 flex min-h-10 items-center justify-between gap-3", className)}>
+    <h2 id={id} className="flex min-w-0 items-baseline gap-2">
       <span className={headingClass(narrow)}>{title}</span>
       {count !== undefined && <HeadingCount>{count.toLocaleString('en-GB')}</HeadingCount>}
     </h2>

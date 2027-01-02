@@ -14,7 +14,7 @@ const Page = async () => {
 
   return (
     <div className="mt-8 sm:mt-12">
-      <Container>
+      <Container className="isolate">
         <h1 className="page-title mb-8">Achievements</h1>
         <AchievementsView />
       </Container>

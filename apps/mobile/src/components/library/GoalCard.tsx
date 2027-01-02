@@ -54,7 +54,7 @@ export function GoalCard({ accent }: { accent: string }) {
   // One quiet line, as on the web's profile: the count against the goal, the pace on the right with the pencil
   // that changes it, and a slim bar.
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 8 }}>
       <View style={styles.line}>
         <Text variant="label" accessible accessibilityLabel={`${year} reading goal: ${done} of ${goal.targetBooks} books`} style={{ flexShrink: 1 }}>
           {done.toLocaleString("en-GB")} of {goal.targetBooks.toLocaleString("en-GB")} books in {year}
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   box: { gap: 12 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "flex-end" },
   line: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  pace: { flexDirection: "row", alignItems: "center", gap: 6 },
+  pace: { flexDirection: "row", alignItems: "center", gap: 8 },
   track: { height: 4, borderRadius: 2, overflow: "hidden" },
   fill: { height: 4, borderRadius: 2 },
 });

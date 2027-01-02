@@ -43,7 +43,7 @@ function SplitButton({ title, busy, onMain, onChoose }: { title: string; busy: b
 
 // Where the reader's copy stands: their place while reading, their rating once finished.
 function CopyCard({ copyId, status }: { copyId: string; status: Status }) {
-  const { colors, on, radii, shadows } = useTheme();
+  const { colors, on, radii } = useTheme();
   const { data: book } = useBook(copyId);
   const going = status === "STARTED" || status === "PAUSED";
   const percent = book ? progressWhole(book) : 0;
@@ -58,7 +58,7 @@ function CopyCard({ copyId, status }: { copyId: string; status: Status }) {
   const action = going ? "Update" : status === "COMPLETED" ? (book && !book.rating ? "Rate it" : "Edit") : "Open";
 
   return (
-    <Card style={styles.card}>
+    <Card flat style={styles.card}>
       <View style={styles.cardRow}>
         <View style={{ flex: 1 }}>
           <Text variant={going ? "display" : "lead"} accessibilityLabel={going ? `You're at ${percent}%` : heading} style={{ fontVariant: ["tabular-nums"] }}>{going && !book ? " " : heading}</Text>
@@ -73,7 +73,7 @@ function CopyCard({ copyId, status }: { copyId: string; status: Status }) {
         />
       </View>
       {going && (
-        <View style={[styles.track, { backgroundColor: on.card.well, boxShadow: shadows.well }]}>
+        <View style={[styles.track, { backgroundColor: on.card.well }]}>
           <View style={[styles.fill, { width: `${percent}%`, backgroundColor: colors.brand }]} />
         </View>
       )}

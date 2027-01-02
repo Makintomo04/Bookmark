@@ -12,7 +12,7 @@ const ReaderAchievementsView: FC<{ data: PublicAchievements }> = ({ data }) => {
   const selected = data.ladders.find((a) => a.key === selectedKey) ?? null
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-12 md:gap-16">
       <TierCarousel achievements={data.ladders} reader={{ username: data.username, booksRead: data.booksRead }} />
       <MedalList achievements={data.ladders} onSelect={setSelectedKey} heading="Medals" readOnly />
       <AchievementDetail achievement={selected} onClose={() => setSelectedKey(null)} readOnly />

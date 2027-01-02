@@ -11,7 +11,6 @@ import { StaffSeal } from "@/components/profile/StaffSeal";
 import { ReportReview } from "@/components/social/ReportReview";
 import { ReviewText } from "@/components/social/ReviewText";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Divider } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { hasBookPage, openBookPage } from "@/lib/bookPage";
@@ -20,8 +19,8 @@ import { addBook, useOnShelf } from "@/lib/discover";
 import { ACTIVITY_DID, timeAgo, type Activity } from "@/lib/social";
 import { useTheme } from "@/lib/theme";
 
-// The parts of the feed, as on the web: the newest review in its book's colours, a card for each thing someone did with
-// a book, and a quiet list of what was only shelved.
+// The parts of the feed, as on the web: the newest review in its book's colours, then, with no boxes round them, each
+// thing someone did with a book and a quiet list of what was only shelved. The covers are what stand off the page.
 
 const openReader = (activity: Activity) => router.push(`/u/${activity.user.username}`);
 const Seal = ({ activity, size = 16 }: { activity: Activity; size?: number }) =>
@@ -83,25 +82,19 @@ function LeadTop({ activity, name }: { activity: Activity; name: string }) {
   );
 }
 
-// Someone finished, started, rated or reviewed a book. The card opens the book's page, and their name their profile.
-// A tap anywhere on the card works, but a screen reader gets the title as the link: a card that was one button would
-// hide the profile, the spoiler and Report inside it.
+// Someone finished, started, rated or reviewed a book. It opens the book's page, and their name their profile. A tap
+// anywhere on it works, but a screen reader gets the title as the link: if all of it was one button, that would hide
+// the profile, the spoiler and Report inside it.
 export function ActivityCard({ activity }: { activity: Activity }) {
-  const { shadows, colors } = useTheme();
+  const { colors } = useTheme();
   const book = activity.book!;
   const review = activity.type === "REVIEWED_BOOK" ? book.review : null;
   const name = readerName(activity.user);
   const did = ACTIVITY_DID[activity.type];
   const open = hasBookPage(book) ? () => openBookPage(book) : undefined;
   return (
-    <Card
-      accessible={false}
-      accessibilityRole={undefined}
-      focusable={false}
-      onPress={open}
-      style={styles.card}
-    >
-      <View style={{ alignSelf: "flex-start", boxShadow: shadows.book }}><BookCover book={book} width={72} /></View>
+    <Pressable accessible={false} focusable={false} disabled={!open} onPress={open} style={({ pressed }) => [styles.entry, pressed && { opacity: 0.8 }]}>
+      <BookCover lift book={book} width={review ? 104 : 80} />
       <View style={{ flex: 1, gap: 8 }}>
         <Pressable accessibilityRole="link" accessibilityLabel={`${name}'s profile`} onPress={() => openReader(activity)} hitSlop={8} style={[styles.inline, !!review && { paddingRight: 32 }]}>
           <Avatar image={activity.user.image} name={activity.user.username} colour={activity.user.favColour} size={24} />
@@ -117,8 +110,8 @@ export function ActivityCard({ activity }: { activity: Activity }) {
           <Text variant="small" style={{ color: colors.mutedForeground }}>{timeAgo(activity.createdAt)}</Text>
         </View>
       </View>
-      {review && book.id ? <View style={styles.corner}><ReportReview bookId={book.id} menu /></View> : null}
-    </Card>
+      {review && book.id ? <View style={styles.beside}><ReportReview bookId={book.id} menu /></View> : null}
+    </Pressable>
   );
 }
 
@@ -131,7 +124,7 @@ export function ShelfChanges({ items }: { items: Activity[] }) {
   // One more is shown rather than counted.
   const shown = all || items.length <= SHOWN + 1 ? items : items.slice(0, SHOWN);
   return (
-    <Card flush>
+    <View style={styles.changes}>
       {shown.map((activity, i) => <Change key={activity.id} activity={activity} first={i === 0} />)}
       {shown.length < items.length && (
         <>
@@ -139,7 +132,7 @@ export function ShelfChanges({ items }: { items: Activity[] }) {
           <Pressable accessibilityRole="button" onPress={() => setAll(true)} style={styles.more}><Text variant="label">Show {items.length - shown.length} more</Text></Pressable>
         </>
       )}
-    </Card>
+    </View>
   );
 }
 
@@ -157,7 +150,7 @@ function Change({ activity, first }: { activity: Activity; first: boolean }) {
         onPress={() => openBookPage(book)}
         style={({ pressed }) => [styles.change, pressed && { backgroundColor: colors.muted }]}
       >
-        <BookCover book={book} width={32} />
+        <BookCover lift book={book} width={32} />
         <Text variant="muted" numberOfLines={2} style={{ flex: 1 }}>
           <Text variant="label" onPress={() => openReader(activity)}>{name}</Text> {ACTIVITY_DID[activity.type]} <Text variant="muted" style={{ color: colors.foreground }}>{book.title}</Text>
         </Text>
@@ -177,8 +170,12 @@ const styles = StyleSheet.create({
   // Along the foot of the cover, clear of the "…" in the corner.
   leadTop: { flexDirection: "row", gap: 16, alignItems: "flex-end" },
   leadWho: { flexDirection: "row", alignItems: "center", gap: 12 },
-  card: { flexDirection: "row", gap: 16 },
-  change: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 8, paddingHorizontal: 16 },
+  entry: { flexDirection: "row", alignItems: "flex-start", gap: 16 },
+  // On the middle of the line that says who it is.
+  beside: { position: "absolute", top: -8, right: -8 },
+  // Out to the screen's edges, so a row lights up the whole way across under a finger.
+  changes: { marginHorizontal: -16 },
+  change: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 64, paddingVertical: 8, paddingHorizontal: 16 },
   more: { minHeight: 48, justifyContent: "center", paddingHorizontal: 16 },
-  inset: { marginLeft: 16 },
+  inset: { marginHorizontal: 16 },
 });

@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SectionHeading } from "@/components/ui/Section";
 import { Notice } from "@/components/ui/Notice";
-import { Screen } from "@/components/ui/Screen";
+import { GUTTER, Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { openBook, tileAction, useOnShelf, type DiscoverHome, type FollowingPick, type ListSummary, type ShelfCopy } from "@/lib/discover";
 import { useTheme } from "@/lib/theme";
@@ -32,7 +32,7 @@ export default function Discover() {
   return (
     <Screen>
       <AppBar />
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: 8 }}>
         <Text variant="display" accessibilityRole="header">Discover</Text>
         <Text variant="muted">Find your next read, and the readers behind it.</Text>
       </View>
@@ -97,7 +97,7 @@ export default function Discover() {
           <UpcomingRow />
           {data.following.picks.length > 0 && (
             <Section title="From people you follow">
-              <FlatList horizontal data={data.following.picks} keyExtractor={(p) => p.key} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }} extraData={pickOnShelf} renderItem={({ item, index }) => <PickCard pick={item} copy={pickOnShelf(index)} />} />
+              <FlatList horizontal data={data.following.picks} keyExtractor={(p) => p.key} showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -GUTTER }} contentContainerStyle={{ gap: 12, paddingHorizontal: GUTTER }} extraData={pickOnShelf} renderItem={({ item, index }) => <PickCard pick={item} copy={pickOnShelf(index)} />} />
             </Section>
           )}
           <ListRow title="Bookmark picks" lists={data.picks} />
@@ -120,7 +120,7 @@ function SearchButton({ icon: Icon, label, onPress }: { icon: typeof Search; lab
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <View style={{ gap: 12, marginTop: 8 }}>
+    <View style={{ gap: 12, marginTop: 16 }}>
       <SectionHeading title={title} />
       {children}
     </View>
@@ -131,7 +131,7 @@ function ListRow({ title, lists }: { title: string; lists: ListSummary[] }) {
   if (lists.length === 0) return null;
   return (
     <Section title={title}>
-      <FlatList horizontal data={lists} keyExtractor={(l) => l.id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }} renderItem={({ item }) => <ListCard list={item} />} />
+      <FlatList horizontal data={lists} keyExtractor={(l) => l.id} showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -GUTTER }} contentContainerStyle={{ gap: 12, paddingHorizontal: GUTTER }} renderItem={({ item }) => <ListCard list={item} />} />
     </Section>
   );
 }
@@ -144,7 +144,7 @@ function Spotlight({ list }: { list: ListSummary }) {
       <Text variant="display" style={{ color: "#ffffff" }}>{list.title}</Text>
       {list.description ? <Text numberOfLines={3} style={{ color: "rgba(255,255,255,0.8)" }}>{list.description}</Text> : null}
       <View style={styles.spotlightCovers}>
-        {list.items.slice(0, 4).map((item, i) => <BookCover key={i} book={{ title: item.title, author: item.author, coverImage: item.coverUrl }} width={56} />)}
+        {list.items.slice(0, 4).map((item, i) => <BookCover lift key={i} book={{ title: item.title, author: item.author, coverImage: item.coverUrl }} width={56} />)}
       </View>
       <Text style={{ color: "#ffffff" }}>See all {list.itemCount} books</Text>
     </Pressable>
@@ -174,7 +174,8 @@ function UpcomingRow() {
         data={data.books}
         keyExtractor={(b) => b.pageWorkId ?? b.workKey ?? b.title}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 12 }}
+        style={{ marginHorizontal: -GUTTER }}
+        contentContainerStyle={{ gap: 12, paddingHorizontal: GUTTER }}
         extraData={onShelf}
         renderItem={({ item, index }) => (
           <Card
@@ -183,7 +184,7 @@ function UpcomingRow() {
             onPress={() => openBook(item, onShelf(index))}
             style={styles.pick}
           >
-            <BookCover book={{ title: item.title, author: item.author, coverImage: item.coverUrl ?? "" }} width={96} />
+            <BookCover lift book={{ title: item.title, author: item.author, coverImage: item.coverUrl ?? "" }} width={96} />
             <Text numberOfLines={2} style={{ fontSize: 14 }}>{item.title}</Text>
             <Text variant="small" numberOfLines={1}>{item.author}</Text>
             <Text variant="small" numberOfLines={1}>{formatReleaseDate(item.releaseDate)}{onShelf(index) ? " · On your shelf" : item.followed ? " · You follow this" : ""}</Text>
@@ -203,7 +204,7 @@ function PickCard({ pick, copy }: { pick: FollowingPick; copy: ShelfCopy }) {
       onPress={() => openBook(pick.book, copy)}
       style={styles.pick}
     >
-      <BookCover book={{ title: pick.book.title, author: pick.book.author, coverImage: pick.book.coverUrl }} width={96} />
+      <BookCover lift book={{ title: pick.book.title, author: pick.book.author, coverImage: pick.book.coverUrl }} width={96} />
       <Text numberOfLines={2} style={{ fontSize: 14 }}>{pick.book.title}</Text>
       <View style={styles.pickWho}>
         <Avatar image={pick.person.image} name={pick.person.username} colour={pick.person.favColour} size={16} />
@@ -218,14 +219,14 @@ function PickCard({ pick, copy }: { pick: FollowingPick; copy: ShelfCopy }) {
 }
 
 const styles = StyleSheet.create({
-  searchRow: { flexDirection: "row", gap: 10 },
-  searchButton: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, minHeight: 46, paddingHorizontal: 16, borderWidth: 1, borderRadius: 999 },
+  searchRow: { flexDirection: "row", gap: 8 },
+  searchButton: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48, paddingHorizontal: 16, borderWidth: 1, borderRadius: 999 },
   ask: { flexDirection: "row", alignItems: "center", gap: 16 },
   askTitle: { flexDirection: "row", alignItems: "center", gap: 8 },
   badge: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  tile: { width: "48%", flexGrow: 1, minHeight: 88, padding: 14, justifyContent: "flex-end" },
-  spotlight: { padding: 16, gap: 12 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  tile: { width: "48%", flexGrow: 1, minHeight: 88, padding: 16, justifyContent: "flex-end" },
+  spotlight: { padding: 24, gap: 12 },
   spotlightLabel: { color: "rgba(255,255,255,0.75)", letterSpacing: 1.5 },
   spotlightCovers: { flexDirection: "row", gap: 8 },
   pick: { width: 132, gap: 8 },

@@ -60,7 +60,7 @@ const GoalForm: FC<GoalFormProps> = ({ year, goal, onSaved, onClose, className }
   return (
     <form onSubmit={handleSubmit(onSubmit)} className={cn("raised max-w-md px-4 py-3", className)}>
       <label htmlFor="targetBooks" className="block text-sm font-medium">How many books do you want to read in {year}?</label>
-      <div className="mt-2.5 flex flex-wrap items-start gap-2">
+      <div className="mt-2 flex flex-wrap items-start gap-2">
         <div className="w-20">
           <RawInput register={register} errors={errors} inputValidation={{ required: true, min: 1, message: "Enter a goal" }} name="targetBooks" id="targetBooks" type="number" min={1} autoComplete="off" autoFocus className={fieldClass} disabled={isSaving} />
         </div>
@@ -69,7 +69,7 @@ const GoalForm: FC<GoalFormProps> = ({ year, goal, onSaved, onClose, className }
 
       {canExtra ? (
         <fieldset className="mt-4 flex flex-col gap-3">
-          <legend className="mb-2 flex items-center gap-1.5 text-sm font-medium">
+          <legend className="mb-2 flex items-center gap-2 text-sm font-medium">
             <Crown size={14} aria-hidden className="text-brand" /> Plus goals <span className="font-normal text-muted-foreground">· optional</span>
           </legend>
           <div className="flex flex-wrap items-center gap-2">

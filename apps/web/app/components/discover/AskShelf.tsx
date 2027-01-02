@@ -101,7 +101,7 @@ const ResultContext: FC<{ result: AskResult }> = ({ result }) => (
     )}
     {result.signal && <SignalLine signal={result.signal} />}
     {result.reason && (
-      <p className="rounded-lg bg-neutral-50 dark:bg-neutral-900/60 px-3 py-2 text-xs leading-snug">
+      <p className="rounded-lg bg-neutral-50 dark:bg-neutral-900/60 px-3 py-2 text-xs">
         <AiLabel className="mr-1 align-[1px]" />{result.reason}
       </p>
     )}

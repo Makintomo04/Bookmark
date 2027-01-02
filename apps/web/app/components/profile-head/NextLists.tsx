@@ -26,28 +26,28 @@ const Row: FC<{ book: DiscoverBook; cardColour?: string | null; note: string; ch
     <li className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 sm:grid-cols-[44px_minmax(0,1fr)_auto]">
       {/* The cover and the title open the same thing; keyboards and screen readers get the title. */}
       <button type="button" tabIndex={-1} aria-hidden onClick={() => openDetails(book)} className="block transition hover:opacity-90">
-        <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl || "", cardColour: cardColour ?? null }} variant="thumb" sizes="44px" small className="rounded shadow-sm" />
+        <BookCover book={{ title: book.title, author: book.author, coverImage: book.coverUrl || "", cardColour: cardColour ?? null }} variant="thumb" sizes="44px" small className="rounded shadow-book" />
       </button>
       <div className="min-w-0">
         <button type="button" onClick={() => openDetails(book)} title={book.title}
-          className="block w-full rounded-sm text-left text-[15px] font-medium leading-[1.3] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          className="block w-full rounded-sm text-left text-base font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <span className="line-clamp-2 [overflow-wrap:anywhere]">{book.title}</span>
         </button>
-        <p className="truncate text-[13px] text-muted-foreground" title={note}>{note}</p>
+        <p className="truncate text-sm text-muted-foreground" title={note}>{note}</p>
       </div>
       {children}
     </li>
   )
 }
 
-const listClass = "grid gap-x-8 gap-y-[11px] sm:max-lg:grid-cols-2"
+const listClass = "grid gap-x-8 gap-y-3 sm:max-lg:grid-cols-2"
 
 const StartRow: FC<{ pick: UpNextPick }> = ({ pick }) => {
   const { state, start } = useStartPick(pick)
   return (
     <Row book={pick.discover} cardColour={pick.cardColour} note={pick.reason}>
       <button type="button" onClick={start} disabled={state !== 'idle'}
-        className="relative inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-neutral-200 bg-neutral-100 px-3 text-xs font-medium transition after:absolute after:inset-x-0 after:-inset-y-1.5 hover:bg-neutral-200 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800">
+        className="relative inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-neutral-200 bg-neutral-100 px-3 text-xs font-medium transition after:absolute after:inset-x-0 after:-inset-y-1.5 hover:bg-neutral-200 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800">
         <StartLabel state={state} /><span className="sr-only"> {pick.title}</span>
       </button>
     </Row>
@@ -67,7 +67,7 @@ export const UpNextList: FC<{ skip?: boolean }> = ({ skip = false }) => {
       {heading}
       {rows.length > 0 ? <ul className={listClass}>{rows.map((pick) => <StartRow key={pick.key} pick={pick} />)}</ul> : (
         <>
-          <p className="font-display text-lg leading-snug">{skip ? "Books you want to read next will line up here." : "Not sure what to read after this?"}</p>
+          <p className="font-display text-xl">{skip ? "Books you want to read next will line up here." : "Not sure what to read after this?"}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {!skip && <Link href="/first-book" className={secondaryButtonClass}>Help me pick</Link>}
             <button type="button" onClick={() => bookEntryModal.onOpen()} className={secondaryButtonClass}>Add a book</button>
@@ -85,7 +85,7 @@ const BigPick: FC<{ pick: UpNextPick; alone: boolean }> = ({ pick, alone }) => {
   return (
     <BigTile book={pickBook(pick)} alone={alone} over={<p className="mb-3 text-sm font-medium">{pick.reason}</p>}>
       <button type="button" onClick={start} disabled={state !== 'idle'}
-        className="relative z-10 inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-foreground px-[18px] text-sm font-semibold text-background transition hover:opacity-90 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-fine:h-10">
+        className="relative z-10 inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-fine:h-10">
         <StartLabel state={state} idle="Start reading" size={16} /><span className="sr-only"> {pick.title}</span>
       </button>
     </BigTile>

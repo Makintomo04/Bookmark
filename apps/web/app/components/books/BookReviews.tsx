@@ -15,27 +15,32 @@ import StaffSeal from '../profile-head/StaffSeal'
 
 const dateOf = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
+// On the page with no box, so a run of them reads down: the stars and the date under the name, and what they said
+// under those, in line with them.
 const ReviewItem: FC<{ review: WorkReview }> = ({ review }) => {
   const handle = review.person.username
   const name = readerName(review.person)
   const avatar = <CuratorAvatar person={review.person} size={40} />
   return (
-    <li className="raised flex flex-col gap-3 p-4 sm:p-6">
-      <div className="flex flex-wrap items-center gap-3">
-        {handle ? <Link href={`/u/${handle}`} aria-hidden tabIndex={-1} className="flex shrink-0">{avatar}</Link> : avatar}
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">
-            {handle ? <Link href={`/u/${handle}`} className="underline-offset-2 hover:underline">{name}</Link> : "A reader"}
-            {review.staffBadge && <StaffSeal kind={review.staffBadge} name={name} size={18} className="ml-1 align-[-4px]" />}
-            {review.isMine && <span className="font-normal text-muted-foreground"> · You</span>}
-          </p>
-          <p className="text-sm text-muted-foreground">{dateOf(review.at)}</p>
+    <li className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-4 py-6 first:pt-2 last:pb-0">
+      {handle ? <Link href={`/u/${handle}`} aria-hidden tabIndex={-1} className="flex self-start">{avatar}</Link> : avatar}
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex items-start gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <p className="truncate font-semibold">
+              {handle ? <Link href={`/u/${handle}`} className="underline-offset-2 hover:underline">{name}</Link> : "A reader"}
+              {review.staffBadge && <StaffSeal kind={review.staffBadge} name={name} size={18} className="ml-1 align-[-4px]" />}
+              {review.isMine && <span className="font-normal text-muted-foreground"> · You</span>}
+            </p>
+            <div className="flex flex-wrap items-center gap-x-3">
+              {review.rating ? <StarRating value={review.rating} readOnly size={16} label="Rating" /> : null}
+              <p className="text-sm text-muted-foreground">{dateOf(review.at)}</p>
+            </div>
+          </div>
+          {!review.isMine && <ReportReviewButton bookId={review.id} menu />}
         </div>
-        {/* Under the name on a phone, where beside it they'd cut it short. */}
-        {review.rating ? <StarRating value={review.rating} readOnly size={16} label="Rating" className="order-last basis-full sm:order-none sm:basis-auto" /> : null}
-        {!review.isMine && <ReportReviewButton bookId={review.id} menu />}
+        <ReviewText review={review.review} spoiler={review.reviewSpoiler} hidden={review.reviewHidden} removed={review.reviewRemoved} className="max-w-[65ch] text-base" />
       </div>
-      <ReviewText review={review.review} spoiler={review.reviewSpoiler} hidden={review.reviewHidden} removed={review.reviewRemoved} className="max-w-[65ch] text-base" />
     </li>
   )
 }
@@ -88,7 +93,7 @@ const BookReviews: FC<{ bookKey: string, initial: WorkReviewsPage, headingClassN
       {reviews.length === 0 ? (
         <p className="mt-2 text-muted-foreground">No reviews yet. Finished it? Be the first.</p>
       ) : (
-        <ul className="mt-4 flex flex-col gap-4">
+        <ul className="mt-2 flex flex-col divide-y divide-border">
           {reviews.map((review) => <ReviewItem key={review.id} review={review} />)}
         </ul>
       )}

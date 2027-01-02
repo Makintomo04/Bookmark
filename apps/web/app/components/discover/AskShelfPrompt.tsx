@@ -27,12 +27,12 @@ const AskShelfPrompt: FC<{ picker: boolean, maxLength: number }> = ({ picker, ma
           maxLength={maxLength}
           autoComplete="off"
           placeholder="cosy and low-stakes"
-          className="h-11 min-w-0 flex-1 rounded-none border-0 border-b border-input bg-transparent font-display text-lg font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
+          className="h-11 min-w-0 flex-1 rounded-none border-0 border-b border-input bg-transparent font-display text-base font-medium sm:text-xl placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
         />
         <button type="submit" className={cn(secondaryButtonClass, "shrink-0 rounded-full border-neutral-400 dark:border-neutral-600")}>Ask the shelf</button>
       </div>
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground lg:col-start-2">
-        <span className="rounded-md border border-neutral-300 px-1.5 py-0.5 text-xs font-medium dark:border-neutral-700">AI search</span>
+        <span className="rounded-md border border-neutral-300 px-2 text-xs font-medium leading-5 dark:border-neutral-700">AI search</span>
         <span>Your friends&apos; favourites come first.</span>
         {picker && <Link href="/first-book" className="rounded-sm font-medium text-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Or help me pick a book</Link>}
       </p>

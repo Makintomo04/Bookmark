@@ -20,7 +20,7 @@ const FeedTabs: FC<{ tab: FeedTab }> = ({ tab }) => {
 
   return (
     <>
-      <nav role="tablist" aria-label="Feed" className={cn(segmentTrackClass, "mb-6 grid grid-cols-2 sm:max-w-md")}>
+      <nav role="tablist" aria-label="Feed" className={cn(segmentTrackClass, "mb-6 grid grid-cols-2 shadow-none sm:max-w-md")}>
         {tabs.map((t) => (
           <Link
             key={t.key}
@@ -29,7 +29,7 @@ const FeedTabs: FC<{ tab: FeedTab }> = ({ tab }) => {
             role="tab"
             aria-selected={tab === t.key}
             aria-controls={`feed-${t.key}`}
-            className={segmentClass(tab === t.key)}
+            className={cn(segmentClass(tab === t.key), "shadow-none")}
           >
             {t.label}
             {t.count ? (

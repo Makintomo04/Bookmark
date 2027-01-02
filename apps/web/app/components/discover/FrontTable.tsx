@@ -38,7 +38,7 @@ const COVER_SIZES = "248px"
 const SWIPE = 40
 
 // The curator's words, by how many there are (Words.tsx).
-const WORDS: [string, string, string] = ["text-[28px] leading-[1.2] lg:text-[32px]", "text-[23px] leading-[1.3] lg:text-[26px]", "text-lg leading-[1.45]"]
+const WORDS: [string, string, string] = ["text-[28px] leading-9 lg:text-[32px] lg:leading-10", "text-2xl leading-8", "text-xl leading-7"]
 
 // How Discover opens: books from the reader's genres, or one list's, on a bookshop's front table, the front one
 // largest with what its curator says about it (if anyone does) under it. Tap a book further back to bring it
@@ -68,7 +68,7 @@ const FrontTable: FC<FrontTableProps> = ({ title, byline, description, books, li
       <CoverWash books={(previous === front ? [front] : [previous, front]).map((i) => books[i].book)} sizes={COVER_SIZES} />
 
       <h2 id="front-table-heading" className={tableHeadingClass}>{title}</h2>
-      <p className="mt-1.5 text-foreground/80">{byline}</p>
+      <p className="mt-2 text-foreground/80">{byline}</p>
       {description && <p className="mt-1 max-w-[72ch] text-sm text-foreground/80 text-pretty line-clamp-2">{description}</p>}
 
       <div
@@ -136,10 +136,10 @@ const FrontTable: FC<FrontTableProps> = ({ title, byline, description, books, li
 
         <div className="min-w-0">
           <div aria-live="polite">
-            <h3 className="text-balance break-words font-display text-2xl font-semibold leading-tight md:text-3xl">{book.title}</h3>
+            <h3 className="section-title break-words">{book.title}</h3>
             <p className="mt-1 text-foreground/80"><AuthorLink author={book.author} />{!!book.pages && `, ${book.pages} pages`}</p>
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
             {/* Its own button per book, so one still being added doesn't show as busy on the next. */}
             <AddToShelfButton key={front} book={book} size="lg" />
             <Link href={link.href} className="rounded-sm font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

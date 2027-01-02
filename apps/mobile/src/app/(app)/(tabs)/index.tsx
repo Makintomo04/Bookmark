@@ -86,7 +86,7 @@ export default function Library() {
         )}
         <NewShelfPicks bookCount={bookCount} />
         {library && bookCount! > 0 && (
-          <View style={{ gap: 20 }}>
+          <View style={{ gap: 24 }}>
             <View style={styles.shelfBar}>
               {/* Looks like a search box; the shelf screen has the real one, with sort and filters. */}
               <Pressable
@@ -116,7 +116,7 @@ export default function Library() {
 function EmptyLibrary() {
   const { colors } = useTheme();
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 12 }}>
       <View style={{ gap: 4 }}>
         <Text variant="lead">Your shelves are empty</Text>
         <Text variant="muted">Not sure what to read? We{"’"}ll suggest a few from the genres you picked and the people you follow. Or bring your Goodreads or StoryGraph shelves over.</Text>
@@ -158,10 +158,10 @@ function NewShelfPicks({ bookCount }: { bookCount: number | undefined }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  actions: { flexDirection: "row", gap: 10 },
+  actions: { flexDirection: "row", gap: 8 },
   shelfBar: { flexDirection: "row", alignItems: "center", gap: 12 },
   search: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, borderWidth: 1, paddingHorizontal: 16 },
-  ask: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" },
+  ask: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start" },
   share: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 24, paddingBottom: 40, gap: 20 },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 24, paddingBottom: 40, gap: 24 },
 });

@@ -172,13 +172,15 @@ const Page = async (props: PageProps) => {
             )}
           </div>
 
-          {/* Kept in view beside a long run of reviews, on a screen tall enough to show all of it. */}
-          <div className="grid items-start gap-6 self-start sm:grid-cols-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid-cols-1 [@media(min-width:1024px)_and_(min-height:840px)]:sticky [@media(min-width:1024px)_and_(min-height:840px)]:top-6">
+          {/* Kept in view beside a long run of reviews, on a screen tall enough to show all of it. A hairline over each
+              part, as any but the first can be missing. The first needs one only when there are two columns to line up,
+              where the second, often the tallest, runs down beside the rest so there's no hole under the rating. */}
+          <div className="grid items-start gap-x-12 gap-y-6 self-start sm:grid-cols-2 sm:max-lg:grid-rows-[auto_1fr] sm:max-lg:[&>:nth-child(2)]:row-span-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid-cols-1 [&>*]:border-t [&>*]:pt-6 max-sm:[&>:first-child]:border-t-0 max-sm:[&>:first-child]:pt-0 lg:[&>:first-child]:border-t-0 lg:[&>:first-child]:pt-0 [@media(min-width:1024px)_and_(min-height:840px)]:sticky [@media(min-width:1024px)_and_(min-height:840px)]:top-6">
             <RatingSummary summary={rating} />
             <FriendsOnBook friends={friends} />
             <BookPageReaders book={book} bookKey={key} />
             <BuyLinks book={book} workId={data.workId} />
-            <AdSlot placement="book-page" viewer={viewer} className="raised p-4 sm:p-6" />
+            <AdSlot placement="book-page" viewer={viewer} />
           </div>
 
           <div className="min-w-0"><BookReviews bookKey={key} initial={reviews} headingClassName={sectionHeading} /></div>
@@ -200,11 +202,11 @@ const Page = async (props: PageProps) => {
             <div className="flex items-baseline justify-between gap-4">
               <h2 id="lists-heading" className={sectionHeading}>On readers&apos; lists</h2>
               {onLists.length > BOOK_LISTS_SHOWN && (
-                <Link href={`${href}/lists`} className="text-sm font-medium text-brand-text hover:underline underline-offset-2">See all</Link>
+                <Link href={`${href}/lists`} className="shrink-0 text-sm font-medium text-brand-text hover:underline underline-offset-2">See all</Link>
               )}
             </div>
             {/* A row to swipe through on a phone; a grid once there's room. */}
-            <div className="-mx-4 px-4 flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2">
+            <div className="-mx-4 scroll-px-4 px-4 flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2">
               {lists.map((list) => <ListCard key={list.id} list={list} className="w-56 shrink-0 sm:w-auto snap-start" />)}
             </div>
           </section>

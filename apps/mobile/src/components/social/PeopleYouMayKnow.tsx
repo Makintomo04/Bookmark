@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import useSWR from "swr";
@@ -23,7 +23,7 @@ const FEED_SHOWN = 6;
 
 // People you may know (BOO-81, the web's PeopleYouMayKnow): readers to follow, each with why. "find" is
 // the list on Find readers before anything's typed; "feed" a few above the feed while you follow only a
-// few people. The ✕ dismisses someone for good, and the row offers Undo in its place.
+// few people, on the page rather than on cards. The ✕ dismisses someone for good, and the row offers Undo in its place.
 export function PeopleYouMayKnow({ variant }: { variant: "find" | "feed" }) {
   const { colors } = useTheme();
   const { data } = useSWR<Payload>(`/api/users/suggestions?limit=${variant === "feed" ? FEED_SHOWN : 20}`);
@@ -49,26 +49,27 @@ export function PeopleYouMayKnow({ variant }: { variant: "find" | "feed" }) {
     call.catch(() => setDismissed((d) => { const next = new Set(d); if (hidden) next.delete(username); else next.add(username); return next; }));
   };
 
+  const onFeed = variant === "feed";
   return (
-    <View style={{ gap: 12 }}>
-      <SectionHeading title="People you may know" onSeeAll={variant === "feed" ? () => router.push("/search") : undefined} seeAllLabel="See all suggestions" />
+    <View style={{ gap: onFeed ? 16 : 12 }}>
+      <SectionHeading title="People you may know" onSeeAll={onFeed ? () => router.push("/search") : undefined} seeAllLabel="See all suggestions" />
       {data.people.map((person) => {
         if (dismissed.has(person.username)) {
           return (
-            <Card key={person.username} style={styles.row}>
-              <Text variant="small" style={{ flex: 1 }}>We won{"’"}t suggest {readerName(person)} again.</Text>
+            <Row key={person.username} flat={onFeed}>
+              <Text variant={onFeed ? "muted" : "small"} style={{ flex: 1 }}>We won{"’"}t suggest {readerName(person)} again.</Text>
               <Button title="Undo" variant="ghost" onPress={() => setHidden(person.username, false)} />
-            </Card>
+            </Row>
           );
         }
         const s = state[person.username] ?? { isFollowing: false, requested: false };
         return (
-          <Card key={person.username} style={styles.row}>
+          <Row key={person.username} flat={onFeed}>
             <Pressable accessibilityRole="link" onPress={() => router.push(`/u/${encodeURIComponent(person.username)}`)} style={styles.person}>
-              <Avatar image={person.image} name={person.username} colour={person.favColour} size={40} />
+              <Avatar image={person.image} name={person.username} colour={person.favColour} size={onFeed ? 48 : 40} />
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={1}>{readerName(person)}{person.staffBadge ? <StaffSeal kind={person.staffBadge} size={16} pressable={false} style={styles.seal} /> : null}</Text>
-                <Text variant="small" numberOfLines={1}>{person.reason}</Text>
+                <Text strong={onFeed} numberOfLines={1}>{readerName(person)}{person.staffBadge ? <StaffSeal kind={person.staffBadge} size={16} pressable={false} style={styles.seal} /> : null}</Text>
+                <Text variant={onFeed ? "muted" : "small"} numberOfLines={1}>{person.reason}</Text>
               </View>
             </Pressable>
             <Button
@@ -86,15 +87,20 @@ export function PeopleYouMayKnow({ variant }: { variant: "find" | "feed" }) {
             >
               <X size={16} color={colors.mutedForeground} />
             </Pressable>
-          </Card>
+          </Row>
         );
       })}
     </View>
   );
 }
 
+function Row({ flat, children }: { flat: boolean; children: ReactNode }) {
+  return flat ? <View style={styles.row}>{children}</View> : <Card style={[styles.row, styles.card]}>{children}</Card>;
+}
+
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", gap: 12, alignItems: "center", paddingVertical: 12, paddingHorizontal: 12 },
+  row: { flexDirection: "row", gap: 12, alignItems: "center" },
+  card: { padding: 12 },
   person: { flex: 1, flexDirection: "row", gap: 12, alignItems: "center" },
   // Inline in the name's line, so lifted a touch to sit on its middle.
   seal: { paddingLeft: 4, transform: [{ translateY: 2 }] },

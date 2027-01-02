@@ -49,7 +49,7 @@ function scan(): Record<string, Found> {
   for (const [app, folder] of [["web", "apps/web/app/"], ["mobile", "apps/mobile/src/"]] as const) {
     for (const name of readdirSync(new URL(folder, root), { recursive: true }) as string[]) {
       const path = folder + name.replaceAll("\\", "/");
-      if (!path.endsWith(".tsx") || SKIP.some((skip) => skip.test(path))) continue;
+      if (!/\.tsx?$/.test(path) || SKIP.some((skip) => skip.test(path))) continue;
       const found = offScale(readFileSync(new URL(path, root), "utf8"), app);
       if (found.type.length || found.space.length) out[path] = found;
     }

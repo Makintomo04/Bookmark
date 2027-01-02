@@ -17,7 +17,7 @@ const SimilarAuthors: FC<SimilarAuthorsProps> = ({ authors, headingClassName }) 
   <section aria-labelledby="similar-authors-heading" className="flex flex-col gap-4">
     <h2 id="similar-authors-heading" className={headingClassName}>Explore more from similar authors</h2>
     {/* A row to swipe through on a phone; a grid once there's room. */}
-    <ul className="-mx-4 px-4 flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2">
+    <ul className="-mx-4 scroll-px-4 px-4 flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2">
       {authors.map((author) => (
         <li key={author.slug} className="w-56 shrink-0 sm:w-auto snap-start">
           <Link href={authorHref(author.name)} className="group flex flex-col gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4">

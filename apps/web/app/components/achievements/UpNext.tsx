@@ -10,24 +10,22 @@ const UpNext: FC<{ achievements: AchievementItem[]; onSelect: (key: string) => v
   if (closest.length === 0) return null
   return (
     <section aria-labelledby="up-next-heading">
-      <h2 id="up-next-heading" className="section-title mb-4">Up next</h2>
-      <ul className="grid gap-4 sm:grid-cols-3">
+      <h2 id="up-next-heading" className="section-title mb-6">Up next</h2>
+      <ul className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-x-8">
         {closest.map(({ ladder, next, progress }) => (
           <li key={ladder.key}>
             <button
               type="button"
               onClick={() => onSelect(ladder.key)}
-              className="raised-link flex h-full w-full flex-col p-4 text-left"
+              className="group flex w-full items-center gap-4 rounded-2xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ring"
             >
-              <span className="flex items-center gap-3">
-                <MedalRing achievementKey={ladder.key} earned={ladder.milestones.some((m) => m.earned)} percent={progress * 100}
-                  label={`Progress to ${next.title}`} className="w-14" />
-                <span className="min-w-0">
-                  <span className="block text-base font-semibold">{next.title}</span>
-                  <span className="block text-xs text-muted-foreground">{ladder.title}</span>
-                </span>
+              <MedalRing achievementKey={ladder.key} earned={ladder.milestones.some((m) => m.earned)} percent={progress * 100}
+                label={`Progress to ${next.title}`} className="w-[72px] md:w-20" />
+              <span className="min-w-0">
+                <span className="block text-base font-semibold underline-offset-4 group-hover:underline">{next.title}</span>
+                <span className="block text-sm">{toNextText(ladder.key, ladder.current, next.value)}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{ladder.title}</span>
               </span>
-              <span className="mt-auto block pt-3 text-sm text-muted-foreground">{toNextText(ladder.key, ladder.current, next.value)}</span>
             </button>
           </li>
         ))}

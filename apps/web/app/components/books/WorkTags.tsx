@@ -153,14 +153,15 @@ export const ReadsLikeLine: FC<{ tags: Pick<TagAggregate, "pace" | "focus" | "cl
 }
 
 // Moods, spice and warnings together, for a book page. Renders nothing until someone has tagged the book.
-export const WorkTagsSummary: FC<{ tags: TagAggregate | undefined, className?: string }> = ({ tags, className }) => {
+// `flat`: on a page, where the warnings are a plain panel rather than a card.
+export const WorkTagsSummary: FC<{ tags: TagAggregate | undefined, flat?: boolean, className?: string }> = ({ tags, flat = false, className }) => {
   if (!tags || tags.readers === 0) return null
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       <MoodChips moods={tags.moods} readers={tags.readers} />
       <ReadsLikeLine tags={tags} />
       {tags.spiceApplies && <SpiceLine spice={tags.spice} />}
-      <ContentWarnings warnings={tags.warnings} readers={tags.readers} />
+      <ContentWarnings warnings={tags.warnings} readers={tags.readers} className={flat ? "shadow-none" : undefined} />
     </div>
   )
 }
